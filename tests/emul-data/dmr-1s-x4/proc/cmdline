@@ -1,0 +1,1 @@
+BOOT_IMAGE=(hd0,gpt2)/vmlinuz-6.18.0-dmr.bkc.6.18.5.2.5.x86_64 root=UUID=714b315d-a8d0-4073-beee-81de309a3d32 ro resume=UUID=06d96a89-1070-4b3a-97bd-9055728141b1 rhgb console=tty0 console=ttyS0,115200n8 earlyprintk=ttyS0,115200 intel_iommu=on,sm_on numa_balancing=disable tsc=recalibrate kvm_intel.tdx=on nohibernate ignore_loglevel
