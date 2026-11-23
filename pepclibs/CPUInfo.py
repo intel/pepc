@@ -11,7 +11,7 @@
 Provide information about CPU topology and other CPU details.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs import _CPUInfoBase

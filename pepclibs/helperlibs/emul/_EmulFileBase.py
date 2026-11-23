@@ -14,7 +14,7 @@ Emulated file classes provide a single public method: open(). This method return
 for the emulated file, allowing users to perform standard I/O operations.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import types

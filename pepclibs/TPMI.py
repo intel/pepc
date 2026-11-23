@@ -78,7 +78,7 @@ Terminology:
 #   - cmap - Clusters map. Map UFS clusters IDs to their offsets relative to the start of the TPMI
 #            instance memory space.
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import re

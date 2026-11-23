@@ -9,7 +9,7 @@
 
 """Tests for the 'PerCPUCache' class."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import pytest

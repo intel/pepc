@@ -14,7 +14,7 @@ The specific feature of these files is that writes always start at offset 0, as 
 from the current file offset.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import types

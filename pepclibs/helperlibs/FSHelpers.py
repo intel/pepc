@@ -10,7 +10,7 @@
 This module contains misc. helper functions related to file-system operations.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import time
 import typing

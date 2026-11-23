@@ -12,7 +12,7 @@ Provide a capability of checking if a tool is installed on a Linux host, and gen
 suggestion if the OS package is not installed.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import contextlib

@@ -10,7 +10,7 @@
 Implement the 'pepc cpu-hotplug' command.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import Logging, Trivial

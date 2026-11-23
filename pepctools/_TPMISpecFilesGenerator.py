@@ -10,7 +10,7 @@
 tpmi-spec-files-generator - generate pepc TPMI spec files from Intel proprietary TPMI XML files.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

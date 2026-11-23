@@ -10,7 +10,7 @@
 make-standalone - create a standalone 'pepc' zipapp that can be run without installation.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

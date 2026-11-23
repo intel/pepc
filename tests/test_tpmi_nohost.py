@@ -19,7 +19,7 @@ The test uses a partial dump of TPMI debugfs directory structure stored in the
 The test also assumes specific values for various registers in the dump.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 import shutil

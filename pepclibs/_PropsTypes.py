@@ -12,7 +12,7 @@ Types for property modules (e.g., 'PStates'). Includes only API types. Internal 
 users.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

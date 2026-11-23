@@ -12,7 +12,7 @@ Provide a capability to read and write CPU Model Specific Registers, including w
 and transactions support.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import re

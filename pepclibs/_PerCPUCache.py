@@ -13,7 +13,7 @@ Implement per-CPU data caching, indexed by data element key and CPU number. The 
 CPU scope (e.g., global, package, core) and uses a write-through policy to ensure consistency.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import ClassHelpers

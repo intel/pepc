@@ -12,7 +12,7 @@ Test the public methods of the 'TPMI.py' module. Covers only working with a live
 (the 'base' argument of the TPMI class constructor is not used).
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import shutil

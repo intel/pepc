@@ -8,7 +8,7 @@
 
 """Test the public methods of the '_UncoreFreqSysfs' and '_UncoreFreqTPMI' modules."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import pytest

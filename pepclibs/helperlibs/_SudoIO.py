@@ -16,7 +16,7 @@ open, read, and write via stdin and return results via stdout and errors via std
 per-operation process creation cost.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import shlex
 import typing

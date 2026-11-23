@@ -12,7 +12,7 @@ uncore frequency on some older Intel platforms. Note, newer Intel platforms use 
 instead.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

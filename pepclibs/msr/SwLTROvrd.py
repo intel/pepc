@@ -12,7 +12,7 @@ register to communicate software-defined Latency Tolerance Report (LTR) requirem
 PCIe LTR, from the operating system to the CPU's power management unit.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

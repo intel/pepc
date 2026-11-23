@@ -57,7 +57,7 @@ The "no option" behavior and '-D all' differ as follows.
   only need specific emulated features and broader dataset coverage adds little value.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import logging

@@ -12,7 +12,7 @@ managing files and processes. The idea is to have the same API for doing these r
 the command is executed on the local or remote system.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import queue
 import shlex

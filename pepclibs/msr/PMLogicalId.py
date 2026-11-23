@@ -12,7 +12,7 @@ Provide an API for MSR 0x0x54 (MSR_PM_LOGICAL_ID), a model-specific register pre
 platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

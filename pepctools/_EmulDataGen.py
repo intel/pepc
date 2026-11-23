@@ -13,7 +13,7 @@ Emulation data generator - a tool to collect data from a real system and generat
 files which can be used for emulating that system.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import os

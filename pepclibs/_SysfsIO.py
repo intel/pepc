@@ -14,7 +14,7 @@ Note: Despite the name, this module can be used for reading and writing any file
       files.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import time

@@ -11,7 +11,7 @@ Provide an API for MSR 0x1AD (MSR_TURBO_RATIO_LIMIT) to retrieve turbo ratio inf
 platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

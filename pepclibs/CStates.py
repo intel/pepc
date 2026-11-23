@@ -12,7 +12,7 @@
 Provide a capability of retrieving and setting S-state related properties.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs import _PropsClassBase, CPUIdle

@@ -11,7 +11,7 @@ Provide the 'OpTarget' class which represents the target of a pepc operation, sp
 cores, modules, dies, or packages are affected.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

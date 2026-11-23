@@ -13,7 +13,7 @@ Provide an API for MSR 0x774 (MSR_HWP_REQUEST), an architectural MSR available o
 platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

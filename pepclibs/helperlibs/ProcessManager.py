@@ -13,7 +13,7 @@ The process manager abstracts running commands and performing file I/O operation
 local and remote hosts.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import contextlib

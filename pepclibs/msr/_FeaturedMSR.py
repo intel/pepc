@@ -18,7 +18,7 @@ Terminology:
         https://github.com/dedekind/dedekind-share/blob/master/2025/msr-scope.md
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import copy

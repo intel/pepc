@@ -11,7 +11,7 @@ Global variables for the 'PStates' module. This file is separated to allow impor
 without loading the entire module, improving import efficiency.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

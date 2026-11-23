@@ -11,7 +11,7 @@ Install a Python project on the local or remote host into a Python virtual envir
 creating a standalone zipapp executable that bundles all required packages into a single file.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import stat

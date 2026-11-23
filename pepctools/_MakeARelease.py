@@ -8,7 +8,7 @@
 
 """make-a-release - make a new 'pepc' project release."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

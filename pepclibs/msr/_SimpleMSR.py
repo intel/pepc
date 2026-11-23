@@ -16,7 +16,7 @@ MSR I/O Performance Note:
     these operations. This module uses 'os.pread()'/'os.pwrite()' for optimal performance.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import re

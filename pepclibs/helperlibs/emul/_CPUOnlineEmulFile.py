@@ -12,7 +12,7 @@ Provide 'CPUOnlineEmulFile' class to emulate CPU online state files ('/proc/cpui
 '/sys/devices/system/cpu/online').
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import types

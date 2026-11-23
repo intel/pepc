@@ -216,9 +216,6 @@ fobj.flush()
 # RIGHT: explains why.
 # Paranoid flush to minimise the chance of data loss on crash.
 fobj.flush()
-
-# OK: TODO-style annotation on a special import line.
-from __future__ import annotations # Remove when switching to Python 3.10+.
 ```
 
 Refer to callables as `'configure()'`, `'close()'`; non-callables as `'outdir'`, `'_pman'`.

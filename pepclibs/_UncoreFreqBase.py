@@ -10,7 +10,7 @@
 Provide the base class for uncore frequency management classes.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs import CPUInfo, CPUModels

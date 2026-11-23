@@ -8,7 +8,7 @@
 
 """Provide Damerau-Levenshtein distance calculation helpers."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 def closest_match(string: str,
                    strings: list[str],

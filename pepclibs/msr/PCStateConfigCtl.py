@@ -12,7 +12,7 @@ Provide an API for MSR 0xE2 (MSR_PKG_CST_CONFIG_CONTROL), a model-specific regis
 present on many Intel platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

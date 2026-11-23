@@ -11,7 +11,7 @@ Provide an API for accessing MSR 0x771 (MSR_HWP_CAPABILITIES), an architectural 
 many Intel platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

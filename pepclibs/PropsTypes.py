@@ -10,7 +10,7 @@
 Types for users of property modules (e.g., 'PStates') for property module users.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

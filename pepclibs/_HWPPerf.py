@@ -11,7 +11,7 @@ Provide a capability of reading and changing HWP min/max performance levels in
 'MSR_HWP_REQUEST'.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs import CPUInfo

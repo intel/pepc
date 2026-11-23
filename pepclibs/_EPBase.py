@@ -12,7 +12,7 @@
 Provide the base class for 'EPP' and 'EPB' modules.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import LocalProcessManager, ClassHelpers, Trivial

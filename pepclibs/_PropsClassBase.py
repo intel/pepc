@@ -33,7 +33,7 @@ Naming conventions:
     - package siblings: All CPUs sharing the same package.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

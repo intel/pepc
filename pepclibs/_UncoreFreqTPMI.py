@@ -11,7 +11,7 @@ Provide functionality for reading and modifying uncore frequency and other prope
 via TPMI.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs import TPMI, _UncoreFreqBase

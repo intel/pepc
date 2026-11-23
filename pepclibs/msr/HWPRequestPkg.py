@@ -12,7 +12,7 @@ Provide an API for MSR 0x772 (MSR_HWP_REQUEST_PKG), an architectural MSR availab
 platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

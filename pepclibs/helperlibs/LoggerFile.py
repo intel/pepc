@@ -10,7 +10,7 @@
 Provide 'LoggerFile', a write-only file-like object that routes written data to the logger.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import io
 import typing

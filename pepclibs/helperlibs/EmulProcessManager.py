@@ -24,7 +24,7 @@ Terminology:
       backed by real files under this directory.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import re

@@ -11,7 +11,7 @@ Miscellaneous helper functions for converting data between human-readable and ma
 formats.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import Logging, Trivial

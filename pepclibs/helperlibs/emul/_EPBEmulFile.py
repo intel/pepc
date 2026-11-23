@@ -12,7 +12,7 @@ Provide 'EPBEmulFile' class to emulate EPB sysfs files, for example
 '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import types

@@ -551,7 +551,7 @@ fobj.flush()
 fobj.flush()
 
 # OK: TODO-style annotation on a special import line.
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 ```
 
 When referring to a function, method, or other identifier in a comment, use single quotes with

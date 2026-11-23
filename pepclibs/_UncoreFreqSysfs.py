@@ -35,7 +35,7 @@ which matches the order of dies from die information (see '_build_dies_info()' f
 implementation).
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import typing

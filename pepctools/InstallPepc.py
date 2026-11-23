@@ -13,7 +13,7 @@ The 'install_pepc()' function can be imported by other projects that depend on '
 'stats-collect') to install 'pepc' as part of their own installation flow.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

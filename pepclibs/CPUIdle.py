@@ -12,7 +12,7 @@
 Provide API for Linux "cpuidle" subsystem sysfs knobs.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import stat

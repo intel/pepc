@@ -10,7 +10,7 @@
 Provide functions for obtaining, splitting and comparing Linux kernel version numbers.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import typing

@@ -12,7 +12,7 @@
 Common functions for property class command-line option tests (e.g., PStates, CStates, Uncore).
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import Trivial, TestRunner

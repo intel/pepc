@@ -11,7 +11,7 @@ Provide an API for accessing MSR 0x770 (MSR_PM_ENABLE), an architectural MSR pre
 platforms.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

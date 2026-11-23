@@ -10,7 +10,7 @@
 Tests for the 'ClassHelpers.WrapExceptions' class.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pepclibs.helperlibs import ClassHelpers

@@ -28,7 +28,7 @@ scaling unit that does not have CPUs. Non-compute dies are enumerated via TPMI U
 Scaling) - each UFS cluster without a "core" agent is considered a non-compute die.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pathlib import Path

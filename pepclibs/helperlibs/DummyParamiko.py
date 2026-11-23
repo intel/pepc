@@ -14,7 +14,7 @@ Provide dummy implementations of the classes and methods used by the project. Al
 simply raise an exception if called.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

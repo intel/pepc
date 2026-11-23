@@ -12,7 +12,7 @@ Provide 'ASPMPolicyEmulFile' class to emulate the global PCI ASPM policy file
 ('/sys/module/pcie_aspm/parameters/policy').
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import types
