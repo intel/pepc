@@ -87,9 +87,10 @@ must be run from the repository.
 
 ## Contributing
 
-Coding style and conventions are documented in [CONTRIBUTING.md](CONTRIBUTING.md). An
-AI-assistant-oriented condensed version is available in
-[copilot-instructions.md](.github/copilot-instructions.md).
+Coding style and conventions are documented as AI assistant instructions in the
+[copilot-instructions](https://github.com/dedekind/copilot-instructions) repository, which is shared
+with other projects. To use them in VS Code, clone the repository and add its `instructions`
+directory to the `chat.instructionsFilesLocations` setting.
 
 ## Man pages
 
