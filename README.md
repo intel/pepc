@@ -88,9 +88,17 @@ must be run from the repository.
 ## Contributing
 
 Coding style and conventions are documented as AI assistant instructions in the
-[copilot-instructions](https://github.com/dedekind/copilot-instructions) repository, which is shared
-with other projects. To use them in VS Code, clone the repository and add its `instructions`
-directory to the `chat.instructionsFilesLocations` setting.
+[copilot-instructions](https://github.com/dedekind/copilot-instructions) repository.
+
+To use the instructions, clone the repository and point your AI assistant to them. For example, in
+VS Code, add the `instructions` directory to the `chat.instructionsFilesLocations` setting in user
+settings or in a `.code-workspace` file:
+
+```jsonc
+"chat.instructionsFilesLocations": {
+    "~/git/copilot-instructions/instructions": true
+}
+```
 
 ## Man pages
 
