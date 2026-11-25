@@ -708,6 +708,16 @@ def test_rsync_quoted_paths(tmp_path: Path):
     assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
     assert not (dst / "exclude ' file").exists()
 
+def _get_fake_ssh_pman(tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
+    """Return an unconnected 'SSHProcessManager' object, suitable only for building commands."""
+
+    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
+    pman.hostname = "testhost"
+    pman.port = 22
+    pman.username = "testuser"
+    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    return pman
+
 @pytest.mark.usefixtures("params")
 def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Test SSH rsync commands with shell metacharacters in their arguments."""
@@ -729,11 +739,7 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
     monkeypatch.setenv("COPY_ARGS", str(args_path))
 
-    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
-    pman.hostname = "testhost"
-    pman.port = 22
-    pman.username = "testuser"
-    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    pman = _get_fake_ssh_pman(tmp_path)
 
     src = tmp_path / "source ' $(printf changed) directory"
     dst = tmp_path / "destination ' $(printf changed) directory"
@@ -778,11 +784,7 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
     monkeypatch.setenv("COPY_ARGS", str(args_path))
 
-    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
-    pman.hostname = "testhost"
-    pman.port = 22
-    pman.username = "testuser"
-    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    pman = _get_fake_ssh_pman(tmp_path)
     pman._scp_has_sftp = None  # pylint: disable=protected-access
 
     src = "/source ' $(printf changed) path"
