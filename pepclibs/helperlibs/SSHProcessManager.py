@@ -1209,6 +1209,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                                        timeout=timeout)
         raise Error(msg)
 
+    def _get_ssh_args(self) -> list[str]:
+        """Return the SSH options as individual arguments."""
+
+        ssh_args = ["-o", f"Port={self.port}", "-o", f"User={self.username}"]
+        for privkeypath in self.privkeypaths:
+            ssh_args += ["-i", privkeypath]
+        return ssh_args
+
     def get_ssh_opts(self) -> str:
         """
         Generate SSH command-line options for establishing a connection.
@@ -1218,10 +1226,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  private key file path if specified.
         """
 
-        ssh_opts = f"-o \"Port={self.port}\" -o \"User={self.username}\""
-        for privkeypath in self.privkeypaths:
-            ssh_opts += f" -o \"IdentityFile={privkeypath}\""
-        return ssh_opts
+        return shlex.join(self._get_ssh_args())
 
     def rsync(self,
               src: str | Path,
@@ -1234,10 +1239,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """Refer to 'ProcessManagerBase.rsync()'."""
 
         opts = self._rsync_add_debug_opts(opts)
-        exclude_opts = "".join(f" --exclude='{p}'" for p in exclude)
+        exclude_opts = "".join(f" --exclude={shlex.quote(p)}" for p in exclude)
 
         if remotesrc and remotedst:
-            cmd = f"rsync {opts}{exclude_opts} -- '{src}' '{dst}'"
+            cmd = f"rsync {opts}{exclude_opts} -- {shlex.quote(str(src))} {shlex.quote(str(dst))}"
             result = self.run(cmd, output_fobjs=output_fobjs)
             is_local = False
         else:
@@ -1252,7 +1257,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             else:
                 dst = str(dst)
 
-            cmd = f"rsync {opts}{exclude_opts} -e 'ssh {self.get_ssh_opts()}' -- '{src}' '{dst}'"
+            ssh_args = ["ssh", *self._get_ssh_args()]
+            ssh_cmd = " ".join('"' + arg.replace('"', '""') + '"' for arg in ssh_args)
+            cmd = (f"rsync {opts}{exclude_opts} --protect-args -e {shlex.quote(ssh_cmd)} -- "
+                   f"{shlex.quote(src)} {shlex.quote(dst)}")
             result = LocalProcessManager.LocalProcessManager().run(cmd, output_fobjs=output_fobjs)
             is_local = True
 

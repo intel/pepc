@@ -386,9 +386,9 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                             f"from/to a remote host: the {arg} argument must be 'False'")
 
         opts = self._rsync_add_debug_opts(opts)
-        exclude_opts = "".join(f" --exclude='{p}'" for p in exclude)
+        exclude_opts = "".join(f" --exclude={shlex.quote(p)}" for p in exclude)
 
-        cmd = f"rsync {opts}{exclude_opts} -- '{src}' '{dst}'"
+        cmd = f"rsync {opts}{exclude_opts} -- {shlex.quote(str(src))} {shlex.quote(str(dst))}"
         try:
             stdout, _ = self.run_verify(cmd, output_fobjs=output_fobjs)
         except Error as err:

@@ -11,6 +11,9 @@ Tests for the 'EmulProcessManager', 'LocalProcessManager', and 'SSHProcessManage
 
 from __future__ import annotations
 
+import json
+import os
+import shlex
 import stat
 import time
 import typing
@@ -18,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, Trivial
+from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorExists, ErrorNotFound, ErrorPermissionDenied
 from tests import _Common
 
@@ -690,6 +693,73 @@ def _check_test_dir(pman: ProcessManagerType, path: Path):
     assert pman.is_socket(path / "test.socket")
     assert pman.is_fifo(path / "test.fifo")
 
+@pytest.mark.usefixtures("params")
+def test_rsync_quoted_paths(tmp_path: Path):
+    """Test rsync paths and exclude patterns containing shell metacharacters."""
+
+    src = tmp_path / "source ' $(printf changed) directory"
+    dst = tmp_path / "destination ' $(printf changed) directory"
+    src.mkdir()
+    (src / "keep file").write_text("keep", encoding="utf-8")
+    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        pman.rsync(str(src) + "/", dst, exclude=("exclude ' file",))
+
+    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (dst / "exclude ' file").exists()
+
+@pytest.mark.usefixtures("params")
+def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test SSH rsync commands with shell metacharacters in their arguments."""
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    ssh = bindir / "ssh"
+    ssh.write_text(
+        '#!/usr/bin/env python3\n'
+        'import json, os, sys\n'
+        'args = sys.argv[1:]\n'
+        'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+        '    json.dump(args, fobj)\n'
+        'while args[0] in ("-o", "-i"):\n'
+        '    del args[:2]\n'
+        'os.execv("/bin/sh", ["sh", "-c", " ".join(args[1:])])\n', encoding="utf-8")
+    ssh.chmod(0o755)
+    args_path = tmp_path / "args.json"
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+    monkeypatch.setenv("COPY_ARGS", str(args_path))
+
+    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
+    pman.hostname = "testhost"
+    pman.port = 22
+    pman.username = "testuser"
+    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+
+    src = tmp_path / "source ' $(printf changed) directory"
+    dst = tmp_path / "destination ' $(printf changed) directory"
+    src.mkdir()
+    (src / "keep file").write_text("keep", encoding="utf-8")
+    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
+
+    pman.rsync(str(src) + "/", dst, remotedst=True, exclude=("exclude ' file",))
+    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (dst / "exclude ' file").exists()
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[:6] == ["-o", "Port=22", "-o", "User=testuser", "-i", pman.privkeypaths[0]]
+
+    remote_src = tmp_path / "remote ' source"
+    pman.rsync(str(dst) + "/", remote_src, remotesrc=True)
+    assert (remote_src / "keep file").read_text(encoding="utf-8") == "keep"
+
+    remote_dst = tmp_path / "remote ' destination"
+    with LocalProcessManager.LocalProcessManager() as lpman:
+        monkeypatch.setattr(pman, "run", lpman.run)
+        pman.rsync(str(src) + "/", remote_dst, remotesrc=True, remotedst=True,
+                   exclude=("exclude ' file",))
+    assert (remote_dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (remote_dst / "exclude ' file").exists()
+
 def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'rsync()' method."""
 
@@ -738,6 +808,10 @@ def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path):
     with LocalProcessManager.LocalProcessManager() as lpman:
         _check_test_dir(lpman, dst)
 
+    remote_dst = tmpdir / "from local directory"
+    pman.rsync(str(dst) + "/", remote_dst, remotedst=True)
+    _check_test_dir(pman, remote_dst)
+
     pman.rsync(src, dst, remotesrc=True, remotedst=False)
     with LocalProcessManager.LocalProcessManager() as lpman:
         _check_test_dir(lpman, dst)
@@ -749,6 +823,40 @@ def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path):
 
     # Cleanup step.
     pman.rmtree(tmpdir)
+
+def test_rsync_remote_quoted_paths(params: CommonTestParamsTypedDict, tmp_path: Path):
+    """Test rsync transfers involving remote paths with shell metacharacters."""
+
+    pman = params["pman"]
+    if not pman.is_remote:
+        pytest.skip("Remote host required")
+
+    with pman.mkdtemp_ctx() as tmpdir:
+        remote_src = tmpdir / "source ' $(printf changed) directory"
+        remote_dst = tmpdir / "destination ' $(printf changed) directory"
+        local_dst = tmp_path / "local ' $(printf changed) directory"
+        pman.run_verify(f"mkdir -- {shlex.quote(str(remote_src))}")
+        with pman.open(remote_src / "keep file", "w") as fobj:
+            fobj.write("keep")
+        with pman.open(remote_src / "exclude ' file", "w") as fobj:
+            fobj.write("exclude")
+
+        pman.rsync(str(remote_src) + "/", local_dst, remotesrc=True,
+                   exclude=("exclude ' file",))
+        assert (local_dst / "keep file").read_text(encoding="utf-8") == "keep"
+        assert not (local_dst / "exclude ' file").exists()
+
+        pman.rsync(str(local_dst) + "/", remote_dst, remotedst=True)
+        with pman.open(remote_dst / "keep file", "r") as fobj:
+            assert fobj.read() == "keep"
+
+        remote_copy = tmpdir / "copy ' directory"
+        pman.rsync(str(remote_src) + "/", remote_copy, remotesrc=True, remotedst=True,
+                   exclude=("exclude ' file",))
+        with pman.open(remote_copy / "keep file", "r") as fobj:
+            assert fobj.read() == "keep"
+        with pytest.raises(ErrorNotFound):
+            pman.open(remote_copy / "exclude ' file", "r")
 
 def test_read(params: CommonTestParamsTypedDict):
     """Test the 'read()' method."""
