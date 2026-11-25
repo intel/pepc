@@ -38,7 +38,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 from pepclibs.msr._SimpleMSR import _CPU_BYTEORDER
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Final, Generator, TypedDict, cast
+    from collections.abc import Generator
+    from typing import IO, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
     from pepclibs.helperlibs.emul.EmulCommon import (

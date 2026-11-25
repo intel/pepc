@@ -18,7 +18,8 @@ from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import EmulProcessManager, ProcessManager
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, TypedDict, cast
+    from collections.abc import Generator
+    from typing import TypedDict, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

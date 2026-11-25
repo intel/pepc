@@ -14,7 +14,8 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from typing import Literal, Mapping, Sequence, TypedDict
+    from collections.abc import Mapping, Sequence
+    from typing import Literal, TypedDict
 
     from pepclibs._DieInfo import AgentTypes, DieInfoTypedDict
 

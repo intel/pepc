@@ -47,7 +47,8 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Generator, Iterable, Sequence, cast
+    from collections.abc import Generator, Iterable, Sequence
+    from typing import IO, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
 

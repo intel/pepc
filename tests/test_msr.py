@@ -22,7 +22,8 @@ from tests import _MSRCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, TypedDict
+    from collections.abc import Generator
+    from typing import TypedDict
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._MSRCommon import FeaturedMSRTestParamsTypedDict

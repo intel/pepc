@@ -22,7 +22,8 @@ from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Literal, Sequence, TypedDict, cast
+    from collections.abc import Sequence
+    from typing import Literal, TypedDict, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType

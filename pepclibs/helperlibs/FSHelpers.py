@@ -19,7 +19,8 @@ from pepclibs.helperlibs import Human, Logging, ProcessManager
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, TypedDict
+    from collections.abc import Generator
+    from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

@@ -19,7 +19,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Triv
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Literal, Sequence, TypedDict, Union, cast
+    from collections.abc import Sequence
+    from typing import Literal, TypedDict, Union, cast
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

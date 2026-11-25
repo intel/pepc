@@ -20,7 +20,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Callable, Final, Generator, NoReturn, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Callable, Final, NoReturn
 
     from pepclibs import _SysfsIO
     from pepclibs.CPUInfoTypes import ScopeNameType

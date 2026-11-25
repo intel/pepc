@@ -30,7 +30,8 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import zipfile
-    from typing import IO, Final, Literal, Sequence
+    from collections.abc import Sequence
+    from typing import IO, Final, Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

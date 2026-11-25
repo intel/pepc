@@ -26,7 +26,8 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Literal, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Final, Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

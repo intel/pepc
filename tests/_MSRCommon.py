@@ -24,7 +24,8 @@ from pepclibs.msr import MSR
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Literal, cast
+    from collections.abc import Generator
+    from typing import Final, Literal, cast
 
     from pepclibs.msr import _FeaturedMSR
     from pepclibs.msr._FeaturedMSR import FeatureTypedDict

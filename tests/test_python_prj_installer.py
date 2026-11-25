@@ -22,7 +22,8 @@ from pepctools import InstallPepc, PythonPrjInstaller
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator
+    from collections.abc import Generator
+    from typing import Final
 
     from tests._Common import CommonTestParamsTypedDict
 

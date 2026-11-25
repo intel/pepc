@@ -23,7 +23,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupport
 from pepclibs.msr import PCStateConfigCtl, PowerCtl
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Iterable, Literal, Sequence, Union, cast
+    from collections.abc import Generator, Iterable, Sequence
+    from typing import Literal, Union, cast
 
     from pepclibs import CPUInfo
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType

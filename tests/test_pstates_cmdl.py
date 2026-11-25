@@ -23,7 +23,8 @@ from pepclibs.PStates import ErrorTryAnotherMechanism
 from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, cast
+    from collections.abc import Generator
+    from typing import Final, cast
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType

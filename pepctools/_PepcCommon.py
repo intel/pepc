@@ -19,7 +19,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepctools._OpTarget import ErrorNoTarget
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable, Union, cast
+    from collections.abc import Iterable
+    from typing import Union, cast
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

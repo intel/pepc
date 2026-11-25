@@ -23,7 +23,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorExists, ErrorNotFound, Er
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator
+    from collections.abc import Generator
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict

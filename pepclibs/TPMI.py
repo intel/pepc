@@ -99,7 +99,8 @@ from pepclibs.helperlibs.Exceptions import (
 from pepclibs.TPMIVars import DEFAULT_PLATFORM_NAME, DEFAULT_VFM, UFS_HEADER_REGNAMES
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Iterable, Literal, NoReturn, Sequence, TypedDict, cast
+    from collections.abc import Generator, Iterable, Sequence
+    from typing import Final, Literal, NoReturn, TypedDict, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

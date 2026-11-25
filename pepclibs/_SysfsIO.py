@@ -33,7 +33,8 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Iterable, TypedDict
+    from collections.abc import Generator, Iterable
+    from typing import TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

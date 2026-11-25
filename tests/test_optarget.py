@@ -20,7 +20,8 @@ from pepctools._OpTarget import Error, ErrorNoTarget
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence, cast
+    from collections.abc import Generator, Sequence
+    from typing import cast
 
     from tests._Common import CommonTestParamsTypedDict
 

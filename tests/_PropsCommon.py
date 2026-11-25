@@ -20,7 +20,8 @@ from pepclibs import PStates
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Iterable, cast
+    from collections.abc import Generator, Iterable
+    from typing import cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType

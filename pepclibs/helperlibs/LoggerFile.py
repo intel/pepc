@@ -18,8 +18,8 @@ from typing import IO
 from pepclibs.helperlibs import Logging, _ProcessManagerBase
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Iterator
     from types import TracebackType
-    from typing import Iterator
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

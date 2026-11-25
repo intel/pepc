@@ -21,7 +21,7 @@ from pepclibs.helperlibs import Logging, ProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence
+    from collections.abc import Generator, Sequence
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

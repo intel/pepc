@@ -30,7 +30,7 @@ from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable
+    from collections.abc import Iterable
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 

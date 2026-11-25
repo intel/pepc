@@ -38,7 +38,8 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Literal
 
     from pepclibs import _HWPCapMSR
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

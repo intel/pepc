@@ -21,7 +21,8 @@ from tests import _MSRCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast
+    from collections.abc import Generator
+    from typing import cast
 
     from pepclibs.msr import _FeaturedMSR
     from pepclibs.msr._FeaturedMSR import FeatureTypedDict, FeatureValueType

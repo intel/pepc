@@ -19,7 +19,8 @@ from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator
+    from collections.abc import Generator
+    from typing import Final
 
     from pepclibs import CPUInfo
     from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType

@@ -28,7 +28,8 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Sequence, Union
+    from collections.abc import Generator, Sequence
+    from typing import Final, Union
 
     from pepclibs import CPUInfo, _SysfsIO
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

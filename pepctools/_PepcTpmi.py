@@ -23,7 +23,8 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Generator, TypedDict
+    from collections.abc import Generator
+    from typing import TypedDict
 
     from pepclibs.CPUModels import CPUModelTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

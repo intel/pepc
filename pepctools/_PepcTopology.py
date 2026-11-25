@@ -23,7 +23,8 @@ from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Final, Sequence, TypedDict, cast
+    from collections.abc import Sequence
+    from typing import Final, TypedDict, cast
 
     from pepclibs._DieInfo import DieInfoTypedDict
     from pepclibs.CPUInfoTypes import HybridCPUKeyType, ScopeNameType

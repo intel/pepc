@@ -46,7 +46,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupport
 from pepclibs.msr import UncoreRatioLimit
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Literal
 
     from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType
     from pepclibs._UncoreFreqBase import ELCZoneType as _ELCZoneType

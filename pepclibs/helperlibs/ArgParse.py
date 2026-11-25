@@ -27,7 +27,8 @@ from pepclibs.helperlibs import DamerauLevenshtein, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Iterable, Sequence, TypedDict
+    from collections.abc import Iterable, Sequence
+    from typing import Any, TypedDict
 
     # The class type returned by the 'add_subparsers()' method of the arguments classes. Even though
     # the class is private, it is documented and will unlikely to change.

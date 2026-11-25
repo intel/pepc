@@ -19,7 +19,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg

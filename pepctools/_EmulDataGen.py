@@ -42,7 +42,8 @@ from pepclibs.msr import MSR, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Final, Generator, TypedDict
+    from collections.abc import Generator
+    from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
     from pepclibs.helperlibs.emul.EmulCommon import _EDConfTypedDict

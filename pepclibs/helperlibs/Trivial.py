@@ -21,7 +21,7 @@ from itertools import groupby
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable
+    from collections.abc import Iterable
 
 def is_root() -> bool:
     """

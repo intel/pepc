@@ -18,7 +18,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Triv
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable, Literal, cast
+    from collections.abc import Iterable
+    from typing import Literal, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

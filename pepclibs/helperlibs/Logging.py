@@ -29,7 +29,8 @@ from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Any, Final, NoReturn, Sequence, cast
+    from collections.abc import Sequence
+    from typing import IO, Any, Final, NoReturn, cast
 
 # Log levels.
 #   * INFO: No prefixes, just the message.

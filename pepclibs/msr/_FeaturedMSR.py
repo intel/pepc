@@ -28,7 +28,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Iterable, Literal, Sequence, TypedDict, Union, cast
+    from collections.abc import Generator, Iterable, Sequence
+    from typing import Literal, TypedDict, Union, cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import ScopeNameType

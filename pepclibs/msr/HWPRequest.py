@@ -21,7 +21,8 @@ from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 from pepclibs.msr import PMEnable, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Final
 
     from pepclibs import CPUInfo
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

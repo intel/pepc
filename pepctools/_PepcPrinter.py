@@ -24,14 +24,11 @@ from pepctools import _PepcCommon
 from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Generator, Iterable, Iterator, Sequence
     from typing import (
         IO,
         Final,
-        Generator,
-        Iterable,
-        Iterator,
         Literal,
-        Sequence,
         TypedDict,
         Union,
         cast,

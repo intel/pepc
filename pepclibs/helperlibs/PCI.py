@@ -17,7 +17,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, ProcessManage
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, TypedDict
+    from collections.abc import Generator
+    from typing import Literal, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import LsdirTypedDict, ProcessManagerType
 

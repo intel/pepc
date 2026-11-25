@@ -18,7 +18,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupport
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Union, cast
+    from collections.abc import Generator
+    from typing import Union, cast
 
     from pepclibs.CPUInfoTypes import RelNumsType
     from tests._Common import CommonTestParamsTypedDict

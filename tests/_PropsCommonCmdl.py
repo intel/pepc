@@ -19,7 +19,8 @@ from pepclibs.helperlibs import TestRunner, Trivial
 from pepctools import _Pepc
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Mapping, cast
+    from collections.abc import Generator, Mapping
+    from typing import cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import ScopeNameType

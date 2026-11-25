@@ -18,8 +18,9 @@ from pepclibs.helperlibs import ClassHelpers, Human, LocalProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Generator
     from pathlib import Path
-    from typing import Generator, Literal, TypedDict
+    from typing import Literal, TypedDict
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

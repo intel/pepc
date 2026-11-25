@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import NamedTuple, Protocol
 
 if typing.TYPE_CHECKING:
-    from typing import IO, ContextManager, Generator, Iterable, Literal, Sequence, TypedDict
+    from collections.abc import Generator, Iterable, Sequence
+    from contextlib import AbstractContextManager
+    from typing import IO, Literal, TypedDict
 
     class LsdirTypedDict(TypedDict):
         """
@@ -380,7 +382,7 @@ class ProcessManagerProtocol(Protocol):
 
     def mkdtemp_ctx(self,
                     prefix: str = ...,
-                    basedir: str | Path | None = ...) -> ContextManager[Path]:
+                    basedir: str | Path | None = ...) -> AbstractContextManager[Path]:
         """Refer to 'ProcessManagerBase.mkdtemp_ctx()'."""
         ...
 

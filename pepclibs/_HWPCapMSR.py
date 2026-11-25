@@ -17,7 +17,8 @@ from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, Literal, Sequence
+    from collections.abc import Generator, Sequence
+    from typing import Final, Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR, HWPCapabilities, PMEnable

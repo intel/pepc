@@ -21,7 +21,8 @@ from pepctools import _PepcCommon
 from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable, Literal, Sequence, TypedDict, Union, cast
+    from collections.abc import Iterable, Sequence
+    from typing import Literal, TypedDict, Union, cast
 
     from pepclibs import CPUInfo, CStates, PMQoS, PStates, Uncore, _SysfsIO
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType

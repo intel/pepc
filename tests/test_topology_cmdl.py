@@ -21,7 +21,8 @@ from pepctools import _PepcTopology
 from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence, cast
+    from collections.abc import Generator, Sequence
+    from typing import cast
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._Common import CommonTestParamsTypedDict

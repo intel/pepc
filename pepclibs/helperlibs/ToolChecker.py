@@ -21,7 +21,8 @@ from pepclibs.helperlibs import ClassHelpers, Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Iterable
+    from collections.abc import Iterable
+    from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

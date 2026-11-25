@@ -21,7 +21,8 @@ from pepclibs.helperlibs import Trivial
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, TypedDict, cast
+    from collections.abc import Generator
+    from typing import TypedDict, cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType

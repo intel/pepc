@@ -18,7 +18,8 @@ from pepclibs import CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast
+    from collections.abc import Generator
+    from typing import cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict

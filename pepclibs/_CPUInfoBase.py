@@ -22,7 +22,8 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Triv
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Iterable, Literal
+    from collections.abc import Iterable
+    from typing import Literal
 
     from pepclibs import _DieInfo, _SysfsIO
     from pepclibs.CPUInfoTypes import AbsNumsType, HybridCPUKeyType, ScopeNameType

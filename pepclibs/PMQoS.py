@@ -19,7 +19,8 @@ from pepclibs.helperlibs.Exceptions import Error
 from pepclibs.PMQoSVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence, cast
+    from collections.abc import Generator, Sequence
+    from typing import cast
 
     from pepclibs import CPUInfo, _LinuxPMQoS, _SysfsIO
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType

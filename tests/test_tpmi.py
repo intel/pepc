@@ -24,7 +24,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermis
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, cast
+    from collections.abc import Generator
+    from typing import Final, cast
 
     from tests._Common import CommonTestParamsTypedDict
 

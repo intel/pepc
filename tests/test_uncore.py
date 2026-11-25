@@ -21,7 +21,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from tests import _Common, _PropsCommon
 
 if typing.TYPE_CHECKING:
-    from typing import Generator
+    from collections.abc import Generator
 
     from tests._PropsCommon import PropsTestParamsTypedDict
 

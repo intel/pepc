@@ -22,7 +22,8 @@ from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Any, Mapping, TypedDict, cast
+    from collections.abc import Mapping
+    from typing import IO, Any, TypedDict, cast
 
 
     class RenderTypedDict(TypedDict):

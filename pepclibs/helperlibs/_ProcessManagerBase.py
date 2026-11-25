@@ -31,7 +31,8 @@ from pepclibs.helperlibs._ProcessManagerTypes import (
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Any, Final, Generator, Iterable, Sequence, cast
+    from collections.abc import Generator, Iterable, Sequence
+    from typing import IO, Any, Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
 

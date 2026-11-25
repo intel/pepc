@@ -21,7 +21,8 @@ from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Final, Sequence, TypedDict
+    from collections.abc import Sequence
+    from typing import IO, Final, TypedDict
 
     class _XMLFilePathsTypedDict(TypedDict, total=False):
         """

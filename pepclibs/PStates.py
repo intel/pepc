@@ -28,7 +28,8 @@ from pepclibs.helperlibs.Exceptions import (
 from pepclibs.PStatesVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, NoReturn, Sequence, Union, cast
+    from collections.abc import Generator, Sequence
+    from typing import NoReturn, Union, cast
 
     from pepclibs import (
         EPB,

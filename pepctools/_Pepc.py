@@ -30,7 +30,8 @@ from pepclibs.helperlibs import ArgParse, Human, Logging, ProjectFiles
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Final, Iterable, Sequence, cast
+    from collections.abc import Iterable, Sequence
+    from typing import Any, Final, cast
 
     from pepclibs.helperlibs import EmulProcessManager
     from pepclibs.helperlibs.ArgParse import ArgKwargsTypedDict, ArgTypedDict

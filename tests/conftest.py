@@ -68,7 +68,8 @@ from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator
+    from collections.abc import Generator
+    from typing import Final
 
 # Host-independent tests.
 _HOST_INDEPENDENT_MODULES: Final[frozenset[str]] = frozenset({

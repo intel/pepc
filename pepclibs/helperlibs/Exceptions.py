@@ -45,7 +45,8 @@ import typing
 from pathlib import Path
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Match, Union
+    from re import Match
+    from typing import Any, Union
 
 # Just a unique object to distinguish "no value provided".
 _DEFAULT_VALUE = object()

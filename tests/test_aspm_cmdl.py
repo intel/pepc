@@ -20,7 +20,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermission
 from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from typing import Generator
+    from collections.abc import Generator
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict

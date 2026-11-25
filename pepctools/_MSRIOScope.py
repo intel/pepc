@@ -36,8 +36,9 @@ from pepctools._Pepc import ArgParse
 
 if typing.TYPE_CHECKING:
     import argparse
+    from collections.abc import Generator, Sequence
     from types import ModuleType
-    from typing import Generator, Sequence, TypedDict
+    from typing import TypedDict
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

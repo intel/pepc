@@ -42,7 +42,8 @@ from pepclibs.helperlibs import ClassHelpers, Human, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Final, Generator, Literal, Sequence, cast
+    from collections.abc import Generator, Sequence
+    from typing import Any, Final, Literal, cast
 
     from pepclibs import _SysfsIO
     from pepclibs._PropsTypes import (

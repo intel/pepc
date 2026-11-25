@@ -24,7 +24,8 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.UncoreVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence, Union, cast
+    from collections.abc import Generator, Sequence
+    from typing import Union, cast
 
     from pepclibs import _SysfsIO, _UncoreFreqSysfs, _UncoreFreqTPMI
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType

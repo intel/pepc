@@ -31,7 +31,8 @@ from pepclibs.msr import _SimpleMSR
 from pepclibs.msr._SimpleMSR import _CPU_BYTEORDER
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Sequence, TypedDict, cast
+    from collections.abc import Generator, Sequence
+    from typing import TypedDict, cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import ScopeNameType
