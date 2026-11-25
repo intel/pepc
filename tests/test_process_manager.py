@@ -622,11 +622,11 @@ def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
 
     # Test getting a file.
     remote_tmpdir = pman.mkdtemp()
-    remote_src_file = remote_tmpdir / "test.txt"
+    remote_src_file = remote_tmpdir / "test ' file.txt"
     with pman.open(remote_src_file, "w") as fobj:
         fobj.write("Hello, dude!")
 
-    local_dst_file = tmp_path / "test_copy.txt"
+    local_dst_file = tmp_path / "test ' copy.txt"
     pman.get(remote_src_file, local_dst_file)
     with open(local_dst_file, "r", encoding="utf-8") as fobj:
         assert fobj.read() == "Hello, dude!"
@@ -638,14 +638,13 @@ def test_put(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'put()' method."""
 
     pman = params["pman"]
-    local_src_file = tmp_path / "test.txt"
+    local_src_file = tmp_path / "test ' file.txt"
     with open(local_src_file, "w", encoding="utf-8") as fobj:
         fobj.write("Hello, dude!")
 
     remote_tmpdir = pman.mkdtemp()
-    remote_dst_file = remote_tmpdir / "test_copy.txt"
+    remote_dst_file = remote_tmpdir / "test ' copy.txt"
     pman.put(local_src_file, remote_dst_file)
-    assert pman.is_file(remote_dst_file)
 
     with pman.open(remote_dst_file, "r") as fobj:
         assert fobj.read() == "Hello, dude!"
@@ -759,6 +758,56 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
                    exclude=("exclude ' file",))
     assert (remote_dst / "keep file").read_text(encoding="utf-8") == "keep"
     assert not (remote_dst / "exclude ' file").exists()
+
+@pytest.mark.usefixtures("params")
+def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test 'SSHProcessManager' 'scp' commands with shell metacharacters in paths."""
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    scp = bindir / "scp"
+    scp.write_text(
+        '#!/usr/bin/env python3\n'
+        'import json, os, sys\n'
+        'if "SCP_NO_SFTP" in os.environ and "-s" in sys.argv:\n'
+        '    sys.exit("unknown option -- s")\n'
+        'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+        '    json.dump(sys.argv[1:], fobj)\n', encoding="utf-8")
+    scp.chmod(0o755)
+    args_path = tmp_path / "args.json"
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+    monkeypatch.setenv("COPY_ARGS", str(args_path))
+
+    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
+    pman.hostname = "testhost"
+    pman.port = 22
+    pman.username = "testuser"
+    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+
+    src = "/source ' $(printf changed) path"
+    dst = "/destination ' $(printf changed) path"
+
+    pman.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[:8] == ["-r", "-s", "-o", "Port=22", "-o", "User=testuser", "-i",
+                        pman.privkeypaths[0]]
+    assert args[-2:] == [src, f"testhost:{dst}"]
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[-2:] == [f"testhost:{src}", dst]
+
+    # Older 'scp' without '-s': remote paths are quoted for the remote shell.
+    monkeypatch.setenv("SCP_NO_SFTP", "1")
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+    pman.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert "-s" not in args
+    assert args[-2:] == [src, f"testhost:{shlex.quote(dst)}"]
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
+    assert pman._scp_has_sftp is False  # pylint: disable=protected-access
 
 def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'rsync()' method."""

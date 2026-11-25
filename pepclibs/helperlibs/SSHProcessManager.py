@@ -592,6 +592,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self._which_cmd: str | None = None
 
         self._sftp: paramiko.SFTPClient | DummyParamiko.SFTPClient | None = None
+        # Whether the local 'scp' supports the '-s' option ('None' if not checked yet).
+        self._scp_has_sftp: bool | None = None
 
         # The interactive shell session.
         self._intsh: SSHProcess | None = None
@@ -1278,23 +1280,56 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode)
         raise Error(msg)
 
-    def _scp(self, src: str, dst: str):
+    def _scp(self, src: str, dst: str, remotesrc: bool):
         """
         Copy a file or directory from 'src' to 'dst' using 'scp'.
 
         Args:
             src: The source file or directory path.
             dst: The destination file or directory path.
+            remotesrc: If True, 'src' is on the remote host, otherwise 'dst' is on the remote host.
+
+        Notes:
+            Use the SFTP protocol ('scp -s', OpenSSH 8.7+), which does not pass remote paths to the
+            remote shell. Fall back to the legacy SCP protocol for older clients, in which case
+            quote the remote path for the remote shell.
         """
 
         from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
 
-        cmd = f"scp -r {self.get_ssh_opts()} -- {src} {dst}"
+        def _format_cmd(sftp: bool) -> str:
+            """Format the 'scp' command for the SFTP or the legacy SCP protocol."""
 
-        try:
-            LocalProcessManager.LocalProcessManager().run_verify(cmd)
-        except Error as err:
-            raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n{err.indent(2)}") from err
+            rpath = src if remotesrc else dst
+            if not sftp:
+                rpath = shlex.quote(rpath)
+            rpath = f"{self.hostname}:{rpath}"
+            paths = (rpath, dst) if remotesrc else (src, rpath)
+            sftp_opt = " -s" if sftp else ""
+            return f"scp -r{sftp_opt} {self.get_ssh_opts()} -- {shlex.join(paths)}"
+
+        with LocalProcessManager.LocalProcessManager() as lpman:
+            if self._scp_has_sftp is not False:
+                cmd = _format_cmd(True)
+                stdout, stderr, exitcode = lpman.run_join(cmd)
+                if exitcode == 0:
+                    self._scp_has_sftp = True
+                    return
+
+                if self._scp_has_sftp is not None or \
+                   not re.search(r"(unknown|illegal|invalid) option -- '?s'?", stderr):
+                    msg = lpman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode)
+                    raise Error(f"Failed to copy files '{src}' to '{dst}':\n"
+                                f"{Error(msg).indent(2)}")
+
+                _LOG.debug("'scp' does not support '-s', using the legacy SCP protocol")
+                self._scp_has_sftp = False
+
+            try:
+                lpman.run_verify(_format_cmd(False))
+            except Error as err:
+                raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n"
+                                f"{err.indent(2)}") from err
 
     def get(self, src: str | Path, dst: str | Path):
         """
@@ -1305,7 +1340,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The local destination path where the file or directory will be copied.
         """
 
-        self._scp(f"{self.hostname}:\"{src}\"", f"\"{dst}\"")
+        self._scp(str(src), str(dst), remotesrc=True)
 
     def put(self, src: str | Path, dst: str | Path):
         """
@@ -1316,7 +1351,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The remote destination path where the file or directory will be copied.
         """
 
-        self._scp(f"\"{src}\"", f"{self.hostname}:\"{dst}\"")
+        self._scp(str(src), str(dst), remotesrc=False)
 
     def _get_sftp(self) -> paramiko.SFTPClient | DummyParamiko.SFTPClient:
         """
