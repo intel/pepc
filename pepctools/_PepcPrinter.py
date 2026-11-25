@@ -361,8 +361,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                 return None
 
             step = vals[1] - vals[0]
-            for idx, val in enumerate(vals[:-1]):
-                if vals[idx + 1] - val != step:
+            for idx, _val in enumerate(vals[:-1]):
+                if vals[idx + 1] - _val != step:
                     return None
 
             return step
@@ -612,11 +612,13 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                         yaml_pinfo[pname]["values"] = []
 
                     if sname != "die":
-                        ragified_str = Trivial.rangify(cast(list[int], nums))
                         if typing.TYPE_CHECKING:
+                            nums_list = cast(list[int], nums)
                             sname_wa = cast(Literal["CPU"], sname)
                         else:
+                            nums_list = nums
                             sname_wa = sname
+                        ragified_str = Trivial.rangify(nums_list)
                         yaml_pinfo[pname]["values"].append({"value": val, sname_wa: ragified_str})
                     else:
                         rangified_dict: dict[int, str] = {}
