@@ -1090,7 +1090,7 @@ for path in paths:
                 self._verify(path, val, what, retries, sleep)
             except ErrorVerifyFailed as err:
                 # Make sure the expected and actual values are of an integer type.
-                setattr(err, "expected", intval)
+                err.expected = intval
                 if hasattr(err, "actual") and Trivial.is_int(str(err.actual)):
                     err.actual = int(str(err.actual))
                 raise err

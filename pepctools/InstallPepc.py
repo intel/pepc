@@ -123,7 +123,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
                         help=text)
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 

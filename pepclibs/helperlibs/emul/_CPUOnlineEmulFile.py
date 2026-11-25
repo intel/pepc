@@ -185,8 +185,9 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
         if self.path == Path("/proc/cpuinfo"):
             # Save the 'proc_cpuinfo_blocks' in the file object.
             setattr(fobj, "__proc_cpuinfo_blocks", self._proc_cpuinfo_blocks)
-            setattr(fobj, "read", types.MethodType(_proc_cpuinfo_emul_file_read, fobj))
+            method = types.MethodType(_proc_cpuinfo_emul_file_read, fobj)
+            setattr(fobj, "read", method)  # noqa: B010
         else:
-            setattr(fobj, "read", types.MethodType(_cpu_online_emul_file_read, fobj))
+            setattr(fobj, "read", types.MethodType(_cpu_online_emul_file_read, fobj))  # noqa: B010
 
         return fobj

@@ -104,6 +104,6 @@ class DevMSREmulFile(_EmulFileBase.EmulFileBase):
         # Save the original 'seek()' method and set up the new 'seek()' method by monkey-patching
         # the file object.
         setattr(fobj, "__orig_seek", fobj.seek)
-        setattr(fobj, "seek", types.MethodType(_dev_msr_emul_file_seek, fobj))
+        setattr(fobj, "seek", types.MethodType(_dev_msr_emul_file_seek, fobj))  # noqa: B010
 
         return fobj

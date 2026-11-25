@@ -132,6 +132,6 @@ class EmulFileBase:
         if self.readonly:
             # Monkey-patch the 'write()' method to ensure writes fail.
             setattr(fobj, "__emul_fullpath", self.fullpath)
-            setattr(fobj, "write", types.MethodType(_readonly_fobj_write, fobj))
+            setattr(fobj, "write", types.MethodType(_readonly_fobj_write, fobj))  # noqa: B010
 
         return fobj

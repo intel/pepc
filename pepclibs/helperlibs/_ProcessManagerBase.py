@@ -181,7 +181,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         if self.stdin:
             if not getattr(self.stdin, "name", None):
-                setattr(self.stdin, "name", "stdin")
+                self.stdin.name = "stdin"
             wrapped = ClassHelpers.WrapExceptions(self.stdin, get_err_prefix=get_err_prefix)
             if typing.TYPE_CHECKING:
                 self.stdin = cast(IO[bytes], wrapped)

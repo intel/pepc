@@ -166,7 +166,8 @@ def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[
 
         arg = parser.add_argument(*args, **opt["kwargs"])
         if opt["argcomplete"] and argcomplete is not None:
-            setattr(arg, "completer", getattr(argcomplete.completers, opt["argcomplete"]))
+            completer = getattr(argcomplete.completers, opt["argcomplete"])
+            setattr(arg, "completer", completer)  # noqa: B010
 
 def add_ssh_options(parser: argparse.ArgumentParser | ArgsParser):
     """
@@ -274,9 +275,9 @@ class OrderedArg(argparse.Action):
         oargs: dict[str, Any]
         if not hasattr(namespace, "oargs"):
             oargs = {}
-            setattr(namespace, "oargs", oargs)
+            namespace.oargs = oargs
         else:
-            oargs = getattr(namespace, "oargs")
+            oargs = namespace.oargs
 
         oargs[self.dest] = values
 
@@ -385,7 +386,7 @@ class ArgsParser(argparse.ArgumentParser):
 
         subparsers = super().add_subparsers(*args, **kwargs)
         setattr(subparsers, "__orig_add_parser", subparsers.add_parser)
-        setattr(subparsers, "add_parser", types.MethodType(_add_parser, subparsers))
+        setattr(subparsers, "add_parser", types.MethodType(_add_parser, subparsers))  # noqa: B010
 
         return subparsers
 

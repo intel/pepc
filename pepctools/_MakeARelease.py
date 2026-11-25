@@ -93,7 +93,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     parser.add_argument("--restore", help=text, action="store_true")
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 

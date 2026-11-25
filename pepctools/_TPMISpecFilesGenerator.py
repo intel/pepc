@@ -71,12 +71,12 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = "Path to the input directory with TPMI XML files."
     arg = parser.add_argument("-i", "--input-dir", type=Path, help=text)
     if argcomplete is not None:
-        setattr(arg, "completer", getattr(argcomplete.completers, "DirectoriesCompleter"))
+        setattr(arg, "completer", argcomplete.completers.DirectoriesCompleter)  # noqa: B010
 
     text = "Path to the output directory for the generated pepc TPMI spec files."
     arg = parser.add_argument("-o", "--output-dir", type=Path, help=text)
     if argcomplete is not None:
-        setattr(arg, "completer", getattr(argcomplete.completers, "DirectoriesCompleter"))
+        setattr(arg, "completer", argcomplete.completers.DirectoriesCompleter)  # noqa: B010
 
     text = "Comma-separated list of TPMI features to include (all features by default)."
     parser.add_argument("--include-features", type=str, help=text, default="")
@@ -88,7 +88,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     parser.add_argument("--include-nonos", action="store_true", help=text)
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 
@@ -118,10 +118,10 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     cmdl: _CmdlineArgsTypedDict = {}
 
-    input_dir = getattr(args, "input_dir")
+    input_dir = args.input_dir
     if not input_dir:
         raise Error("Please, specify the input XML directory path using '--input-dir'")
-    output_dir = getattr(args, "output_dir")
+    output_dir = args.output_dir
     if not output_dir:
         raise Error("Please, specify the output directory path using '--output-dir'")
 
@@ -140,8 +140,8 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
     feature_names = Trivial.split_csv_line(getattr(args, "include_features", ""))
     cmdl["feature_names"] = feature_names
 
-    cmdl["include_intelrsvd"] = getattr(args, "include_intelrsvd")
-    cmdl["include_nonos"] = getattr(args, "include_nonos")
+    cmdl["include_intelrsvd"] = args.include_intelrsvd
+    cmdl["include_nonos"] = args.include_nonos
 
     return cmdl
 

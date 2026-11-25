@@ -223,7 +223,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     parser.add_argument("--replace", action="store_true", help=text)
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 
@@ -253,7 +253,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     cmdl: _CmdlineArgsTypedDict = {**ArgParse.format_ssh_args(args)}
 
-    outdir = getattr(args, "outdir")
+    outdir = args.outdir
     if outdir:
         cmdl["outdir"] = outdir
     elif _EMUL_DATA_DIR.exists():

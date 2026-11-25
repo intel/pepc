@@ -823,7 +823,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
                           help=text)
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 
@@ -840,15 +840,15 @@ def parse_arguments() -> argparse.Namespace:
 
     # It is handy to have target CPU attributes.
     if not hasattr(args, "cores"):
-        setattr(args, "cores", None)
+        args.cores = None
     if not hasattr(args, "modules"):
-        setattr(args, "modules", None)
+        args.modules = None
     if not hasattr(args, "dies"):
-        setattr(args, "dies", None)
+        args.dies = None
     if not hasattr(args, "core_siblings"):
-        setattr(args, "core_siblings", None)
+        args.core_siblings = None
     if not hasattr(args, "module_siblings"):
-        setattr(args, "module_siblings", None)
+        args.module_siblings = None
 
     return args
 

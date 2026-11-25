@@ -492,7 +492,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     parser.add_argument("--cpu", help=text, default="0")
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 

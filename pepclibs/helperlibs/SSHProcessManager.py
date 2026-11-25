@@ -1346,11 +1346,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 otherwise return bytes.
             """
 
-            orig_fread = getattr(fobj, "_orig_fread_")
+            orig_fread = getattr(fobj, "_orig_fread_")  # noqa: B009
             # Paramiko SFTP file objects support only binary mode, and the "b" flag is ignored.
             data: bytes = orig_fread(size=size)
 
-            orig_fmode = getattr(fobj, "_orig_fmode_")
+            orig_fmode = getattr(fobj, "_orig_fmode_")  # noqa: B009
             if "b" not in orig_fmode:
                 try:
                     return data.decode("utf-8")
@@ -1374,7 +1374,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 Count of bytes or charaters written to the file object.
             """
 
-            orig_fmode = getattr(fobj, "_orig_fmode_")
+            orig_fmode = getattr(fobj, "_orig_fmode_")  # noqa: B009
 
             if "b" not in orig_fmode:
                 if not isinstance(data, str):
@@ -1390,7 +1390,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                     raise Error(f"{errmsg}:\nFailed to encode data before writing:\n"
                                 f"{msg}") from err
 
-            orig_fwrite = getattr(fobj, "_orig_fwrite_")
+            orig_fwrite = getattr(fobj, "_orig_fwrite_")  # noqa: B009
             return orig_fwrite(data)
 
         def get_err_prefix(fobj: IO, method: str) -> str:
@@ -1405,7 +1405,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 An error message prefix containing the method name and the original file path.
             """
 
-            orig_fpath = getattr(fobj, "_orig_fpath_")
+            orig_fpath = getattr(fobj, "_orig_fpath_")  # noqa: B009
             return f"Method '{method}()' failed for file '{orig_fpath}'"
 
         path = str(path)
@@ -1425,14 +1425,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise Error(f"{errmsg}\n{msg}") from err
 
         # Save the path and the mode in the file object.
-        setattr(fobj, "_orig_fpath_", path)
-        setattr(fobj, "_orig_fmode_", mode)
+        setattr(fobj, "_orig_fpath_", path)  # noqa: B010
+        setattr(fobj, "_orig_fmode_", mode)  # noqa: B010
 
         # Replace read and write methods.
-        setattr(fobj, "_orig_fread_", fobj.read)
-        setattr(fobj, "read", types.MethodType(_read_, fobj))
-        setattr(fobj, "_orig_fwrite_", fobj.write)
-        setattr(fobj, "write", types.MethodType(_write_, fobj))
+        setattr(fobj, "_orig_fread_", fobj.read)  # noqa: B010
+        setattr(fobj, "read", types.MethodType(_read_, fobj))  # noqa: B010
+        setattr(fobj, "_orig_fwrite_", fobj.write)  # noqa: B010
+        setattr(fobj, "write", types.MethodType(_write_, fobj))  # noqa: B010
 
         # Make sure methods of 'fobj' always raise the 'Error' exception.
         wfobj = ClassHelpers.WrapExceptions(fobj, get_err_prefix=get_err_prefix)

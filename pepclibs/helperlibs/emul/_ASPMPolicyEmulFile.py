@@ -80,6 +80,6 @@ class ASPMPolicyEmulFile(_EmulFileBase.EmulFileBase):
         # Save the original 'write()' method and set up the new 'write()' method by monkey-patching
         # the file object.
         setattr(fobj, "__orig_write", fobj.write)
-        setattr(fobj, "write", types.MethodType(_aspm_policy_emul_file_write, fobj))
+        setattr(fobj, "write", types.MethodType(_aspm_policy_emul_file_write, fobj))  # noqa: B010
 
         return fobj

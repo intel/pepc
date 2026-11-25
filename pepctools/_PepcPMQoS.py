@@ -120,7 +120,7 @@ def pmqos_info_command(args: argparse.Namespace, pman: ProcessManagerType):
             printed = pprinter.print_props("all", optar, skip_unsupp_props=True,
                                            skip_unsupp_mechanisms=True, group=True)
         else:
-            pnames = list(getattr(args, "oargs"))
+            pnames = list(args.oargs)
             pnames = _PepcCommon.expand_subprops(pnames, pobj.props)
             printed = pprinter.print_props(pnames, optar)
 

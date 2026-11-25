@@ -252,7 +252,7 @@ def close(cls_obj: Any,
 
         if run_close:
             if hasattr(obj, "close"):
-                getattr(obj, "close")()
+                obj.close()
             else:
                 _LOG.debug("No 'close()' method in '%s'", obj)
                 _LOG.debug_print_stacktrace()

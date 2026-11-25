@@ -80,7 +80,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     parser.add_argument("--no-pkg-install", action="store_true", help=text)
 
     if argcomplete is not None:
-        getattr(argcomplete, "autocomplete")(parser)
+        argcomplete.autocomplete(parser)
 
     return parser
 
@@ -110,13 +110,13 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     cmdl: _CmdlineArgsTypedDict = {**ArgParse.format_ssh_args(args)}
 
-    output = getattr(args, "output")
+    output = args.output
     cmdl["output"] = output if output else Path(f"./{_DEFAULT_PEPC_STANDALONE_NAME}")
 
-    src_path = getattr(args, "src_path")
+    src_path = args.src_path
     cmdl["src_path"] = src_path if src_path else InstallPepc.PEPC_GIT_INSTALL_SRC
 
-    cmdl["no_pkg_install"] = getattr(args, "no_pkg_install")
+    cmdl["no_pkg_install"] = args.no_pkg_install
 
     return cmdl
 
