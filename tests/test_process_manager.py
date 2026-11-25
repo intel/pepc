@@ -702,6 +702,7 @@ def test_put(params: CommonTestParamsTypedDict, tmp_path: Path):
     remote_tmpdir = pman.mkdtemp()
     remote_dst_file = remote_tmpdir / "test ' copy.txt"
     pman.put(local_src_file, remote_dst_file)
+    assert pman.is_file(remote_dst_file)
 
     with pman.open(remote_dst_file, "r") as fobj:
         assert fobj.read() == "Hello, dude!"
