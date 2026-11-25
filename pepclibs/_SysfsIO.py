@@ -546,7 +546,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             su = val_info["su"]
 
             val_quoted = val.replace("'", "\'").replace('"', '\"')
-            winfo_line = f"\"{str(path)}\": (\"{val_quoted}\", {verify}, {retries}, {sleep})"
+            winfo_line = f"\"{path}\": (\"{val_quoted}\", {verify}, {retries}, {sleep})"
 
             if len(winfo_line) > _MAX_PATHS_LEN:
                 raise Error(f"Write line '{winfo_line}' is too long for optimized writing (length "
@@ -741,7 +741,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
                 _LOG.debug("Optimized: Read: %d sysfs files (indices %s)%s",
                            len(read_paths), paths_range, self._pman.hostmsg)
 
-            paths_str = ",\n".join(f"\"{str(path)}\"" for path in read_paths)
+            paths_str = ",\n".join(f"\"{path}\"" for path in read_paths)
 
             cmd = f"""{python_path} -c '
 paths = [{paths_str}]
@@ -1118,7 +1118,7 @@ for path in paths:
         _LOG.debug("Optimized: Write: Value '%s' to %d sysfs files%s",
                    val, len(paths), self._pman.hostmsg)
 
-        paths_str = ",\n".join(f"\"{str(path)}\"" for path in paths)
+        paths_str = ",\n".join(f"\"{path}\"" for path in paths)
         cmd = f"""{python_path} -c '
 paths = [{paths_str}]
 for path in paths:

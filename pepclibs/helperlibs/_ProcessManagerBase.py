@@ -528,7 +528,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                   self.real_cmd)
 
         if self._threads_exit:
-            raise Error(f"The process (PID {str(self.pid)}) has 'threads_exit' flag set and cannot "
+            raise Error(f"The process (PID {self.pid}) has 'threads_exit' flag set and cannot "
                         f"be used")
 
         stdout: str | list[str]
@@ -554,7 +554,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                     except BaseException as err:
                         errmsg = Error(str(err)).indent(2)
                         raise Error(f"Failed to start the stream fetcher thread:\n{errmsg}\n"
-                                    f"PID: {str(self.pid)}\nCommand: {self.cmd}") from err
+                                    f"PID: {self.pid}\nCommand: {self.cmd}") from err
                     self._threads[streamid] = thread
         else:
             self._dbg("ProcessBase.wait(): Queue is empty: %s", self._queue.empty())
