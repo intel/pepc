@@ -241,13 +241,12 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             dies = "all"
             packages = "all"
 
-        if not packages and (dies or cores):
+        if not packages and (dies == "all" or cores == "all"):
             # Input packages were not specified, but input cores or dies were specified. Since core
             # and die numbers can be relative to package numbers, explicit package selection is
             # normally required. However, for convenience, if all cores and/or dies are requested
             # ("all"), and no packages are specified, assume all packages are targeted.
-            if dies == "all" or cores == "all":
-                packages = "all"
+            packages = "all"
 
         nums: AbsNumsType | Literal["all"]
         pkgs: AbsNumsType | Literal["all"]
