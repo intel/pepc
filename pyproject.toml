@@ -51,7 +51,8 @@ line-length = 100
 # F401 = unused-import, disable because pylint checks for this too, and it is
 # more convenient to add exceptions for pylint than for ruff.
 # N999 = invalid-module-name, the project uses CamelCase module names.
-ignore = ["F401", "N999"]
+# BLE001 = blind-except, pylint checks for this too ('broad-except'), same reason as F401.
+ignore = ["F401", "N999", "BLE001"]
 
 [tool.pydoclint]
 style = 'google'
