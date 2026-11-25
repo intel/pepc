@@ -1167,8 +1167,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         Notes:
             - Refer to the 'rsync' tool documentation for a detailed description of the options.
-            - Transfers between hosts use '--protect-args' and require rsync 3.0 or newer on both
-              hosts.
+            - Remote paths are not interpreted by the remote shell, so '~' and '$VAR' are not
+              expanded.
             - Pay attention to the trailing slash at the end of paths, as it affects behavior. If
               there is a trailing slash in the end of the source path, the contents of the source
               directory will be copied to the destination directory. If there is no trailing slash,
