@@ -553,7 +553,9 @@ def _test_cpuinfo_div(cpuinfo):
             continue
 
         # Resolving all CPUs except for the very first one.
-        rnums, rcpus = _run_method(method_name, cpuinfo, args=(allcpus[1:],))
+        res = _run_method(method_name, cpuinfo, args=(allcpus[1:],))
+        assert res is not None, f"BUG: '{method_name}()' unexpectedly returned 'None'"
+        rnums, rcpus = res
         assert len(rnums) == len(nums_list) - 1 and len(rcpus) > 0, \
                f"Bad result from '{method_name}({allcpus[1:]})':\n\t({rnums}, {rcpus})\n"
 
