@@ -287,7 +287,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                               streamid)
                     break
 
-                bytes_data = bytes()
+                bytes_data = b""
                 try:
                     bytes_data = self._fetch_stream_data(streamid, 4096)
                 except Error as err:
