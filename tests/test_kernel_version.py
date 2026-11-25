@@ -11,7 +11,17 @@ Tests for the 'KernelVersion' module.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+import pytest
+
 from pepclibs.helperlibs import KernelVersion
+from pepclibs.helperlibs.Exceptions import Error
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+_SPECIAL_NAME = "x ' \" $HOME `id`"
 
 
 def test_split_kver():
@@ -134,3 +144,21 @@ def test_kver_lt():
     # Edge cases.
     assert KernelVersion.kver_lt("5.0", "5.0.1") is True
     assert KernelVersion.kver_lt("5.0.1", "5.0") is False
+
+def test_get_kver_ktree_shell_metachars(tmp_path: Path):
+    """Test 'get_kver_ktree()' with shell metacharacters in the kernel tree path."""
+
+    ktree = tmp_path / _SPECIAL_NAME
+    ktree.mkdir()
+    (ktree / "Makefile").write_text("kernelrelease:\n\t@echo 1.2.3\n", encoding="utf-8")
+
+    assert KernelVersion.get_kver_ktree(ktree) == "1.2.3"
+
+def test_get_kver_bin_shell_metachars(tmp_path: Path):
+    """Test 'get_kver_bin()' with shell metacharacters in the binary path."""
+
+    path = tmp_path / _SPECIAL_NAME
+    path.write_text("not a kernel", encoding="utf-8")
+
+    with pytest.raises(Error, match="is not a Linux kernel binary"):
+        KernelVersion.get_kver_bin(path)

@@ -12,6 +12,7 @@ Provide functions for obtaining, splitting and comparing Linux kernel version nu
 from __future__ import annotations
 
 import re
+import shlex
 import typing
 from pathlib import Path
 
@@ -255,7 +256,7 @@ def get_kver_ktree(ktree: Path,
 
     with ProcessManager.pman_or_local(pman) as wpman:
         if not makecmd:
-            makecmd = f"make -C '{ktree}'"
+            makecmd = f"make -C {shlex.quote(str(ktree))}"
         cmd = makecmd + " --quiet -- kernelrelease"
 
         try:
@@ -279,7 +280,7 @@ def get_kver_bin(path: Path, pman: ProcessManagerType | None = None) -> str:
         str: Kernel version string extracted from the binary (e.g., '5.10.1', '6.1.0-rc2').
     """
 
-    cmd = f"file -- {path}"
+    cmd = f"file -- {shlex.quote(str(path))}"
 
     with ProcessManager.pman_or_local(pman) as wpman:
         stdout = wpman.run_verify_join(cmd)[0].strip()
