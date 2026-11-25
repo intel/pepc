@@ -596,11 +596,14 @@ def test_file_ops_shell_metachars(params: CommonTestParamsTypedDict):
     assert pman.is_socket(sock)
 
     lsdir_dir = subdir / name / name
-    with pman.open(lsdir_dir / "entry", "w") as fobj:
+    with pman.open(lsdir_dir / name, "w") as fobj:
+        fobj.write("data")
+    with pman.open(lsdir_dir / "new\nline", "w") as fobj:
         fobj.write("data")
     su_vals = (False, True) if pman.is_superuser() or pman.has_passwdless_sudo() else (False,)
     for su in su_vals:
-        assert [info["name"] for info in pman.lsdir(lsdir_dir, su=su)] == ["entry"]
+        names = [info["name"] for info in pman.lsdir(lsdir_dir, sort_by="alphabetic", su=su)]
+        assert names == sorted([name, "new\nline"])
 
     assert pman.which_or_none(name) is None
 

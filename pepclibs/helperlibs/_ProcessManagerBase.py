@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import codecs
 import contextlib
+import json
 import queue
 import shlex
 import threading
@@ -1566,7 +1567,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """Implement 'lsdir()' by running a Python command in shell and parsing its output."""
 
         python_path = self.get_python_path()
-        script = f"""import os
+        script = f"""import json
+import os
 import sys
 path = {str(path)!r}
 try:
@@ -1576,13 +1578,15 @@ except FileNotFoundError as err:
 except OSError as err:
     print(str(err), file=sys.stderr)
     raise SystemExit(1)
+result = []
 for ent in entries:
     try:
         stinfo = os.lstat(os.path.join(path, ent))
     except OSError as err:
         print(str(err), file=sys.stderr)
         raise SystemExit(1)
-    print(ent, stinfo.st_mode, stinfo.st_ctime)"""
+    result.append((ent, stinfo.st_mode, stinfo.st_ctime))
+print(json.dumps(result))"""
         cmd = f"{python_path} -c {shlex.quote(script)}"
 
         stdout, stderr, exitcode = self.run_join(cmd, su=su)
@@ -1592,18 +1596,19 @@ for ent in entries:
         if exitcode != 0:
             raise Error(self.get_cmd_failure_msg(cmd, stdout, stderr, exitcode))
 
+        try:
+            entries = json.loads(stdout)
+        except ValueError as err:
+            raise Error(f"Failed to list directory '{path}'{self.hostmsg}: bad JSON output:\n"
+                        f"{stdout}") from err
+
         info: dict[str, LsdirTypedDict] = {}
 
-        for line in stdout.splitlines():
-            entry = Trivial.split_csv_line(line.strip(), sep=" ")
-            if len(entry) != 3:
-                raise Error(f"Failed to list directory '{path}': received the following "
-                            f"unexpected line:\n{line}\nExpected line format: 'entry mode ctime'")
-
-            info[entry[0]] = {"name": entry[0],
-                              "path": path / entry[0],
-                              "ctime": float(entry[2]),
-                              "mode": int(entry[1])}
+        for name, mode, ctime in entries:
+            info[name] = {"name": name,
+                          "path": path / name,
+                          "ctime": float(ctime),
+                          "mode": int(mode)}
 
         yield from self._sort_lsdir_result(info, sort_by, reverse)
 
