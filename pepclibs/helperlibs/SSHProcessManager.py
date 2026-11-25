@@ -846,10 +846,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         prefix = ""
         if env:
             for key, value in env.items():
-                prefix += f'export {key}="{value}"; '
+                prefix += f"export {key}={shlex.quote(str(value))}; "
         prefix += r'printf "%s\n" "$$";'
         if cwd:
-            prefix += f""" cd "{cwd}" &&"""
+            prefix += f" cd {shlex.quote(str(cwd))} &&"
         return prefix + " exec sh -c " + shlex.quote(cmd)
 
     def _run_in_new_session(self,

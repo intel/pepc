@@ -1225,6 +1225,10 @@ def test_run_verify_cwd_env(params: CommonTestParamsTypedDict):
 
     have_su = pman.is_superuser() or pman.has_passwdless_sudo()
 
+    tmpdir = pman.mkdtemp()
+    special_dir = tmpdir / "dir \"x\" $HOME `id`"
+    pman.mkdir(special_dir)
+
     for intsh in (True, False):
         for su in (False, True):
             if su and not have_su:
@@ -1258,6 +1262,14 @@ def test_run_verify_cwd_env(params: CommonTestParamsTypedDict):
             assert stdout == "it's quoted\n", f"intsh={intsh}, su={su}"
             assert stderr == "", f"intsh={intsh}, su={su}"
 
+            # Test shell metacharacters in an env value and in 'cwd'.
+            value = "a \"b\" $HOME `id` 'c'"
+            stdout, stderr = pman.run_verify('printf "%s\\n" "$TEST_SU_VAR"; pwd',
+                                             timeout=_TIMEOUT, env={"TEST_SU_VAR": value},
+                                             cwd=special_dir, intsh=intsh, su=su)
+            assert stdout == f"{value}\n{special_dir}\n", f"intsh={intsh}, su={su}"
+            assert stderr == "", f"intsh={intsh}, su={su}"
+
             # Verify 'cwd' and 'env' work together.
             cwd = "/etc"
             env = {"TEST_SU_VAR": "su_value"}
@@ -1265,6 +1277,8 @@ def test_run_verify_cwd_env(params: CommonTestParamsTypedDict):
                                              cwd=cwd, env=env, intsh=intsh, su=su)
             assert stdout == f"su_value\n{cwd}\n", f"intsh={intsh}, su={su}"
             assert stderr == "", f"intsh={intsh}, su={su}"
+
+    pman.rmtree(tmpdir)
 
 def test_open_su(params: CommonTestParamsTypedDict):
     """Test the 'open()' and 'openb()' methods with 'su=True'."""
