@@ -101,7 +101,7 @@ def test_iter_feature():
 
         assert result == expected_list, f"Unexpected iter_feature('{fname}') result: {result}"
 
-def test_iter_feature_clusterd():
+def test_iter_feature_clustered():
     """
     Test the TPMI.iter_feature() method with clustered features.
     """

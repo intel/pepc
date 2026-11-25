@@ -716,7 +716,7 @@ def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
 
     for tline in topology:
         if "Die" not in tline:
-            # No dies infomation, nothing to check.
+            # No dies information, nothing to check.
             return
 
         no_marker = True

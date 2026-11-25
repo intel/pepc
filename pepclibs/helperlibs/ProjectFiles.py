@@ -155,7 +155,7 @@ def _get_python_data_package_path(pkgname: str) -> Path | None:
     try:
         with contextlib.suppress(ModuleNotFoundError):
             # I could not find a simpler way of turning the 'MultiplexedPath' object returned by
-            # 'improtlib.resources.files()' into a 'Path' object. Just using 'str()' does not work.
+            # 'importlib.resources.files()' into a 'Path' object. Just using 'str()' does not work.
             # However, with 'joinpath()' it is possible to get a string, and then we can convert it
             # to a 'Path' object.
             multiplexed_path = _importlib_resources_files(pkgname)

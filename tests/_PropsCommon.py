@@ -423,7 +423,7 @@ def verify_set_bool_props(params: PropsTestParamsTypedDict, cpu: int):
 
                 assert used_mname == mname, f"Set property '{pname}' to value '{val}' on {what} " \
                                             f"using mechanism '{used_mname}', but " \
-                                            f"'set_prop_cpus()' returned machanism name '{mname}'."
+                                            f"'set_prop_cpus()' returned mechanism name '{mname}'."
 
                 pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=(mname,))
                 assert pvinfo["val"] == val, f"Set property '{pname}' to value '{val}' on " \

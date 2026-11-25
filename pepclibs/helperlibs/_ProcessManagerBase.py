@@ -348,7 +348,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
         Handle a queue item returned by '_get_next_queue_item()'.
 
-        Exctract full lines from a stream output data (taking into account the partial line from the
+        Extract full lines from a stream output data (taking into account the partial line from the
         previous invocation) and write them to the given file-like objects. Update the internal
         state (partial line, line counters, etc).
 

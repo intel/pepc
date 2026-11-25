@@ -618,8 +618,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                         else:
                             nums_list = nums
                             sname_wa = sname
-                        ragified_str = Trivial.rangify(nums_list)
-                        yaml_pinfo[pname]["values"].append({"value": val, sname_wa: ragified_str})
+                        rangified_str = Trivial.rangify(nums_list)
+                        yaml_pinfo[pname]["values"].append({"value": val, sname_wa: rangified_str})
                     else:
                         rangified_dict: dict[int, str] = {}
                         if typing.TYPE_CHECKING:
@@ -872,7 +872,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                           skip_unsupp_props: bool,
                           skip_unsupp_mechanisms: bool) -> _AggrPinfoType:
         """
-        Build and return an aggregate properties infomation dictionary for human-readable output for
+        Build and return an aggregate properties information dictionary for human-readable output for
         the specified property names.
 
         Constructs a nested dictionary that maps mechanism names to property names, and then to a

@@ -121,7 +121,7 @@ class WrapExceptions:
 
         raise self._format_exception(name, err, exc_type)
 
-    def _get_wapper(self, name: str, method: Callable) -> Callable:
+    def _get_wrapper(self, name: str, method: Callable) -> Callable:
         """
         Wrap exceptions for a method.
 
@@ -170,7 +170,7 @@ class WrapExceptions:
             # A private method or not a method, do not wrap exceptions.
             return attr
 
-        return self._get_wapper(name, attr)
+        return self._get_wrapper(name, attr)
 
     def __enter__(self):
         """Enter the run-time context."""
@@ -182,14 +182,14 @@ class WrapExceptions:
 
         name = "__exit__"
         method = getattr(self._obj, name)
-        return self._get_wapper(name, method)(*args)
+        return self._get_wrapper(name, method)(*args)
 
     def __iter__(self):
         """Return an iterator for the wrapped object."""
 
         name = "__iter__"
         method = getattr(self._obj, name)
-        self._iterable = self._get_wapper(name, method)()
+        self._iterable = self._get_wrapper(name, method)()
         return self
 
     def __next__(self):
@@ -200,7 +200,7 @@ class WrapExceptions:
 
         name = "__next__"
         method = getattr(self._iterable, name)
-        return self._get_wapper(name, method)()
+        return self._get_wrapper(name, method)()
 
 def close(cls_obj: Any,
           close_attrs: list[str] | tuple[str, ...] = tuple(),

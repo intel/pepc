@@ -515,7 +515,7 @@ class Logger(logging.Logger):
             caller_info = inspect.getframeinfo(caller_frame)
             msg_hash = f"{caller_info.filename}:{caller_info.lineno}:{fmt}"
         else:
-            raise Error("Python interpretor does not support 'inspect.stack()'")
+            raise Error("Python interpreter does not support 'inspect.stack()'")
 
         if msg_hash not in self._seen_msgs:
             self._seen_msgs.add(msg_hash)
@@ -537,7 +537,7 @@ class Logger(logging.Logger):
             caller_info = inspect.getframeinfo(caller_frame)
             msg_hash = f"{caller_info.filename}:{caller_info.lineno}:{fmt}"
         else:
-            raise Error("Python interpretor does not support 'inspect.stack()'")
+            raise Error("Python interpreter does not support 'inspect.stack()'")
 
         if msg_hash not in self._seen_msgs:
             self._seen_msgs.add(msg_hash)
