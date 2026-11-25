@@ -106,16 +106,18 @@ def _print_dies(die_type: str, dies: dict[int, list[int]]):
 
     if not dies:
         return
-    if not dies[list(dies)[0]]:
+
+    package = next(iter(dies))
+    if not dies[package]:
         return
 
     if len(dies) == 1:
-        pkg_dies = dies[list(dies)[0]]
+        pkg_dies = dies[package]
         if len(pkg_dies) == 1:
-            _LOG.info(f"{die_type} die: package {list(dies)[0]}, die {pkg_dies[0]}")
+            _LOG.info(f"{die_type} die: package {package}, die {pkg_dies[0]}")
         else:
             dies_str = ", ".join(str(die) for die in pkg_dies)
-            _LOG.info(f"{die_type} dies: package {list(dies)[0]}, dies {dies_str}")
+            _LOG.info(f"{die_type} dies: package {package}, dies {dies_str}")
     else:
         _LOG.info(f"{die_type} dies:")
         for package in sorted(dies):

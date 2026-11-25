@@ -678,7 +678,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         if mnames:
             mname = mnames[0]
         else:
-            mname = list(self._pobj.mechanisms)[0]
+            mname = next(iter(self._pobj.mechanisms))
 
         pvinfo: PVInfoTypedDict = {"val": val, "mname": mname}
 
@@ -1128,7 +1128,7 @@ class CStatesPrinter(_PropsPrinter):
                 continue
 
             if len(pcsl_info["vals"]) == 1:
-                val = list(pcsl_info["vals"])[0]
+                val = next(iter(pcsl_info["vals"]))
                 if val is _UNSUPPORTED_PROP or val is _PERMISSION_DENIED:
                     continue
 
