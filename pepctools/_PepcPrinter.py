@@ -872,8 +872,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                           skip_unsupp_props: bool,
                           skip_unsupp_mechanisms: bool) -> _AggrPinfoType:
         """
-        Build and return an aggregate properties information dictionary for human-readable output for
-        the specified property names.
+        Build and return an aggregate properties information dictionary for human-readable output
+        for the specified property names.
 
         Constructs a nested dictionary that maps mechanism names to property names, and then to a
         dictionary mapping property values to the CPUs, dies, or packages that have those values. In

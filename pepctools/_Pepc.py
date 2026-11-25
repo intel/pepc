@@ -166,8 +166,8 @@ def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: 
     if "--core-siblings" not in exclude:
         text = fmt % "core sibling indices"
         text += """ Specify core sibling indices or ranges. Core siblings are CPUs sharing the same
-                   core. For example, if a core includes CPUs 3 and 4, index 0 refers to CPU 3 and index 1
-                   refers to CPU 4."""
+                   core. For example, if a core includes CPUs 3 and 4, index 0 refers to CPU 3 and
+                   index 1 refers to CPU 4."""
         subpars.add_argument("--core-siblings", help=text)
 
     if "--module-siblings" not in exclude:
