@@ -77,6 +77,7 @@ _HOST_INDEPENDENT_MODULES: Final[frozenset[str]] = frozenset({
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",
     "tests.test_tpmi_nohost",
+    "tests.test_trivial",
     "tests.test_wrap_exceptions",
     "tests.test_yaml",
 })

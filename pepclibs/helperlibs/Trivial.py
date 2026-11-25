@@ -428,26 +428,24 @@ def split_csv_line(csv_line: str,
                    dedup: bool = False,
                    keep_empty: bool = False) -> list[str]:
     """
-    Split a comma-separated values line and return the list of values.
+    Split a comma-separated values line and return the list of whitespace-stripped values.
 
     Args:
         csv_line: The comma-separated line to split.
         sep: The separator character. Defaults to comma.
         dedup: If True, remove duplicated elements from the returned list.
-        keep_empty: If True, keep empty values.
+        keep_empty: If True, keep empty and whitespace-only values as empty strings.
 
     Returns:
         list: A list of values.
     """
 
     result = []
-    if not keep_empty:
-        csv_line = csv_line.strip(sep)
-
     for val in csv_line.split(sep):
+        val = val.strip()
         if not val and not keep_empty:
             continue
-        result.append(val.strip())
+        result.append(val)
 
     if dedup:
         return list_dedup(result)
