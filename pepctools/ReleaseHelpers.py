@@ -37,9 +37,13 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 # Future release section template to prepend to 'CHANGELOG.md' after each release.
 _FUTURE_RELEASE_SECTION = """\
 ## [ADD NEW VERSION HERE] - ADD DATE HERE
+
 ### Fixed
+
 ### Added
+
 ### Removed
+
 ### Changed
 """
 
@@ -162,7 +166,7 @@ def prepare_changelog(src_path: Path,
         - The upcoming release entry starts with '## [ADD NEW VERSION HERE] - ADD DATE HERE'.
         - Valid sections are '### Fixed', '### Added', '### Removed', '### Changed'.
         - At least one bullet item must be present across any of the four sections.
-        - Each bullet item must start with ' - '.
+        - Each bullet item must start with '- '.
         - No line in the upcoming release section may exceed 80 characters.
     """
 
@@ -219,7 +223,7 @@ def prepare_changelog(src_path: Path,
 
     # Validate bullet items from the upcoming release section. At least one is required.
     for line in upcoming_lines[1:]:
-        if line.startswith(" - "):
+        if line.startswith("- "):
             break
     else:
         raise Error(f"No changelog entries found in the upcoming release section of "
@@ -240,12 +244,20 @@ def prepare_changelog(src_path: Path,
     upcoming_lines[0] = f"## [{upcoming_ver_str}] - {today}"
     upcoming_lines = _drop_empty_sections(upcoming_lines)
 
-    _LOG.info("Upcoming release changelog:\n%s", "\n".join(upcoming_lines))
+    # Surround sub-section headers with blank lines, as markdownlint requires.
+    rendered_lines = [upcoming_lines[0]]
+    for line in upcoming_lines[1:]:
+        if line.startswith("### "):
+            rendered_lines += ["", line, ""]
+        else:
+            rendered_lines.append(line)
+
+    _LOG.info("Upcoming release changelog:\n%s", "\n".join(rendered_lines))
 
     new_content = ("\n".join(preamble_lines) + "\n"
                    + _FUTURE_RELEASE_SECTION
                    + "\n"
-                   + "\n".join(upcoming_lines) + "\n\n"
+                   + "\n".join(rendered_lines) + "\n\n"
                    + "\n".join(released_lines) + "\n")
 
     tmp_path = changelog_path.with_suffix(".md.tmp")
