@@ -512,6 +512,11 @@ def test_mksocket(params: CommonTestParamsTypedDict):
     with pytest.raises(ErrorExists):
         pman.mksocket(test_socket, exist_ok=False)
 
+    # Must fail with an error message, not with a Python traceback from the remote script.
+    with pytest.raises(Error) as excinfo:
+        pman.mksocket(tmpdir / "bogus" / "test_socket")
+    assert "Traceback" not in str(excinfo.value)
+
     # Cleanup step.
     pman.rmtree(tmpdir)
 

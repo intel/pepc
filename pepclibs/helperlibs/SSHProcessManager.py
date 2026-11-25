@@ -1541,6 +1541,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         python_path = self.get_python_path()
 
         script = f"""import socket
+import sys
 try:
     with socket.socket(socket.AF_UNIX) as s:
         s.bind({str(path)!r})
