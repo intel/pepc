@@ -16,6 +16,7 @@ import typing
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs._PropsTypes import PropertyTypedDict
 
 # Special values for writable uncore frequency properties.

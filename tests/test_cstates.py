@@ -13,15 +13,18 @@ Test for the 'CStates' module.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
+
 import pytest
-from tests import _Common, _PropsCommon
+
 from pepclibs import CPUInfo, CStates
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from tests import _Common, _PropsCommon
 
 if typing.TYPE_CHECKING:
     from typing import Generator, cast
+
     from tests._PropsCommon import PropsTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module", params=_PropsCommon.get_enable_cache_param())

@@ -16,33 +16,40 @@ purposes. No security audit had been done. Not for production use.
 
 from __future__ import annotations
 
-import os
-import re
-import glob
-import time
-import stat
-import types
-import shlex
-import random
-import typing
-import logging
-import threading
 import contextlib
-from pathlib import Path
+import glob
+import logging
+import os
+import random
+import re
+import shlex
+import stat
+import threading
+import time
+import types
+import typing
 from collections.abc import Callable
+from pathlib import Path
+
 try:
     import paramiko
 except ImportError:
     from pepclibs.helperlibs import DummyParamiko as paramiko  # type: ignore[no-redef]
-from pepclibs.helperlibs import DummyParamiko
-from pepclibs.helperlibs import Logging, _ProcessManagerBase, ClassHelpers, Trivial
+from pepclibs.helperlibs import ClassHelpers, DummyParamiko, Logging, Trivial, _ProcessManagerBase
 from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied, ErrorTimeOut, ErrorConnect
-from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorExists
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorConnect,
+    ErrorExists,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+    ErrorTimeOut,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, IO, Iterable, Sequence, cast
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirTypedDict, LsdirSortbyType
+    from typing import IO, Generator, Iterable, Sequence, cast
+
+    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -1233,7 +1240,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             result = self.run(cmd, output_fobjs=output_fobjs)
             is_local = False
         else:
-            from pepclibs.helperlibs import LocalProcessManager # pylint: disable=import-outside-toplevel
+            from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
 
             if remotesrc:
                 src = f"{self.hostname}:{src}"
@@ -1271,7 +1278,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The destination file or directory path.
         """
 
-        from pepclibs.helperlibs import LocalProcessManager # pylint: disable=import-outside-toplevel
+        from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
 
         cmd = f"scp -r {self.get_ssh_opts()} -- {src} {dst}"
 

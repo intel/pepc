@@ -79,21 +79,28 @@ Terminology:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import stat
 import typing
-import contextlib
 from pathlib import Path
+
 import yaml
+
 from pepclibs import CPUModels
-from pepclibs.helperlibs import Logging, YAML, ClassHelpers, FSHelpers, ProjectFiles, Trivial, Human
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
-from pepclibs.TPMIVars import DEFAULT_VFM, DEFAULT_PLATFORM_NAME, UFS_HEADER_REGNAMES
+from pepclibs.helperlibs import YAML, ClassHelpers, FSHelpers, Human, Logging, ProjectFiles, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+)
+from pepclibs.TPMIVars import DEFAULT_PLATFORM_NAME, DEFAULT_VFM, UFS_HEADER_REGNAMES
 
 if typing.TYPE_CHECKING:
-    from typing import Final, TypedDict, Sequence, Iterable, NoReturn, Literal, cast, Generator
+    from typing import Final, Generator, Iterable, Literal, NoReturn, Sequence, TypedDict, cast
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class BFDictTypedDict(TypedDict, total=False):

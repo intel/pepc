@@ -14,14 +14,16 @@ from __future__ import annotations
 
 import copy
 import typing
+
 from pepclibs.msr import _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs import CPUInfo
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 # The Power Management Enable Model Specific Register.
 MSR_PM_ENABLE: Final = 0x770

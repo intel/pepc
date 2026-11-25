@@ -13,18 +13,19 @@ Common functions for class-level C-state, P-state, and uncore property tests ('C
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 
 from pepclibs import PStates
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, Iterable
-    from tests._Common import CommonTestParamsTypedDict
+    from typing import Generator, Iterable, cast
+
+    from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
     from pepclibs.PropsTypes import PropertyTypeType, PropertyValueType, PropsClassType
-    from pepclibs import CPUInfo
+    from tests._Common import CommonTestParamsTypedDict
 
     class PropsTestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """

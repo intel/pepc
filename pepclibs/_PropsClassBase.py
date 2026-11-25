@@ -38,18 +38,25 @@ import copy
 import typing
 
 from pepclibs import CPUInfo, CPUModels
-from pepclibs.helperlibs import Logging, Trivial, Human, ClassHelpers
+from pepclibs.helperlibs import ClassHelpers, Human, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Sequence, Literal, Generator, Final, cast
+    from typing import Any, Final, Generator, Literal, Sequence, cast
+
     from pepclibs import _SysfsIO
-    from pepclibs.msr import MSR
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs._PropsTypes import PVInfoTypedDict, PVInfoTypedDictInt, PVInfoTypedDictFloat
-    from pepclibs._PropsTypes import PropertyTypedDict, PropertyValueType, MechanismTypedDict
-    from pepclibs._PropsTypes import MechanismNameType
+    from pepclibs._PropsTypes import (
+        MechanismNameType,
+        MechanismTypedDict,
+        PropertyTypedDict,
+        PropertyValueType,
+        PVInfoTypedDict,
+        PVInfoTypedDictFloat,
+        PVInfoTypedDictInt,
+    )
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
 
     class _PropertyTypedDict(PropertyTypedDict):
         """

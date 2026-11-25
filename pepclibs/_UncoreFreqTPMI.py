@@ -13,20 +13,22 @@ via TPMI.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import TPMI, _UncoreFreqBase
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.helperlibs import ClassHelpers
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Final
+    from typing import Final, Generator
+
     from pepclibs import CPUInfo
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType
     from pepclibs._UncoreFreqBase import ELCZoneType as _ELCZoneType
     from pepclibs._UncoreFreqBase import FreqValueType as _FreqValueType
     from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
-    from pepclibs.PropsTypes import MechanismNameType
     from pepclibs.CPUInfoTypes import RelNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.PropsTypes import MechanismNameType
 
 # The uncore frequency ratio -> uncore frequency Hz multiplier.
 RATIO_MULTIPLIER: Final[int] = 100_000_000 # 100MHz

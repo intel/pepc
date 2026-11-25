@@ -10,12 +10,14 @@
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUModels
 from pepclibs.helperlibs import ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import TypedDict
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class ProcCpuinfoTypedDict(TypedDict, total=False):

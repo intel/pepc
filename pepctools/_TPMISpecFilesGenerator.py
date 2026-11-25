@@ -11,9 +11,9 @@ tpmi-spec-files-generator - generate pepc TPMI spec files from Intel proprietary
 
 from __future__ import annotations
 
+import contextlib
 import types
 import typing
-import contextlib
 from pathlib import Path
 
 try:

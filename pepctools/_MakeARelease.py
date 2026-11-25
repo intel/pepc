@@ -9,9 +9,9 @@
 
 from __future__ import annotations
 
+import subprocess
 import types
 import typing
-import subprocess
 from pathlib import Path
 
 try:

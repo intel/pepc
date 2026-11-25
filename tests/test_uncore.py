@@ -13,13 +13,16 @@ Test for the 'Uncore' module.
 from __future__ import annotations
 
 import typing
+
 import pytest
-from tests import _Common, _PropsCommon
+
 from pepclibs import CPUInfo, Uncore
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from tests import _Common, _PropsCommon
 
 if typing.TYPE_CHECKING:
     from typing import Generator
+
     from tests._PropsCommon import PropsTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module", params=_PropsCommon.get_enable_cache_param())

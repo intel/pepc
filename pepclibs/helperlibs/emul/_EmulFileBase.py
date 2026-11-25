@@ -15,10 +15,11 @@ for the emulated file, allowing users to perform standard I/O operations.
 
 from __future__ import annotations
 
-import typing
 import types
+import typing
 from pathlib import Path
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied, ErrorNotFound
+
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from typing import IO

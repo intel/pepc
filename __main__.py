@@ -13,9 +13,10 @@ The main entry point for the 'pepc' tool.
 
 import os
 import sys
-import zipfile
 import tempfile
+import zipfile
 from pathlib import Path
+
 from pepclibs.helperlibs import ProjectFiles
 from pepctools import _Pepc
 

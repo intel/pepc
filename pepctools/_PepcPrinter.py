@@ -15,23 +15,43 @@ from __future__ import annotations
 
 import sys
 import typing
+
+from pepclibs import CPUInfo
+from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
+from pepclibs.helperlibs import YAML, ClassHelpers, Human, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 from pepctools import _PepcCommon
 from pepctools._OpTarget import ErrorNoCPUTarget
-from pepclibs import CPUInfo
-from pepclibs.helperlibs import Logging, ClassHelpers, Human, YAML, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from pepclibs._PropsClassBase import ErrorUsePerCPU, ErrorTryAnotherMechanism
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Iterable, Sequence, IO, Iterator, Union, Generator, Literal, cast
-    from typing import Final
-    from pepctools import _OpTarget
-    from pepclibs import CStates, PStates, Uncore, PMQoS
-    from pepclibs.CPUIdle import ReqCStateInfoTypedDict, ReqCStateInfoValuesType
-    from pepclibs.CPUIdle import ReqCStateInfoKeysType
-    from pepclibs.PropsTypes import PropertyTypedDict, PropertyValueType, PVInfoTypedDict
-    from pepclibs.PropsTypes import MechanismNameType, PropsClassType
+    from typing import (
+        IO,
+        Final,
+        Generator,
+        Iterable,
+        Iterator,
+        Literal,
+        Sequence,
+        TypedDict,
+        Union,
+        cast,
+    )
+
+    from pepclibs import CStates, PMQoS, PStates, Uncore
+    from pepclibs.CPUIdle import (
+        ReqCStateInfoKeysType,
+        ReqCStateInfoTypedDict,
+        ReqCStateInfoValuesType,
+    )
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepclibs.PropsTypes import (
+        MechanismNameType,
+        PropertyTypedDict,
+        PropertyValueType,
+        PropsClassType,
+        PVInfoTypedDict,
+    )
+    from pepctools import _OpTarget
 
     _AggrPropertyValueTypeNonTuple = Union[int, float, bool, str]
     _AggrPropertyValueTypeTuple = Union[tuple[str, ...], tuple[int, ...]]

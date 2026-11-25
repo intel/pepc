@@ -11,13 +11,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import typing
+from pathlib import Path
+
 from pepclibs import CPUInfo, CPUOnline
-from pepclibs.helperlibs import ProcessManager, EmulProcessManager
+from pepclibs.helperlibs import EmulProcessManager, ProcessManager
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, cast, Generator
+    from typing import Generator, TypedDict, cast
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class CommonTestParamsTypedDict(TypedDict):

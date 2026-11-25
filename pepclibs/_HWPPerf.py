@@ -13,14 +13,16 @@ Provide a capability of reading and changing HWP min/max performance levels in
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUInfo
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import Generator, Literal, Sequence
-    from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
 
     HWPPerfNameType = Literal["min_perf", "max_perf"]
 

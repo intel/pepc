@@ -12,15 +12,17 @@ Provide the base class for uncore frequency management classes.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUInfo, CPUModels
-from pepclibs.helperlibs import LocalProcessManager, ClassHelpers, Human
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported, ErrorOutOfRange, ErrorBadOrder, Error
+from pepclibs.helperlibs import ClassHelpers, Human, LocalProcessManager
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
-    from typing import Literal, Generator, TypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from typing import Generator, Literal, TypedDict
+
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     # An uncore frequency type.
     #   - "min": Minimum uncore frequency

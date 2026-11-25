@@ -10,8 +10,9 @@
 from __future__ import annotations
 
 import typing
+
+from pepclibs.helperlibs import ClassHelpers, Dmesg, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.helperlibs import Logging, LocalProcessManager, Dmesg, ClassHelpers, Trivial
 
 if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

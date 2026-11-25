@@ -11,20 +11,22 @@ Implement the 'pepc pmqos' command.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
+
+from pepclibs import CPUInfo, PMQoS, _SysfsIO
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs import PMQoS, CPUInfo, _SysfsIO
-from pepctools import _PepcCommon, _OpTarget, _PepcPrinter, _PepcSetter
+from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
     from typing import TypedDict
-    from pepclibs.PropsTypes import MechanismNameType
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepctools._PepcSetter  import PropSetInfoTypedDict
+    from pepclibs.PropsTypes import MechanismNameType
     from pepctools._PepcPrinter import PrintFormatType
+    from pepctools._PepcSetter import PropSetInfoTypedDict
 
     class _CmdlineArgsTypedDict(TypedDict, total=False):
         """

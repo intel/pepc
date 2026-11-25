@@ -15,7 +15,7 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from pepclibs.CPUInfoTypes import ScopeNameType, HybridCPUKeyType, HybridCPUKeyInfoType
+    from pepclibs.CPUInfoTypes import HybridCPUKeyInfoType, HybridCPUKeyType, ScopeNameType
 
 # Must be in the order from the smallest to the largest scope.
 SCOPE_NAMES: tuple[ScopeNameType, ...] = ("CPU", "core", "module", "die", "node", "package")

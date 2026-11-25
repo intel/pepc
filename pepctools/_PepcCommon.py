@@ -12,17 +12,19 @@ Common functions for pepc command-line tools.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUInfo, CPUModels
 from pepclibs.helperlibs import Logging, Systemctl, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepctools._OpTarget import ErrorNoTarget
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Union, Iterable
-    from pepctools import _OpTarget
-    from pepclibs.PropsTypes import PropertyTypedDict, PropsClassType, MechanismNameType
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from typing import Iterable, Union, cast
+
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.PropsTypes import MechanismNameType, PropertyTypedDict, PropsClassType
+    from pepctools import _OpTarget
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

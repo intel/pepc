@@ -12,13 +12,15 @@ Provide a capability for reading HWP performance levels from 'MSR_HWP_CAPABILITI
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUInfo
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, Sequence, Final
-    from pepclibs.msr import MSR, PMEnable, HWPCapabilities
+    from typing import Final, Generator, Literal, Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR, HWPCapabilities, PMEnable
 
     PerfLevelNameType = Literal["lowest", "efficient", "guaranteed", "highest"]
 

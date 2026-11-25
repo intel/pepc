@@ -15,13 +15,14 @@ from __future__ import annotations
 import typing
 
 from pepclibs import CPUInfo
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers, Trivial
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Literal, cast, TypedDict, Sequence, Union
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from typing import Literal, Sequence, TypedDict, Union, cast
+
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _CacheTypedDict(TypedDict, total=False):
         """

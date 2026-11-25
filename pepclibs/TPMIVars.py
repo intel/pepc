@@ -13,6 +13,7 @@ loading the entire module, improving import efficiency.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import CPUModels
 
 if typing.TYPE_CHECKING:

@@ -17,13 +17,20 @@ import re
 import stat
 import typing
 from pathlib import Path
-from pepclibs.helperlibs import Logging, LocalProcessManager, Trivial, ClassHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorNotFound, ErrorPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
+
 from pepclibs import CPUInfo, _PerCPUCache, _SysfsIO
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPerCPUPath,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Literal, TypedDict, Union, Generator, Iterable, Final, Sequence
+    from typing import Final, Generator, Iterable, Literal, Sequence, TypedDict, Union, cast
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class ReqCStateInfoTypedDict(TypedDict, total=False):

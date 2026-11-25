@@ -11,11 +11,11 @@ Provide API to the Linux 'dmesg' tool.
 
 from __future__ import annotations
 
-import typing
-import itertools
 import difflib
-from pepclibs.helperlibs import Logging
-from pepclibs.helperlibs import LocalProcessManager, ClassHelpers
+import itertools
+import typing
+
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType

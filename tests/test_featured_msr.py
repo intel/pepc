@@ -12,15 +12,17 @@
 from __future__ import annotations
 
 import typing
-import pytest
-from tests import _MSRCommon
-from tests._MSRCommon import get_params # pylint: disable=unused-import
 
-from pepclibs.msr import MSR
+import pytest
+
 from pepclibs.helperlibs.Exceptions import Error, ErrorVerifyFailed
+from pepclibs.msr import MSR
+from tests import _MSRCommon
+from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
     from typing import Generator, cast
+
     from pepclibs.msr import _FeaturedMSR
     from pepclibs.msr._FeaturedMSR import FeatureTypedDict, FeatureValueType
     from tests._MSRCommon import FeaturedMSRTestParamsTypedDict

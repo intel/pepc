@@ -16,15 +16,17 @@ from __future__ import annotations
 
 import copy
 import typing
-from pepclibs.msr import _FeaturedMSR, PMEnable
+
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepclibs.msr import PMEnable, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     from typing import Final, Generator, Sequence
+
     from pepclibs import CPUInfo
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 # The Hardware Power Management Request Model Specific Register.
 MSR_HWP_REQUEST: Final = 0x774

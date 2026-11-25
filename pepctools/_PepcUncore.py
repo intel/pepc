@@ -11,23 +11,24 @@ Implement the 'pepc uncore' command.
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import typing
-import contextlib
 
-from pepclibs.msr import MSR
-from pepclibs.helperlibs import Logging, YAML
+from pepclibs import CPUInfo, Uncore, _SysfsIO
+from pepclibs.helperlibs import YAML, Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs import Uncore, CPUInfo, _SysfsIO
-from pepctools import _PepcCommon, _OpTarget, _PepcPrinter, _PepcSetter
+from pepclibs.msr import MSR
+from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
     from typing import TypedDict
+
     from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepctools._PepcSetter  import PropSetInfoTypedDict
     from pepctools._PepcPrinter import PrintFormatType
+    from pepctools._PepcSetter import PropSetInfoTypedDict
 
     class _CmdlineArgsTypedDict(TypedDict, total=False):
         """

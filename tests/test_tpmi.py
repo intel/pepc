@@ -13,17 +13,19 @@ Test the public methods of the 'TPMI.py' module. Covers only working with a live
 
 from __future__ import annotations
 
-import typing
 import shutil
+import typing
 from pathlib import Path
 
 import pytest
-from tests import _Common
-from pepclibs import CPUInfo, TPMI
+
+from pepclibs import TPMI, CPUInfo
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
+from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, Final
+    from typing import Final, Generator, cast
+
     from tests._Common import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):

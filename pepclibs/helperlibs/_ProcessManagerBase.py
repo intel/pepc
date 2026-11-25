@@ -13,22 +13,27 @@ the command is executed on the local or remote system.
 
 from __future__ import annotations
 
+import codecs
+import contextlib
 import queue
 import shlex
-import codecs
-import typing
 import threading
-import contextlib
-from pathlib import Path
+import typing
 from operator import itemgetter
-from pepclibs.helperlibs import Logging, Human, Trivial, ClassHelpers, ToolChecker, _SudoIO
-from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType, ProcWaitResultJoinType
-from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultNoJoinType
+from pathlib import Path
+
+from pepclibs.helperlibs import ClassHelpers, Human, Logging, ToolChecker, Trivial, _SudoIO
+from pepclibs.helperlibs._ProcessManagerTypes import (
+    ProcWaitResultJoinType,
+    ProcWaitResultNoJoinType,
+    ProcWaitResultType,
+)
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Any, cast, Generator, Iterable, Sequence, Final
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirTypedDict, LsdirSortbyType
+    from typing import IO, Any, Final, Generator, Iterable, Sequence, cast
+
+    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

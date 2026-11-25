@@ -15,17 +15,19 @@ from __future__ import annotations
 
 import copy
 import typing
+
 from pepclibs import CPUModels
 from pepclibs.helperlibs import Logging
 from pepclibs.msr import _FeaturedMSR
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Final
+    from typing import Final, TypedDict
+
     from pepclibs import CPUInfo
+    from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.CPUInfoTypes import ScopeNameType
 
     class _LimitsTypedDict(TypedDict, total=False):
         """

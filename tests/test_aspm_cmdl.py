@@ -13,12 +13,15 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
+
 import pytest
-from tests import _Common, _PropsCommonCmdl
+
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from typing import Generator
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict
 

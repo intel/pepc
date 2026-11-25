@@ -12,15 +12,18 @@
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
+
 import pytest
-from tests import _Common, _PropsCommonCmdl
-from pepclibs.helperlibs.Exceptions import Error
+
 from pepclibs import CPUInfo, CPUOnline
+from pepclibs.helperlibs.Exceptions import Error
+from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from typing import Generator, cast
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict
 

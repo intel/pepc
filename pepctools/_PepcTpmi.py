@@ -12,21 +12,22 @@ Implement the 'pepc tpmi' command.
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import typing
-import contextlib
 from pathlib import Path
 
 from pepclibs import TPMI, CPUModels
-from pepclibs.helperlibs import Logging, Trivial, YAML
+from pepclibs.helperlibs import YAML, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import TypedDict, Generator
+    from typing import Generator, TypedDict
+
     from pepclibs.CPUModels import CPUModelTypedDict
-    from pepclibs.TPMI import RegDictTypedDict, SDictTypedDict, SDDTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.TPMI import RegDictTypedDict, SDDTypedDict, SDictTypedDict
 
     class _LsInfoFeatureTypedDict(TypedDict, total=False):
         """

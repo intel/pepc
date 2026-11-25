@@ -11,16 +11,17 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
 
+from pepclibs import CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
 from tests import _Common
-
-from pepclibs import ProcCpuinfo, CPUModels, _DieInfo, CPUInfo
 
 if typing.TYPE_CHECKING:
     from typing import Generator, cast
-    from tests._Common import CommonTestParamsTypedDict
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from tests._Common import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """

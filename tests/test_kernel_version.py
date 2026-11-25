@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pepclibs.helperlibs import KernelVersion
 
+
 def test_split_kver():
     """Test the 'split_kver()' function."""
 

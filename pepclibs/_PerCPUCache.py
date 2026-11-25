@@ -15,12 +15,14 @@ CPU scope (e.g., global, package, core) and uses a write-through policy to ensur
 from __future__ import annotations
 
 import typing
+
 from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import ErrorNotFound
 
 if typing.TYPE_CHECKING:
-    from typing import Any
     from collections.abc import Hashable
+    from typing import Any
+
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import ScopeNameType
 

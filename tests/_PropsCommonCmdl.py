@@ -14,17 +14,19 @@ Common functions for property class command-line option tests (e.g., PStates, CS
 from __future__ import annotations
 
 import typing
-from pepclibs.helperlibs import Trivial, TestRunner
+
+from pepclibs.helperlibs import TestRunner, Trivial
 from pepctools import _Pepc
 
 if typing.TYPE_CHECKING:
     from typing import Generator, Mapping, cast
+
     from pepclibs import CPUInfo
-    from tests._Common import CommonTestParamsTypedDict
     from pepclibs.CPUInfoTypes import ScopeNameType
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropsClassType
+    from tests._Common import CommonTestParamsTypedDict
 
     class PropsCmdlTestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """

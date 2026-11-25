@@ -16,9 +16,9 @@ import typing
 if typing.TYPE_CHECKING:
     from typing import Union
 
+    from pepclibs import CStates, PMQoS, PStates, Uncore
+
     # pylint: disable=wildcard-import,unused-wildcard-import
     from pepclibs._PropsTypes import *  # noqa: F403
-
-    from pepclibs import CStates, PStates, Uncore, PMQoS
 
     PropsClassType = Union[CStates.CStates, PStates.PStates, Uncore.Uncore, PMQoS.PMQoS]

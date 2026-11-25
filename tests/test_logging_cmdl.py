@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests import _Common
+
 from pepclibs.helperlibs import TestRunner
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _Pepc
+from tests import _Common
 
 # Path to the TPMI debugfs dump test data directory.
 _TPMI_DEBUGFS_DUMP: Path = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"

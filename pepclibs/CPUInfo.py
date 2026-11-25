@@ -13,20 +13,29 @@ Provide information about CPU topology and other CPU details.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import _CPUInfoBase
+
+# pylint: disable-next=unused-import
+from pepclibs._DieInfo import AGENT_TYPES
+
+# pylint: disable-next=unused-import
+from pepclibs.CPUInfoVars import HYBRID_TYPE_INFO, SCOPE_NAMES
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
-# pylint: disable=unused-import
-from pepclibs.CPUInfoVars import SCOPE_NAMES, HYBRID_TYPE_INFO
-from pepclibs._DieInfo import AGENT_TYPES
-# pylint: enable=unused-import
-
 if typing.TYPE_CHECKING:
     from typing import Iterable, Literal
+
     from pepclibs import _DieInfo
-    from pepclibs.CPUInfoTypes import HybridCPUKeyType, ScopeNameType, AbsNumsType, RelNumsType
-    from pepclibs.CPUInfoTypes import DieInfoTypedDict, AgentTypes
+    from pepclibs.CPUInfoTypes import (
+        AbsNumsType,
+        AgentTypes,
+        DieInfoTypedDict,
+        HybridCPUKeyType,
+        RelNumsType,
+        ScopeNameType,
+    )
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")

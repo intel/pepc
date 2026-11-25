@@ -12,14 +12,16 @@ Implement the 'pepc cpu-hotplug' command.
 from __future__ import annotations
 
 import typing
+
+from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs import CPUInfo, CPUOnline
 from pepctools import _OpTarget
 
 if typing.TYPE_CHECKING:
     import argparse
     from typing import Literal, TypedDict
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _OnlineCmdlineArgsTypedDict(TypedDict, total=False):

@@ -12,8 +12,9 @@ Tests for the 'ClassHelpers.WrapExceptions' class.
 from __future__ import annotations
 
 import typing
+
 from pepclibs.helperlibs import ClassHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied, ErrorNotFound
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from typing import Any, Final, cast

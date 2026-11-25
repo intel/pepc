@@ -14,15 +14,18 @@ Test for the 'CPUOnline' module.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
+
 import pytest
-from tests import _Common
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+
 from pepclibs import CPUInfo, CPUOnline
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from tests import _Common
 
 if typing.TYPE_CHECKING:
     from typing import Generator, cast
+
     from tests._Common import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):

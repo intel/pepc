@@ -16,6 +16,7 @@ import typing
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs._PropsTypes import PropertyTypedDict
 
 # This dictionary describes the CPU properties this module supports.

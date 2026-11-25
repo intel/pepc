@@ -12,9 +12,9 @@ pepc - Power, Energy, and Performance Configuration tool for Linux.
 
 from __future__ import annotations
 
+import argparse
 import types
 import typing
-import argparse
 from pathlib import Path
 
 try:
@@ -24,15 +24,16 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-from pepclibs import PMQoSVars, CStatesVars, PStatesVars, UncoreVars, CPUInfoVars, TPMIVars
+from pepclibs import CPUInfoVars, CStatesVars, PMQoSVars, PStatesVars, TPMIVars, UncoreVars
+from pepclibs._PropsClassBase import MECHANISMS
 from pepclibs.helperlibs import ArgParse, Human, Logging, ProjectFiles
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs._PropsClassBase import MECHANISMS
 
 if typing.TYPE_CHECKING:
-    from typing import Sequence, Any, Final, Iterable, cast
+    from typing import Any, Final, Iterable, Sequence, cast
+
     from pepclibs.helperlibs import EmulProcessManager
-    from pepclibs.helperlibs.ArgParse import ArgTypedDict, ArgKwargsTypedDict
+    from pepclibs.helperlibs.ArgParse import ArgKwargsTypedDict, ArgTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropertyTypedDict
 

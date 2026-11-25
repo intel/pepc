@@ -14,24 +14,29 @@ Provide a capability of retrieving and setting S-state related properties.
 from __future__ import annotations
 
 import typing
-from pepclibs import _PropsClassBase, CPUIdle
+
+from pepclibs import CPUIdle, _PropsClassBase
+from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
 from pepclibs.CStatesVars import PROPS
 from pepclibs.helperlibs import ClassHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorNotFound
-from pepclibs.msr import PowerCtl, PCStateConfigCtl
-
-from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
+from pepclibs.msr import PCStateConfigCtl, PowerCtl
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Generator, Literal, Iterable, Sequence, Union
+    from typing import Generator, Iterable, Literal, Sequence, Union, cast
+
     from pepclibs import CPUInfo
+    from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
+    from pepclibs.CPUIdle import (
+        ReqCStateInfoKeysType,
+        ReqCStateInfoTypedDict,
+        ReqCStateInfoValuesType,
+        ReqCStateToggleResultType,
+    )
+    from pepclibs.CPUInfoTypes import AbsNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import FeatureValueType
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.CPUIdle import ReqCStateInfoTypedDict, ReqCStateInfoValuesType
-    from pepclibs.CPUIdle import ReqCStateInfoKeysType, ReqCStateToggleResultType
-    from pepclibs._PropsTypes import PropertyValueType, MechanismNameType
-    from pepclibs.CPUInfoTypes import AbsNumsType
 
 class CStates(_PropsClassBase.PropsClassBase):
     """

@@ -14,8 +14,9 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Literal, Sequence, Mapping
-    from pepclibs._DieInfo import DieInfoTypedDict, AgentTypes
+    from typing import Literal, Mapping, Sequence, TypedDict
+
+    from pepclibs._DieInfo import AgentTypes, DieInfoTypedDict
 
     # The type for absolute topology numbers: CPU, module, node, package numbers.
     AbsNumsType = Sequence[int]

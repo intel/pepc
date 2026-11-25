@@ -11,12 +11,13 @@ Common trivial helpers.
 
 from __future__ import annotations
 
-import os
-import re
 import grp
+import os
 import pwd
+import re
 import typing
 from itertools import groupby
+
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:

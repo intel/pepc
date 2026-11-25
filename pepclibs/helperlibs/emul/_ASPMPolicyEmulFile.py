@@ -13,10 +13,11 @@ Provide 'ASPMPolicyEmulFile' class to emulate the global PCI ASPM policy file
 
 from __future__ import annotations
 
-import typing
 import types
-from pepclibs.helperlibs.Exceptions import Error
+import typing
+
 from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO, Callable

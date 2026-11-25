@@ -13,11 +13,12 @@ Provide information about CPU models and their identification.
 from __future__ import annotations
 
 import typing
+
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported, ErrorBadFormat
+from pepclibs.helperlibs.Exceptions import ErrorBadFormat, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Final
+    from typing import Final, TypedDict
 
     class CPUModelTypedDict(TypedDict, total=False):
         """

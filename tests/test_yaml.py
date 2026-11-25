@@ -14,10 +14,11 @@ from __future__ import annotations
 import io
 import typing
 from pathlib import Path
+
 from pepclibs.helperlibs import YAML
 
 if typing.TYPE_CHECKING:
-    from typing import Any, IO
+    from typing import IO, Any
 
 def _assert(fobj: IO[str], expected: str):
     """

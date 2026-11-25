@@ -15,16 +15,18 @@ from __future__ import annotations
 
 import copy
 import typing
+
 from pepclibs import CPUModels
 from pepclibs.msr import _FeaturedMSR
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Final
+    from typing import Final, TypedDict
+
     from pepclibs import CPUInfo
-    from pepclibs.msr import MSR
     from pepclibs.CPUInfoTypes import ScopeNameType
-    from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
+    from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
 
     class _FSBCodesTypedDict(TypedDict, total=False):
         """

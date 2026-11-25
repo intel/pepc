@@ -18,16 +18,22 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorPerCPUPath, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorVerifyFailedPath, ErrorVerifyFailedPerCPUPath
-from pepclibs.helperlibs import Trivial, ClassHelpers
 from pepclibs import _EPBase
+from pepclibs.helperlibs import ClassHelpers, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    ErrorNotSupported,
+    ErrorPath,
+    ErrorPerCPUPath,
+    ErrorVerifyFailedPath,
+    ErrorVerifyFailedPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
     from typing import Final, Generator, Sequence
+
     from pepclibs import CPUInfo, _SysfsIO
-    from pepclibs.msr import MSR, EnergyPerfBias
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR, EnergyPerfBias
 
 # EPB policy names, from the following Linux kernel file: arch/x86/kernel/cpu/intel_epb.c
 EPB_POLICY_NAMES: Final[tuple[str, ...]] = ("performance",

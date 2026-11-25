@@ -15,18 +15,24 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
-from pepclibs import CPUModels
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorVerifyFailedPath, ErrorVerifyFailedPerCPUPath
-from pepclibs.helperlibs import Trivial, ClassHelpers, KernelVersion, Logging
-from pepclibs import _EPBase
+
+from pepclibs import CPUModels, _EPBase
+from pepclibs.helperlibs import ClassHelpers, KernelVersion, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotSupported,
+    ErrorPath,
+    ErrorPerCPUPath,
+    ErrorVerifyFailedPath,
+    ErrorVerifyFailedPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Union, Generator, Sequence
+    from typing import Final, Generator, Sequence, Union
+
     from pepclibs import CPUInfo, _SysfsIO
-    from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
 
 # The minimum and maximum EPP values.
 _EPP_MIN: Final[int] = 0

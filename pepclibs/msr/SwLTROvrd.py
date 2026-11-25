@@ -15,13 +15,15 @@ from __future__ import annotations
 
 import copy
 import typing
-from pepclibs.msr import _FeaturedMSR, PowerCtl
+
+from pepclibs.msr import PowerCtl, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs import CPUInfo
-    from pepclibs.msr import MSR
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
 
 # The Software LTR Override Model Specific Register.

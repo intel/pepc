@@ -14,9 +14,10 @@ and writing CPU Model Specific Registers (MSRs).
 
 from __future__ import annotations
 
-import typing
 import types
+import typing
 from pathlib import Path
+
 from pepclibs.helperlibs.emul import _EmulFileBase
 from pepclibs.helperlibs.Exceptions import Error
 

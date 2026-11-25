@@ -19,18 +19,20 @@ Terminology:
 
 from __future__ import annotations
 
-import typing
 import copy
-from pepclibs import CPUModels, CPUInfoVars
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers, Trivial
+import typing
+
+from pepclibs import CPUInfoVars, CPUModels
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Sequence, Literal, Union, Generator, cast, Iterable
+    from typing import Generator, Iterable, Literal, Sequence, TypedDict, Union, cast
+
     from pepclibs import CPUInfo
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     # The type of the feature value.
     FeatureValueType = Union[int, float, bool, str]

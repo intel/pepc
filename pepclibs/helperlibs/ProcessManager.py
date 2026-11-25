@@ -14,20 +14,27 @@ local and remote hosts.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 from pathlib import Path
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, EmulProcessManager, Logging
 
-# pylint: disable-next=unused-import
-from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType
+from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Logging, SSHProcessManager
+
 # pylint: disable-next=unused-import
 from pepclibs.helperlibs._ProcessManagerBase import DEFAULT_RSYNC_OPTS
 
+# pylint: disable-next=unused-import
+from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType
+
 if typing.TYPE_CHECKING:
     from typing import cast
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirTypedDict, LsdirSortbyType
-    from pepclibs.helperlibs._ProcessManagerTypes import ProcessManagerProtocol, ProcessProtocol
+
+    from pepclibs.helperlibs._ProcessManagerTypes import (
+        LsdirSortbyType,
+        LsdirTypedDict,
+        ProcessManagerProtocol,
+        ProcessProtocol,
+    )
 
     ProcessManagerType = ProcessManagerProtocol
     ProcessType = ProcessProtocol

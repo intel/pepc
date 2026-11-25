@@ -15,14 +15,17 @@ from __future__ import annotations
 
 import typing
 from importlib import import_module
+
 import pytest
-from tests import _Common
+
+from pepclibs import CPUInfo
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 from pepclibs.msr import MSR
-from pepclibs import CPUInfo
+from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, cast, Literal
+    from typing import Final, Generator, Literal, cast
+
     from pepclibs.msr import _FeaturedMSR
     from pepclibs.msr._FeaturedMSR import FeatureTypedDict
     from tests._Common import CommonTestParamsTypedDict

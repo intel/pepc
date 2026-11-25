@@ -15,8 +15,9 @@ from the current file offset.
 
 from __future__ import annotations
 
-import typing
 import types
+import typing
+
 from pepclibs.helperlibs.emul import _EmulFileBase
 
 if typing.TYPE_CHECKING:

@@ -33,14 +33,15 @@ import typing
 from pathlib import Path
 
 from pepclibs import CPUModels
-from pepclibs.helperlibs import Logging, ClassHelpers, LocalProcessManager, Trivial
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Literal, Final
+    from typing import Final, Literal, TypedDict
+
     from pepclibs import TPMI
-    from pepclibs.ProcCpuinfo import ProcCpuinfoTypedDict, ProcCpuinfoPerCPUTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.ProcCpuinfo import ProcCpuinfoPerCPUTypedDict, ProcCpuinfoTypedDict
 
     # TPMI "agent types" for a die. Non-compute dies never have "core" agent type, but it is
     # included here for completeness.

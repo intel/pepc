@@ -12,8 +12,9 @@ Miscellaneous common helpers for class objects.
 from __future__ import annotations
 
 import typing
+
 from pepclibs.helperlibs import Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied, ErrorNotFound
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from typing import Any, Callable

@@ -21,13 +21,25 @@ import os
 import re
 import typing
 from pathlib import Path
-from pepclibs.helperlibs import ClassHelpers, FSHelpers, Trivial, Logging, KernelModule
-from pepclibs.helperlibs import LocalProcessManager
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from pepclibs.helperlibs.Exceptions import ErrorPerCPUPath
+
+from pepclibs.helperlibs import (
+    ClassHelpers,
+    FSHelpers,
+    KernelModule,
+    LocalProcessManager,
+    Logging,
+    Trivial,
+)
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotSupported,
+    ErrorPerCPUPath,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import Literal, Generator, Final, Iterable, Sequence
+    from typing import Final, Generator, Iterable, Literal, Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")

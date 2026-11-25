@@ -13,24 +13,37 @@ Provide a capability of retrieving and setting P-state related properties.
 
 from __future__ import annotations
 
-import typing
 import contextlib
-from pepclibs import _PropsClassBase
-from pepclibs.PStatesVars import PROPS
-from pepclibs.helperlibs import Human, ClassHelpers, Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorVerifyFailedPerCPUPath, ErrorPerCPU
+import typing
 
+from pepclibs import _PropsClassBase
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
+from pepclibs.helperlibs import ClassHelpers, Human, Logging
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotSupported,
+    ErrorPerCPU,
+    ErrorVerifyFailedPerCPUPath,
+)
+from pepclibs.PStatesVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, Sequence, NoReturn, Union
-    from pepclibs.msr import MSR, FSBFreq, PlatformInfo
-    from pepclibs import _CPUFreqSysfs, _CPPCSysfs, _HWPCapMSR, _HWPPerf
-    from pepclibs import _SysfsIO, EPP, EPB, CPUInfo
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs._PropsTypes import PropertyValueType, MechanismNameType
+    from typing import Generator, NoReturn, Sequence, Union, cast
+
+    from pepclibs import (
+        EPB,
+        EPP,
+        CPUInfo,
+        _CPPCSysfs,
+        _CPUFreqSysfs,
+        _HWPCapMSR,
+        _HWPPerf,
+        _SysfsIO,
+    )
+    from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR, FSBFreq, PlatformInfo
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

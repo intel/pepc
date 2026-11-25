@@ -11,9 +11,9 @@ Helpful classes extending 'argparse.ArgumentParser' class functionality.
 
 from __future__ import annotations
 
+import argparse
 import types
 import typing
-import argparse
 from pathlib import Path
 
 try:
@@ -27,7 +27,7 @@ from pepclibs.helperlibs import DamerauLevenshtein, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Iterable, Any, Sequence
+    from typing import Any, Iterable, Sequence, TypedDict
 
     # The class type returned by the 'add_subparsers()' method of the arguments classes. Even though
     # the class is private, it is documented and will unlikely to change.

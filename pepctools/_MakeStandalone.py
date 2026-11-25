@@ -22,13 +22,14 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-from pepclibs.helperlibs import LocalProcessManager, ArgParse, Logging
+from pepclibs.helperlibs import ArgParse, LocalProcessManager, Logging
 from pepclibs.helperlibs.Exceptions import Error
-from pepctools import PythonPrjInstaller, InstallPepc
+from pepctools import InstallPepc, PythonPrjInstaller
 
 if typing.TYPE_CHECKING:
     import argparse
     from typing import Final
+
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 

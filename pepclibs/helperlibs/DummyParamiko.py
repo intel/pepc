@@ -18,7 +18,7 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from typing import Any, IO
+    from typing import IO, Any
 
 class AuthenticationException(Exception):
     """"A dummy version of 'paramiko.ConfigParseError'."""

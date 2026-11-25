@@ -14,16 +14,18 @@ from __future__ import annotations
 
 import copy
 import typing
+
 from pepclibs import CPUModels
 from pepclibs.msr import _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs import CPUInfo
+    from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.CPUInfoTypes import ScopeNameType
 
 # The Energy Performance Bias Model Specific Register.
 MSR_ENERGY_PERF_BIAS: Final = 0x1B0

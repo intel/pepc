@@ -11,17 +11,18 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _PepcTopology
-
 from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, Sequence
+    from typing import Generator, Sequence, cast
+
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._Common import CommonTestParamsTypedDict
 

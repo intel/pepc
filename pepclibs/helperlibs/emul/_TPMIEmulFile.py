@@ -15,9 +15,10 @@ import re
 import types
 import typing
 from pathlib import Path
+
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import Error
 from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO

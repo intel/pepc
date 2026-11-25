@@ -20,13 +20,15 @@ The test also assumes specific values for various registers in the dump.
 
 from __future__ import annotations
 
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import pytest
-from tests import _Common
+
 from pepclibs import TPMI
 from pepclibs.helperlibs.Exceptions import Error
+from tests import _Common
+
 
 def _get_tpmi_instance() -> TPMI.TPMI:
     """

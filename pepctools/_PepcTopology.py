@@ -12,20 +12,21 @@ Implement the 'pepc topology' command.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepctools._OpTarget import ErrorNoCPUTarget
 from pepctools import _OpTarget
+from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import TypedDict, Sequence, cast, Final
-    from pepclibs.CPUInfoTypes import ScopeNameType, HybridCPUKeyType
+    from typing import Final, Sequence, TypedDict, cast
+
     from pepclibs._DieInfo import DieInfoTypedDict
+    from pepclibs.CPUInfoTypes import HybridCPUKeyType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _CmdlineArgsTypedDict(TypedDict, total=False):

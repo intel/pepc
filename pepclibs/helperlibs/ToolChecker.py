@@ -13,14 +13,16 @@ suggestion if the OS package is not installed.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 from pathlib import Path
-from pepclibs.helperlibs import Logging, ClassHelpers
+
+from pepclibs.helperlibs import ClassHelpers, Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from typing import Final, Iterable
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")

@@ -12,21 +12,22 @@ Provide the base class for the 'CPUInfo.CPUInfo' class.
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 from pathlib import Path
-from pepclibs import CPUModels, ProcCpuinfo
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorNotFound
 
+from pepclibs import CPUModels, ProcCpuinfo
 from pepclibs.CPUInfoVars import SCOPE_NAMES
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from typing import Iterable, Literal
+
     from pepclibs import _DieInfo, _SysfsIO
-    from pepclibs.ProcCpuinfo import ProcCpuinfoTypedDict, ProcCpuinfoPerCPUTypedDict
+    from pepclibs.CPUInfoTypes import AbsNumsType, HybridCPUKeyType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.CPUInfoTypes import ScopeNameType, AbsNumsType, HybridCPUKeyType
+    from pepclibs.ProcCpuinfo import ProcCpuinfoPerCPUTypedDict, ProcCpuinfoTypedDict
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

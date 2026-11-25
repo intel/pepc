@@ -13,13 +13,20 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
+
 from pepclibs import CPUInfo, _SysfsIO
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorPerCPUPath
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotSupported,
+    ErrorPath,
+    ErrorPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Literal, Sequence, Final
+    from typing import Final, Generator, Literal, Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     PerfLevelNameType = Literal["lowest", "lowest_nonlinear", "guaranteed", "nominal", "highest"]

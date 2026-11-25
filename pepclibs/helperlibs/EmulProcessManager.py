@@ -25,22 +25,28 @@ Terminology:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import typing
-import contextlib
 from pathlib import Path
-from pepclibs.helperlibs import Logging, LocalProcessManager, Trivial, YAML
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
+
+from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.emul import _EmulFile
 from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 from pepclibs.msr._SimpleMSR import _CPU_BYTEORDER
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, TypedDict, IO, cast, Final
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirTypedDict, LsdirSortbyType
-    from pepclibs.helperlibs.emul.EmulCommon import _EDConfMSRTypedDict, _EDConfSysfsTypedDict
-    from pepclibs.helperlibs.emul.EmulCommon import _EDConfProcfsTypedDict, _EDConfTypedDict
+    from typing import IO, Final, Generator, TypedDict, cast
+
+    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
+    from pepclibs.helperlibs.emul.EmulCommon import (
+        _EDConfMSRTypedDict,
+        _EDConfProcfsTypedDict,
+        _EDConfSysfsTypedDict,
+        _EDConfTypedDict,
+    )
 
     class _EMDTypedDict(TypedDict, total=False):
         """

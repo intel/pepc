@@ -11,21 +11,23 @@ Implement the 'pepc cstates' command.
 
 from __future__ import annotations
 
-import typing
 import contextlib
-from pepclibs.msr import MSR
+import typing
+
+from pepclibs import CPUInfo, CStates
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs import CStates, CPUInfo
-from pepctools import _PepcCommon, _OpTarget, _PepcPrinter, _PepcSetter
+from pepclibs.msr import MSR
+from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Sequence, TypedDict, Literal, cast
-    from pepclibs.PropsTypes import MechanismNameType
+    from typing import Literal, Sequence, TypedDict, cast
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepctools._PepcSetter  import PropSetInfoTypedDict
+    from pepclibs.PropsTypes import MechanismNameType
     from pepctools._PepcPrinter import PrintFormatType
+    from pepctools._PepcSetter import PropSetInfoTypedDict
 
     class _ConfigCmdlineArgsTypedDict(TypedDict, total=False):
         """

@@ -12,17 +12,20 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
-from tests import _Common, _PropsCommonCmdl
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+
 from pepclibs import CPUInfo, CPUOnline, CStates
 from pepclibs.CStates import ErrorTryAnotherMechanism
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from typing import Final, Generator, cast
-    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
-    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
     class TestParamsTypedDict(PropsCmdlTestParamsTypedDict, total=False):
         """

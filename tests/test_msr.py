@@ -12,16 +12,18 @@
 from __future__ import annotations
 
 import typing
-import pytest
-from tests import _MSRCommon
-from tests._MSRCommon import get_params # pylint: disable=unused-import
 
+import pytest
+
+from pepclibs.helperlibs.Exceptions import Error
 from pepclibs.msr.TurboRatioLimit import MSR_TURBO_RATIO_LIMIT
 from pepclibs.msr.TurboRatioLimit1 import MSR_TURBO_RATIO_LIMIT1
-from pepclibs.helperlibs.Exceptions import Error
+from tests import _MSRCommon
+from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Generator
+    from typing import Generator, TypedDict
+
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._MSRCommon import FeaturedMSRTestParamsTypedDict
 

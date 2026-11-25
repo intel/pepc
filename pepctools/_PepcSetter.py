@@ -13,19 +13,21 @@ Provide API for changing properties.
 from __future__ import annotations
 
 import typing
-from pepctools import _PepcCommon
-from pepctools._OpTarget import ErrorNoCPUTarget
+
 from pepclibs.helperlibs import ClassHelpers, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder
 from pepclibs.msr import MSR
+from pepctools import _PepcCommon
+from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Sequence, Iterable, Literal, Union, cast
-    from pepctools import _OpTarget, _PepcPrinter
-    from pepclibs import CPUInfo, _SysfsIO, PStates, CStates, Uncore, PMQoS
+    from typing import Iterable, Literal, Sequence, TypedDict, Union, cast
+
+    from pepclibs import CPUInfo, CStates, PMQoS, PStates, Uncore, _SysfsIO
+    from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType, PropertyValueType, PropsClassType
-    from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepctools import _OpTarget, _PepcPrinter
 
     _PepcPrinterClassType = Union[_PepcPrinter.CStatesPrinter, _PepcPrinter.PStatesPrinter,
                                   _PepcPrinter.UncorePrinter, _PepcPrinter.PMQoSPrinter]

@@ -13,13 +13,13 @@ Provide 'CPUOnlineEmulFile' class to emulate CPU online state files ('/proc/cpui
 
 from __future__ import annotations
 
-import typing
 import types
+import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import ErrorBadFormat
 from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.Exceptions import ErrorBadFormat
 
 if typing.TYPE_CHECKING:
     from typing import IO

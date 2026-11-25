@@ -11,19 +11,22 @@
 
 from __future__ import annotations
 
-import typing
 import random
+import typing
+
 import pytest
-from tests import _Common
+
 from pepclibs import CPUInfoVars
 from pepclibs.helperlibs import Trivial
+from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, TypedDict
-    from tests._Common import CommonTestParamsTypedDict
+    from typing import Generator, TypedDict, cast
+
     from pepclibs import CPUInfo
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from tests._Common import CommonTestParamsTypedDict
 
     class _ExpectedTopology(TypedDict, total=False):
         """

@@ -12,24 +12,26 @@ Provide a capability of retrieving and setting uncore-related properties.
 
 from __future__ import annotations
 
-import typing
 import statistics
+import typing
+
 from pepclibs import _PropsClassBase
-from pepclibs.UncoreVars import PROPS
-from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 # pylint: disable-next=unused-import
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
+from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.UncoreVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Generator, Union, Sequence
+    from typing import Generator, Sequence, Union, cast
+
     from pepclibs import _SysfsIO, _UncoreFreqSysfs, _UncoreFreqTPMI
+    from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
     from pepclibs.CPUInfo import CPUInfo
-    from pepclibs.msr import MSR
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs._PropsTypes import PropertyValueType, MechanismNameType
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

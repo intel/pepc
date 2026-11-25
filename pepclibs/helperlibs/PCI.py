@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
+
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.helperlibs import ProcessManager, LocalProcessManager, ClassHelpers, Trivial
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, TypedDict, Literal
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType, LsdirTypedDict
+    from typing import Generator, Literal, TypedDict
+
+    from pepclibs.helperlibs.ProcessManager import LsdirTypedDict, ProcessManagerType
 
     class PCIInfoTypedDict(TypedDict, total=False):
         """

@@ -12,11 +12,12 @@ Tests for the 'Human' module.
 from __future__ import annotations
 
 import typing
+
 from pepclibs.helperlibs import Human
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Final
+    from typing import Final, TypedDict
 
     class _BytesizeTestDataType(TypedDict, total=False):
         """Type for the '_BYTESIZE_TEST_DATA' list."""

@@ -44,6 +44,9 @@ Changelog = "https://github.com/intel/pepc/blob/main/CHANGELOG.md"
 [tool.uv]
 package = false
 
+[tool.ruff]
+line-length = 100
+
 [tool.ruff.lint]
 # F401 = unused-import, disable because pylint checks for this too, and it is
 # more convenient to add exceptions for pylint than for ruff.

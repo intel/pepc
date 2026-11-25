@@ -11,19 +11,19 @@ Tests for the 'PythonPrjInstaller' module.
 
 from __future__ import annotations
 
-import typing
 import stat
 import subprocess
+import typing
 from pathlib import Path
 
 import pytest
 
+from pepctools import InstallPepc, PythonPrjInstaller
 from tests import _Common
-
-from pepctools import PythonPrjInstaller, InstallPepc
 
 if typing.TYPE_CHECKING:
     from typing import Final, Generator
+
     from tests._Common import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):

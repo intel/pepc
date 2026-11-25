@@ -15,13 +15,17 @@ from __future__ import annotations
 import typing
 
 # pylint: disable=unused-import
-from pepclibs._PropsClassBase import ErrorUsePerCPU, ErrorTryAnotherMechanism
+from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
 
 if typing.TYPE_CHECKING:
     from typing import Final
+
     from pepclibs._PropsTypes import PropertyTypedDict
-    from pepclibs.CPUIdle import ReqCStateInfoTypedDict, ReqCStateInfoValuesType
-    from pepclibs.CPUIdle import ReqCStateInfoKeysType
+    from pepclibs.CPUIdle import (
+        ReqCStateInfoKeysType,
+        ReqCStateInfoTypedDict,
+        ReqCStateInfoValuesType,
+    )
 
 # This dictionary describes the C-state properties this module supports. Many of the properties are
 # just features controlled by an MSR, such as "c1e_autopromote" from 'PowerCtl.FEATURES'.

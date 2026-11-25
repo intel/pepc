@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+
 def closest_match(string: str,
                    strings: list[str],
                    max_distance: int = 2,

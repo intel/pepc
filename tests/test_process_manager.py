@@ -13,17 +13,20 @@ from __future__ import annotations
 
 import stat
 import time
-from pathlib import Path
 import typing
+from pathlib import Path
+
 import pytest
-from tests import _Common
-from pepclibs.helperlibs import Trivial, LocalProcessManager
+
+from pepclibs.helperlibs import LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorExists, ErrorNotFound, ErrorPermissionDenied
+from tests import _Common
 
 if typing.TYPE_CHECKING:
     from typing import Generator
-    from tests._Common import CommonTestParamsTypedDict
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from tests._Common import CommonTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedDict, None, None]:

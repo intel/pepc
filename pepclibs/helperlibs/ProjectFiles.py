@@ -9,18 +9,20 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import sys
 import tempfile
 import typing
-import contextlib
 from pathlib import Path
-from pepclibs.helperlibs import ProcessManager, Logging
+
+from pepclibs.helperlibs import Logging, ProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from typing import Generator, Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 # TODO: remove the 'importlib_resources' import and use 'importlib.resources' instead when
@@ -94,6 +96,7 @@ def _extract_zipapp_package(pkgname: str, zipapp_path: Path) -> Path:
 
     # pylint: disable-next=import-outside-toplevel
     import atexit
+
     # pylint: disable-next=import-outside-toplevel
     import zipfile
 

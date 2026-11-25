@@ -10,15 +10,18 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
-from tests import _Common
+
 from pepclibs import CPUInfo, _UncoreFreqSysfs, _UncoreFreqTPMI
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
+from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Union, Generator, cast
-    from tests._Common import CommonTestParamsTypedDict
+    from typing import Generator, Union, cast
+
     from pepclibs.CPUInfoTypes import RelNumsType
+    from tests._Common import CommonTestParamsTypedDict
 
     _UncoreFreqObjType = Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
 

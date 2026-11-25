@@ -12,15 +12,16 @@ Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
 
 from __future__ import annotations
 
-import typing
 import textwrap
-from pathlib import Path
+import typing
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, IO, Sequence, Final
+    from typing import IO, Final, Sequence, TypedDict
 
     class _XMLFilePathsTypedDict(TypedDict, total=False):
         """

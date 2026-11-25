@@ -11,22 +11,23 @@
 
 from __future__ import annotations
 
-import typing
 import contextlib
+import typing
 
 import pytest
-from tests import _Common, _PropsCommonCmdl
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.helperlibs import Trivial
+
 from pepclibs import CPUInfo, CPUOnline, PStates
+from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.PStates import ErrorTryAnotherMechanism
+from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from typing import cast
-    from typing import Final, Generator
-    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
-    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from typing import Final, Generator, cast
+
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
 # If the '--mechanism' option is present, the command may fail because the mechanism may not be
 # supported. Ignore these failures.

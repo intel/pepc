@@ -11,11 +11,11 @@ Logging support.
 
 from __future__ import annotations
 
+import logging
 import sys
+import traceback
 import types
 import typing
-import logging
-import traceback
 from pathlib import Path
 
 try:
@@ -25,11 +25,11 @@ except ImportError:
     # We can live without colorama, we only lose tab completions.
     colorama = None
 
-from pepclibs.helperlibs.Exceptions import Error
 from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import NoReturn, Any, IO, cast, Sequence, Final
+    from typing import IO, Any, Final, NoReturn, Sequence, cast
 
 # Log levels.
 #   * INFO: No prefixes, just the message.
@@ -509,7 +509,7 @@ class Logger(logging.Logger):
             *args: The arguments to format the warning message.
         """
 
-        import inspect # pylint: disable=import-outside-toplevel
+        import inspect  # pylint: disable=import-outside-toplevel
 
         caller_frame = inspect.stack()[1][0]
         if caller_frame:
@@ -531,7 +531,7 @@ class Logger(logging.Logger):
             *args: The arguments to format the warning message.
         """
 
-        import inspect # pylint: disable=import-outside-toplevel
+        import inspect  # pylint: disable=import-outside-toplevel
 
         caller_frame = inspect.stack()[1][0]
         if caller_frame:

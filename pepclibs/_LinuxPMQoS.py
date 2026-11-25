@@ -13,14 +13,21 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
+
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs import LocalProcessManager, ClassHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorVerifyFailedPath, ErrorVerifyFailedPerCPUPath
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPath,
+    ErrorPerCPUPath,
+    ErrorVerifyFailedPath,
+    ErrorVerifyFailedPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Final, Literal, Sequence
+    from typing import Final, Generator, Literal, Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _CPU_BYTEORDER: Final[Literal["little", "big"]] = "little"

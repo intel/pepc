@@ -11,14 +11,17 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
-from tests import _Common
+
 from pepclibs import CPUInfo, CPUOnline
 from pepctools import _OpTarget
-from pepctools._OpTarget import ErrorNoTarget, Error
+from pepctools._OpTarget import Error, ErrorNoTarget
+from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, cast, Sequence
+    from typing import Generator, Sequence, cast
+
     from tests._Common import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):

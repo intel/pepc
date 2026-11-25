@@ -18,7 +18,7 @@ import typing
 from pathlib import Path
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Final
+    from typing import Final, TypedDict
 
     class _EDConfMSRTypedDict(TypedDict, total=False):
         """

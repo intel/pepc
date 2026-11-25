@@ -12,18 +12,20 @@ Provide a capability of retrieving and setting Linux PM QoS properties.
 from __future__ import annotations
 
 import typing
+
 from pepclibs import _PropsClassBase
-from pepclibs.PMQoSVars import PROPS
 from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.PMQoSVars import PROPS
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Generator, Sequence
-    from pepclibs import _SysfsIO, CPUInfo, _LinuxPMQoS
-    from pepclibs.msr import MSR
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs._PropsTypes import PropertyValueType, MechanismNameType
+    from typing import Generator, Sequence, cast
+
+    from pepclibs import CPUInfo, _LinuxPMQoS, _SysfsIO
+    from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
     from pepclibs.CPUInfoTypes import AbsNumsType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
 
 class PMQoS(_PropsClassBase.PropsClassBase):
     """
@@ -63,7 +65,7 @@ class PMQoS(_PropsClassBase.PropsClassBase):
         """
 
         if not self._linux_pmqos_obj:
-            from pepclibs import _LinuxPMQoS # pylint: disable=import-outside-toplevel
+            from pepclibs import _LinuxPMQoS  # pylint: disable=import-outside-toplevel
 
             sysfs_io = self._get_sysfs_io()
             self._linux_pmqos_obj = _LinuxPMQoS.LinuxPMQoS(pman=self._pman, sysfs_io=sysfs_io,

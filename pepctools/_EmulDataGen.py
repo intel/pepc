@@ -14,16 +14,16 @@ files which can be used for emulating that system.
 
 from __future__ import annotations
 
-import re
-import os
-import stat
-import shutil
-import types
-import typing
-import inspect
-import pkgutil
 import datetime
 import importlib
+import inspect
+import os
+import pkgutil
+import re
+import shutil
+import stat
+import types
+import typing
 from pathlib import Path
 
 try:
@@ -33,19 +33,20 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-from pepclibs import CPUModels, CPUInfo, CPUOnline, CStates, PStates, Uncore
 import pepclibs.msr as _msr_pkg
-from pepclibs.msr import _FeaturedMSR, MSR
-from pepclibs.helperlibs import Logging, ArgParse, ProcessManager, YAML
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs import CPUInfo, CPUModels, CPUOnline, CStates, PStates, Uncore
+from pepclibs.helperlibs import YAML, ArgParse, Logging, ProcessManager
 from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.msr import MSR, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Final, TypedDict, Generator
+    from typing import Final, Generator, TypedDict
+
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.helperlibs.emul.EmulCommon import _EDConfTypedDict
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _SysfsInlineCmdTypedDict(TypedDict):
         """

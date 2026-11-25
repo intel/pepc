@@ -16,7 +16,8 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Literal, Union
+    from typing import Literal, TypedDict, Union
+
     from pepclibs.CPUInfoTypes import ScopeNameType
 
     class MechanismTypedDict(TypedDict):

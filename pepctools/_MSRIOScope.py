@@ -15,11 +15,11 @@ MSR I/O scope.
 
 from __future__ import annotations
 
+import contextlib
+import importlib
+import pkgutil
 import types
 import typing
-import contextlib
-import pkgutil
-import importlib
 
 try:
     argcomplete: types.ModuleType | None
@@ -28,18 +28,19 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-from pepctools._Pepc import ArgParse
+from pepclibs import CPUInfo
 from pepclibs.helperlibs import Logging, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR, _FeaturedMSR
-from pepclibs import CPUInfo
+from pepctools._Pepc import ArgParse
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict, Generator, Sequence
-    from types import ModuleType
     import argparse
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from types import ModuleType
+    from typing import Generator, Sequence, TypedDict
+
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _FeatureInfoTypedDict(TypedDict, total=False):
         """

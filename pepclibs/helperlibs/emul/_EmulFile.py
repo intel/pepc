@@ -12,9 +12,16 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
-from pepclibs.helperlibs.emul import _EmulFileBase, _GeneralRWSysfsEmulFile, _CPUOnlineEmulFile
-from pepclibs.helperlibs.emul import _DevMSREmulFile, _EPBEmulFile, _ASPMPolicyEmulFile
-from pepclibs.helperlibs.emul import _TPMIEmulFile
+
+from pepclibs.helperlibs.emul import (
+    _ASPMPolicyEmulFile,
+    _CPUOnlineEmulFile,
+    _DevMSREmulFile,
+    _EmulFileBase,
+    _EPBEmulFile,
+    _GeneralRWSysfsEmulFile,
+    _TPMIEmulFile,
+)
 
 if typing.TYPE_CHECKING:
     from typing import Any, Union

@@ -11,19 +11,21 @@
 from __future__ import annotations
 
 import typing
+
 import pytest
-from tests import _Common, _PropsCommonCmdl
+
+from pepclibs import CPUInfo, CPUOnline, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
-
-from pepclibs import CPUInfo, Uncore, _UncoreFreqTPMI, CPUOnline
 from pepclibs.Uncore import ErrorTryAnotherMechanism
+from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from typing import Final, Generator, cast
-    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
-    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
 _IGNORE: Final[dict[ExceptionTypeType, str]] = {ErrorNotSupported: "", ErrorTryAnotherMechanism: ""}
 

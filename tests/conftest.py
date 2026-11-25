@@ -58,15 +58,17 @@ The "no option" behavior and '-D all' differ as follows.
 
 from __future__ import annotations
 
-import typing
 import logging
+import typing
 from pathlib import Path
+
 import pytest
+
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Final
+    from typing import Final, Generator
 
 # Host-independent tests.
 _HOST_INDEPENDENT_MODULES: Final[frozenset[str]] = frozenset({

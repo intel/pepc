@@ -12,13 +12,15 @@ Implement the 'pepc aspm' command.
 from __future__ import annotations
 
 import typing
+
+from pepclibs import ASPM
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs import ASPM
 
 if typing.TYPE_CHECKING:
     import argparse
     from typing import TypedDict
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _CmdlineArgsTypedDict(TypedDict, total=False):

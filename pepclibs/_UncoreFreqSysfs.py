@@ -40,21 +40,21 @@ import re
 import typing
 from pathlib import Path
 
-from pepclibs import _SysfsIO, _UncoreFreqBase, CPUModels, CPUInfo
-from pepclibs.msr import UncoreRatioLimit
-from pepclibs.helperlibs import Logging, ClassHelpers, KernelModule, FSHelpers
-from pepclibs.helperlibs import Trivial
+from pepclibs import CPUInfo, CPUModels, _SysfsIO, _UncoreFreqBase
+from pepclibs.helperlibs import ClassHelpers, FSHelpers, KernelModule, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
+from pepclibs.msr import UncoreRatioLimit
 
 if typing.TYPE_CHECKING:
     from typing import Generator, Literal, Sequence
-    from pepclibs.PropsTypes import MechanismNameType
+
     from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType
     from pepclibs._UncoreFreqBase import ELCZoneType as _ELCZoneType
     from pepclibs._UncoreFreqBase import FreqValueType as _FreqValueType
     from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
-    from pepclibs.CPUInfoTypes import RelNumsType, DieInfoTypedDict
+    from pepclibs.CPUInfoTypes import DieInfoTypedDict, RelNumsType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.PropsTypes import MechanismNameType
 
     # Type for the uncore frequency driver sysfs paths cache. The indexing goes as follows.
     #

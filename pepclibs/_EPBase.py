@@ -14,17 +14,19 @@ Provide the base class for 'EPP' and 'EPB' modules.
 from __future__ import annotations
 
 import typing
-from pepclibs.helperlibs import LocalProcessManager, ClassHelpers, Trivial
+
 from pepclibs import CPUInfo
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from typing import Final, NoReturn, Callable, Generator, Sequence
+    from typing import Callable, Final, Generator, NoReturn, Sequence
+
     from pepclibs import _SysfsIO
-    from pepclibs.msr import MSR
     from pepclibs.CPUInfoTypes import ScopeNameType
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
 
 # Supported mechanism names.
 _MNAMES: Final[tuple[str, ...]] = ("sysfs", "msr")

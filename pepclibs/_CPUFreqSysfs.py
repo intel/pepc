@@ -16,19 +16,33 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
+
 from pepclibs import CPUInfo, _SysfsIO
-from pepclibs.helperlibs import Logging, LocalProcessManager, ClassHelpers, Trivial, KernelVersion
-from pepclibs.helperlibs import Human
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorVerifyFailedPath, ErrorVerifyFailedPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorOutOfRange, ErrorBadOrder
+from pepclibs.helperlibs import (
+    ClassHelpers,
+    Human,
+    KernelVersion,
+    LocalProcessManager,
+    Logging,
+    Trivial,
+)
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadOrder,
+    ErrorNotSupported,
+    ErrorOutOfRange,
+    ErrorPath,
+    ErrorPerCPUPath,
+    ErrorVerifyFailedPath,
+    ErrorVerifyFailedPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
     from typing import Generator, Literal, Sequence
+
     from pepclibs import _HWPCapMSR
-    from pepclibs.msr import MSR
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
 
     # A CPU frequency sysfs file type. Possible values:
     #   - "min": a minimum CPU frequency file

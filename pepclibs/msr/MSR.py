@@ -14,22 +14,28 @@ and transactions support.
 from __future__ import annotations
 
 import os
+import pprint
 import re
 import typing
-import pprint
 from pathlib import Path
+
 from pepclibs import _PerCPUCache
-from pepclibs.helperlibs import ClassHelpers, Trivial, Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorPerCPUPath, ErrorVerifyFailedPerCPUPath
-from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
+from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorPerCPUPath,
+    ErrorPermissionDenied,
+    ErrorVerifyFailedPerCPUPath,
+)
 from pepclibs.msr import _SimpleMSR
 from pepclibs.msr._SimpleMSR import _CPU_BYTEORDER
 
 if typing.TYPE_CHECKING:
-    from typing import cast, Generator, TypedDict, Sequence
+    from typing import Generator, Sequence, TypedDict, cast
+
     from pepclibs import CPUInfo
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.CPUInfoTypes import ScopeNameType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _TransactionBufferItemTypedDict(TypedDict, total=False):
         """
