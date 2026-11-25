@@ -205,7 +205,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                              what: str,
                              verify: bool = True,
                              retries: int = 0,
-                             sleep: int | float = 0,
+                             sleep: float = 0,
                              su: bool = False):
         """
         Add a write operation to the transaction buffer for later execution.
@@ -324,7 +324,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                 val: str,
                 what: str = "",
                 retries: int = 0,
-                sleep: int | float = 0) -> str:
+                sleep: float = 0) -> str:
         """
         Verify that the specified sysfs file contains the expected value.
 
@@ -1005,7 +1005,7 @@ for path in paths:
                      val: str,
                      what: str = "",
                      retries: int = 0,
-                     sleep: int | float = 0,
+                     sleep: float = 0,
                      su: bool = False):
         """
         Write a value to a sysfs file and verify that the kernel accepted it.
@@ -1052,7 +1052,7 @@ for path in paths:
                          val: str | int,
                          what: str = "",
                          retries: int = 0,
-                         sleep: int | float = 0,
+                         sleep: float = 0,
                          su: bool = False):
         """
         Same as 'write_verify()', but write an integer value 'val'.
@@ -1285,7 +1285,7 @@ for path in paths:
                            val: str,
                            what: str = "",
                            retries: int = 0,
-                           sleep: int | float = 0,
+                           sleep: float = 0,
                            su: bool = False):
         """
         Write a value to multiple sysfs files and verify that the kernel accepted it.
@@ -1355,7 +1355,7 @@ for path in paths:
                                val: str | int,
                                what: str = "",
                                retries: int = 0,
-                               sleep: int | float = 0,
+                               sleep: float = 0,
                                su: bool = False):
         """
         Write an integer value to multiple sysfs files and verify that the kernel accepted it.

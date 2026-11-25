@@ -317,7 +317,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self._queue.put((streamid, None))
         self._dbg("ProcessBase._stream_fetcher(): streamid %d: Thread exists", streamid)
 
-    def _get_next_queue_item(self, timeout: int | float = 0) -> tuple[int, str | None]:
+    def _get_next_queue_item(self, timeout: float = 0) -> tuple[int, str | None]:
         """
         Retrieve a data item from the stream fetcher queue.
 
@@ -443,7 +443,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("ProcessBase.poll()")
 
     def _wait(self,
-              timeout: int | float = 0,
+              timeout: float = 0,
               capture_output: bool = True,
               output_fobjs: Sequence[IO[str] | None] = (None, None),
               lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
@@ -466,7 +466,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("ProcessBase._wait()")
 
     def wait(self,
-             timeout: int | float | None = None,
+             timeout: float | None = None,
              capture_output: bool = True,
              output_fobjs: Sequence[IO[str] | None] = (None, None),
              lines: tuple[int, int] = (0, 0),
@@ -600,7 +600,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         return ProcWaitResultType(stdout=stdout, stderr=stderr, exitcode=exitcode)
 
     def wait_join(self,
-                  timeout: int | float | None = None,
+                  timeout: float | None = None,
                   capture_output: bool = True,
                   output_fobjs: Sequence[IO[str] | None] = (None, None),
                   lines: tuple[int, int] = (0, 0)) -> ProcWaitResultJoinType:
@@ -621,7 +621,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         return ProcWaitResultJoinType(stdout=stdout, stderr=stderr, exitcode=res.exitcode)
 
     def wait_nojoin(self,
-                    timeout: int | float | None = None,
+                    timeout: float | None = None,
                     capture_output: bool = True,
                     output_fobjs: Sequence[IO[str] | None] = (None, None),
                     lines: tuple[int, int] = (0, 0)) -> ProcWaitResultNoJoinType:
@@ -645,7 +645,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                             stdout: str | list[str],
                             stderr: str | list[str],
                             exitcode: int | None,
-                            timeout: int | float | None = None,
+                            timeout: float | None = None,
                             startmsg: str = "",
                             failed: bool = True):
         """
@@ -885,7 +885,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run(self,
             cmd: str | Path,
-            timeout: int | float | None = None,
+            timeout: float | None = None,
             capture_output: bool = True,
             mix_output: bool = False,
             join: bool = True,
@@ -942,7 +942,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run_join(self,
                  cmd: str | Path,
-                 timeout: int | float | None = None,
+                 timeout: float | None = None,
                  capture_output: bool = True,
                  mix_output: bool = False,
                  output_fobjs: Sequence[IO[str] | None] = (None, None),
@@ -974,7 +974,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run_nojoin(self,
                    cmd: str | Path,
-                   timeout: int | float | None = None,
+                   timeout: float | None = None,
                    capture_output: bool = True,
                    mix_output: bool = False,
                    output_fobjs: Sequence[IO[str] | None] = (None, None),
@@ -1006,7 +1006,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run_verify(self,
                    cmd: str | Path,
-                   timeout: int | float | None = None,
+                   timeout: float | None = None,
                    capture_output: bool = True,
                    mix_output: bool = False,
                    join: bool = True,
@@ -1054,7 +1054,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run_verify_join(self,
                         cmd: str | Path,
-                        timeout: int | float | None = None,
+                        timeout: float | None = None,
                         capture_output: bool = True,
                         mix_output: bool = False,
                         output_fobjs: Sequence[IO[str] | None] = (None, None),
@@ -1081,7 +1081,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def run_verify_nojoin(self,
                           cmd: str | Path,
-                          timeout: int | float | None = None,
+                          timeout: float | None = None,
                           capture_output: bool = True,
                           mix_output: bool = False,
                           output_fobjs: Sequence[IO[str] | None] = (None, None),
@@ -1260,7 +1260,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                             stdout: str | list[str],
                             stderr: str | list[str],
                             exitcode: int | None,
-                            timeout: int | float | None = None,
+                            timeout: float | None = None,
                             startmsg: str = "",
                             failed: bool = True):
         """

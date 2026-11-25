@@ -101,7 +101,7 @@ class ProcessProtocol(Protocol):
     real_cmd: str
 
     def wait(self,
-             timeout: int | float | None = ...,
+             timeout: float | None = ...,
              capture_output: bool = ...,
              output_fobjs: Sequence[IO[str] | None] = ...,
              lines: tuple[int, int] = ...,
@@ -110,7 +110,7 @@ class ProcessProtocol(Protocol):
         ...
 
     def wait_join(self,
-                  timeout: int | float | None = ...,
+                  timeout: float | None = ...,
                   capture_output: bool = ...,
                   output_fobjs: Sequence[IO[str] | None] = ...,
                   lines: tuple[int, int] = ...) -> ProcWaitResultJoinType:
@@ -118,7 +118,7 @@ class ProcessProtocol(Protocol):
         ...
 
     def wait_nojoin(self,
-                    timeout: int | float | None = ...,
+                    timeout: float | None = ...,
                     capture_output: bool = ...,
                     output_fobjs: Sequence[IO[str] | None] = ...,
                     lines: tuple[int, int] = ...) -> ProcWaitResultNoJoinType:
@@ -133,7 +133,7 @@ class ProcessProtocol(Protocol):
                             stdout: str | list[str],
                             stderr: str | list[str],
                             exitcode: int | None,
-                            timeout: int | float | None = ...,
+                            timeout: float | None = ...,
                             startmsg: str = ...,
                             failed: bool = ...) -> str:
         """Refer to 'ProcessBase.get_cmd_failure_msg()'."""
@@ -174,7 +174,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run(self,
             cmd: str | Path,
-            timeout: int | float | None = ...,
+            timeout: float | None = ...,
             capture_output: bool = ...,
             mix_output: bool = ...,
             join: bool = ...,
@@ -189,7 +189,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run_join(self,
                  cmd: str | Path,
-                 timeout: int | float | None = ...,
+                 timeout: float | None = ...,
                  capture_output: bool = ...,
                  mix_output: bool = ...,
                  output_fobjs: Sequence[IO[str] | None] = ...,
@@ -203,7 +203,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run_nojoin(self,
                    cmd: str | Path,
-                   timeout: int | float | None = ...,
+                   timeout: float | None = ...,
                    capture_output: bool = ...,
                    mix_output: bool = ...,
                    output_fobjs: Sequence[IO[str] | None] = ...,
@@ -217,7 +217,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run_verify(self,
                    cmd: str | Path,
-                   timeout: int | float | None = ...,
+                   timeout: float | None = ...,
                    capture_output: bool = ...,
                    mix_output: bool = ...,
                    join: bool = ...,
@@ -232,7 +232,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run_verify_join(self,
                         cmd: str | Path,
-                        timeout: int | float | None = ...,
+                        timeout: float | None = ...,
                         capture_output: bool = ...,
                         mix_output: bool = ...,
                         output_fobjs: Sequence[IO[str] | None] = ...,
@@ -246,7 +246,7 @@ class ProcessManagerProtocol(Protocol):
 
     def run_verify_nojoin(self,
                           cmd: str | Path,
-                          timeout: int | float | None = ...,
+                          timeout: float | None = ...,
                           capture_output: bool = ...,
                           mix_output: bool = ...,
                           output_fobjs: Sequence[IO[str] | None] = ...,
@@ -290,7 +290,7 @@ class ProcessManagerProtocol(Protocol):
                             stdout: str | list[str],
                             stderr: str | list[str],
                             exitcode: int | None,
-                            timeout: int | float | None = ...,
+                            timeout: float | None = ...,
                             startmsg: str = ...,
                             failed: bool = ...) -> str:
         """Refer to 'ProcessManagerBase.get_cmd_failure_msg()'."""

@@ -48,7 +48,7 @@ _BYTESIZE_SCALERS = {
     "Ki": 1024,
 }
 
-def bytesize(size: int | float,
+def bytesize(size: float,
              decp: int = 1,
              sep: str | None = None,
              strip_zeroes = False) -> str:
@@ -156,7 +156,7 @@ def separate_si_prefix(unit: str) -> tuple[str | None, str]:
 
     return sipfx, base_unit
 
-def num2si(value: int | float,
+def num2si(value: float,
            unit: str | None = None,
            decp: int = 1,
            sep: str | None = None,
@@ -246,7 +246,7 @@ def num2si(value: int | float,
 
     return result
 
-def scale_si_val(val: int | float, unit: str) -> int | float:
+def scale_si_val(val: float, unit: str) -> int | float:
     """
     Scale a value based on a SI unit prefix.
 
@@ -274,7 +274,7 @@ def scale_si_val(val: int | float, unit: str) -> int | float:
     scale_factor = _SIPFX_SCALERS[prefix]
     return val * scale_factor
 
-def duration(seconds: int | float, s: bool = True) -> str:
+def duration(seconds: float, s: bool = True) -> str:
     """
     Convert a duration in seconds to a human-readable format. If the amount of seconds is less than
     1, return the result of 'num2si()' with the unit "s".
@@ -449,7 +449,7 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
 
     return specs, scalers, multiple
 
-def parse_human(hval: str | float | int,
+def parse_human(hval: str | float,
                 unit: str,
                 target_unit: str | None = None,
                 integer: bool = True,
@@ -518,7 +518,7 @@ def parse_human(hval: str | float | int,
 
     return result
 
-def parse_human_int(hval: str | float | int,
+def parse_human_int(hval: str | float,
                     unit: str,
                     target_unit: str | None = None,
                     what: str | None = None) -> int:

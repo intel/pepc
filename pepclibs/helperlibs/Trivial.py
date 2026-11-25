@@ -248,7 +248,7 @@ def str_to_num(snum: str | int, what: str = "") -> int | float:
             pfx = f"Bad {what} '{snum}'"
             raise ErrorBadFormat(f"{pfx}: Should be an integer or floating point number") from None
 
-def is_int(value: str | int | float, base: int = 0) -> bool:
+def is_int(value: str | float, base: int = 0) -> bool:
     """
     Check if 'value' can be converted to 'int' type'.
 
@@ -286,7 +286,7 @@ def is_float(value: str | float) -> bool:
         return False
     return True
 
-def is_num(value: str | int | float) -> bool:
+def is_num(value: str | float) -> bool:
     """
     Check if 'value' can be converted to 'int' or 'float' types.
 
@@ -334,9 +334,9 @@ def natural_sort_key(name: str) -> list[int | str]:
         parts.append(int(part) if part.isdigit() else part)
     return parts
 
-def validate_value_in_range(value: int | float,
-                            minval: int | float,
-                            maxval: int | float,
+def validate_value_in_range(value: float,
+                            minval: float,
+                            maxval: float,
                             what: str = ""):
     """
     Validate that 'value' is in the ['minval', 'maxval'] range.
@@ -354,10 +354,10 @@ def validate_value_in_range(value: int | float,
         raise Error(f"{what.capitalize()} '{value}' is out of range, should be within "
                     f"[{minval},{maxval}]")
 
-def validate_range(minval: int | float,
-                   maxval: int | float,
-                   min_limit: int | float | None = None,
-                   max_limit: int | float | None = None,
+def validate_range(minval: float,
+                   maxval: float,
+                   min_limit: float | None = None,
+                   max_limit: float | None = None,
                    what: str = ""):
     """
     Validate correctness of range ['minval', 'maxval'].

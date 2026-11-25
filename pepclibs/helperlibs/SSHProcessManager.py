@@ -176,7 +176,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         except BaseException as err:
             raise Error(str(err)) from err
 
-    def _recv_exit_status_timeout(self, timeout: int | float) -> int | None:
+    def _recv_exit_status_timeout(self, timeout: float) -> int | None:
         """
         Wait for the exit status of a remote process with a timeout.
 
@@ -295,7 +295,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         return None
 
     def _wait_intsh(self,
-                    timeout: int | float = 0,
+                    timeout: float = 0,
                     capture_output: bool = True,
                     output_fobjs: Sequence[IO[str] | None] = (None, None),
                     lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
@@ -425,7 +425,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         return result
 
     def _wait_nointsh(self,
-                      timeout: int | float = 0,
+                      timeout: float = 0,
                       capture_output: bool = True,
                       output_fobjs: Sequence[IO[str] | None] = (None, None),
                       lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
@@ -474,7 +474,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         return self._get_lines_to_return(lines)
 
     def _wait(self,
-              timeout: int | float = 0,
+              timeout: float = 0,
               capture_output: bool = True,
               output_fobjs: Sequence[IO[str] | None] = (None, None),
               lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
@@ -540,7 +540,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  username: str = "",
                  password: str | None = None,
                  privkeypath: str | Path = "",
-                 timeout: int | float | None = None):
+                 timeout: float | None = None):
         """
         Initialize a class instance and establish SSH connection to a remote host.
 
@@ -1159,7 +1159,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def run(self,
             cmd: str | Path,
-            timeout: int | float | None = None,
+            timeout: float | None = None,
             capture_output: bool = True,
             mix_output: bool = False,
             join: bool = True,
@@ -1187,7 +1187,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def run_verify(self,
                    cmd: str | Path,
-                   timeout: int | float | None = None,
+                   timeout: float | None = None,
                    capture_output: bool = True,
                    mix_output: bool = False,
                    join: bool = True,

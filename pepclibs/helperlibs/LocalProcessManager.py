@@ -123,7 +123,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("LocalProcess._kill(): Failed to kill PID %d with sudo: %s",
                           self.pid, err)
 
-    def _wait_timeout(self, timeout: int | float) -> int | None:
+    def _wait_timeout(self, timeout: float) -> int | None:
         """
         Wait for the process to finish within a specified timeout.
 
@@ -152,7 +152,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
         return self.pobj.poll()
 
     def _wait(self,
-              timeout: int | float = 0,
+              timeout: float = 0,
               capture_output: bool = True,
               output_fobjs: Sequence[IO[str] | None] = (None, None),
               lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
@@ -313,7 +313,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def run(self,
             cmd: str | Path,
-            timeout: int | float | None = None,
+            timeout: float | None = None,
             capture_output: bool = True,
             mix_output: bool = False,
             join: bool = True,
@@ -348,7 +348,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def run_verify(self,
                    cmd: str | Path,
-                   timeout: int | float | None = None,
+                   timeout: float | None = None,
                    capture_output: bool = True,
                    mix_output: bool = False,
                    join: bool = True,
