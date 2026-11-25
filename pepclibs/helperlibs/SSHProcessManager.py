@@ -258,7 +258,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             idx = ll.rfind(self._marker)
             if idx >= 0 and re.match(self._marker_regex, ll[idx:]):
                 # Extract the exit code. The marker format is: --- hash, <exitcode> ---
-                status = ll[idx:].rsplit(", ", 1)[1].rstrip(" ---")
+                status = ll[idx:].rsplit(", ", 1)[1].removesuffix(" ---")
                 if not Trivial.is_int(status):
                     raise Error(f"The process was running{self.hostmsg} under the interactive "
                                 f"shell and finished with a correct marker, but an unexpected exit "
