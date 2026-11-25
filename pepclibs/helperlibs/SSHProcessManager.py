@@ -1505,14 +1505,15 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             True if the 'test' command succeeds (exit code 0), False otherwise.
         """
 
-        cmd = f"sh -c 'test {opt} \"{path}\"'"
+        test_cmd = f"test {opt} {shlex.quote(str(path))}"
+        cmd = f"sh -c {shlex.quote(test_cmd)}"
         try:
             stdout, stderr, exitcode = self.run(cmd)
         except ErrorNotFound:
             # For some reason the 'test' command was not recognized as a built-in shell command and
             # the external 'test' program was not fond in '$PATH'. Let's try running 'sh' with '-l',
             # which will make it read '/etc/profile' and possibly ensure that 'test' is in '$PATH'.
-            cmd = f"sh -c -l 'test {opt} \"{path}\"'"
+            cmd = f"sh -c -l {shlex.quote(test_cmd)}"
             stdout, stderr, exitcode = self.run(cmd)
 
         if stdout or stderr or exitcode not in (0, 1):
@@ -1531,7 +1532,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         cmd = "mkdir"
         if parents:
             cmd += " -p"
-        cmd += f" -- '{dirpath}'"
+        cmd += f" -- {shlex.quote(str(dirpath))}"
         self.run_verify(cmd)
 
     def mksocket(self, path: str | Path, exist_ok: bool = False):
@@ -1570,7 +1571,7 @@ except OSError as err:
                 return
             raise ErrorExists(f"Path '{path}' already exists{self.hostmsg}")
 
-        cmd = f"mkfifo -- '{path}'"
+        cmd = f"mkfifo -- {shlex.quote(str(path))}"
         self.run_verify(cmd)
 
     def _lsdir(self,
@@ -1631,12 +1632,12 @@ except OSError as err:
     def unlink(self, path: str | Path):
         """Refer to 'ProcessManagerBase.unlink()'."""
 
-        self.run_verify(f"unlink -- '{path}'")
+        self.run_verify(f"unlink -- {shlex.quote(str(path))}")
 
     def rmtree(self, path: str | Path):
         """Refer to 'ProcessManagerBase.rmtree()'."""
 
-        self.run_verify(f"rm -rf -- '{path}'")
+        self.run_verify(f"rm -rf -- {shlex.quote(str(path))}")
 
     def abspath(self, path: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.abspath()'."""
@@ -1655,9 +1656,9 @@ except OSError as err:
     def mkdtemp(self, prefix: str = "", basedir: str | Path | None = None) -> Path:
         """Refer to 'ProcessManagerBase.mkdtemp()'."""
 
-        cmd = f"mktemp -d -t '{prefix}XXXXXX'"
+        cmd = f"mktemp -d -t {shlex.quote(prefix + 'XXXXXX')}"
         if basedir:
-            cmd += f" -p '{basedir}'"
+            cmd += f" -p {shlex.quote(str(basedir))}"
 
         stdout, _ = self.run_verify_join(cmd)
         path = stdout.strip()
@@ -1693,7 +1694,7 @@ except OSError as err:
             which_cmds = (self._which_cmd,)
 
         for which_cmd in which_cmds:
-            cmd = f"{which_cmd} -- '{program}'"
+            cmd = f"{which_cmd} -- {shlex.quote(str(program))}"
             try:
                 res = self.run_nojoin(cmd)
             except ErrorNotFound:

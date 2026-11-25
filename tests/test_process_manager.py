@@ -558,6 +558,42 @@ def test_mkdtemp(params: CommonTestParamsTypedDict):
     pman.rmtree(tmpdir)
     assert not pman.exists(tmpdir)
 
+def test_file_ops_shell_metachars(params: CommonTestParamsTypedDict):
+    """Test file operation methods with shell metacharacters in paths."""
+
+    pman = params["pman"]
+    name = "x ' \" $HOME `id`"
+
+    tmpdir = pman.mkdtemp(prefix=f"{name} ")
+    assert pman.is_dir(tmpdir)
+    assert tmpdir.name.startswith(f"{name} ")
+
+    subdir = tmpdir / name
+    pman.mkdir(subdir)
+    assert pman.exists(subdir)
+    assert pman.is_dir(subdir)
+    pman.mkdir(subdir / name / name, parents=True)
+    assert pman.is_dir(subdir / name / name)
+
+    basedir_tmpdir = pman.mkdtemp(prefix=name, basedir=subdir)
+    assert basedir_tmpdir.parent == subdir
+
+    fifo = subdir / f"{name}.fifo"
+    pman.mkfifo(fifo)
+    assert pman.is_fifo(fifo)
+    pman.unlink(fifo)
+    assert not pman.exists(fifo)
+
+    file = subdir / f"{name}.txt"
+    with pman.open(file, "w") as fobj:
+        fobj.write("data")
+    assert pman.is_file(file)
+
+    assert pman.which_or_none(name) is None
+
+    pman.rmtree(tmpdir)
+    assert not pman.exists(tmpdir)
+
 def test_open(params: CommonTestParamsTypedDict):
     """Test the 'open()', 'get_mtime()', and 'is_file()' methods."""
 
