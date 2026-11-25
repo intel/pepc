@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: ts=4 sw=4 tw=100 et ai si
 #
 # Copyright (C) 2025-2026 Intel Corporation
