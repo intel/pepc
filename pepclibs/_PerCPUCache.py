@@ -92,9 +92,7 @@ class PerCPUCache:
             True if the entry is present in the cache, False otherwise.
         """
 
-        if key not in self._cache or cpu not in self._cache[key]:
-            return False
-        return True
+        return key in self._cache and cpu in self._cache[key]
 
     def remove(self, key: Hashable, cpu: int, sname: ScopeNameType = "CPU"):
         """

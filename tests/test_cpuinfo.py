@@ -474,9 +474,7 @@ def _is_globally_numbered(sname: ScopeNameType) -> bool:
         True if the scope is globally numbered, False if it is per-package numbered.
     """
 
-    if sname not in ("die", "core"):
-        return True
-    return False
+    return sname not in ("die", "core")
 
 def _test_div_create_exp_res(sname: ScopeNameType,
                              nums: AbsNumsType,

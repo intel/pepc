@@ -363,9 +363,7 @@ class EPP(_EPBase.EPBase):
         if not self._kver:
             self._kver = KernelVersion.get_kver(self._pman)
 
-        if KernelVersion.kver_ge(self._kver, "6.5.0"):
-            return False
-        return True
+        return not KernelVersion.kver_ge(self._kver, "6.5.0")
 
     def __write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
         """Implement '_write_to_sysfs()'. Arguments are the same."""

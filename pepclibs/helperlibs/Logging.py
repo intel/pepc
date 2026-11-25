@@ -229,9 +229,7 @@ class _MyFilter(logging.Filter):
                 if debug_module_names:
                     # Example of a record name: "main.pepc.pepclibs._PropsClassBase".
                     modname = record.name.rsplit(".", maxsplit=1)[-1]
-                    if modname in debug_module_names:
-                        return True
-                    return False
+                    return modname in debug_module_names
             return True
         return False
 

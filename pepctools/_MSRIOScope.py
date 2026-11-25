@@ -323,8 +323,8 @@ def _check_feature_ok_to_test(fmsr: _FeaturedMSR.FeaturedMSR,
                           "limit is locked", fname, bits_str, fmsr.regname, fmsr.regaddr)
                 return False
 
-    if fmsr.regname == "MSR_HWP_REQUEST" and fname in ("min_perf_valid", "max_perf_valid",
-                                                       "epp_valid"):
+    hwpreq_valid_fnames = ("min_perf_valid", "max_perf_valid", "epp_valid")
+    if fmsr.regname == "MSR_HWP_REQUEST" and fname in hwpreq_valid_fnames:  # noqa: SIM103
         # The 'min_perf_valid', 'max_perf_valid' and 'epp_valid' features in 'MSR_HWP_REQUEST' are
         # not necessarily writable. For example, on some platforms they cannot be enabled. Skip
         # them.

@@ -224,11 +224,8 @@ def _is_verify_error_ok(params: FeaturedMSRTestParamsTypedDict, err: ErrorVerify
     if not hasattr(err, "regname"):
         return False
 
-    if err.regname == "MSR_PKG_POWER_LIMIT":
-        # This MSR is known to not "accept" written values on some platforms.
-        return True
-
-    return False
+    # This MSR is known to not "accept" written values on some platforms.
+    return err.regname == "MSR_PKG_POWER_LIMIT"
 
 def _flip_bits(val: int, bits: tuple[int, int]) -> int:
     """
