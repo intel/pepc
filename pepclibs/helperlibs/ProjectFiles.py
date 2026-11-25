@@ -271,17 +271,16 @@ def search_project_data(tpath: str | Path,
                         yield_count += 1
                         yield candidate
 
-        if pkgname:
-            if not wpman.is_remote:
-                # Check the standard python "site-packages" directory of the running program.
-                pkgpath = _get_python_data_package_path(pkgname)
-                if pkgpath:
-                    candidate = pkgpath / tpath
-                    candidates.append(candidate)
-                    if wpman.exists(candidate):
-                        _LOG.debug(f"Found '{tpath}' in the python package directory: {candidate}")
-                        yield_count += 1
-                        yield candidate
+        if pkgname and not wpman.is_remote:
+            # Check the standard python "site-packages" directory of the running program.
+            pkgpath = _get_python_data_package_path(pkgname)
+            if pkgpath:
+                candidate = pkgpath / tpath
+                candidates.append(candidate)
+                if wpman.exists(candidate):
+                    _LOG.debug(f"Found '{tpath}' in the python package directory: {candidate}")
+                    yield_count += 1
+                    yield candidate
 
         if prjname:
             venvdir = wpman.get_envar("VIRTUAL_ENV")

@@ -713,10 +713,10 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
             for fldname, fldinfo in reginfo["fields"].items():
                 # Apply bit-field renaming if needed.
-                if finfo['name'] in _BITFIELDS_RENAME_TABLE:
-                    if regname in _BITFIELDS_RENAME_TABLE[finfo['name']]:
-                        if fldname in _BITFIELDS_RENAME_TABLE[finfo['name']][regname]:
-                            fldname = _BITFIELDS_RENAME_TABLE[finfo['name']][regname][fldname]
+                if finfo['name'] in _BITFIELDS_RENAME_TABLE and \
+                   regname in _BITFIELDS_RENAME_TABLE[finfo['name']] and \
+                   fldname in _BITFIELDS_RENAME_TABLE[finfo['name']][regname]:
+                    fldname = _BITFIELDS_RENAME_TABLE[finfo['name']][regname][fldname]
 
                 fobj.write(f"            {fldname.upper()}:\n")
                 fobj.write(f"                bits: \"{fldinfo['bits']}\"\n")

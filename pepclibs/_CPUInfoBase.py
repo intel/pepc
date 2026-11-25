@@ -517,11 +517,11 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             When order="package", the list would be [0, 2, 4, 6, 1, 3, 5, 7] instead.
         """
 
-        if sname in self._scope_nums_cache:
-            if parent_sname in self._scope_nums_cache[sname]:
-                if order in self._scope_nums_cache[sname][parent_sname]:
-                    # Already cached.
-                    return self._scope_nums_cache[sname][parent_sname][order]
+        if sname in self._scope_nums_cache and \
+           parent_sname in self._scope_nums_cache[sname] and \
+           order in self._scope_nums_cache[sname][parent_sname]:
+            # Already cached.
+            return self._scope_nums_cache[sname][parent_sname][order]
 
         # Build the cache by walking topology once.
         parent_to_child_dict: dict[int, dict[int, None]] = {}

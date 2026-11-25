@@ -1148,14 +1148,13 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 f"No TPMI features found{self._pman.hostmsg}, checked the following "
                 f"paths:\n * {paths}")
 
-        if "tpmi_info" not in fname2addrs:
+        if "tpmi_info" not in fname2addrs and not self.base:
             # The 'tpmi_info' feature is mandatory, because it provides package information for all
             # TPMI devices. However, for for the case of decoding a debugfs dump, it is handy to
             # allow proceeding even if the 'tpmi_info' spec file is missing.
-            if not self.base:
-                dirs = "\n * ".join([str(path) for path in self.sdds])
-                raise Error(f"Spec file for the 'tpmi_info' TPMI feature was not found, checked in "
-                            f"the following directories:\n * {dirs}")
+            dirs = "\n * ".join([str(path) for path in self.sdds])
+            raise Error(f"Spec file for the 'tpmi_info' TPMI feature was not found, checked in "
+                        f"the following directories:\n * {dirs}")
 
         fmaps: dict[str, dict[str, _AddrMDMapTypedDict]] = {"tpmi_info": {}}
 
@@ -1944,10 +1943,10 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             A tuple containing (major_version, minor_version).
         """
 
-        if fname in self._version_cache:
-            if addr in self._version_cache[fname]:
-                if instance in self._version_cache[fname][addr]:
-                    return self._version_cache[fname][addr][instance]
+        if fname in self._version_cache and \
+           addr in self._version_cache[fname] and \
+           instance in self._version_cache[fname][addr]:
+            return self._version_cache[fname][addr][instance]
 
         # Version not in cache, read it from TPMI registers.
         fdict = self._get_fdict(fname)

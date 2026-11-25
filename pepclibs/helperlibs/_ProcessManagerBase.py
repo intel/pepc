@@ -670,9 +670,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                 timeout = TIMEOUT
 
         cmd = self.cmd
-        if _LOG.getEffectiveLevel() == Logging.DEBUG:
-            if self.cmd != self.real_cmd:
-                cmd += f"\nReal (full) command:\n  {self.real_cmd}"
+        if _LOG.getEffectiveLevel() == Logging.DEBUG and self.cmd != self.real_cmd:
+            cmd += f"\nReal (full) command:\n  {self.real_cmd}"
 
         return self.pman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode, timeout=timeout,
                                              startmsg=startmsg, failed=failed)

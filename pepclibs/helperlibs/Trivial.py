@@ -387,11 +387,10 @@ def validate_range(minval: float,
                 raise Error(f"{pfx}: Should be within '[{min_limit},{max_limit}]'")
             raise Error(f"{pfx}: Min. value should be at least {min_limit}")
 
-    if max_limit is not None:
-        if maxval > max_limit:
-            if min_limit is not None:
-                raise Error(f"{pfx}: Should be within '[{min_limit},{max_limit}]'")
-            raise Error(f"{pfx}: Max. value should be at most {max_limit}")
+    if max_limit is not None and maxval > max_limit:
+        if min_limit is not None:
+            raise Error(f"{pfx}: Should be within '[{min_limit},{max_limit}]'")
+        raise Error(f"{pfx}: Max. value should be at most {max_limit}")
 
 def is_iterable(value: str | Iterable) -> bool:
     """

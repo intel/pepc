@@ -109,21 +109,18 @@ def _get_existing_snames(cpuinfo: CPUInfo.CPUInfo) -> list[ScopeNameType]:
         if sname == "node":
             # MSRs cannot have the "global" and "node" scopes.
             continue
-        if sname == "module":
-            if cpuinfo.get_modules_count() == cpuinfo.get_cores_count():
-                # There is one core per module, which means that modules do not exist on the target
-                # system.
-                continue
-        if sname == "die":
-            if cpuinfo.get_all_dies_count() == cpuinfo.get_packages_count():
-                # There is one die per package, which means that dies do not exist on the target
-                # system.
-                continue
-        if sname == "CPU":
-            if cpuinfo.get_cpus_count() == cpuinfo.get_cores_count():
-                # There is one CPU per core, so CPU and core scopes are indistinguishable. Assume
-                # core scope as a more common case for MSRs on Intel platforms.
-                continue
+        if sname == "module" and cpuinfo.get_modules_count() == cpuinfo.get_cores_count():
+            # There is one core per module, which means that modules do not exist on the target
+            # system.
+            continue
+        if sname == "die" and cpuinfo.get_all_dies_count() == cpuinfo.get_packages_count():
+            # There is one die per package, which means that dies do not exist on the target
+            # system.
+            continue
+        if sname == "CPU" and cpuinfo.get_cpus_count() == cpuinfo.get_cores_count():
+            # There is one CPU per core, so CPU and core scopes are indistinguishable. Assume
+            # core scope as a more common case for MSRs on Intel platforms.
+            continue
         snames.append(sname)
 
     if not snames:

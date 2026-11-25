@@ -302,14 +302,13 @@ class CStates(_PropsClassBase.PropsClassBase):
                 self._get_pcstatectl().write_feature(pname, _val, cpus=cpus)
                 return
 
-        if mname == "sysfs":
-            if pname == "governor":
-                if typing.TYPE_CHECKING:
-                    _value = cast(str, val)
-                else:
-                    _value = val
-                self._get_cpuidle().set_current_governor(_value)
-                return
+        if mname == "sysfs" and pname == "governor":
+            if typing.TYPE_CHECKING:
+                _value = cast(str, val)
+            else:
+                _value = val
+            self._get_cpuidle().set_current_governor(_value)
+            return
 
         raise Error(f"BUG: Unsupported property '{pname}'")
 

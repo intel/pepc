@@ -80,10 +80,10 @@ def _get_msr_feature_test_params(fmsr: _FeaturedMSR.FeaturedMSR,
 
         # The 'pkg_cstate_limit' has a dependency to 'lock' feature. If 'lock' feature is
         # enabled, then 'pkg_cstate_limit' not included.
-        if name == "pkg_cstate_limit":
-            if fmsr.is_feature_supported("pkg_cstate_limit_lock", cpus=params["cpus"]) and \
-               fmsr.is_cpu_feature_enabled("pkg_cstate_limit_lock", 0):
-                continue
+        if name == "pkg_cstate_limit" and \
+           fmsr.is_feature_supported("pkg_cstate_limit_lock", cpus=params["cpus"]) and \
+           fmsr.is_cpu_feature_enabled("pkg_cstate_limit_lock", 0):
+            continue
 
         if not _MSRCommon.is_safe_to_set(name, params["hostname"]):
             continue

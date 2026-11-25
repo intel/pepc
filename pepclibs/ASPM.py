@@ -159,11 +159,10 @@ class ASPM(ClassHelpers.SimpleCloseContext):
                 _LOG.warn_once("Failed to detect kernel version%s:\n%s",
                                self._pman.hostmsg, err1.indent(2))
 
-        if self._kver:
-            if KernelVersion.kver_lt(self._kver, "5.5"):
-                raise ErrorNotSupported(f"{msg}\nKernel version{self._pman.hostmsg} is "
-                                        f"{self._kver} and it is not new enough: PCI L1 ASPM "
-                                        f"support was added in kernel version 5.5.")
+        if self._kver and KernelVersion.kver_lt(self._kver, "5.5"):
+            raise ErrorNotSupported(f"{msg}\nKernel version{self._pman.hostmsg} is "
+                                    f"{self._kver} and it is not new enough: PCI L1 ASPM "
+                                    f"support was added in kernel version 5.5.")
 
         raise ErrorNotSupported(f"{msg}.\nPossible reasons:\n"
                                 f"  1. The '{addr}' PCI device doesn't support L1 ASPM.\n"
