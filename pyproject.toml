@@ -47,7 +47,8 @@ package = false
 [tool.ruff.lint]
 # F401 = unused-import, disable because pylint checks for this too, and it is
 # more convenient to add exceptions for pylint than for ruff.
-ignore = ["F401"]
+# N999 = invalid-module-name, the project uses CamelCase module names.
+ignore = ["F401", "N999"]
 
 [tool.pydoclint]
 style = 'google'
