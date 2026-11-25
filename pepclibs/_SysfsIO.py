@@ -1093,7 +1093,7 @@ for path in paths:
                 err.expected = intval
                 if hasattr(err, "actual") and Trivial.is_int(str(err.actual)):
                     err.actual = int(str(err.actual))
-                raise err
+                raise
 
         self.cache_add(path, val)
 
