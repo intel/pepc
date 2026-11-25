@@ -419,12 +419,12 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         if nums != "all":
             in_nums = nums
         else:
-            in_nums = sorted(list(all_nums))
+            in_nums = sorted(all_nums)
 
         # Verify that core/die numbers in 'in_nums' are valid: exist in at least one package.
         if not set(in_nums).issubset(all_nums):
             bad_nums = set(in_nums) - all_nums
-            bad_nums_str = Trivial.rangify(sorted(list(bad_nums)))
+            bad_nums_str = Trivial.rangify(sorted(bad_nums))
             if len(pkg2nums) > 1:
                 pkg_str = " in any package"
             else:

@@ -927,7 +927,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         if not no_l3 or not has_l3:
             return
 
-        self._hybrid_cpus["lpecore"] = sorted(list(no_l3))
+        self._hybrid_cpus["lpecore"] = sorted(no_l3)
 
         if "ecore" not in self._hybrid_cpus:
             return
