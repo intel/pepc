@@ -37,7 +37,7 @@ class SimpleCloseContext:
         """Enter the run-time context."""
         return self
 
-    def __exit__(self, *_: Any):
+    def __exit__(self, *_: object):
         """Exit from the runtime context."""
 
         self.close()
@@ -177,7 +177,7 @@ class WrapExceptions:
 
         return self
 
-    def __exit__(self, *args: Any):
+    def __exit__(self, *args: object):
         """Exit from the runtime context."""
 
         name = "__exit__"

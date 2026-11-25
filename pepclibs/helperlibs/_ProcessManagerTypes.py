@@ -20,6 +20,8 @@ if typing.TYPE_CHECKING:
     from contextlib import AbstractContextManager
     from typing import IO, Literal, TypedDict
 
+    from typing_extensions import Self
+
     class LsdirTypedDict(TypedDict):
         """
         A directory entry information dictionary.
@@ -143,7 +145,7 @@ class ProcessProtocol(Protocol):
         """Refer to 'ProcessBase.close()'."""
         ...
 
-    def __enter__(self) -> ProcessProtocol:
+    def __enter__(self) -> Self:
         """Refer to 'ProcessBase.__enter__()'."""
         ...
 
@@ -402,7 +404,7 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.close()'."""
         ...
 
-    def __enter__(self) -> ProcessManagerProtocol:
+    def __enter__(self) -> Self:
         """Refer to 'ProcessManagerBase.__enter__()'."""
         ...
 

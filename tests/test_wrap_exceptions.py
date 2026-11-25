@@ -17,7 +17,9 @@ from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Final, cast
+    from typing import Final, cast
+
+    from typing_extensions import Self
 
 _TEST_VALUE: Final[int] = 42
 
@@ -71,12 +73,12 @@ class _TestClass:
 
         raise StopIteration
 
-    def __enter__(self) -> _TestClass:
+    def __enter__(self) -> Self:
         """Enter the runtime context."""
 
         return self
 
-    def __exit__(self, *_: Any) -> None:
+    def __exit__(self, *_: object) -> None:
         """Exit the runtime context."""
 
         raise OSError("Test 'OSError' exception.")
