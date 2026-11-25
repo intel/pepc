@@ -1540,16 +1540,17 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         python_path = self.get_python_path()
 
-        cmd = f"""{python_path} -c 'import socket
+        script = f"""import socket
 try:
     with socket.socket(socket.AF_UNIX) as s:
-        s.bind("{path}")
+        s.bind({str(path)!r})
 except OSError as err:
     import errno
     if err.errno != errno.EADDRINUSE:
         print(str(err), file=sys.stderr)
         raise SystemExit(1)
-    raise SystemExit(2)'"""
+    raise SystemExit(2)"""
+        cmd = f"{python_path} -c {shlex.quote(script)}"
 
         stdout, stderr, exitcode = self.run(cmd)
 
@@ -1616,7 +1617,8 @@ except OSError as err:
         """Refer to 'ProcessManagerBase.get_mtime()'."""
 
         python_path = self.get_python_path()
-        cmd = f"{python_path} -c 'import os; print(os.stat(\"{path}\").st_mtime)'"
+        script = f"import os; print(os.stat({str(path)!r}).st_mtime)"
+        cmd = f"{python_path} -c {shlex.quote(script)}"
         try:
             stdout, _ = self.run_verify_join(cmd)
         except Error as err:
@@ -1643,7 +1645,8 @@ except OSError as err:
         """Refer to 'ProcessManagerBase.abspath()'."""
 
         python_path = self.get_python_path()
-        cmd = f"{python_path} -c 'from pathlib import Path; print(Path(\"{path}\").resolve())'"
+        script = f"from pathlib import Path; print(Path({str(path)!r}).resolve())"
+        cmd = f"{python_path} -c {shlex.quote(script)}"
         stdout, _ = self.run_verify_join(cmd)
 
         rpath = stdout.strip()

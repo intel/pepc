@@ -1566,9 +1566,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """Implement 'lsdir()' by running a Python command in shell and parsing its output."""
 
         python_path = self.get_python_path()
-        cmd = f"""{python_path} -c 'import os
+        script = f"""import os
 import sys
-path = "{path}"
+path = {str(path)!r}
 try:
     entries = os.listdir(path)
 except FileNotFoundError as err:
@@ -1582,7 +1582,8 @@ for ent in entries:
     except OSError as err:
         print(str(err), file=sys.stderr)
         raise SystemExit(1)
-    print(ent, stinfo.st_mode, stinfo.st_ctime)'"""
+    print(ent, stinfo.st_mode, stinfo.st_ctime)"""
+        cmd = f"{python_path} -c {shlex.quote(script)}"
 
         stdout, stderr, exitcode = self.run_join(cmd, su=su)
 
