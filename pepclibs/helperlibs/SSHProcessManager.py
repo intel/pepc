@@ -1224,8 +1224,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         Generate SSH command-line options for establishing a connection.
 
         Returns:
-            str: A string containing SSH options, including port, username, and optionally the
-                 private key file path if specified.
+            The port, username, and private key options, quoted for use in a shell command.
         """
 
         return shlex.join(self._get_ssh_args())
