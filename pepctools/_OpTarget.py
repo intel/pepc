@@ -654,8 +654,8 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
                     continue
                 noncomp_dies.setdefault(package, []).extend(all_noncomp_dies[package])
 
-        for package in noncomp_dies:
-            noncomp_dies[package] = Trivial.list_dedup(noncomp_dies[package])
+        for package, pkg_dies in noncomp_dies.items():
+            noncomp_dies[package] = Trivial.list_dedup(pkg_dies)
 
         self._cache["noncomp_dies"] = noncomp_dies
 

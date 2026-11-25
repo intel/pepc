@@ -346,8 +346,8 @@ class Uncore(_PropsClassBase.PropsClassBase):
             dies[package].append(die)
 
         # Remove duplicates from die lists.
-        for package in dies:
-            dies[package] = Trivial.list_dedup(dies[package])
+        for package, pkg_dies in dies.items():
+            dies[package] = Trivial.list_dedup(pkg_dies)
 
         # Use the existing die-level setter.
         self._set_prop_dies(pname, val, dies, mname, mnames)

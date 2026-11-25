@@ -398,8 +398,8 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             nodes = self._read_range("/sys/devices/system/node/online")
         except ErrorNotFound:
             # No NUMA information in sysfs, assume a single NUMA node.
-            for cpu in cpu_tdict:
-                cpu_tdict[cpu]["node"] = 0
+            for tdict in cpu_tdict.values():
+                tdict["node"] = 0
             return
 
         sysfs_io = self._get_sysfs_io()

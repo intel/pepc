@@ -156,11 +156,11 @@ def _get_expected_topology(full_tlines: list[dict[ScopeNameType, int ]],
         dies.setdefault(pkg, []).append(die)
 
     cpus = Trivial.list_dedup(cpus)
-    for pkg in cores:
-        cores[pkg] = Trivial.list_dedup(cores[pkg])
+    for pkg, pkg_cores in cores.items():
+        cores[pkg] = Trivial.list_dedup(pkg_cores)
     modules = Trivial.list_dedup(modules)
-    for pkg in dies:
-        dies[pkg] = Trivial.list_dedup(dies[pkg])
+    for pkg, pkg_dies in dies.items():
+        dies[pkg] = Trivial.list_dedup(pkg_dies)
     packages = Trivial.list_dedup(packages)
 
     exp_topo["cpus"] = cpus
