@@ -341,8 +341,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                         desc = desc_data.text.strip()
                         # Remove newlines and multiple spaces/tabs.
                         desc = " ".join(desc.split())
-                        if desc.endswith('.'):
-                            desc = desc[:-1]
+                        desc = desc.removesuffix('.')
                         field["desc"] = desc
                     break
 
@@ -398,8 +397,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                 desc = xmlreg.attrib["ShortDescription"].strip()
                 # Remove newlines and multiple spaces/tabs.
                 desc = " ".join(desc.split())
-                if desc.endswith('.'):
-                    desc = desc[:-1]
+                desc = desc.removesuffix('.')
                 reg["desc"] = desc
 
             for idx, xmlfields in enumerate(xmlreg):
@@ -479,8 +477,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             desc = xmlreg.attrib["ShortDescription"].strip()
             # Remove newlines and multiple spaces/tabs.
             desc = " ".join(desc.split())
-            if desc.endswith('.'):
-                desc = desc[:-1]
+            desc = desc.removesuffix('.')
         else:
             desc = ""
 
