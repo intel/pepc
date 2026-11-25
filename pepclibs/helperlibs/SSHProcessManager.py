@@ -683,7 +683,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         if self._intsh:
             with contextlib.suppress(BaseException):
-                self._intsh.pobj.send("exit\n".encode())
+                self._intsh.pobj.send(b"exit\n")
 
         ClassHelpers.close(self, close_attrs=("_sftp", "_intsh", "ssh",))
 
@@ -1066,7 +1066,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 self._intsh_lock.release()
                 if self._intsh:
                     with contextlib.suppress(BaseException):
-                        self._intsh.pobj.send("exit\n".encode())
+                        self._intsh.pobj.send(b"exit\n")
                         self._intsh.close()
                     self._intsh = None
             else:
