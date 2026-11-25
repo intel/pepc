@@ -505,9 +505,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
 
         if sname == "die":
-            ok_scopes = set(("die", "package", "global"))
+            ok_scopes = {"die", "package", "global"}
         elif sname == "package":
-            ok_scopes = set(("package", "global"))
+            ok_scopes = {"package", "global"}
         else:
             raise Error(f"BUG: Support for scope {sname} is not implemented")
 

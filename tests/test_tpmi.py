@@ -215,21 +215,21 @@ def test_iter_feature(params: _TestParamsTypedDict):
                 assert len(instances[addr]) > 0
 
         # Verify that limiting the parameters works.
-        packages_set = set([packages[0], packages[-1]])
+        packages_set = {packages[0], packages[-1]}
         addrs_set: dict[int, set] = {}
         instances_set: dict[str, set] = {}
         clusters_set: dict[int, set] = {}
 
         for package in packages_set:
-            addrs_set[package] = set([addrs[package][0], addrs[package][-1]])
+            addrs_set[package] = {addrs[package][0], addrs[package][-1]}
             for addr in addrs_set[package]:
                 assert addr in instances
-                instances_set[addr] = set([instances[addr][0], instances[addr][-1]])
+                instances_set[addr] = {instances[addr][0], instances[addr][-1]}
 
                 for instance in instances_set[addr]:
                     assert instance in clusters
-                    clusters_set[instance] = set([clusters[instance][0],
-                                                 clusters[instance][-1]])
+                    clusters_set[instance] = {clusters[instance][0],
+                                              clusters[instance][-1]}
 
         for package, addr, instance in tpmi.iter_feature(fname, packages=packages_set):
             assert package in packages_set
