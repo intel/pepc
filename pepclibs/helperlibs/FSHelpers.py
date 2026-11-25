@@ -11,6 +11,7 @@ This module contains misc. helper functions related to file-system operations.
 
 from __future__ import annotations
 
+import shlex
 import time
 import typing
 from pathlib import Path
@@ -121,7 +122,7 @@ def mount_debugfs(mnt: Path | None = None,
                 # Already mounted.
                 return mount_point, False
 
-        wpman.run_verify(f"mount -t debugfs none '{mount_point}'")
+        wpman.run_verify(f"mount -t debugfs none {shlex.quote(str(mount_point))}")
         return mount_point, True
 
 def wait_for_a_file(path: Path,
