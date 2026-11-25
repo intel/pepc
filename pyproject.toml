@@ -54,7 +54,9 @@ line-length = 100
 # BLE001 = blind-except, pylint checks for this too ('broad-except'), same reason as F401.
 # UP007 = non-pep604-annotation-union, 'X | Y' fails in Python 3.9 in some cases.
 # Remove when the minimum Python version is 3.10.
-ignore = ["F401", "N999", "BLE001", "UP007"]
+# SIM115 = open-file-with-context-handler, pylint checks for this too ('consider-using-with'),
+# same reason as F401.
+ignore = ["F401", "N999", "BLE001", "UP007", "SIM115"]
 
 [tool.pydoclint]
 style = 'google'
