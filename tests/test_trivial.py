@@ -16,7 +16,7 @@ import typing
 import pytest
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
+from pepclibs.helperlibs.Exceptions import ErrorBadFormat, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
     from typing import Final, TypedDict
@@ -74,5 +74,5 @@ def test_str_to_int_in_range():
         Trivial.str_to_int_in_range("x", 0, 10)
 
     for val in ("-1", "11"):
-        with pytest.raises(Error, match="out of range"):
+        with pytest.raises(ErrorOutOfRange, match="out of range"):
             Trivial.str_to_int_in_range(val, 0, 10, what="test value")

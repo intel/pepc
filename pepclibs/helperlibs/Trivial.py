@@ -18,7 +18,7 @@ import re
 import typing
 from itertools import groupby
 
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
@@ -346,13 +346,16 @@ def validate_value_in_range(value: float,
         minval: The minimum allowed value for 'value'.
         maxval: The maximum allowed value for 'value'.
         what: A string describing the value that is being validated, for the possible error message.
+
+    Raises:
+        ErrorOutOfRange: If 'value' is outside the ['minval', 'maxval'] range.
     """
 
     if value < minval or value > maxval:
         if not what:
             what = "value"
-        raise Error(f"{what.capitalize()} '{value}' is out of range, should be within "
-                    f"[{minval},{maxval}]")
+        raise ErrorOutOfRange(f"{what.capitalize()} '{value}' is out of range, should be within "
+                              f"[{minval},{maxval}]")
 
 def str_to_int_in_range(snum: str | int,
                         minval: int,
@@ -374,6 +377,7 @@ def str_to_int_in_range(snum: str | int,
 
     Raises:
         ErrorBadFormat: If 'snum' cannot be converted to an integer.
+        ErrorOutOfRange: If the converted value is outside the ['minval', 'maxval'] range.
     """
 
     num = str_to_int(snum, base=base, what=what)
