@@ -87,6 +87,7 @@ def bytesize(size: float,
         return f"{int(size)}{sep}bytes"
 
     sz = float(size)
+    unit = _BYTESIZE_PREFIXES[0]
     for unit in _BYTESIZE_PREFIXES:
         sz /= 1024.0
         if abs(sz) < 1024:
