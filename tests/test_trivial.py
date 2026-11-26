@@ -13,7 +13,10 @@ from __future__ import annotations
 
 import typing
 
+import pytest
+
 from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
     from typing import Final, TypedDict
@@ -56,3 +59,20 @@ def test_split_csv_line():
         assert result == expected, \
                f"Bad result of split_csv_line({line!r}, sep={sep!r}, dedup={dedup}, " \
                f"keep_empty={keep_empty}):\nexpected {expected}, got {result}"
+
+def test_str_to_int_in_range():
+    """Test the 'str_to_int_in_range()' function."""
+
+    assert Trivial.str_to_int_in_range("5", 0, 10) == 5
+    assert Trivial.str_to_int_in_range(7, 0, 10) == 7
+    assert Trivial.str_to_int_in_range("0", 0, 10) == 0
+    assert Trivial.str_to_int_in_range("10", 0, 10) == 10
+    assert Trivial.str_to_int_in_range("0x10", 0, 20) == 16
+    assert Trivial.str_to_int_in_range("ff", 0, 255, base=16) == 255
+
+    with pytest.raises(ErrorBadFormat):
+        Trivial.str_to_int_in_range("x", 0, 10)
+
+    for val in ("-1", "11"):
+        with pytest.raises(Error, match="out of range"):
+            Trivial.str_to_int_in_range(val, 0, 10, what="test value")

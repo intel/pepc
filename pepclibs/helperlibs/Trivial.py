@@ -354,6 +354,32 @@ def validate_value_in_range(value: float,
         raise Error(f"{what.capitalize()} '{value}' is out of range, should be within "
                     f"[{minval},{maxval}]")
 
+def str_to_int_in_range(snum: str | int,
+                        minval: int,
+                        maxval: int,
+                        base: int = 0,
+                        what: str = "") -> int:
+    """
+    Convert a string to an integer and validate that it is in the ['minval', 'maxval'] range.
+
+    Args:
+        snum: The value to convert to 'int'.
+        minval: The minimum allowed value.
+        maxval: The maximum allowed value.
+        base: Base of 'snum'. Defaults to auto-detect based on the prefix.
+        what: A string describing the value to convert, for the possible error messages.
+
+    Returns:
+        The converted integer value.
+
+    Raises:
+        ErrorBadFormat: If 'snum' cannot be converted to an integer.
+    """
+
+    num = str_to_int(snum, base=base, what=what)
+    validate_value_in_range(num, minval, maxval, what=what)
+    return num
+
 def validate_range(minval: float,
                    maxval: float,
                    min_limit: float | None = None,
