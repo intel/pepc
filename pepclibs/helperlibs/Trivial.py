@@ -348,7 +348,7 @@ def validate_value_in_range(value: float,
         what: A string describing the value that is being validated, for the possible error message.
 
     Raises:
-        ErrorOutOfRange: If 'value' is outside the ['minval', 'maxval'] range.
+        ErrorOutOfRange: The value is outside the ['minval', 'maxval'] range.
     """
 
     if value < minval or value > maxval:
@@ -377,8 +377,8 @@ def str_to_int_in_range(snum: str | int,
         The converted integer value.
 
     Raises:
-        ErrorBadFormat: If 'snum' cannot be converted to an integer.
-        ErrorOutOfRange: If the converted value is outside the ['minval', 'maxval'] range.
+        ErrorBadFormat: The value cannot be converted to an integer.
+        ErrorOutOfRange: The converted value is outside the ['minval', 'maxval'] range.
     """
 
     num = str_to_int(snum, base=base, what=what)
