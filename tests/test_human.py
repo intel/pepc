@@ -332,6 +332,20 @@ _PARSE_HUMAN_DATA: Final[list[_ParseHumanTestDataType]] = [
     {"hval": "1h 10m 5s", "unit": "s", "target_unit": "us", "integer": True, "result": 4205000000},
     {"hval": "101ns", "unit": "s", "target_unit": "ns", "integer": True, "result": 101},
     {"hval": "101ns", "unit": "s", "target_unit": "us", "integer": False, "result": 0.101},
+    {"hval": "512", "unit": "B", "target_unit": "B", "integer": True, "result": 512},
+    {"hval": "5B", "unit": "B", "target_unit": "B", "integer": True, "result": 5},
+    {"hval": "1K", "unit": "B", "target_unit": "B", "integer": True, "result": 1024},
+    {"hval": "1k", "unit": "B", "target_unit": "B", "integer": True, "result": 1024},
+    {"hval": "2M", "unit": "B", "target_unit": "B", "integer": True, "result": 2 * 1024**2},
+    {"hval": "1G", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**3},
+    {"hval": "1T", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**4},
+    {"hval": "1P", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**5},
+    {"hval": "1E", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**6},
+    {"hval": "1.5M", "unit": "B", "target_unit": "B", "integer": True, "result": 3 * 1024**2 // 2},
+    {"hval": "1KiB", "unit": "B", "target_unit": "B", "integer": True, "result": 1024},
+    {"hval": "1MiB", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**2},
+    {"hval": "1kB", "unit": "B", "target_unit": "B", "integer": True, "result": 1000},
+    {"hval": "1MB", "unit": "B", "target_unit": "B", "integer": True, "result": 1000000},
 ]
 
 def test_parse_human():

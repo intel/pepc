@@ -433,6 +433,15 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
             else:
                 specs[spec] = spec
             scalers[spec] = _BYTESIZE_SCALERS[pfx]
+
+        # Also allow for "K", "M", and so on, without "iB". They have to be added after the longer
+        # specifiers, because '_tokenize()' matches specifiers in order. Treat them as binary.
+        for pfx, pfx_fullname in _BYTESIZE_FULLNAMES.items():
+            spec = pfx[0]
+            specs[spec] = f"{pfx_fullname}{fullname}"
+            scalers[spec] = _BYTESIZE_SCALERS[pfx]
+        specs["k"] = specs["K"]
+        scalers["k"] = scalers["K"]
     elif unit == "s":
         # For time, allow for day/hour/minute specifiers in upper and lower case.
         specs["d"] = specs["D"] = "day"
