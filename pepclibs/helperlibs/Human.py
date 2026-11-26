@@ -545,7 +545,7 @@ def parse_human_int(hval: str | float,
 
     return int(result)
 
-def parse_human_float(hval: str | float | float,
+def parse_human_float(hval: str | float,
                     unit: str,
                     target_unit: str | None = None,
                     what: str | None = None) -> float:
