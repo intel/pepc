@@ -76,3 +76,6 @@ def test_str_to_int_in_range():
     for val in ("-1", "11"):
         with pytest.raises(ErrorOutOfRange, match="out of range"):
             Trivial.str_to_int_in_range(val, 0, 10, what="test value")
+
+    with pytest.raises(ErrorOutOfRange, match="CPU frequency '11'"):
+        Trivial.str_to_int_in_range("11", 0, 10, what="CPU frequency")

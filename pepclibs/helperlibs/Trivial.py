@@ -354,7 +354,8 @@ def validate_value_in_range(value: float,
     if value < minval or value > maxval:
         if not what:
             what = "value"
-        raise ErrorOutOfRange(f"{what.capitalize()} '{value}' is out of range, should be within "
+        what = what[:1].upper() + what[1:]
+        raise ErrorOutOfRange(f"{what} '{value}' is out of range, should be within "
                               f"[{minval},{maxval}]")
 
 def str_to_int_in_range(snum: str | int,
