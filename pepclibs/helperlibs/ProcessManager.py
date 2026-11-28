@@ -44,7 +44,8 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 def get_pman(hostname: str,
              username: str = "",
              privkeypath: str | Path = "",
-             timeout: float = -1) -> ProcessManagerType:
+             timeout: float = -1,
+             keepalive: int = -1) -> ProcessManagerType:
     """
     Create and return a process manager object for the specified host.
 
@@ -69,6 +70,7 @@ def get_pman(hostname: str,
         privkeypath: Path to the SSH private key for authentication. Only used for
                      'SSHProcessManager'.
         timeout: The SSH connection timeout in seconds. Only used for 'SSHProcessManager'.
+        keepalive: The SSH keepalive interval in seconds. Only used for 'SSHProcessManager'.
 
     Returns:
         An instance of the appropriate process manager class.
@@ -89,7 +91,8 @@ def get_pman(hostname: str,
     if hostname.startswith("emulation"):
         return EmulProcessManager.EmulProcessManager(hostname=hostname)
     return SSHProcessManager.SSHProcessManager(hostname, username=username,
-                                               privkeypath=privkeypath, timeout=timeout)
+                                               privkeypath=privkeypath, timeout=timeout,
+                                               keepalive=keepalive)
 
 def pman_or_local(pman: ProcessManagerType | None) -> ProcessManagerType:
     """
