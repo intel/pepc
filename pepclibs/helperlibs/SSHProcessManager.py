@@ -184,7 +184,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             timeout: Maximum time in seconds to wait for the exit status.
 
         Returns:
-            The exit status of the remote process, or None if the timeout expires.
+            The exit status of the remote process, -1 if the channel closed without an exit status,
+            or None if the timeout expires.
         """
 
         chan = self.pobj
@@ -207,7 +208,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                       "seconds", timeout)
             return None
 
-        exitcode = chan.exit_status
+        # Does not block, because 'status_event' is set.
+        exitcode = chan.recv_exit_status()
         self._dbg("SSHProcess._recv_exit_status_timeout(): Exit status %d", exitcode)
         return exitcode
 
@@ -476,7 +478,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
                     self.exitcode = self._recv_exit_status_timeout(timeout)
-                    # Paramiko leaves the exit status at -1 if the channel closes before it arrives.
+                    # Exit status -1 means the channel closed without an exit status.
                     # pylint: disable-next=protected-access
                     if self.exitcode in (None, -1) and not self.pman._is_connected():
                         raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running "
