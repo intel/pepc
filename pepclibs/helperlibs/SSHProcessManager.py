@@ -540,7 +540,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  username: str = "",
                  password: str | None = None,
                  privkeypath: str | Path = "",
-                 timeout: float | None = None):
+                 timeout: float | None = None,
+                 keepalive: int = -1):
         """
         Initialize a class instance and establish SSH connection to a remote host.
 
@@ -560,6 +561,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                          configuration files.
             timeout: Timeout value for the establishing the SSH connection in seconds. Defaults to
                      60 seconds.
+            keepalive: Interval in seconds between SSH keepalive messages, 0 disables them. By
+                       default, use 'ServerAliveInterval' from SSH configuration files if it is
+                       defined for 'hostname', otherwise do not send keepalive messages.
 
         Raises:
             ErrorConnect: If SSH connection cannot be established (e.g., authentication fails).
@@ -676,6 +680,17 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             msg = Error(str(err)).indent(2)
             raise ErrorConnect(f"Cannot establish TCP connection to {self._vhostname} with "
                                f"{timeout} secs time-out:\n{msg}") from err
+
+        if keepalive < 0:
+            keepalive = 0
+            cfg_keepalive = self._get_ssh_cfg_host_opt(hostname, "ServerAliveInterval")
+            if Trivial.is_int(cfg_keepalive):
+                keepalive = Trivial.str_to_int(cfg_keepalive)
+
+        transport = self.ssh.get_transport()
+        if transport and keepalive > 0:
+            _LOG.debug("Setting SSH keepalive interval to %d seconds", keepalive)
+            transport.set_keepalive(keepalive)
 
     def close(self):
         """Close the SSH connection."""
