@@ -299,7 +299,12 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                     capture_output: bool = True,
                     output_fobjs: Sequence[IO[str] | None] = (None, None),
                     lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
-        """Implement '_wait()' for the interactive shell case. Refer to 'ProcessBase._wait()'."""
+        """
+        Implement '_wait()' for the interactive shell case. Refer to 'ProcessBase._wait()'.
+
+        Raises:
+            ErrorConnect: The SSH connection to the remote host is lost.
+        """
 
         start_time = time.time()
 
@@ -389,6 +394,10 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             elif data is None:
                 # The stream was closed, meaning the interactive shell itself exited (e.g., crashed
                 # or was killed) before printing the markers.
+                # pylint: disable-next=protected-access
+                if not self.pman._is_connected():
+                    raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the "
+                                       f"following command:\n{self.cmd}")
                 raise Error(f"The interactive shell process{self.hostmsg} closed stream {streamid} "
                             f"while running the following command:\n{self.cmd}")
             else:
@@ -429,7 +438,12 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                       capture_output: bool = True,
                       output_fobjs: Sequence[IO[str] | None] = (None, None),
                       lines: tuple[int, int] = (0, 0)) -> list[list[str]]:
-        """Implement '_wait()' for the new SSH session case. Refer to 'ProcessBase._wait()'."""
+        """
+        Implement '_wait()' for the new SSH session case. Refer to 'ProcessBase._wait()'.
+
+        Raises:
+            ErrorConnect: The SSH connection to the remote host is lost.
+        """
 
         start_time = time.time()
 
@@ -462,6 +476,11 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
                     self.exitcode = self._recv_exit_status_timeout(timeout)
+                    # Paramiko leaves the exit status at -1 if the channel closes before it arrives.
+                    # pylint: disable-next=protected-access
+                    if self.exitcode in (None, -1) and not self.pman._is_connected():
+                        raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running "
+                                           f"the following command:\n{self.cmd}")
                     break
 
             if not timeout:
