@@ -691,6 +691,15 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         super().close()
 
+    def _is_connected(self) -> bool:
+        """Return 'True' if the SSH transport is active, 'False' otherwise."""
+
+        try:
+            transport = self.ssh.get_transport()
+            return transport is not None and transport.is_active()
+        except BaseException: # pylint: disable=broad-except
+            return False
+
     def _get_ssh_cfg_host_opts(self,
                                hostalias: str,
                                optname: str,
@@ -868,6 +877,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Returns:
             An 'SSHProcess' object representing the process running the command.
+
+        Raises:
+            ErrorConnect: The SSH connection to the remote host is lost.
         """
 
         cmd = self._format_cmd(command, cwd=cwd, env=env)
@@ -879,6 +891,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             chan = transport.open_session(timeout=self.connection_timeout)
         except BaseException as err:
             msg = Error(str(err)).indent(2)
+            if not self._is_connected():
+                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
+                                   f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot create a new SSH session for running the following "
                         f"command{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
@@ -886,6 +901,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             chan.exec_command(cmd)
         except BaseException as err:
             msg = Error(str(err)).indent(2)
+            if not self._is_connected():
+                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
+                                   f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot execute the following command in a new SSH session"
                         f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
@@ -1359,6 +1377,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Returns:
             An 'SFTPClient' object representing the SFTP session.
+
+        Raises:
+            ErrorConnect: The SSH connection to the remote host is lost.
         """
 
         if self._sftp:
@@ -1368,6 +1389,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             self._sftp = self.ssh.open_sftp()
         except BaseException as err:
             msg = Error(str(err)).indent(2)
+            if not self._is_connected():
+                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot establish "
+                                   f"SFTP session:\n{msg}") from err
             raise Error(f"Failed to establish SFTP session with {self.hostname}:\n{msg}") from err
 
         return self._sftp
