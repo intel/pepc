@@ -44,7 +44,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 def get_pman(hostname: str,
              username: str = "",
              privkeypath: str | Path = "",
-             timeout: float | None = None) -> ProcessManagerType:
+             timeout: float = -1) -> ProcessManagerType:
     """
     Create and return a process manager object for the specified host.
 

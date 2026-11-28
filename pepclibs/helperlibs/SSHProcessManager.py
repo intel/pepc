@@ -536,11 +536,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def __init__(self,
                  hostname: str,
                  ipaddr: str = "",
-                 port: int | None = None,
+                 port: int = -1,
                  username: str = "",
                  password: str | None = None,
                  privkeypath: str | Path = "",
-                 timeout: float | None = None,
+                 timeout: float = -1,
                  keepalive: int = -1):
         """
         Initialize a class instance and establish SSH connection to a remote host.
@@ -575,11 +575,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self.hostname = hostname
         self.hostmsg = f" on host '{hostname}'"
 
-        if not timeout:
+        if timeout <= 0:
             timeout = 60
         self.connection_timeout = float(timeout)
 
-        if not port:
+        if port <= 0:
             port = 22
         self.port = port
 
