@@ -587,7 +587,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                        defined for 'hostname', otherwise do not send keepalive messages.
 
         Raises:
-            ErrorConnect: If SSH connection cannot be established (e.g., authentication fails).
+            ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
         """
 
         super().__init__()
