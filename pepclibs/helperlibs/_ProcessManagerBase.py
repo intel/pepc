@@ -228,16 +228,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self._output = [[], []]
         self._partial = ["", ""]
 
-    def __del__(self):
-        """Class destructor."""
-
-        with contextlib.suppress(BaseException):
-            self._dbg("ProcessBase.__del__()")
-
-        if hasattr(self, "_threads_exit"):
-            # Increase chances of threads exiting if something went wrong (resilience).
-            self._threads_exit = True
-
     def close(self):
         """
         Free allocated resources.
