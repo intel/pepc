@@ -105,14 +105,14 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             cores: Target core numbers. Accept a sequence of integers, a mapping of package-indexed
                    core numbers, a comma-separated string of core numbers, or "all" to target all
                    cores. Core numbers are relative to package numbers on some systems (those
-                   running older Linux kernel), and globally unique on others - both cases are
+                   running older Linux kernel), and globally unique on others. Both cases are
                    supported.
             modules: Target module numbers. Accept a sequence of integers, a comma-separated string
                      of module numbers, or "all" to target all modules.
             dies: Target die numbers. Accept a sequence of integers, a mapping of package-indexed
                   die numbers, a comma-separated string of die numbers, or "all" to target all
                   dies. Die numbers may be relative to package numbers on some systems (those
-                  running older Linux kernel), and globally unique on others - both cases are
+                  running older Linux kernel), and globally unique on others. Both cases are
                   supported.
             packages: Target package numbers. Accept a sequence of integers, a comma-separated
                       string of package numbers, or "all" to target all packages.
@@ -602,7 +602,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
                 if package not in compute_dies:
                     compute_dies[package] = []
 
-                # Input dies were specified, and they may include non-compute dies as well - filter
+                # Input dies were specified, and they may include non-compute dies as well. Filter
                 # them out.
                 pkg_noncomp_dies_set = set(self._cpuinfo.get_package_noncomp_dies(package=package))
                 pkg_dies = [die for die in pkg_dies if die not in pkg_noncomp_dies_set]

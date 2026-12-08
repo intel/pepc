@@ -94,10 +94,10 @@ def _resolve_min_max(pobj: PropsClassType,
     if isinstance(pobj, PStates.PStates) and val == "max":
         driver = pobj.get_cpu_prop("driver", cpu)["val"]
         if driver != "intel_pstate":
-            # In case on AMD CPUs with 'amd_pstate' driver, the 'available_frequencies' file is
+            # In case of AMD CPUs with 'amd_pstate' driver, the 'available_frequencies' file is
             # present and contains the maximum frequency. The 'cpuinfo_max_freq' file is also
-            # present, but the value from that file cannot be written to 'scaling_max_freq' - kernel
-            # returns an error.
+            # present, but the value from that file cannot be written to 'scaling_max_freq', the
+            # kernel returns an error.
             freqs = pobj.get_cpu_prop("frequencies", cpu)["val"]
             if typing.TYPE_CHECKING:
                 freqs = cast(list[int], freqs)

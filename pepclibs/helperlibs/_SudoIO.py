@@ -6,7 +6,7 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'SudoFile' - a file-like object implementing file I/O via sudo shell commands.
+Provide 'SudoFile', a file-like object implementing file I/O via sudo shell commands.
 
 The current implementation is primitive and inefficient. Each read or write operation spawns a
 separate sudo shell command ('cat' or 'printf'), which involves significant overhead. A more

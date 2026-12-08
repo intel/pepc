@@ -72,7 +72,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     A process manager that emulates a System Under Test (SUT) for testing purposes.
 
     A mock implementation of a process manager designed for unit testing. Instead of accessing the
-    real SUT filesystem, files are emulated - some are served from a temporary base directory
+    real SUT filesystem, files are emulated. Some are served from a temporary base directory
     populated with emulation data, while others may be maintained purely in memory.
 
     Note: After creating an instance, call 'init_emul_data()' with a dataset path to load the

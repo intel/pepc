@@ -122,15 +122,15 @@ def test_kver_lt():
     assert KernelVersion.kver_lt("5.10.2", "5.10.1") is False
     assert KernelVersion.kver_lt("5.10.0", "5.10") is False
 
-    # RC comparisons - RC is older than final release.
+    # RC comparisons: RC is older than final release.
     assert KernelVersion.kver_lt("5.10-rc1", "5.10.0") is True
     assert KernelVersion.kver_lt("5.10.0", "5.10-rc1") is False
 
-    # RC comparisons - lower RC is older than higher RC.
+    # RC comparisons: Lower RC is older than higher RC.
     assert KernelVersion.kver_lt("5.10-rc1", "5.10-rc2") is True
     assert KernelVersion.kver_lt("5.10-rc2", "5.10-rc1") is False
 
-    # RC comparisons - both final releases.
+    # RC comparisons: Both final releases.
     assert KernelVersion.kver_lt("5.10.0", "5.10.0") is False
     assert KernelVersion.kver_lt("5.10", "5.10.0") is False
 

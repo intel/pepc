@@ -567,7 +567,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
             if all(sname in cached_tline for sname in snames):
                 return {sname: cached_tline[sname] for sname in snames}
 
-        # Cache miss or incomplete - build topology for requested scopes.
+        # Cache miss or incomplete cache entry. Build topology for requested scopes.
         tline = None
         for tline in self._get_topology(snames):
             if cpu == tline["CPU"]:
@@ -1229,7 +1229,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
         Args:
             cpus: CPU numbers to normalize, or the special value 'all' to select all CPUs.
-            offline_ok: If True, allow offline CPUs; otherwise, only online CPUs are considered
+            offline_ok: If True, allow offline CPUs. Otherwise, only online CPUs are considered
                         valid.
 
         Returns:

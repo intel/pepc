@@ -530,8 +530,8 @@ def get_features(specdirs: Iterable[Path] = (),
             for path in specdirs:
                 _LOG.debug("- %s", path)
 
-    # Keep absolute paths to spec directories - in case of an error a directory path like 'tpmi'
-    # may look confusing compared to a path like '/my/path/tpmi'.
+    # Keep absolute paths to spec directories. In error messages, a directory path like 'tpmi' may
+    # look confusing compared to a path like '/my/path/tpmi'.
     _specdirs: list[Path] = []
     for specdir in specdirs:
         _specdirs.append(Path(specdir).resolve().absolute())
@@ -755,7 +755,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         # The scanned spec directory dictionaries (sdds) for all spec directories.
         self.sdds: dict[Path, SDDTypedDict] = {}
 
-        # Scan the spec directories and build sdicts - partially loaded spec file dictionaries.
+        # Scan the spec directories and build sdicts, which are partially loaded spec file
+        # dictionaries.
         self.sdicts, self.sdds = get_features(specdirs=specdirs, vfm=self.vfm)
 
         if _LOG.getEffectiveLevel() == Logging.DEBUG:

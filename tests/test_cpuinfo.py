@@ -559,7 +559,7 @@ def _test_cpuinfo_div(cpuinfo: CPUInfo.CPUInfo):
         assert len(rnums) == len(nums_list) - 1 and len(rcpus) > 0, \
                f"Bad result from '{method_name}({allcpus[1:]})':\n\t({rnums}, {rcpus})\n"
 
-        # Resolving a single CPU - the first and the last.
+        # Resolving a single CPU, the first and the last.
         exp_res = _test_div_create_exp_res(sname, [], allcpus[0:1])
         _run_method(method_name, cpuinfo, args=(allcpus[0:1],), exp_res=exp_res)
         exp_res = _test_div_create_exp_res(sname, [], allcpus[-1:])

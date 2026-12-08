@@ -159,7 +159,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         Args:
             cpus: CPU numbers to toggle. Special value 'all' means "all CPUs".
-            online: If True, bring CPUs online; if False, take CPUs offline.
+            online: If True, bring CPUs online. If False, take CPUs offline.
             skip_unsupported: If True, skip CPUs that do not support hotplugging.
 
         Raises:
@@ -229,7 +229,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         Args:
             cpus: CPU numbers to bring online. Special value 'all' means "all CPUs".
-            skip_unsupported: Skip CPUs that do not support onlining if True; otherwise, raise an
+            skip_unsupported: Skip CPUs that do not support onlining if True. Otherwise, raise an
                               exception.
 
         Raises:
@@ -246,7 +246,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         Args:
             cpus: CPU numbers to set offline. Special value 'all' means "all CPUs".
-            skip_unsupported: Skip CPUs that do not support onlining if True; otherwise, raise an
+            skip_unsupported: Skip CPUs that do not support onlining if True. Otherwise, raise an
                               exception.
 
         Raises:

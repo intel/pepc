@@ -37,7 +37,7 @@ RATIO_MULTIPLIER: Final = 100_000_000
 # TPMI hardware does not provide frequency limit values. The sysfs implementation has access
 # to correct limits because the Linux kernel driver initializes at boot time and reads the
 # BIOS-configured values, which it then assumes are the actual hardware limits. However, when
-# using TPMI directly, we don't have access to those boot-time initial values - the current
+# using TPMI directly, we don't have access to those boot-time initial values, because the current
 # TPMI register values may have been modified after boot by software. Therefore, we use
 # hard-coded reasonable limits instead: 100MHz and 5GHz.
 MIN_FREQ_LIMIT: Final = 100_000_000

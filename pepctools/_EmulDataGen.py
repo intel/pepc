@@ -8,7 +8,7 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Emulation data generator - a tool to collect data from a real system and generate emulation data
+Emulation data generator, a tool to collect data from a real system and generate emulation data
 files which can be used for emulating that system.
 """
 
@@ -105,7 +105,7 @@ _SYSFS_DATA_FILE: Final = "inlinefiles.txt"
 _SYSFS_TPMI_BASEDIR: Final = Path("/sys/kernel/debug")
 
 # Regex patterns for TPMI sysfs files that should be registered as read-write in emulation.
-# 'mem_write' is the only writable TPMI debugfs file; all others are read-only.
+# 'mem_write' is the only writable TPMI debugfs file, all others are read-only.
 _SYSFS_TPMI_RW_PATTERNS: Final = (r".*/mem_write$",)
 
 # Each entry describes a set of sysfs files to collect, grouped by read-only status.

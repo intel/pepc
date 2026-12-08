@@ -416,7 +416,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                 result = _format_unit(cval[0], prop)
             elif not step and len(cval) > 1:
                 # The frequency numbers are expected to be sorted in the ascending order. The last
-                # frequency number is often the Turbo Activation Ration (TAR) - a value just
+                # frequency number is often the Turbo Activation Ratio (TAR), a value just
                 # slightly higher than the base frequency to activate turbo. Detect this situation
                 # and use concise notation for it too.
                 step = _detect_progression(cval[:-1], 3)

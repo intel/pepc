@@ -967,7 +967,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Enable or disable turbo mode for specified CPUs.
 
         Args:
-            enable: if True, enable turbo mode; if False, disable it.
+            enable: If True, enable turbo mode. If False, disable it.
             cpus: CPU numbers to set the turbo mode for (the caller must validate CPU numbers).
 
         Raises:

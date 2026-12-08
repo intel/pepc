@@ -22,9 +22,9 @@ Non-compute dies are dies without CPUs. They are not enumerated via CPUID and ca
 via MSRs. pepc discovers non-compute dies via TPMI (Intel's Topology and Power Management Interface)
 and assigns them unique die IDs.
 
-A non-compute die is not a physical die - it is a logical entity representing an uncore frequency
+A non-compute die is not a physical die. It is a logical entity representing an uncore frequency
 scaling unit that does not have CPUs. Non-compute dies are enumerated via TPMI UFS (Uncore Frequency
-Scaling) - each UFS cluster without a "core" agent is considered a non-compute die.
+Scaling), and each UFS cluster without a "core" agent is considered a non-compute die.
 """
 
 from __future__ import annotations

@@ -268,10 +268,10 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         Args:
             mname: Name of the mechanism to validate.
-            pname: Optional property name; if provided, ensure 'mname' is supported by this
+            pname: Optional property name. If provided, ensure 'mname' is supported by this
                    property.
-            allow_readonly: If True, allow both read-only and read-write mechanisms access models,
-                            otherwise, allow only read-write read-write access model.
+            allow_readonly: If True, allow both read-only and read-write mechanism access models.
+                            Otherwise, allow only the read-write access model.
 
         Raises:
             ErrorNotSupported: The mechanism is not supported for the property or overall.

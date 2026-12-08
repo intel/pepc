@@ -15,15 +15,15 @@ from pathlib import Path
 _prjroot = Path(__file__).parent
 
 # This script can be run in two ways:
-#   1. From a source tree - the script resides in the project root alongside the 'pepctools'
+#   1. From a source tree: The script resides in the project root alongside the 'pepctools'
 #      directory.
-#   2. From an installation - the script is installed (e.g., under '/usr/bin'), and 'pepctools'
+#   2. From an installation: The script is installed (e.g., under '/usr/bin'), and 'pepctools'
 #      is installed as a regular Python package.
 #
 # In case 1, we need to add the project root to 'sys.path' before importing anything, so that
-# Python resolves 'pepctools' from the source tree. This must be done upfront - before any import -
-# to prevent Python from finding and partially importing a system-installed version first, and then
-# mixing it with the source version.
+# Python resolves 'pepctools' from the source tree. This must be done before any import, to prevent
+# Python from finding and partially importing a system-installed version first, and then mixing it
+# with the source version.
 if (_prjroot / "pepctools").is_dir():
     sys.path.insert(0, str(_prjroot))
 

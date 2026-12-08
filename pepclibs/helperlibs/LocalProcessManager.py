@@ -201,7 +201,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 break
 
             if time.time() - start_time >= timeout:
-                self._dbg("LocalProcess._wait(): Stop waiting for the process - timeout")
+                self._dbg("LocalProcess._wait(): Stop waiting for the process: Timeout")
                 break
 
         return self._get_lines_to_return(lines)

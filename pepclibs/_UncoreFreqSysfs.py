@@ -329,8 +329,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         # from package 0 / TPMI partition 0 (see 'tpmi_info', 'PARTITION' field), then package 0 /
         # TPMI partition 1, etc. This enumeration order is not guaranteed to remain stable across
         # kernel versions, but there is currently no alternative. The kernel provides 'package_id'
-        # but not 'die_id'. The 'domain_id' file exists but it does not represent any hardware ID -
-        # it's just a synthetic per-package sequence number manufactured by the driver.
+        # but not 'die_id'. The 'domain_id' file exists but it does not represent any hardware ID.
+        # It is a synthetic per-package sequence number manufactured by the driver.
 
         # {dirname: tuple[package, die, die_info]}
         dirname2die_info: dict[str, tuple[int, int, DieInfoTypedDict]] = {}

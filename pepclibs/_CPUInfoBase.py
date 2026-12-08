@@ -104,7 +104,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         self._sname2idx: dict[ScopeNameType, int]
         self._sname2idx = {sname: idx for idx, sname in enumerate(SCOPE_NAMES)}
 
-        # A cache for '_get_scope_nums()' results - stores parent-to-children mappings and ordered
+        # A cache for '_get_scope_nums()' results. Stores parent-to-children mappings and ordered
         # child lists to avoid repeated topology walks.
         # Structure: _scope_nums_cache[sname][parent_sname][order] =
         #   (parent_to_child_dict, all_nums_list)

@@ -331,8 +331,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         #
         # Both markers must be seen before concluding the command has finished. Seeing only the
         # stdout marker is not enough: stderr data may still be in flight. Stopping early would
-        # leave the stderr marker in the stream, where the next command - running in the same
-        # interactive shell on the same streams - would see it as its own output.
+        # leave the stderr marker in the stream, where the next command, running in the same
+        # interactive shell on the same streams, would see it as its own output.
         #
         # Example: command "printf 'out1\nout2\n'; printf 'err1\nerr2\n' >&2"
         # Stream data in arrival order (interleaving is arbitrary):
@@ -361,8 +361,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 # Enough lines were captured. Return early only if no markers have been seen yet.
                 # Once the first marker is observed, the process has already exited and the second
                 # marker is in flight. Stopping here would leave the second marker in the stream,
-                # where the next command - running in the same interactive shell on the same streams
-                # - would see it as its own output.
+                # where the next command, running in the same interactive shell on the same streams,
+                # would see it as its own output.
                 if exitcode[0] is None and exitcode[1] is None:
                     self._dbg("SSHProcess._wait_intsh(): Enough lines were captured, stop looping")
                     break
@@ -417,7 +417,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg(f"SSHProcess._wait_intsh(): Timeout is {timeout}, exit immediately")
                 break
             if time.time() - start_time > timeout:
-                self._dbg("SSHProcess._wait_intsh(): Stop waiting for the process - timeout")
+                self._dbg("SSHProcess._wait_intsh(): Stop waiting for the process: Timeout")
                 break
 
         result = self._get_lines_to_return(lines)
@@ -483,7 +483,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg(f"SSHProcess._wait_nointsh(): Timeout is {timeout}, exit immediately")
                 break
             if time.time() - start_time > timeout:
-                self._dbg("SSHProcess._wait_nointsh(): Stop waiting for the process - timeout")
+                self._dbg("SSHProcess._wait_nointsh(): Stop waiting for the process: Timeout")
                 break
 
         return self._get_lines_to_return(lines)

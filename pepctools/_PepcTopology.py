@@ -402,7 +402,7 @@ def topology_info_command(args: argparse.Namespace, pman: ProcessManagerType):
     lens["hybrid"] = 8
 
     # Print the topology table, but avoid printing duplicate lines. This can happen, for example,
-    # when only dies and packages are selected - all CPUs within the same die will have identical
+    # when only dies and packages are selected, because all CPUs within the same die have identical
     # die and package numbers, and hence identical lines in the output.
     printed_tlines: set[tuple[str, ...]] = set()
 
