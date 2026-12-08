@@ -183,8 +183,8 @@ def search_project_data(tpath: str | Path,
                         prjname: str = "",
                         pkgname: str = "",
                         pman: ProcessManagerType | None = None,
-                        what: str | None = None,
-                        envars: Sequence[str] | None = None) -> Generator[Path, None, None]:
+                        what: str = "",
+                        envars: Sequence[str] = ()) -> Generator[Path, None, None]:
     """
     Search for project data in a predefined set of locations and yield found paths. The data to
     search are defined by the 'tpath' argument, which is the sub-path to append to the
@@ -343,7 +343,7 @@ def search_project_data(tpath: str | Path,
 def find_project_data(prjname: str,
                       tpath: str | Path,
                       pman: ProcessManagerType | None = None,
-                      what: str | None = None) -> Path:
+                      what: str = "") -> Path:
     """
     Similar to 'search_project_data()', but return only the first found path.
 

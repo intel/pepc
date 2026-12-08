@@ -50,34 +50,30 @@ _BYTESIZE_SCALERS: Final = MappingProxyType({
     "Ki": 1024,
 })
 
-def bytesize(size: float, decp: int = 1, sep: str | None = None, strip_zeroes: bool = False) -> str:
+def bytesize(size: float, decp: int = 1, sep: str = " ", strip_zeroes: bool = False) -> str:
     """
     Convert a size in bytes into a human-friendly string.
 
     Args:
         size: The size in bytes.
         decp: Maximum number of decimal places the result should include.
-        sep: The separator string to use between the number and the unit. Default is " "
-             (white-space).
+        sep: The separator string to use between the number and the unit.
         strip_zeroes: if True, strip trailing zeroes after the decimal point.
 
     Returns:
         The human-readable string representation of the size.
 
     Examples:
-        >>> bytesize(1025, decp=1, sep=None, strip_zeroes=True)
+        >>> bytesize(1025, decp=1, strip_zeroes=True)
         "1 KiB"
-        >>> bytesize(1025, decp=1, sep=None, strip_zeroes=False)
+        >>> bytesize(1025, decp=1, strip_zeroes=False)
         "1.0 KiB"
-        >>> bytesize(1025, decp=2, sep=None, strip_zeroes=False)
+        >>> bytesize(1025, decp=2, strip_zeroes=False)
         "1.00 KiB"
     """
 
     if decp < 0:
         raise Error(f"BUG: Bad decimal points count '{decp}'")
-
-    if sep is None:
-        sep = " "
 
     if abs(size) == 1:
         return f"{size}{sep}byte"
@@ -158,9 +154,9 @@ def separate_si_prefix(unit: str) -> tuple[str | None, str]:
     return sipfx, base_unit
 
 def num2si(value: float,
-           unit: str | None = None,
+           unit: str = "",
            decp: int = 1,
-           sep: str | None = None,
+           sep: str = "",
            strip_zeroes: bool = False) -> str:
     """
     Convert a number into a human-readable form using SI suffixes like "k" (Kilo), "M" (Mega), etc.
@@ -191,16 +187,11 @@ def num2si(value: float,
     if not Trivial.is_num(value):
         raise Error(f"Bad input '{value}': Not a number")
 
-    if unit is None:
-        unit = ""
-
     if decp < 0:
         raise Error("BUG: Decimal places number must be a positive integer")
     if decp > 8:
         raise Error("Specify at max. 8 decimal places")
 
-    if sep is None:
-        sep = ""
     if sep and not unit:
         raise Error("Specify the separator only if unit was specified")
 
@@ -327,7 +318,7 @@ def duration(seconds: float, s: bool = True) -> str:
 
 def _tokenize(hval: str,
               specs: dict[str, str],
-              what: str | None = None,
+              what: str = "",
               multiple: bool = True) -> dict[str, int | float]:
     """
     Split a human-provided value string into tokens based on unit names specified in the 'specs'
@@ -353,8 +344,6 @@ def _tokenize(hval: str,
 
     if what:
         what = f" {what}"
-    else:
-        what = ""
 
     tokens_str: dict[str, str] = {}
     tokens: dict[str, int | float] = {}
@@ -462,9 +451,9 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
 
 def parse_human(hval: str | float,
                 unit: str,
-                target_unit: str | None = None,
+                target_unit: str = "",
                 integer: bool = True,
-                what: str | None = None) -> int | float:
+                what: str = "") -> int | float:
     """
     Convert a user-provided value 'hval' into an integer or float amount of 'unit' units (hertz,
     seconds, etc).
@@ -531,8 +520,8 @@ def parse_human(hval: str | float,
 
 def parse_human_int(hval: str | float,
                     unit: str,
-                    target_unit: str | None = None,
-                    what: str | None = None) -> int:
+                    target_unit: str = "",
+                    what: str = "") -> int:
     """
     Same as 'parse_human()', but verifies that the result is an integer and returns it as an 'int'
     type.
@@ -541,15 +530,14 @@ def parse_human_int(hval: str | float,
     result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
 
     if not result.is_integer():
-        what = what if what else ""
         raise Error(f"Bad{what} value '{hval}': Not an integer")
 
     return int(result)
 
 def parse_human_float(hval: str | float,
                       unit: str,
-                      target_unit: str | None = None,
-                      what: str | None = None) -> float:
+                      target_unit: str = "",
+                      what: str = "") -> float:
     """Same as 'parse_human()', but returns the result as a float."""
 
     result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
@@ -560,10 +548,10 @@ def parse_human_float(hval: str | float,
 
 def parse_human_range(rng: str,
                       unit: str,
-                      target_unit: str | None = None,
+                      target_unit: str = "",
                       integer: bool = True,
                       sep: str = ",",
-                      what: str | None = None,
+                      what: str = "",
                       allow_equal: bool = False) -> tuple[int | float, int | float]:
     """
     Convert a user-provided range  'rng' into a pair of an integer or float numbers, taking into
@@ -615,9 +603,9 @@ def parse_human_range(rng: str,
 
 def parse_human_range_int(rng: str,
                           unit: str,
-                          target_unit: str | None = None,
+                          target_unit: str = "",
                           sep: str = ",",
-                          what: str | None = None,
+                          what: str = "",
                           allow_equal: bool = False) -> tuple[int, int]:
     """
     Same as 'parse_human_range()', but verifies that the resulting tuple contains integers and
@@ -628,16 +616,15 @@ def parse_human_range_int(rng: str,
                                what=what, allow_equal=allow_equal)
 
     if not result[0].is_integer() or not result[1].is_integer():
-        what = what if what else ""
         raise Error(f"Bad{what} range '{rng}': Must be integers")
 
     return int(result[0]), int(result[1])
 
 def parse_human_range_float(rng: str,
                             unit: str,
-                            target_unit: str | None = None,
+                            target_unit: str = "",
                             sep: str = ",",
-                            what: str | None = None,
+                            what: str = "",
                             allow_equal: bool = False) -> tuple[float, float]:
     """Same as 'parse_human_range()', but returns the resulting tuple as floats."""
 

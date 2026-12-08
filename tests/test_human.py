@@ -21,74 +21,74 @@ if typing.TYPE_CHECKING:
         """Type for the '_BYTESIZE_TEST_DATA' list."""
         size: int | float
         decp: int
-        sep: str | None
+        sep: str
         strip_zeroes: bool
         result: str
 
 _BYTESIZE_TEST_DATA: Final[tuple[_BytesizeTestDataType, ...]] = (
-    {"size": 0, "decp": 0, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
-    {"size": 0, "decp": 1, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
-    {"size": 0, "decp": 1, "sep": None, "strip_zeroes": False, "result": "0 bytes"},
-    {"size": 0.0, "decp": 0, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
-    {"size": 0.0, "decp": 0, "sep": None, "strip_zeroes": False, "result": "0 bytes"},
-    {"size": 0.0, "decp": 1, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
+    {"size": 0, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "0 bytes"},
+    {"size": 0, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "0 bytes"},
+    {"size": 0, "decp": 1, "sep": " ", "strip_zeroes": False, "result": "0 bytes"},
+    {"size": 0.0, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "0 bytes"},
+    {"size": 0.0, "decp": 0, "sep": " ", "strip_zeroes": False, "result": "0 bytes"},
+    {"size": 0.0, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "0 bytes"},
     {"size": 0, "decp": 0, "sep": "", "strip_zeroes": True, "result": "0bytes"},
     {"size": 0, "decp": 0, "sep": "", "strip_zeroes": False, "result": "0bytes"},
-    {"size": 1, "decp": 0, "sep": None, "strip_zeroes": True, "result": "1 byte"},
-    {"size": 1, "decp": 1, "sep": None, "strip_zeroes": True, "result": "1 byte"},
-    {"size": -1, "decp": 1, "sep": None, "strip_zeroes": True, "result": "-1 byte"},
-    {"size": 9, "decp": 0, "sep": None, "strip_zeroes": True, "result": "9 bytes"},
-    {"size": 9, "decp": 5, "sep": None, "strip_zeroes": True, "result": "9 bytes"},
-    {"size": 10, "decp": 0, "sep": None, "strip_zeroes": True, "result": "10 bytes"},
-    {"size": 10, "decp": 0, "sep": None, "strip_zeroes": False, "result": "10 bytes"},
-    {"size": 10, "decp": 5, "sep": None, "strip_zeroes": True, "result": "10 bytes"},
-    {"size": 10.22, "decp": 5, "sep": None, "strip_zeroes": True, "result": "10 bytes"},
-    {"size": -10.22, "decp": 5, "sep": None, "strip_zeroes": True, "result": "-10 bytes"},
-    {"size": 511, "decp": 0, "sep": None, "strip_zeroes": True, "result": "511 bytes"},
+    {"size": 1, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "1 byte"},
+    {"size": 1, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "1 byte"},
+    {"size": -1, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "-1 byte"},
+    {"size": 9, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "9 bytes"},
+    {"size": 9, "decp": 5, "sep": " ", "strip_zeroes": True, "result": "9 bytes"},
+    {"size": 10, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "10 bytes"},
+    {"size": 10, "decp": 0, "sep": " ", "strip_zeroes": False, "result": "10 bytes"},
+    {"size": 10, "decp": 5, "sep": " ", "strip_zeroes": True, "result": "10 bytes"},
+    {"size": 10.22, "decp": 5, "sep": " ", "strip_zeroes": True, "result": "10 bytes"},
+    {"size": -10.22, "decp": 5, "sep": " ", "strip_zeroes": True, "result": "-10 bytes"},
+    {"size": 511, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "511 bytes"},
     {"size": 511, "decp": 3, "sep": "", "strip_zeroes": True, "result": "511bytes"},
-    {"size": 512, "decp": 0, "sep": None, "strip_zeroes": True, "result": "512 bytes"},
-    {"size": 1023, "decp": 0, "sep": None, "strip_zeroes": True, "result": "1023 bytes"},
+    {"size": 512, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "512 bytes"},
+    {"size": 1023, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "1023 bytes"},
     {"size": 1023, "decp": 2, "sep": "-", "strip_zeroes": True, "result": "1023-bytes"},
     {"size": -1023, "decp": 2, "sep": "-", "strip_zeroes": True, "result": "-1023-bytes"},
-    {"size": 1024, "decp": 0, "sep": None, "strip_zeroes": True, "result": "1 KiB"},
-    {"size": 1025, "decp": 0, "sep": None, "strip_zeroes": True, "result": "1 KiB"},
-    {"size": 1025, "decp": 1, "sep": None, "strip_zeroes": True, "result": "1 KiB"},
-    {"size": 1025, "decp": 1, "sep": None, "strip_zeroes": False, "result": "1.0 KiB"},
-    {"size": 1025, "decp": 2, "sep": None, "strip_zeroes": False, "result": "1.00 KiB"},
-    {"size": 1025, "decp": 2, "sep": None, "strip_zeroes": True, "result": "1 KiB"},
-    {"size": 1025, "decp": 3, "sep": None, "strip_zeroes": False, "result": "1.001 KiB"},
-    {"size": 1025, "decp": 3, "sep": None, "strip_zeroes": True, "result": "1.001 KiB"},
-    {"size": 2040, "decp": 0, "sep": None, "strip_zeroes": True, "result": "2 KiB"},
-    {"size": 2040, "decp": 1, "sep": None, "strip_zeroes": False, "result": "2.0 KiB"},
-    {"size": 2040, "decp": 2, "sep": None, "strip_zeroes": True, "result": "1.99 KiB"},
-    {"size": -2040, "decp": 2, "sep": None, "strip_zeroes": True, "result": "-1.99 KiB"},
-    {"size": 2040, "decp": 3, "sep": None, "strip_zeroes": True, "result": "1.992 KiB"},
-    {"size": 2048, "decp": 0, "sep": None, "strip_zeroes": True, "result": "2 KiB"},
-    {"size": 7 * 1024 + 10, "decp": 0, "sep": None, "strip_zeroes": False, "result": "7 KiB"},
-    {"size": 7 * 1024 + 10, "decp": 1, "sep": None, "strip_zeroes": False, "result": "7.0 KiB"},
-    {"size": 7 * 1024 + 10, "decp": 1, "sep": None, "strip_zeroes": True, "result": "7 KiB"},
-    {"size": 7 * 1024 + 10, "decp": 2, "sep": None, "strip_zeroes": True, "result": "7.01 KiB"},
-    {"size": 2 * 1024 * 1024 - 1, "decp": 0, "sep": None, "strip_zeroes": True, "result": "2 MiB"},
-    {"size": 2 * 1024 * 1024 - 1, "decp": 6, "sep": None, "result": "1.999999 MiB",
+    {"size": 1024, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "1 KiB"},
+    {"size": 1025, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "1 KiB"},
+    {"size": 1025, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "1 KiB"},
+    {"size": 1025, "decp": 1, "sep": " ", "strip_zeroes": False, "result": "1.0 KiB"},
+    {"size": 1025, "decp": 2, "sep": " ", "strip_zeroes": False, "result": "1.00 KiB"},
+    {"size": 1025, "decp": 2, "sep": " ", "strip_zeroes": True, "result": "1 KiB"},
+    {"size": 1025, "decp": 3, "sep": " ", "strip_zeroes": False, "result": "1.001 KiB"},
+    {"size": 1025, "decp": 3, "sep": " ", "strip_zeroes": True, "result": "1.001 KiB"},
+    {"size": 2040, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "2 KiB"},
+    {"size": 2040, "decp": 1, "sep": " ", "strip_zeroes": False, "result": "2.0 KiB"},
+    {"size": 2040, "decp": 2, "sep": " ", "strip_zeroes": True, "result": "1.99 KiB"},
+    {"size": -2040, "decp": 2, "sep": " ", "strip_zeroes": True, "result": "-1.99 KiB"},
+    {"size": 2040, "decp": 3, "sep": " ", "strip_zeroes": True, "result": "1.992 KiB"},
+    {"size": 2048, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "2 KiB"},
+    {"size": 7 * 1024 + 10, "decp": 0, "sep": " ", "strip_zeroes": False, "result": "7 KiB"},
+    {"size": 7 * 1024 + 10, "decp": 1, "sep": " ", "strip_zeroes": False, "result": "7.0 KiB"},
+    {"size": 7 * 1024 + 10, "decp": 1, "sep": " ", "strip_zeroes": True, "result": "7 KiB"},
+    {"size": 7 * 1024 + 10, "decp": 2, "sep": " ", "strip_zeroes": True, "result": "7.01 KiB"},
+    {"size": 2 * 1024 * 1024 - 1, "decp": 0, "sep": " ", "strip_zeroes": True, "result": "2 MiB"},
+    {"size": 2 * 1024 * 1024 - 1, "decp": 6, "sep": " ", "result": "1.999999 MiB",
      "strip_zeroes": True},
-    {"size": 5 * 1024 * 1024 * 1024, "decp": 0, "sep": None, "result": "5 GiB",
+    {"size": 5 * 1024 * 1024 * 1024, "decp": 0, "sep": " ", "result": "5 GiB",
      "strip_zeroes": True},
     {"size": 5 * 1024 * 1024 * 1024 + 800 * 1024 * 1024,
-     "decp": 0, "sep": None, "strip_zeroes": True, "result": "6 GiB"},
+     "decp": 0, "sep": " ", "strip_zeroes": True, "result": "6 GiB"},
     {"size": 5 * 1024 * 1024 * 1024 + 800 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": True, "result": "5.8 GiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": True, "result": "5.8 GiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": False, "result": "5.0 TiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": False, "result": "5.0 TiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": False, "result": "5.0 PiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": False, "result": "5.0 PiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": True, "result": "5 EiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": True, "result": "5 EiB"},
     {"size": -5 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": True, "result": "-5 EiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": True, "result": "-5 EiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
-     "decp": 1, "sep": None, "strip_zeroes": False, "result": "5.0 EiB"},
+     "decp": 1, "sep": " ", "strip_zeroes": False, "result": "5.0 EiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1000,
-     "decp": 0, "sep": None, "strip_zeroes": True, "result": "5000 EiB"},
+     "decp": 0, "sep": " ", "strip_zeroes": True, "result": "5000 EiB"},
 )
 
 def test_bytesize():
@@ -144,7 +144,7 @@ if typing.TYPE_CHECKING:
         value: float
         unit: str
         decp: int
-        sep: str | None
+        sep: str
         strip_zeroes: bool
         result: str
 
@@ -162,10 +162,10 @@ _NUM2SI_TEST_DATA: Final[tuple[_Num2SiTestDataType, ...]] = (
     {"value": 0.04,
      "unit": "mW", "decp": 2, "sep": " ", "strip_zeroes": False, "result": "40.00 uW"},
     {"value": 0.1, "unit": "W", "decp": 1, "sep": " ", "strip_zeroes": True, "result": "100 mW"},
-    {"value": 0.1, "unit": "W", "decp": 0, "sep": None, "strip_zeroes": False, "result": "100mW"},
-    {"value": 0.1, "unit": "W", "decp": 1, "sep": None, "strip_zeroes": False, "result": "100.0mW"},
-    {"value": 0.0, "unit": "W", "decp": 0, "sep": None, "strip_zeroes": True, "result": "0W"},
-    {"value": 0, "unit": "W", "decp": 0, "sep": None, "strip_zeroes": True, "result": "0W"},
+    {"value": 0.1, "unit": "W", "decp": 0, "sep": "", "strip_zeroes": False, "result": "100mW"},
+    {"value": 0.1, "unit": "W", "decp": 1, "sep": "", "strip_zeroes": False, "result": "100.0mW"},
+    {"value": 0.0, "unit": "W", "decp": 0, "sep": "", "strip_zeroes": True, "result": "0W"},
+    {"value": 0, "unit": "W", "decp": 0, "sep": "", "strip_zeroes": True, "result": "0W"},
     {"value": 0, "unit": "W", "decp": 0, "sep": " ", "strip_zeroes": True, "result": "0 W"},
     {"value": 0, "unit": "W", "decp": 1, "sep": " ", "strip_zeroes": True, "result": "0 W"},
     {"value": 0, "unit": "W", "decp": 1, "sep": " ", "strip_zeroes": False, "result": "0.0 W"},
@@ -176,7 +176,7 @@ _NUM2SI_TEST_DATA: Final[tuple[_Num2SiTestDataType, ...]] = (
     {"value": -1, "unit": "W", "decp": 2, "sep": " ", "strip_zeroes": False, "result": "-1.00 W"},
     {"value": -1.5, "unit": "W", "decp": 2, "sep": " ", "strip_zeroes": False, "result": "-1.50 W"},
     {"value": 999, "unit": "W", "decp": 2, "sep": " ", "strip_zeroes": True, "result": "999 W"},
-    {"value": 1000, "unit": "W", "decp": 2, "sep": None, "strip_zeroes": False, "result": "1.00kW"},
+    {"value": 1000, "unit": "W", "decp": 2, "sep": "", "strip_zeroes": False, "result": "1.00kW"},
     {"value": 1000.0, "unit": "W", "decp": 2, "sep": " ", "strip_zeroes": True, "result": "1 kW"},
     {"value": 1999.1, "unit": "W", "decp": 1, "sep": " ", "strip_zeroes": True, "result": "2 kW"},
     {"value": 1999, "unit": "W", "decp": 1, "sep": " ", "strip_zeroes": False, "result": "2.0 kW"},
@@ -199,13 +199,13 @@ _NUM2SI_TEST_DATA: Final[tuple[_Num2SiTestDataType, ...]] = (
      "unit": "MW", "decp": 0, "sep": " ", "strip_zeroes": False, "result": "1999000 EW"},
     # Values in [1, 1000) with an SI-prefixed unit must preserve the prefix.
     {"value": 444.584,
-     "unit": "us", "decp": 2, "sep": None, "strip_zeroes": False, "result": "444.58us"},
+     "unit": "us", "decp": 2, "sep": "", "strip_zeroes": False, "result": "444.58us"},
     {"value": 1.0,
-     "unit": "us", "decp": 2, "sep": None, "strip_zeroes": False, "result": "1.00us"},
+     "unit": "us", "decp": 2, "sep": "", "strip_zeroes": False, "result": "1.00us"},
     {"value": 999.0,
-     "unit": "us", "decp": 2, "sep": None, "strip_zeroes": False, "result": "999.00us"},
+     "unit": "us", "decp": 2, "sep": "", "strip_zeroes": False, "result": "999.00us"},
     {"value": 1.0,
-     "unit": "ms", "decp": 2, "sep": None, "strip_zeroes": False, "result": "1.00ms"},
+     "unit": "ms", "decp": 2, "sep": "", "strip_zeroes": False, "result": "1.00ms"},
     {"value": 500.0,
      "unit": "ms", "decp": 2, "sep": " ", "strip_zeroes": False, "result": "500.00 ms"},
     {"value": 999.0,
@@ -303,7 +303,7 @@ if typing.TYPE_CHECKING:
 
         hval: str | int | float
         unit: str
-        target_unit: str | None
+        target_unit: str
         integer: bool
         result: int | float
 
@@ -312,7 +312,7 @@ if typing.TYPE_CHECKING:
 
         hval: str
         unit: str
-        target_unit: str | None
+        target_unit: str
         integer: bool
         sep: str
         result: tuple[int | float, int | float]
@@ -331,7 +331,7 @@ _PARSE_HUMAN_DATA: Final[tuple[_ParseHumanTestDataType, ...]] = (
     {"hval": 1200, "unit": "us", "target_unit": "s", "integer": False, "result": 0.0012},
     {"hval": "-1200us", "unit": "us", "target_unit": "s", "integer": False, "result": -0.0012},
     {"hval": "10%", "unit": "%", "target_unit": "%", "integer": True, "result": 10},
-    {"hval": "10%", "unit": "%", "target_unit": None, "integer": True, "result": 10},
+    {"hval": "10%", "unit": "%", "target_unit": "", "integer": True, "result": 10},
     {"hval": "1m", "unit": "s", "target_unit": "s", "integer": True, "result": 60},
     {"hval": "100s", "unit": "s", "target_unit": "ns", "integer": True, "result": 100000000000},
     {"hval": "1us", "unit": "s", "target_unit": "ns", "integer": True, "result": 1000},
