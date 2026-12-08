@@ -771,6 +771,7 @@ def _get_fake_ssh_pman(tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
 
     pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
     pman.hostname = "testhost"
+    pman.ipaddr = ""
     pman.port = 22
     pman.username = "testuser"
     pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
@@ -810,6 +811,14 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     assert not (dst / "exclude ' file").exists()
     args = json.loads(args_path.read_text(encoding="utf-8"))
     assert args[:6] == ["-o", "Port=22", "-o", "User=testuser", "-i", pman.privkeypaths[0]]
+
+    # With 'ipaddr', 'ssh' must connect to it rather than to whatever 'hostname' resolves to.
+    pman.ipaddr = "127.0.0.1"
+    pman.rsync(str(src) + "/", dst, remotedst=True)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[:6] == ["-o", "HostName=127.0.0.1", "-o", "HostKeyAlias=testhost", "-o",
+                        "Port=22"]
+    pman.ipaddr = ""
 
     remote_src = tmp_path / "remote ' source"
     pman.rsync(str(dst) + "/", remote_src, remotesrc=True)
@@ -856,6 +865,14 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     pman.get(src, dst)
     args = json.loads(args_path.read_text(encoding="utf-8"))
     assert args[-2:] == [f"testhost:{src}", dst]
+
+    # With 'ipaddr', 'scp' must connect to it rather than to whatever 'hostname' resolves to.
+    pman.ipaddr = "127.0.0.1"
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[2:8] == ["-o", "HostName=127.0.0.1", "-o", "HostKeyAlias=testhost", "-o",
+                         "Port=22"]
+    pman.ipaddr = ""
 
     # Older 'scp' without '-s': remote paths are quoted for the remote shell.
     monkeypatch.setenv("SCP_NO_SFTP", "1")

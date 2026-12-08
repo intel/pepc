@@ -594,6 +594,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         self.is_remote = True
         self.hostname = hostname
+        self.ipaddr = ipaddr
         self.hostmsg = f" on host '{hostname}'"
 
         if timeout <= 0:
@@ -1266,19 +1267,30 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         raise Error(msg)
 
     def _get_ssh_args(self) -> list[str]:
-        """Return the SSH options as individual arguments."""
+        """Same as 'get_ssh_opts()', but return the options as a list of individual arguments."""
 
-        ssh_args = ["-o", f"Port={self.port}", "-o", f"User={self.username}"]
+        ssh_args = []
+        if self.ipaddr:
+            ssh_args += ["-o", f"HostName={self.ipaddr}", "-o", f"HostKeyAlias={self.hostname}"]
+        ssh_args += ["-o", f"Port={self.port}", "-o", f"User={self.username}"]
         for privkeypath in self.privkeypaths:
             ssh_args += ["-i", privkeypath]
         return ssh_args
 
     def get_ssh_opts(self) -> str:
         """
-        Generate SSH command-line options for establishing a connection.
+        Return the options for the 'ssh' command-line tool, quoted for use in a shell command.
+
+        The intended usage is to pass the returned options to the 'ssh' command, for example:
+            ssh {self.get_ssh_opts()} {self.hostname}
+
+        If 'self.ipaddr' is set, the 'ssh' command must connect to 'self.ipaddr', not to
+        'self.hostname'. To achieve this, use the 'HostName' and 'HostKeyAlias' options: 'ssh'
+        connects to 'HostName=self.ipaddr', while still using 'HostKeyAlias=self.hostname' for the
+        host key verification.
 
         Returns:
-            The port, username, and private key options, quoted for use in a shell command.
+            The 'ssh' options string.
         """
 
         return shlex.join(self._get_ssh_args())
