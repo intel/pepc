@@ -17,7 +17,6 @@ from __future__ import annotations
 import datetime
 import importlib
 import inspect
-import os
 import pkgutil
 import re
 import shutil
@@ -281,7 +280,7 @@ def _copy_file(pman: ProcessManagerType, src: Path, outdir: Path):
     dst = Path(outdir / str(src).lstrip("/"))
 
     try:
-        os.makedirs(dst.parent, exist_ok=True)
+        dst.parent.mkdir(parents=True, exist_ok=True)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to create directory '{dst.parent}':\n{errmsg}") from err
@@ -292,7 +291,7 @@ def _copy_file(pman: ProcessManagerType, src: Path, outdir: Path):
         _LOG.notice("'cat %s' exited with code %d", src, res.exitcode)
 
     try:
-        with open(dst, "w", encoding="utf-8") as fobj:
+        with dst.open("w", encoding="utf-8") as fobj:
             fobj.write(res.stdout)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
@@ -317,7 +316,7 @@ def _generate_config_file(outpath: Path, config_yml: EDConfTypedDict):
         }
     }
     try:
-        with open(outpath, "w", encoding="utf-8") as fobj:
+        with outpath.open("w", encoding="utf-8") as fobj:
             YAML.dump(config_yml, fobj)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
@@ -405,7 +404,7 @@ def _copy_tpmi_dir(pman: ProcessManagerType, srcdir: Path, dstdir: Path):
     """
 
     try:
-        os.makedirs(dstdir, exist_ok=True)
+        dstdir.mkdir(parents=True, exist_ok=True)
     except OSError as err:
         raise Error(f"Failed to create directory '{dstdir}':\n{Error(str(err)).indent(2)}") from err
 
@@ -419,7 +418,7 @@ def _copy_tpmi_dir(pman: ProcessManagerType, srcdir: Path, dstdir: Path):
                 raise Error(f"Failed to read '{entry['path']}'{pman.hostmsg}:\n"
                             f"{result.stderr.strip()}")
             try:
-                with open(dst, "w", encoding="utf-8") as fobj:
+                with dst.open("w", encoding="utf-8") as fobj:
                     fobj.write(result.stdout)
             except OSError as err:
                 raise Error(f"Failed to write '{dst}':\n{Error(str(err)).indent(2)}") from err
@@ -464,7 +463,7 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
 
     outdir = basedir / _SYSFS_SUBDIR
     try:
-        os.makedirs(outdir, exist_ok=True)
+        outdir.mkdir(parents=True, exist_ok=True)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to create directory '{outdir}':\n{errmsg}") from err
@@ -472,7 +471,7 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
     path = outdir / _SYSFS_DATA_FILE
 
     try:
-        with open(path, "w", encoding="utf-8") as fobj:
+        with path.open("w", encoding="utf-8") as fobj:
             # The output format is one entry per line: <mode>|<sysfs_path>|<value>.
             # 'mode' is 'ro' for read-only entries and 'rw' for read-write entries.
             # '|' is used as a separator because ':' may appear in sysfs paths (e.g., PCI
@@ -554,7 +553,7 @@ def _collect_msrs(cpuinfo: CPUInfo.CPUInfo,
 
     outdir = basedir / _MSR_SUBDIR
     try:
-        os.makedirs(outdir, exist_ok=True)
+        outdir.mkdir(parents=True, exist_ok=True)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to create directory '{outdir}':\n{errmsg}") from err
@@ -562,7 +561,7 @@ def _collect_msrs(cpuinfo: CPUInfo.CPUInfo,
     path = outdir / _MSR_DATA_FILE
 
     try:
-        with open(path, "w+", encoding="utf-8") as fobj:
+        with path.open("w+", encoding="utf-8") as fobj:
             # The output format is:
             # # <hex_addr>:<cpu_num>|<hex_val> <cpu_num>|<hex_val> ...
             # All values are hexadecimal without the '0x' prefix.

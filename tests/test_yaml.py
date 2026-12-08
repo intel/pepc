@@ -44,7 +44,7 @@ def test_yaml_dump(tmp_path: Path):
     _assert(fobj, "key: value")
 
     # Test dumping to a file defined by a path.
-    with open(tmp_path / "test.yaml", "w+", encoding="utf-8") as file_obj:
+    with (tmp_path / "test.yaml").open("w+", encoding="utf-8") as file_obj:
         YAML.dump(yaml_dict, file_obj)
         _assert(file_obj, "key: value")
 
@@ -109,7 +109,7 @@ def test_yaml_load(tmp_path: Path):
         return path, io.StringIO(contents)
 
     path = tmp_path / "test.yaml"
-    with open(path, "w+", encoding="utf-8") as file_obj:
+    with path.open("w+", encoding="utf-8") as file_obj:
         file_obj.write(yaml_str)
 
     render: YAML.RenderTypedDict = {
@@ -160,9 +160,9 @@ include: "{tmp_path}/file3.yaml"
     sut2:
         cpus: 4"""
 
-    with open(tmp_path / "file1.yaml", "w+", encoding="utf-8") as file_obj1, \
-         open(tmp_path / "file2.yaml", "w+", encoding="utf-8") as file_obj2, \
-         open(tmp_path / "file3.yaml", "w+", encoding="utf-8") as file_obj3:
+    with (tmp_path / "file1.yaml").open("w+", encoding="utf-8") as file_obj1, \
+         (tmp_path / "file2.yaml").open("w+", encoding="utf-8") as file_obj2, \
+         (tmp_path / "file3.yaml").open("w+", encoding="utf-8") as file_obj3:
         file_obj1.write(yaml_str1)
         file_obj2.write(yaml_str2)
         file_obj3.write(yaml_str3)

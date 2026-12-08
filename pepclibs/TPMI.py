@@ -312,7 +312,7 @@ def _load_sdict(specpath: Path) -> SDictTypedDict:
 
     try:
         try:
-            fobj = open(specpath, "r", encoding="utf-8") # pylint: disable=consider-using-with
+            fobj = specpath.open("r", encoding="utf-8") # pylint: disable=consider-using-with
         except OSError as err:
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to open spec file '{specpath}':\n{msg}") from err
@@ -571,7 +571,7 @@ def get_features(specdirs: Iterable[Path] = (),
         _LOG.debug("Using TPMI spec files sub-directory '%s'", specsubdir)
 
         try:
-            _lsdir = os.listdir(specsubdir)
+            _lsdir = [entry.name for entry in specsubdir.iterdir()]
         except OSError as err:
             _LOG.warning("Failed to access TPMI spec files directory '%s':\n%s", specsubdir,
                          Error(str(err)).indent(2))

@@ -465,7 +465,7 @@ def _prepare_specdir(params: _TestParamsTypedDict, tmp_path: Path) -> Path:
     tmp_ufs_specpath = tmpspecdir / ufs_specpath.parent.name / ufs_specpath.name
     tmp_ufs_specpath.parent.mkdir(parents=True, exist_ok=False)
 
-    with open(tmp_ufs_specpath, "w+", encoding="utf-8") as fobj:
+    with tmp_ufs_specpath.open("w+", encoding="utf-8") as fobj:
         fobj.write(_TMP_UFS_SPEC_FILE_CONTENTS)
 
     return tmpspecdir

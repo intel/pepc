@@ -152,8 +152,8 @@ def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Pa
 
     stdout_path = tmp_path / "stdout.txt"
     stderr_path = tmp_path / "stderr.txt"
-    with open(stdout_path, "w+", encoding="utf-8") as stdout_fobj, \
-         open(stderr_path, "w+", encoding="utf-8") as stderr_fobj:
+    with stdout_path.open("w+", encoding="utf-8") as stdout_fobj, \
+         stderr_path.open("w+", encoding="utf-8") as stderr_fobj:
         stdout, stderr = pman.run_verify_join(cmd, timeout=_TIMEOUT, mix_output=False,
                                               output_fobjs=(stdout_fobj, stderr_fobj))
         assert stdout == "1: hello\n2: world\n"
@@ -693,7 +693,7 @@ def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
 
     local_dst_file = tmp_path / "test ' copy.txt"
     pman.get(remote_src_file, local_dst_file)
-    with open(local_dst_file, "r", encoding="utf-8") as fobj:
+    with local_dst_file.open("r", encoding="utf-8") as fobj:
         assert fobj.read() == "Hello, dude!"
 
     # Cleanup step.
@@ -704,7 +704,7 @@ def test_put(params: CommonTestParamsTypedDict, tmp_path: Path):
 
     pman = params["pman"]
     local_src_file = tmp_path / "test ' file.txt"
-    with open(local_src_file, "w", encoding="utf-8") as fobj:
+    with local_src_file.open("w", encoding="utf-8") as fobj:
         fobj.write("Hello, dude!")
 
     remote_tmpdir = pman.mkdtemp()

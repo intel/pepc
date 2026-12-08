@@ -399,12 +399,11 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
         lib_dir = self.install_path / "lib"
         found: list[Path] = []
         try:
-            with os.scandir(lib_dir) as it:
-                for entry in it:
-                    if entry.is_dir() and entry.name.startswith("python"):
-                        candidate = Path(entry.path) / "site-packages"
-                        if candidate.is_dir():
-                            found.append(candidate)
+            for entry in lib_dir.iterdir():
+                if entry.is_dir() and entry.name.startswith("python"):
+                    candidate = entry / "site-packages"
+                    if candidate.is_dir():
+                        found.append(candidate)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to find 'site-packages' under '{lib_dir}':\n{errmsg}") from err

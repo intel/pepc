@@ -670,7 +670,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         for path in self.privkeypaths:
             # Private SSH key sanity checks.
             try:
-                mode = os.stat(path).st_mode
+                mode = Path(path).stat().st_mode
             except OSError as err:
                 msg = Error(str(err)).indent(2)
                 raise Error(f"'stat()' failed for private SSH key at '{path}':\n"
@@ -868,9 +868,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         if not cfgfiles:
             cfgfiles = []
-            for cfgfile in ["/etc/ssh/ssh_config", os.path.expanduser("~/.ssh/config")]:
-                if os.path.exists(cfgfile):
-                    cfgfiles.append(cfgfile)
+            for cfgpath in (Path("/etc/ssh/ssh_config"), Path("~/.ssh/config").expanduser()):
+                if cfgpath.exists():
+                    cfgfiles.append(str(cfgpath))
 
         for cfgfile in cfgfiles:
             try:
