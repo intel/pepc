@@ -14,3 +14,7 @@ disable=
 
 enable=
     useless-suppression
+
+[SIMILARITIES]
+# Ignore short similar blocks, which are mostly boilerplate (argument parsing, wrappers).
+min-similarity-lines=8
