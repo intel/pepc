@@ -452,6 +452,7 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
         scalers["d"] = scalers["D"] = 24 * 60 * 60
         scalers["h"] = scalers["H"] = 60 * 60
         scalers["m"] = scalers["M"] = 60
+
         # Allow for multiple specifiers for time, like in "1d 5h".
         multiple = True
 

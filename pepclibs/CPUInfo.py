@@ -244,6 +244,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
         self._validate_sname(order, name="order")
         topology = self._get_topology(snames, order=order)
+
         # This module is not thread-save, so it is OK to return the topology dictionary, instead of
         # a copy.
         return topology

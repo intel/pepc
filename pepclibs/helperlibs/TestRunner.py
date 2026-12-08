@@ -128,9 +128,11 @@ def run_tool(tool: ModuleType,
             stdout_buf = StringIO()
             stderr_buf = StringIO()
             log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
+
             # Save existing handlers and log level to restore later (for test isolation).
             saved_handlers = log.handlers.copy()
             saved_level = log.level
+
             # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
             log.configure(prefix=toolname, argv=argv)
             log.add_info_stream(stdout_buf)
@@ -142,6 +144,7 @@ def run_tool(tool: ModuleType,
         if capture_output and log and stdout_buf and stderr_buf:
             log.remove_info_stream(stdout_buf)
             log.remove_error_stream(stderr_buf)
+
             # Restore the original handlers and log level to maintain test isolation.
             if saved_handlers is not None:
                 log.handlers = saved_handlers

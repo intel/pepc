@@ -159,7 +159,7 @@ def get_cpuinfos(pman: ProcessManagerType) -> Generator[CPUInfo.CPUInfo, None, N
          CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as cpuonline:
         cpuonline.online()
 
-        # Pattern 0: All CPUs online
+        # Pattern 0: All CPUs online.
         yield cpuinfo
 
         # Pattern 1: Take odd-numbered CPUs offline.

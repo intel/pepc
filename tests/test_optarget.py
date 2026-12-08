@@ -178,6 +178,7 @@ def test_module_siblings(params: _TestParamsTypedDict):
             # Offline the last CPU in the module and check that the selection still works.
             with CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as onl:
                 onl.offline((module_cpus[-1],))
+
                 # The 'offline_ok' argument should be ignored since we are not specifying target
                 # CPUs directly.
                 with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, modules=(module,),

@@ -142,8 +142,10 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         # The write-through data cache, indexed by the file path.
         self._cache: dict[Path, str] = {}
+
         # Stores new values to be written when 'commit_transaction()' is called.
         self._transaction_buffer: dict[Path, _TransactionItemTypedDict] = {}
+
         # Whether there is an ongoing transaction.
         self._in_transaction = False
 

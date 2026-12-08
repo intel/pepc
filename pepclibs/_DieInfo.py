@@ -118,21 +118,27 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         self._proc_cpuinfo = proc_cpuinfo
 
         self._compute_discovered = False
+
         # {package: [die1, die2, ...]}.
         self._compute_dies: dict[int, list[int]] = {}
+
         # {package: {die: [cpu1, cpu2, ...]}}.
         self._compute_dies_cpus: dict[int, dict[int, list[int]]] = {}
+
         # {package: {die: DieInfoTypedDict, ...}}.
         self._compute_dies_info: dict[int, dict[int, DieInfoTypedDict]] = {}
 
         self._noncomp_discovered = False
+
         # {package: [die1, die2, ...]}.
         self._noncomp_dies: dict[int, list[int]] = {}
+
         # {package: {die: DieInfoTypedDict, ...}}.
         self._noncomp_dies_info: dict[int, dict[int, DieInfoTypedDict]] = {}
 
         # {package: [die1, die2, ...]}.
         self._all_dies: dict[int, list[int]] = {}
+
         # {package: {die: DieInfoTypedDict, ...}}.
         self._all_dies_info: dict[int, dict[int, DieInfoTypedDict]] = {}
 
@@ -401,9 +407,11 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         # The global compute die index. Increments for each compute die found during the TPMI UFS
         # walk.
         index_global = -1
+
         # The per-package compute die index. Increments for each compute die found during the TPMI
         # UFS walk, but resets on each new package.
         index_package: dict[int, int] = {}
+
         # Package ID of the previous TPMI UFS entry. The assumption is that during the walk package
         # IDs are only increasing.
         prev_pkg = -1
@@ -602,6 +610,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
                     cpu2package[cpu] = package
 
         regaddr = 0x54
+
         # {package: {die: set(cpu1, cpu2, ...)}}
         compute_dies_cpus_sets: dict[int, dict[int, set[int]]] = {}
         cpus = sorted(cpu2package)

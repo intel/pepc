@@ -134,6 +134,7 @@ def get_proc_cpuinfo(pman: ProcessManagerType | None = None) -> ProcCpuinfoTyped
     with ProcessManager.pman_or_local(pman) as wpman:
         for block in wpman.read_file("/proc/cpuinfo").strip().split("\n\n"):
             _parse_cpuinfo_block(block, proc_cpuinfo, proc_percpuinfo)
+
             # We only need general CPU information from one block.
             break
 

@@ -127,6 +127,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         # Kernel version running on the target system.
         self._kver: str | None = None
+
         # The warning about the disabled E-cores bug was printed.
         self._check_no_ecores_bug = True
 

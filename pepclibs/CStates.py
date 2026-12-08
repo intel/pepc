@@ -229,6 +229,7 @@ class CStates(_PropsClassBase.PropsClassBase):
                 yield cpu, features
         elif pname == "pkg_cstate_limits":
             pcstatectl.validate_feature_supported("pkg_cstate_limit", cpus=cpus)
+
             # The "vals" attribute contains a dictionary with keys being the limit names and
             # values being the limit values.
             limits = list(pcstatectl.features["pkg_cstate_limit"]["vals"])

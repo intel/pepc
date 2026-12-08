@@ -585,8 +585,7 @@ def rangify(numbers: Iterable[int | str]) -> str:
     for _, pairs in groupby(enumerate(numbers_int), lambda x: x[0] - x[1]):
         # The 'pairs' is an iterable of tuples (enumerate value, number). E.g. 'numbers_int'
         # [5,6,7,8,10,11,13] would result in three iterable groups:
-        # ((0, 5), (1, 6), (2, 7), (3, 8)) , ((4, 10), (5, 11)) and  (6, 13)
-
+        # ((0, 5), (1, 6), (2, 7), (3, 8)), ((4, 10), (5, 11)), and (6, 13).
         nums = [val for _, val in pairs]
         if len(nums) > 2:
             range_strs.append(f"{nums[0]}-{nums[-1]}")

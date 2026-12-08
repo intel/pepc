@@ -145,6 +145,7 @@ def _get_l1_device(pman: ProcessManagerType) -> str:
         return device
 
     pytest.skip("No PCI devices with L1 ASPM support found")
+
     # The return is here just to silence pylint about missing return statements, but pytest.skip()
     # will always raise an exception and never return.
     return ""

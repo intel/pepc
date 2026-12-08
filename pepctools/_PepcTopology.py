@@ -400,6 +400,7 @@ def topology_info_command(args: argparse.Namespace, pman: ProcessManagerType):
     fmt = "    ".join([f"%{lens[name]}s" for name in colnames])
 
     lens["hybrid"] = 8
+
     # Print the topology table, but avoid printing duplicate lines. This can happen, for example,
     # when only dies and packages are selected - all CPUs within the same die will have identical
     # die and package numbers, and hence identical lines in the output.

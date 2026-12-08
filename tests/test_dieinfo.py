@@ -50,9 +50,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
 
     with _Common.get_pman(hostspec, username=username) as pman:
         proc_cpuinfo = ProcCpuinfo.get_proc_cpuinfo(pman)
+
+        # TODO: Cover compute dies as well.
         if proc_cpuinfo["vfm"] not in CPUModels.MODELS_WITH_NONCOMP_DIES:
             pytest.skip(f"The CPU model '{proc_cpuinfo['vfm']}' does not support non-compute dies")
-            # TODO: Cover compute dies as well
 
         params = _Common.build_params(pman)
         if typing.TYPE_CHECKING:

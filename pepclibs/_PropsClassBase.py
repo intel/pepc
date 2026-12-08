@@ -199,6 +199,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         # The properties dictionary, has to be initialized by the sub-class.
         self.props: dict[str, PropertyTypedDict]
+
         # Internal version of 'self.props'. Contains some data which we don't want to expose to the
         # user. Has to be initialized by the sub-class.
         self._props: dict[str, _PropertyTypedDict]
@@ -448,7 +449,6 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 # Build the cores or dies to packages map, in order to make the error message more
                 # helpful. We use "core" in variable names, but in case of the "die" scope name,
                 # they actually mean "die".
-
                 pkg_cores = getattr(self._cpuinfo, f"package_to_{sname}s")(pkg)
                 pkg_cores_str = Trivial.rangify(pkg_cores)
                 mapping += f"\n               {sname}s: {pkg_cores_str}"
@@ -882,6 +882,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                pname, val, cpu, mname, self._pman.hostmsg)
                     pvinfo = self._construct_cpu_pvinfo(pname, cpu, mname, val)
                     yield pvinfo
+
                 # Yielded a 'pvinfo' for every CPU.
                 return
             except ErrorNotSupported as err:
@@ -889,6 +890,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                            pname, mname, str(err))
                 _LOG.debug_print_stacktrace()
                 exceptions.append(err)
+
                 # If something was yielded already, this is an error condition. Otherwise, try the
                 # next mechanism.
                 if cpu is not None:
@@ -1224,10 +1226,12 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                pname, val, package, die, mname, self._pman.hostmsg)
                     pvinfo = self._construct_die_pvinfo(pname, package, die, mname, val)
                     yield pvinfo
+
                 # Yielded a 'pvinfo' for every die.
                 return
             except ErrorNotSupported as err:
                 exceptions.append(err)
+
                 # If something was yielded already, this is an error condition. Otherwise, try the
                 # next mechanism.
                 if pvinfo is not None:
@@ -1462,10 +1466,12 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                pname, val, package, mname, self._pman.hostmsg)
                     pvinfo = self._construct_package_pvinfo(pname, package, mname, val)
                     yield pvinfo
+
                 # Yielded a 'pvinfo' for every package.
                 return
             except ErrorNotSupported as err:
                 exceptions.append(err)
+
                 # If something was yielded already, this is an error condition. Otherwise, try the
                 # next mechanism.
                 if package is not None:

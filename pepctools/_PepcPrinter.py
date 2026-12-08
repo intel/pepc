@@ -50,6 +50,7 @@ if typing.TYPE_CHECKING:
 
     _AggrPropertyValueTypeNonTuple = Union[int, float, bool, str]
     _AggrPropertyValueTypeTuple = Union[tuple[str, ...], tuple[int, ...]]
+
     # Should be same as PropertyValueType, but include only hashable.
     _AggrPropertyValueType = Union[_AggrPropertyValueTypeNonTuple, _AggrPropertyValueTypeTuple]
 
@@ -134,6 +135,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # A special property value indicating that the property is not supported.
 _UNSUPPORTED_PROP: Final = "not supported"
+
 # A special property value indicating that permission is denied to access the property.
 _PERMISSION_DENIED: Final = "permission denied"
 

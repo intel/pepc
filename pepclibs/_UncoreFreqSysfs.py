@@ -141,13 +141,14 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         self._lsdir_sysfs_base_cache: list[str] = []
 
         # The new/legacy sysfs APIs are available if 'True', 'False' if they are not, and 'None' if
-        # it is unknown
+        # it is unknown.
         self._has_sysfs_new_api: bool | None = None
         self._has_sysfs_legacy_api: bool | None = None
 
         # 'True' if the uncore frequency was "unlocked" via the legacy sysfs API before starting to
         # use the new sysfs API.
         self._new_sysfs_api_unlocked = False
+
         # 'True' if ELC sysfs files are present.
         self._elc_supported: bool | None = None
 
@@ -563,6 +564,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 freq = self._sysfs_io.read_int(path, what=what)
                 _LOG.debug("Package %d die %d %s is %d Hz, read file '%s'",
                             package, die, what, freq * 1000, path)
+
                 # The frequency value is in kHz in sysfs.
                 yield package, die, freq * 1000
 
@@ -632,6 +634,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 freq = self._sysfs_io.read_int(path, what=what)
                 _LOG.debug("Package %d die %d %s is %d Hz, read file '%s'",
                            package, die, what, freq * 1000, path)
+
                 # The frequency value is in kHz in sysfs.
                 yield package, die, freq * 1000
 
@@ -935,6 +938,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             for die in pkg_dies:
                 self._validate_elc_threshold(threshold, thrtype, package, die)
                 path = self._construct_elc_threshold_path_die(thrtype, package, die)
+
                 # Round the threshold up, following the kernel driver approach.
                 _LOG.debug("Setting package %d die %d %s to %d%% via file '%s'",
                            package, die, what, threshold, path)

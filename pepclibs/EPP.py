@@ -105,7 +105,7 @@ class EPP(_EPBase.EPBase):
         """
 
         # Path format: /sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference
-        # Extract "policy<N>" from the path
+        # Extract "policy<N>" from the path.
         dir_name = path.parent.name
         cpu_str = dir_name.replace("policy", "")
         return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
@@ -248,8 +248,7 @@ class EPP(_EPBase.EPBase):
         # The remote host implementation is not so optimal for a local host, because it has to read
         # multiple MSRs, collect results for all CPUs and then yield them in the order of input
         # CPUs, while the local host implementation reads MSRs one by one, yielding results
-        # immediately, which is more efficient for a local host
-
+        # immediately, which is more efficient for a local host.
         if self._pman.is_remote:
             yield from self._fetch_from_msr_remote(cpus)
         else:

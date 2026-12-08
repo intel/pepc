@@ -26,6 +26,7 @@ SCOPE_NAMES: Final[tuple[ScopeNameType, ...]] = ("CPU", "core", "module", "die",
 # 'NA' is used as the CPU/core/module number for non-compute dies, which lack CPUs, cores, or
 # modules.
 NA: Final = 0xFFFFFFFF
+
 # A helpful CPU/core/etc (all scopes) number that is guaranteed to never be used.
 INVALID: Final = NA - 1
 

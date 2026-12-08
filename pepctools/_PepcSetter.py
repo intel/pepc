@@ -291,7 +291,6 @@ class _PStatesUncoreSetter(_PropsSetter):
             #
             # Therefore, if both minimum and maximum frequencies (or ELC thresholds) need to be
             # changed, attempt to set them in the correct order to satisfy the constraints.
-
             if "min_" in pname:
                 # Trying to set minimum frequency to a value higher than the currently configured
                 # maximum frequency.

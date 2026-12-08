@@ -19,6 +19,7 @@ if typing.TYPE_CHECKING:
 
     # The type for absolute topology numbers: CPU, module, node, package numbers.
     AbsNumsType = Sequence[int]
+
     # The type for topology numbers that are relative to the package: core and die numbers.
     RelNumsType = Mapping[int, AbsNumsType]
 

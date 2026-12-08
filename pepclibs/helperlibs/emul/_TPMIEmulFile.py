@@ -188,6 +188,7 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
 
         setattr(fobj, "__md_fullpath", self._md_fullpath)
         setattr(fobj, "__mdmap", self._mdmap)
+
         # Monkey-patch the 'write()' method of the file object.
         setattr(fobj, "write", types.MethodType(_mem_write_emul_file_write, fobj))  # noqa: B010
 

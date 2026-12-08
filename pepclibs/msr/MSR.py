@@ -137,6 +137,7 @@ class MSR(_SimpleMSR.SimpleMSR):
         # CPU number, and the second key is the MSR address. The value is a dictionary with
         # transaction value and additional information.
         self._transaction_buffer: dict[int, dict[int, _TransactionBufferItemTypedDict]] = {}
+
         # Whether there is an ongoing transaction.
         self._in_transaction = False
 
@@ -468,6 +469,7 @@ for cpu, cpus_info in transaction_buffer.items():
 
         # CPU numbers to read the MSR for (subset of 'cpus').
         do_read = []
+
         # CPU numbers the MSR should not be read for. Instead, the MSR values for these CPU numbers
         # are available from the cache, or will be available from the cache when a sibling CPU from
         # 'do_read' is read.
@@ -669,6 +671,7 @@ for cpu, cpus_info in transaction_buffer.items():
 
         # CPU numbers to write the MSR on (subset of 'cpus').
         do_write = []
+
         # CPU numbers to skip writing the MSR on.
         dont_write = set()
 

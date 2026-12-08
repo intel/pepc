@@ -381,6 +381,7 @@ except Exception as err:
 
             if subdirs_str:
                 state_names = subdirs_str.split(",")
+
                 # Sort with natural ordering (state0, state1, ..., state10, ...).
                 state_names.sort(key=Trivial.natural_sort_key)
             else:
@@ -435,6 +436,7 @@ except Exception as err:
         # Read all C-state attribute files.
         for path, val in self._sysfs_io.read_paths(paths_iter, what="C-state attribute"):
             yielded_any = True
+
             # Extract cpu, index, and fname from the path.
             # Path format: /sys/devices/system/cpu/cpu{cpu}/cpuidle/state{index}/{fname}
             fname = path.name
@@ -500,6 +502,7 @@ except Exception as err:
         # This is the dictionary that we'll yield out. It'll contain information for every
         # C-state of a CPU.
         csinfo: dict[str, ReqCStateInfoTypedDict] = {}
+
         # This is a temporary dictionary where we'll collect all data for a single C-state.
         cstate: ReqCStateInfoTypedDict = {}
 

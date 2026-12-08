@@ -231,12 +231,16 @@ _SPECS_PATH_ENVVAR: Final = "PEPC_TPMI_DATA_PATH"
 
 # Maximum count of spec files per directory.
 _MAX_SPEC_FILES: Final = 256
+
 # Maximum count of non-YAML files (extension is other than '.yml' or '.yaml') per directory.
 _MAX_NON_YAML: Final = 32
+
 # Maximum count of spec file loading/parsing errors during scanning per spec directory.
 _MAX_SCAN_LOAD_ERRORS: Final = 4
+
 # Maximum spec file size in bytes.
 _MAX_SPEC_FILE_BYTES: Final = 4 * 1024 * 1024 * 1024
+
 # Maximum number of addresses to display in formatted address lists.
 _MAX_FORMATTED_ADDRS: Final = 8
 
@@ -721,6 +725,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         # The debugfs mount point.
         self._debugfs_mnt: Path
+
         # Whether debugfs should be unmounted on 'close()'.
         self._unmount_debugfs: bool
 
@@ -746,6 +751,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         # The spec file dictionaries (sdicts) for all known features.
         self.sdicts: dict[str, SDictTypedDict] = {}
+
         # The scanned spec directory dictionaries (sdds) for all spec directories.
         self.sdds: dict[Path, SDDTypedDict] = {}
 
@@ -1084,7 +1090,6 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         # In case of GNR/SRF, there is one PCI address per package. In case of DMR, there are 2 PCI
         # addresses per package.
-
         if self.vfm == CPUModels.MODELS["DIAMONDRAPIDS_X"]["vfm"]:
             # DMR case.
             sorted_addrs = sorted(addrs)
@@ -1114,8 +1119,10 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         # A dictionary mapping feature names to the list of TPMI device addresses that provide this
         # feature.
         fname2addrs: dict[str, list[str]] = {}
+
         # List of unknown feature IDs.
         unknown_fids: list[int] = []
+
         # Addresses of all TPMI devices.
         addrs_set: set[str] = set()
 
@@ -2137,6 +2144,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 continue
 
             offset_index = (clusters_offsets >> (cluster * 8)) & 0xFF
+
             # The offset of the cluster in the register is 8-byte units, not in bytes.
             offset = offset_index * 8
             cmap[cluster] = offset

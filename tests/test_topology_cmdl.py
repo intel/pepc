@@ -417,6 +417,7 @@ def _check_limited_target_cores(caplog: pytest.LogCaptureFixture,
                f"Package {pkg} not found in output\n" \
                f"Command: pepc {cmd}\n" \
                f"Output:\n{caplog.text}"
+
         # A core may appear multiple times in the output if there are multiple CPUs per core.
         output_cores_unique = sorted(set(output_cores[pkg]))
         assert output_cores_unique == cores, \
@@ -547,6 +548,7 @@ def _check_limited_target_dies(caplog: pytest.LogCaptureFixture,
                f"Package {pkg} not found in output\n" \
                f"Command: pepc {cmd}\n" \
                f"Output:\n{caplog.text}"
+
         # A die may appear multiple times in the output if there are multiple CPUs per die.
         output_dies_unique = sorted(set(output_dies[pkg]))
         assert output_dies_unique == dies, \
@@ -813,6 +815,7 @@ def test_noncomp_dies(params: _TestParamsTypedDict, caplog: pytest.LogCaptureFix
     """
 
     noncomp_dies = params["cpuinfo"].get_noncomp_dies()
+
     # Skip systems with no non-compute dies.
     if not noncomp_dies:
         pytest.skip("The system has no non-compute dies, skipping the non-compute dies test")

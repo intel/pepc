@@ -60,10 +60,13 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         # Online CPU numbers sorted in ascending order.
         self._cpus: list[int] = []
+
         # Set of online CPU numbers.
         self._cpus_set: set[int] = set()
+
         # List of online and offline CPUs sorted in ascending order.
         self._all_cpus: list[int] = []
+
         # Set of online and offline CPUs.
         self._all_cpus_set: set[int] = set()
 

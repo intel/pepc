@@ -63,6 +63,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
         # Whether the process was started in a new process group.
         self.newgrp = False
+
         # Whether the process was started with a 'sudo' prefix.
         self.sudo = False
 

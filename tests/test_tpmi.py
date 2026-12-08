@@ -168,7 +168,8 @@ def test_get_fdict(params: _TestParamsTypedDict):
                 assert isinstance(finfo["bits"], tuple)
                 assert len(finfo["bits"]) == 2
                 assert all(isinstance(bit, int) for bit in finfo["bits"])
-                # Ensure bits order: highbit >= lowbit
+
+                # Ensure bits order: highbit >= lowbit.
                 highbit, lowbit = finfo["bits"]
                 assert highbit >= lowbit
 
@@ -188,10 +189,13 @@ def test_iter_feature(params: _TestParamsTypedDict):
 
     for fname in sdicts:
         packages: list[int] = []
+
         # TPMI devices are per-package.
         addrs: dict[int, list[str]] = {}
+
         # Instances are per-address.
         instances: dict[str, list[int]] = {}
+
         # Clusters are per-instance.
         clusters: dict[int, list[int]] = {}
 
@@ -378,6 +382,7 @@ def test_default_vfm(params: _TestParamsTypedDict):
     # Test with vfm not provided (defaults to -1).
     with TPMI.TPMI(pman=pman, specdirs=params["tpmi"].sdds) as tpmi:
         assert tpmi.vfm == TPMI.DEFAULT_VFM
+
         # Should be able to use TPMI functionality with default VFM.
         assert isinstance(tpmi.get_known_features(), dict)
 
@@ -440,6 +445,7 @@ def _prepare_specdir(params: _TestParamsTypedDict, tmp_path: Path) -> Path:
                 for _, addr, instance in tpmi.iter_feature("ufs"):
                     tpmi.read_register("ufs", addr, instance, "UFS_HEADER",
                                        bfname="INTERFACE_VERSION")
+
                     # The UFS feature is supported, so the spec file exists in this specdir.
                     break
                 ufs_specpath = tpmi.get_sdict(fname)["path"]

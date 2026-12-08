@@ -97,10 +97,13 @@ _PROCFS_FILES: Final = (
 
 # The sysfs data sub-directory name in the dataset directory.
 _SYSFS_SUBDIR: Final = "sys"
+
 # The sysfs inline data file name in the dataset directory.
 _SYSFS_DATA_FILE: Final = "inlinefiles.txt"
+
 # Base directory for TPMI sysfs files.
 _SYSFS_TPMI_BASEDIR: Final = Path("/sys/kernel/debug")
+
 # Regex patterns for TPMI sysfs files that should be registered as read-write in emulation.
 # 'mem_write' is the only writable TPMI debugfs file; all others are read-only.
 _SYSFS_TPMI_RW_PATTERNS: Final = (r".*/mem_write$",)
@@ -195,6 +198,7 @@ _SYSFS_INLINE_CMDS: Final[tuple[_SysfsInlineCmdTypedDict, ...]] = (
 # 1a0:0|45 1|45 2|45 3|45 ...
 # The MSR data sub-directory name in the dataset directory.
 _MSR_SUBDIR: Final = "msr"
+
 # The MSR data file name in the dataset directory.
 _MSR_DATA_FILE: Final = "msr.txt"
 

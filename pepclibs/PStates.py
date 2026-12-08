@@ -247,6 +247,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         except ErrorNotSupported:
             if not self._is_intel:
                 raise
+
             # Fall back to 100MHz bus clock speed.
             for cpu in cpus:
                 yield cpu, 100000000
@@ -272,6 +273,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         except ErrorNotSupported:
             if not self._is_intel:
                 raise
+
             # Fall back to 100MHz bus clock speed.
             for package, pkg_dies in dies.items():
                 for die in pkg_dies:
@@ -1089,7 +1091,6 @@ class PStates(_PropsClassBase.PropsClassBase):
 
         # Newer Linux kernels with intel_pstate driver in active mode forbid changing EPP to
         # anything but 0 or "performance". Provide a helpful error message for this special case.
-
         if mname != "sysfs":
             return ""
         if val in ("0", "performance"):

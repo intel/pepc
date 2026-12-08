@@ -85,18 +85,21 @@ def test_cpuonline_good(params: _TestParamsTypedDict):
     cpus = cpuinfo.get_cpus()
     try:
         offline_cpus = set()
+
         # Offline every 2nd CPU.
         for cpu in cpus:
             if cpu % 2 == 0:
                 with contextlib.suppress(ErrorNotSupported):
                     onl.offline(cpus=(cpu,))
                     offline_cpus.add(cpu)
+
         # Offline every 3rd CPU.
         for cpu in cpus:
             if cpu % 3 == 0:
                 with contextlib.suppress(ErrorNotSupported):
                     onl.offline(cpus=(cpu,))
                     offline_cpus.add(cpu)
+
         # Verify online/offline status.
         for cpu in cpus:
             if cpu in offline_cpus:

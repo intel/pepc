@@ -649,6 +649,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     ArgParse.add_options(subpars2, ssh_options)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
+
     # Do not create the process manager when '--base' or '--vfm' are used.
     subpars2.set_defaults(no_pman_opts=("base", "vfm"))
 
@@ -684,6 +685,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     ArgParse.add_options(subpars2, ssh_options)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
+
     # Do not create the process manager when '--base' or '--vfm' are used.
     subpars2.set_defaults(no_pman_opts=("base", "vfm"))
 
@@ -733,6 +735,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     ArgParse.add_options(subpars2, ssh_options)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
+
     # Do not create the process manager when '--base' or '--vfm' are used.
     subpars2.set_defaults(no_pman_opts=("base", "vfm"))
 

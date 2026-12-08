@@ -336,6 +336,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                                     f"'{regname}' in XML file '{self._xml_paths['regs']}'")
                     if desc_data.text:
                         desc = desc_data.text.strip()
+
                         # Remove newlines and multiple spaces/tabs.
                         desc = " ".join(desc.split())
                         desc = desc.removesuffix('.')
@@ -390,6 +391,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
             if "ShortDescription" in xmlreg.attrib:
                 desc = xmlreg.attrib["ShortDescription"].strip()
+
                 # Remove newlines and multiple spaces/tabs.
                 desc = " ".join(desc.split())
                 desc = desc.removesuffix('.')
@@ -478,6 +480,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
         if "ShortDescription" in xmlreg.attrib:
             desc = xmlreg.attrib["ShortDescription"].strip()
+
             # Remove newlines and multiple spaces/tabs.
             desc = " ".join(desc.split())
             desc = desc.removesuffix('.')
@@ -497,6 +500,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                                     f"instance file '{instpath}'")
                     if desc_data.text:
                         desc = desc_data.text.strip()
+
                         # Remove newlines and multiple spaces/tabs.
                         desc = " ".join(desc.split())
                     break

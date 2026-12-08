@@ -199,8 +199,10 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         # The user-visible features dictionary.
         self.features: dict[str, FeatureTypedDict] = {}
+
         # The partially initialized features dictionary, must be set by the sub-class.
         self._partial_features: dict[str, PartialFeatureTypedDict]
+
         # The private version of the 'self.features' dictionary.
         self._features: dict[str, _FeatureTypedDict] = {}
 

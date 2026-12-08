@@ -119,7 +119,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
         """
 
         # Path format: /sys/devices/system/cpu/cpu<N>/power/pm_qos_resume_latency_us
-        # Extract "cpu<N>" from the path
+        # Extract "cpu<N>" from the path.
         dir_name = path.parent.parent.name
         cpu_str = dir_name.replace("cpu", "")
         return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
@@ -132,6 +132,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
             what = f"CPU{cpu} PM QoS latency limit"
 
             val = self._sysfs_io.read_int(path, what=what)
+
             # Convert microseconds to seconds.
             yield cpu, val / 1000000
 
@@ -178,6 +179,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
                                     f"{err.indent(2)}") from err
 
         limit_us = int.from_bytes(limit_bytes, byteorder=_CPU_BYTEORDER)
+
         # Convert from microseconds to seconds.
         return limit_us / 1000000
 

@@ -250,7 +250,6 @@ def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
 
     # Note, in case of a remote host, the 'newgrp' argument is useless, and the PGID of the remote
     # process will always be different from the PGID of the local process.
-
     for intsh in (True, False):
         stdout, stderr = pman.run_verify_join("ps -o pgid= -p $$",
                                               timeout=_TIMEOUT, newgrp=False, intsh=intsh)
@@ -284,7 +283,6 @@ def test_run_fail(params: CommonTestParamsTypedDict):
 
     # The 'run_verify()' method has already been tested, and it is a wrapper around the 'run()'
     # method. So test only the aspects of 'run()' that are not covered by the 'run_verify()' tests.
-
     pman = params["pman"]
     python_path = pman.get_python_path()
     cmd = f"{python_path} {_HELLO_WORLD_CMD_EXIT_7}"
@@ -316,7 +314,6 @@ def test_run_async_wait(params: CommonTestParamsTypedDict):
     # command to finish" call to 'wait()'. So a big part of the 'run_async()' functionality is
     # covered by the 'run_verify()' tests. Focus on testing 'run_async()' and 'wait()' methods with
     # use-cases that were not yet covered.
-
     pman = params["pman"]
     python_path = pman.get_python_path()
 

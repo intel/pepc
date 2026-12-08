@@ -102,8 +102,10 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         #
         # The marker indicating that the command has finished.
         self._marker = ""
+
         # The regular expression the last line of the command output should match.
         self._marker_regex = re.compile("")
+
         # The incomplete last line of stdout/stderr: text after the last newline. Never contains a
         # newline character. The marker always occupies a single line, so it can only appear here.
         # Prior complete lines were already checked and flushed.
@@ -459,7 +461,6 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                                         output_fobjs=output_fobjs)
             else:
                 self._dbg("SSHProcess._wait_nointsh(): Stream %d closed", streamid)
-                # One of the output streams closed.
 
                 thread = self._threads[streamid]
                 self._threads[streamid] = None
@@ -470,6 +471,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
                     self.exitcode = self._recv_exit_status_timeout(timeout)
+
                     # Exit status -1 means the channel closed without an exit status.
                     # pylint: disable-next=protected-access
                     if self.exitcode in (None, -1) and not self.pman._is_connected():
@@ -625,16 +627,19 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self._which_cmd: str | None = None
 
         self._sftp: paramiko.SFTPClient | DummyParamiko.SFTPClient | None = None
+
         # Whether the local 'scp' supports the '-s' option ('None' if not checked yet).
         self._scp_has_sftp: bool | None = None
 
         # The interactive shell session.
         self._intsh: SSHProcess | None = None
+
         # True while a command is running in the interactive shell, False when the shell is idle.
         # Protected by '_intsh_lock': callers must hold the lock when reading or writing this flag.
         # The lock is released immediately after the flag is updated, so it is never held during
         # the actual command execution.
         self._intsh_busy = False
+
         # A short-lived mutex protecting '_intsh_busy'. It is held only for the brief moment of
         # reading and writing the flag, never for the duration of a running command.
         self._intsh_lock = threading.Lock()
@@ -762,6 +767,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                     key_filename = self.privkeypaths
             else:
                 key_filename = None
+
             # Paramiko requires password='' (empty string) to attempt "none" authentication.
             # If password is None, paramiko will not try "none" auth and will fail on servers
             # that use it (e.g., some lab systems with passwordless root).
@@ -1284,7 +1290,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         # The 'newgrp' argument is ignored, because it makes no sense in a remote host case.
         # The 'stdin', 'stdout', and 'stderr' arguments are not supported.
-
         for arg, val in (("stdin", None), ("stdout", None), ("stderr", None)):
             if locals()[arg] != val:
                 raise Error(f"'SSHProcessManager.run_async()' doesn't support the '{arg}' argument")
@@ -1552,6 +1557,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             """
 
             orig_fread = getattr(fobj, "_orig_fread_")  # noqa: B009
+
             # Paramiko SFTP file objects support only binary mode, and the "b" flag is ignored.
             data: bytes = orig_fread(size=size)
 

@@ -506,6 +506,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
 
         if in_core_siblings:
             cpus = self._cpuinfo.select_core_siblings(cpus, in_core_siblings)
+
             # Handle the situation when both core and module siblings are targeted.
             if in_module_siblings:
                 return self._cpuinfo.select_module_siblings(cpus, in_module_siblings)
@@ -600,6 +601,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             for package, pkg_dies in self.dies.items():
                 if package not in compute_dies:
                     compute_dies[package] = []
+
                 # Input dies were specified, and they may include non-compute dies as well - filter
                 # them out.
                 pkg_noncomp_dies_set = set(self._cpuinfo.get_package_noncomp_dies(package=package))

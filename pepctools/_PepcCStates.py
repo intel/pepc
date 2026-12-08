@@ -135,6 +135,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
 
     # The '--enable' and '--disable' options.
     enable_opts: dict[str, str] = {}
+
     # All the other options.
     oargs: dict[str, str] = {}
 

@@ -155,28 +155,36 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         # ID of the running process. Should be set by the child class. Set to -1 if unknown.
         self.pid: int = -1
+
         # Exit code of the process ('None' if it is still running).
         self.exitcode: int | None = None
+
         # The stdout and stderr streams.
         self._streams = [streams[1], streams[2]]
+
         # Count of lines the process printed to stdout and stderr.
         self._lines_cnt = [0, 0]
 
         # Print debugging messages if 'True'.
         self.debug = False
+
         # Prefix debugging messages with this string. Can be useful to distinguish between debugging
         # message related to different processes.
         self.debug_id = ""
 
         # The stream fetcher threads have to exit if the '_threads_exit' flag becomes 'True'.
         self._threads_exit = False
+
         # The output for the process that was read from 'self._queue', but not yet sent to the user
         # (separate for 'stdout' and 'stderr').
         self._output: list[list[str]] = [[], []]
+
         # The last partial lines of the stdout and stderr streams of the process.
         self._partial = ["", ""]
+
         # The threads fetching data from the stdout/stderr streams of the process.
         self._threads: list[threading.Thread | None] = [None, None]
+
         # The queue for passing process output from stream fetcher threads.
         self._queue: queue.Queue | None = None
 
@@ -749,10 +757,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         # Whether the process manager is managing a remote host.
         self.is_remote = False
+
         # Whether the process manager is managing an emulated host.
         self.is_emulated = False
+
         # The hostname of the host.
         self.hostname = "localhost"
+
         # The message referring to the host to add to error messages.
         self.hostmsg = ""
 
@@ -761,6 +772,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         # If True, the process manager has root access to the host.
         self._is_root: bool | None = None
+
         # If True, the process manager can execute commands with 'sudo' without a password.
         self._passwdless_sudo: bool | None = None
 

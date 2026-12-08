@@ -147,10 +147,10 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     if not die_cpus or not pobj.prop_is_supported_cpu("max_freq", die_cpus[0]):
         return
 
-    # Get the current max frequency for this die
+    # Get the current max frequency for this die.
     orig_val = pobj.get_cpu_prop("max_freq", die_cpus[0])["val"]
 
-    # Get the limits to determine a safe value to set
+    # Get the limits to determine a safe value to set.
     try:
         min_limit = pobj.get_cpu_prop("min_freq_limit", die_cpus[0])["val"]
         max_limit = pobj.get_cpu_prop("max_freq_limit", die_cpus[0])["val"]

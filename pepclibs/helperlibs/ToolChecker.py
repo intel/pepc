@@ -157,6 +157,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         self._pman = pman
 
         self._osinfo: dict[str, str] = {}
+
         # Tools name to tool path cache.
         self._cache: dict[str, Path] = {}
 

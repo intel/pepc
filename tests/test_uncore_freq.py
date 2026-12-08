@@ -323,6 +323,7 @@ def _get_mid_freq(min_freq: int, max_freq: int) -> int:
         return min_freq
 
     mid_freq = (min_freq + max_freq) // 2
+
     # Round it up to 100MHz.
     round_hz = 100_000_000
     mid_freq = (mid_freq + round_hz - 1) // round_hz * round_hz
@@ -423,6 +424,7 @@ def _test_elc_threshold_methods_dies(uncfreq_obj: _UncoreFreqObjType, all_dies: 
             # Enable the high threshold.
             val = 25 + package + die
             uncfreq_obj.set_elc_high_threshold_status_dies(bool(val % 2), {package: [die]})
+
             # In case high threshold happens to be lower than 'val', which would cause a failure,
             # set it to 100% first.
             uncfreq_obj.set_elc_high_threshold_dies(100, {package: [die]})

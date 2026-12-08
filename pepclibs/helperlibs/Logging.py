@@ -66,6 +66,7 @@ def _parse_debug_modules(argv: Sequence[str]) -> set[str]:
         # argv: ['--debug-modules', 'a,b,c']
         if arg == "--debug-modules" and idx + 1 < len(argv):
             return set(Trivial.split_csv_line(argv[idx + 1]))
+
         # Equals form: --debug-modules=a,b,c
         # argv: ['--debug-modules=a,b,c']
         if arg.startswith("--debug-modules="):
