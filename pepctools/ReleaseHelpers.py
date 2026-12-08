@@ -418,8 +418,7 @@ def prepare_pyproject_toml(src_path: Path, upcoming_version: tuple[int, int, int
 
 def update_tool_version(tool_path: Path, upcoming_version: tuple[int, int, int]):
     """
-    Update the '_VERSION: Final[str] = "..."' line in a tool's Python source file to
-    'upcoming_version'.
+    Update the '_VERSION: Final = "..."' line in a tool's Python source file to 'upcoming_version'.
 
     Args:
         tool_path: Path to the tool's Python source file.
@@ -433,12 +432,12 @@ def update_tool_version(tool_path: Path, upcoming_version: tuple[int, int, int])
     except OSError as err:
         raise Error(f"Failed to read '{tool_path}': {err}") from err
 
-    pattern = r'(_VERSION\s*:\s*Final\[str\]\s*=\s*")[^"]*(")'
+    pattern = r'(_VERSION\s*:\s*Final(?:\[str\])?\s*=\s*")[^"]*(")'
     new_content, count = re.subn(pattern, rf"\g<1>{upcoming_ver_str}\g<2>", content, count=2)
     if count == 0:
-        raise Error(f"No '_VERSION: Final[str] = ...' line found in '{tool_path}'")
+        raise Error(f"No '_VERSION: Final = ...' line found in '{tool_path}'")
     if count > 1:
-        raise Error(f"Multiple '_VERSION: Final[str] = ...' lines found in '{tool_path}'")
+        raise Error(f"Multiple '_VERSION: Final = ...' lines found in '{tool_path}'")
 
     tmp_path = tool_path.with_suffix(".py.tmp")
     try:
