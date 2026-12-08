@@ -92,7 +92,7 @@ def test_yaml_load(tmp_path: Path):
 
     def _render_func(path: Path, fobj: IO[str], *_: Any) -> tuple[Path, IO[str]]:
         """
-        A dummy YAML file render function. Just add a marker to the contents.
+        A dummy YAML file render function. Add a marker to the contents.
 
         Args:
             path: The path to the YAML file to render.

@@ -67,7 +67,7 @@ def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
     pobj = params["pobj"]
 
     # The initial value of each property is unknown, so multiple values are yielded per property.
-    # This ensures that the property is actually modified during testing.
+    # This ensures that the property is modified during testing.
     with contextlib.suppress(ErrorNotSupported):
         pvinfo = pobj.get_cpu_prop("driver", cpu)
         if pvinfo["val"] == "intel_pstate":

@@ -33,8 +33,8 @@ Terminology:
     - regdict - Register dictionary describing a single register within fdict.
     - bfdict - Bit field dictionary describing a single bit field within regdict.
     - spec file - YAML file describing the registers and bit fields for a TPMI feature. Each
-                  supported feature has a spec file, which is also required to decode the feature's
-                  PCIe VSEC table.
+                  supported feature has a spec file, which is also required to decode the PCIe VSEC
+                  table of the feature.
     - spec directory - Directory containing spec files. There is an 'index.yml' file in the spec
                        directory, and sub-directories containing spec files for specific
                        platforms.
@@ -489,7 +489,7 @@ def get_features(specdirs: Iterable[Path] = (),
     """
     Retrieve a dictionary of sdicts (specification dictionaries) for all features described by
     available TPMI spec files. Also return the list of scanned spec directories. Do not
-    verify whether the features are actually supported by the system, just scan the available spec
+    verify whether the features are supported by the system, only scan the available spec
     files.
 
     If 'specdirs' is not provided, auto-detect spec directories.

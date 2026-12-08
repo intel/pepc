@@ -462,7 +462,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         Args:
             timeout: Maximum time to wait for the process to complete. If 0, wait indefinitely.
-            capture_output: If True, capture and return process's stdout and stderr.
+            capture_output: If True, capture and return the process stdout and stderr.
             output_fobjs: A tuple of file-like objects to write stdout and stderr to, respectively.
                           Not affected by 'capture_output'.
             lines: A tuple specifying the maximum number of lines to capture from stdout and stderr.
@@ -490,7 +490,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                      used timeout in 'self.timeout'.
             capture_output: Determine whether to capture the process output. If False, discard the
                             output and return empty strings for stdout and stderr.
-            output_fobjs: A tuple of two file-like objects to echo the process's stdout and stderr
+            output_fobjs: A tuple of two file-like objects to echo the process stdout and stderr
                           output to. If not specified, do not echo the output. This argument is
                           independent of 'capture_output'.
             lines: The number of lines from stdout and stderr to wait for. A tuple where the first
@@ -914,7 +914,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                  execute.
             timeout: Maximum amount of seconds to wait for the command to complete. Raises
                      'ErrorTimeOut' if the command exceeds this time. Defaults to 'TIMEOUT'.
-            capture_output: If True, capture and return process's stdout and stderr.
+            capture_output: If True, capture and return the process stdout and stderr.
             mix_output: If True, combine standard output and error streams into stdout.
             join: Return captured output as a single string if True, or as a list of lines if False.
                   Trailing newlines are preserved.
@@ -1036,10 +1036,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
                  execute.
             timeout: The maximum time to wait for the command to complete.
-            capture_output: Whether to capture the command's output.
+            capture_output: Whether to capture the command output.
             mix_output: Whether to merge stdout and stderr into a single stream.
             join: Whether to join the output streams
-            output_fobjs: File-like objects to write the command's stdout and stderr.
+            output_fobjs: File-like objects to write the command stdout and stderr to.
             cwd: The working directory to execute the command in.
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new

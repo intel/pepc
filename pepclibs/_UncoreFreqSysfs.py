@@ -188,10 +188,11 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
     def _lsdir_sysfs_base(self) -> list[str]:
         """
-        List files and directories in the uncore frequency driver's base sysfs directory.
+        List files and directories in the base sysfs directory of the uncore frequency driver.
 
         Returns:
-            Names of files and directories in the uncore frequency driver's base sysfs directory.
+            Names of files and directories in the base sysfs directory of the uncore frequency
+            driver.
         """
 
         if self._lsdir_sysfs_base_cache:
@@ -324,7 +325,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             for inst, clusters in topo_sorted[addr].items():
                 topo_sorted[addr][inst] = {clust: clusters[clust] for clust in sorted(clusters)}
 
-        # Map 'uncoreXX' directories to dies by relying on the kernel driver's enumeration order.
+        # Map 'uncoreXX' directories to dies by relying on the kernel driver enumeration order.
         # The driver currently enumerates TPMI devices by PCI address (lowest to highest), starting
         # from package 0 / TPMI partition 0 (see 'tpmi_info', 'PARTITION' field), then package 0 /
         # TPMI partition 1, etc. This enumeration order is not guaranteed to remain stable across

@@ -456,7 +456,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         snames_set -= self._initialized_snames
 
         if not snames_set:
-            # The topology for the necessary scopes has already been built, just return it.
+            # The topology for the necessary scopes has already been built.
             return self._topology[order]
 
         _LOG.debug("Building CPU topology for scopes %s, order '%s'", ", ".join(snames), order)
@@ -629,7 +629,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         if not parent_nums.issubset(valid_nums):
             # If these are dies, account for non-compute dies as well. They do not have (or have
-            # zero) CPUs, cores, modules or nodes. Just add them to the valid numbers set. This
+            # zero) CPUs, cores, modules or nodes. Add them to the valid numbers set. This
             # ensures that if the caller included I/O dies, they are ignored, rather than cause
             # an error.
             if parent_sname == "die":

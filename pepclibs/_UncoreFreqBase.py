@@ -175,7 +175,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The uncore frequency operation is not supported.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_min_freq_dies(self, dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """
@@ -293,7 +293,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             frequency value for the specified die in the specified package.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_elc_low_zone_min_freq_dies(self,
                                        dies: RelNumsType) -> Generator[tuple[int, int, int],
@@ -348,7 +348,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             dies: The package->dies mapping defining die numbers to set the uncore frequency for.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def set_min_freq_dies(self, freq: int, dies: RelNumsType):
         """
@@ -398,7 +398,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
                   frequency for.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def set_elc_low_zone_min_freq_dies(self, freq: int, dies: RelNumsType):
         """
@@ -826,7 +826,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The ELC threshold operation is not supported.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_elc_low_threshold_dies(self, dies: RelNumsType) -> Generator[tuple[int, int, int],
                                                                                None, None]:
@@ -889,7 +889,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The ELC threshold operation is not supported.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_elc_high_threshold_status_dies(self,
                                            dies: RelNumsType) -> Generator[tuple[int, int, bool],
@@ -966,7 +966,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             dies: Dictionary mapping package numbers to die numbers.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def set_elc_low_threshold_dies(self, threshold: int, dies: RelNumsType):
         """
@@ -1014,7 +1014,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             dies: Dictionary mapping package numbers to die numbers.
         """
 
-        raise NotImplementedError("BUG: The sub-class must implement this method")
+        raise NotImplementedError("BUG: The subclass must implement this method")
 
     def set_elc_high_threshold_status_dies(self, status: bool, dies: RelNumsType):
         """

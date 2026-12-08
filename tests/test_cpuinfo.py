@@ -47,7 +47,7 @@ if typing.TYPE_CHECKING:
         dies: RelNumsType
         packages: AbsNumsType
 
-# A unique object used in '_run_method()' for ignoring a method's return value by default.
+# A unique object used in '_run_method()' for ignoring the return value of a method by default.
 _IGNORE: Final = object()
 
 @pytest.fixture(name="params", scope="module")

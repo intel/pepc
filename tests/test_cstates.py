@@ -67,7 +67,7 @@ def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
     pobj = params["pobj"]
 
     # Current value of the property is not known, so we yield more than one value for each
-    # property. This makes sure the property actually gets changed.
+    # property. This makes sure the property gets changed.
     bool_pnames = ("c1_demotion", "c1_undemotion", "c1e_autopromote", "cstate_prewake")
     for pname in bool_pnames:
         yield pname, "on"

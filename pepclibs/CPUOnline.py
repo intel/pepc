@@ -282,6 +282,6 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
             if not self._pman.is_dir(path.parent):
                 raise
 
-            # Hotplug sub-system might be disabled, in that case there is no "online" file and the
+            # Hotplug subsystem might be disabled, in that case there is no "online" file and the
             # CPU is online.
             return True

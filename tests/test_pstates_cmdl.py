@@ -345,7 +345,7 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pn
 
 def test_pstates_frequency_set_order(params: PropsCmdlTestParamsTypedDict):
     """
-    Test setting minimum and maximum frequency values in different orders. Since the system's
+    Test setting minimum and maximum frequency values in different orders. Since the system
     minimum and maximum frequencies may be configured in various ways, care must be taken when
     updating both values simultaneously.
 

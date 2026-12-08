@@ -221,8 +221,8 @@ FEATURES_INFO: Final[MappingProxyType[int, _TPMIFeatureInfoTypedDict]] = Mapping
     }
 })
 
-# Some TPMI register bit-fields are named differently depending on the data/version of the XML
-# files. This table defines such bit-field renaming to ensure consistent naming in the generated
+# Some TPMI register bit fields are named differently depending on the data/version of the XML
+# files. This table defines such bit field renaming to ensure consistent naming in the generated
 # spec files.
 _BITFIELDS_RENAME_TABLE: Final = MappingProxyType({
     "ufs": {"UFS_CONTROL": {"EFFICIENCY_LATENCY_CTRL_RATIO": "EFFICIENCY_LATENCY_CTRL_LOW_RATIO"}},
@@ -292,10 +292,10 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
     def _parse_fields(self, xmlfields: ET.Element, reg: _TPMIRegisterTypedDict):
         """
-        Parse TPMI register bit-fields and populate the corresponding register typed dictionary.
+        Parse TPMI register bit fields and populate the corresponding register typed dictionary.
 
         Args:
-            xmlfields: The XML element containing the register bit-fields.
+            xmlfields: The XML element containing the register bit fields.
             reg: The TPMI register typed dictionary to populate.
         """
 
@@ -311,7 +311,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                 if attrname not in xmlfield.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                                attrname, ET.tostring(xmlfield, encoding='unicode'))
-                    raise Error(f"Missing '{attrname}' attribute in a bit-field of TPMI register "
+                    raise Error(f"Missing '{attrname}' attribute in a bit field of TPMI register "
                                 f"'{regname}' in XML file '{self._xml_paths['regs']}'")
 
             field: _TPMIRegisterFieldTypedDict = {}
@@ -717,7 +717,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             fobj.write("        fields:\n")
 
             for fldname, fldinfo in reginfo["fields"].items():
-                # Apply bit-field renaming if needed.
+                # Apply bit field renaming if needed.
                 if finfo['name'] in _BITFIELDS_RENAME_TABLE and \
                    regname in _BITFIELDS_RENAME_TABLE[finfo['name']] and \
                    fldname in _BITFIELDS_RENAME_TABLE[finfo['name']][regname]:

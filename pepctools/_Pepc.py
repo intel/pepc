@@ -126,7 +126,7 @@ def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: 
     Add options related to the target CPU / topology to an argument parser object.
 
     Args:
-        subpars: The sub-command parser object to add the options to.
+        subpars: The subcommand parser object to add the options to.
         fmt: Format string for the help text's first sentence. Should contain one '%s' placeholder
              for the level name (e.g., CPU, module, package).
         exclude: Optional set of argument names to exclude from being added (e.g., {"--cpus"}).
@@ -182,7 +182,7 @@ def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: 
 
 def _get_prop_info_subcommand_help_text(prop: PropertyTypedDict) -> str:
     """
-    Format and return help text for an "info" sub-command command-line option.
+    Format and return help text for an "info" subcommand command-line option.
 
     Args:
         prop: The description dictionary of the property to format the help text for.
@@ -202,11 +202,11 @@ def _get_prop_info_subcommand_help_text(prop: PropertyTypedDict) -> str:
 def _add_prop_info_subcommand_options(props: dict[str, PropertyTypedDict],
                                       subpars: ArgParse.ArgsParser):
     """
-    Add "info" sub-command command-line options for each property in 'props'.
+    Add "info" subcommand command-line options for each property in 'props'.
 
     Args:
         props: The properties description dictionary.
-        subpars: The sub-command parser object to add the options to.
+        subpars: The subcommand parser object to add the options to.
     """
 
     spnames = set()
@@ -231,7 +231,7 @@ def _add_prop_info_subcommand_options(props: dict[str, PropertyTypedDict],
 
 def _get_prop_config_subcommand_help_text(prop: PropertyTypedDict) -> str:
     """
-    Format and return help text for a "config" sub-command command-line option.
+    Format and return help text for a "config" subcommand command-line option.
 
     Args:
         prop: The description dictionary of the property to format the help text for.
@@ -251,11 +251,11 @@ def _get_prop_config_subcommand_help_text(prop: PropertyTypedDict) -> str:
 def _add_prop_config_subcommand_options(props: dict[str, PropertyTypedDict],
                                         subpars: ArgParse.ArgsParser):
     """
-    Add "config" sub-command command-line options for each property in 'props'.
+    Add "config" subcommand command-line options for each property in 'props'.
 
     Args:
         props: The properties description dictionary.
-        subpars: The sub-command parser object to add the options to.
+        subpars: The subcommand parser object to add the options to.
     """
 
     for name, prop in props.items():
@@ -293,23 +293,23 @@ def _add_command(subparsers: SubParsersType,
                  text: str,
                  descr: str) -> SubParsersType:
     """
-    Add a command parser that has sub-commands.
+    Add a command parser that has subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the command parser to.
+        subparsers: The subparsers object to add the command parser to.
         name: Name of the command.
         text: The help text of the command.
         descr: The description of the command.
 
     Returns:
-        The sub-parsers object for adding the sub-commands.
+        The subparsers object for adding the subcommands.
     """
 
     subpars = subparsers.add_parser(name, help=text, description=descr)
     if typing.TYPE_CHECKING:
         subpars = cast(ArgParse.ArgsParser, subpars)
 
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
+    subparsers2 = subpars.add_subparsers(title="Further subcommands")
     subparsers2.required = True
     return subparsers2
 
@@ -320,18 +320,18 @@ def _add_subcommand(subparsers2: SubParsersType,
                     man_msg: str,
                     func: Callable[..., None]) -> ArgParse.ArgsParser:
     """
-    Add a sub-command parser.
+    Add a subcommand parser.
 
     Args:
-        subparsers2: The sub-parsers object of the command to add the sub-command parser to.
-        name: Name of the sub-command.
-        text: The help text of the sub-command.
-        descr: The description of the sub-command.
-        man_msg: The text to print after the sub-command options help.
-        func: The function implementing the sub-command.
+        subparsers2: The subparsers object of the command to add the subcommand parser to.
+        name: Name of the subcommand.
+        text: The help text of the subcommand.
+        descr: The description of the subcommand.
+        man_msg: The text to print after the subcommand options help.
+        func: The function implementing the subcommand.
 
     Returns:
-        The sub-command parser.
+        The subcommand parser.
     """
 
     subpars2 = subparsers2.add_parser(name, help=text, description=descr, epilog=man_msg)
@@ -343,10 +343,10 @@ def _add_subcommand(subparsers2: SubParsersType,
 
 def _add_pstates_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'pstates' command and its sub-commands.
+    Add parsers for the 'pstates' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "CPU P-state commands."
@@ -383,10 +383,10 @@ def _add_pstates_parsers(subparsers: SubParsersType):
 
 def _add_cstates_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'cstates' command and its sub-commands.
+    Add parsers for the 'cstates' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "CPU C-state commands."
@@ -438,10 +438,10 @@ def _add_cstates_parsers(subparsers: SubParsersType):
 
 def _add_uncore_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'uncore' command and its sub-commands.
+    Add parsers for the 'uncore' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "Uncore commands."
@@ -481,10 +481,10 @@ def _add_uncore_parsers(subparsers: SubParsersType):
 
 def _add_cpu_hotplug_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'cpu-hotplug' command and its sub-commands.
+    Add parsers for the 'cpu-hotplug' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "CPU online/offline commands"
@@ -520,10 +520,10 @@ def _add_cpu_hotplug_parsers(subparsers: SubParsersType):
 
 def _add_topology_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'topology' command and its sub-commands.
+    Add parsers for the 'topology' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "CPU topology commands."
@@ -556,10 +556,10 @@ def _add_topology_parsers(subparsers: SubParsersType):
 
 def _add_pmqos_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'pmqos' command and its sub-commands.
+    Add parsers for the 'pmqos' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "PM QoS commands."
@@ -594,10 +594,10 @@ def _add_pmqos_parsers(subparsers: SubParsersType):
 
 def _add_tpmi_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'tpmi' command and its sub-commands.
+    Add parsers for the 'tpmi' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "TPMI commands."
@@ -722,10 +722,10 @@ def _add_tpmi_parsers(subparsers: SubParsersType):
 
 def _add_aspm_parsers(subparsers: SubParsersType):
     """
-    Add parsers for the 'aspm' command and its sub-commands.
+    Add parsers for the 'aspm' command and its subcommands.
 
     Args:
-        subparsers: The sub-parsers object to add the parsers to.
+        subparsers: The subparsers object to add the parsers to.
     """
 
     text = "PCI ASPM commands."
@@ -739,7 +739,7 @@ def _add_aspm_parsers(subparsers: SubParsersType):
 
     ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
-    text = """Retrieve the current global PCI ASPM policy. When set to "default", the system's
+    text = """Retrieve the current global PCI ASPM policy. When set to "default", the system
               default policy is used."""
     subpars2.add_argument("--policy", action=ArgParse.OrderedArg, nargs=0, help=text)
 
@@ -758,7 +758,7 @@ def _add_aspm_parsers(subparsers: SubParsersType):
 
     ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
-    text = """Set the global PCI ASPM policy. Use "default" to reset to the system's default."""
+    text = """Set the global PCI ASPM policy. Use "default" to reset to the system default."""
     subpars2.add_argument("--policy", action=ArgParse.OrderedArg, nargs="?", help=text)
 
     text = "Specify the PCI device address for the '--l1-aspm' option. Example: '0000:00:02.0'."

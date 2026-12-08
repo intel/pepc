@@ -294,7 +294,7 @@ def get_sname_and_nums(pobj: PropsClassType,
         pname: Name of the property to query.
         optar: Operation target object containing information about the target CPUs, dies, packages
                for an ongoing operation on property 'pname'.
-        override_sname: Optional scope name to use instead of the property's default scope.
+        override_sname: Optional scope name to use instead of the default scope of the property.
 
     Returns:
         A tuple of (scope_name, target_numbers) where scope_name is "CPU", "die", or "package",

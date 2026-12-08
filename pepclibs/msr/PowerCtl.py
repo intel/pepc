@@ -21,7 +21,7 @@ Notes:
       Knights Landing, Snow Ridge, Denverton.
     - Artem Bityutskiy verified that the C-state pre-wake feature is a "no-op" on many client
       platforms, including Alder Lake, Raptor Lake, Meteor Lake, Arrow Lake, and Lunar Lake.
-    - On some platforms BIOS may have a "C-state pre-wake" option, but the platform does not really
+    - On some platforms BIOS may have a "C-state pre-wake" option, but the platform does not
       implement the feature, the feature is a "no-op".
     - This module reports a feature as "supported" only if it is known to work and is not a "no-op".
       Otherwise, the feature is reported as "not supported".

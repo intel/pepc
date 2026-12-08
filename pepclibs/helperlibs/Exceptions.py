@@ -48,7 +48,7 @@ if typing.TYPE_CHECKING:
     from re import Match
     from typing import Any, Final
 
-# Just a unique object to distinguish "no value provided".
+# A unique object to distinguish "no value provided".
 _DEFAULT_VALUE: Final = object()
 
 class Error(Exception):

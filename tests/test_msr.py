@@ -149,7 +149,7 @@ def test_msr_write_bad(params: FeaturedMSRTestParamsTypedDict) -> None:
 
     for msr in _MSRCommon.get_msr_objs(params):
         for tp in _get_msr_test_params(params, include_rw=False):
-            # Writes to Turbo MSRs go through, even thought they are really R/O, skip them.
+            # Writes to Turbo MSRs go through, even though they are R/O, skip them.
             if tp["addr"] in (MSR_TURBO_RATIO_LIMIT, MSR_TURBO_RATIO_LIMIT1):
                 continue
 

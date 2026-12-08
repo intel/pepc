@@ -28,7 +28,7 @@ if typing.TYPE_CHECKING:
     )
 
 # This dictionary describes the C-state properties this module supports. Many of the properties are
-# just features controlled by an MSR, such as "c1e_autopromote" from 'PowerCtl.FEATURES'.
+# features controlled by an MSR, such as "c1e_autopromote" from 'PowerCtl.FEATURES'.
 #
 # While this dictionary is user-visible and can be used, it is not recommended, because it is not
 # complete. This dictionary is extended by 'CStates' objects. Use the full dictionary via

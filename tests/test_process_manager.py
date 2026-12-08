@@ -1362,7 +1362,7 @@ def test_compound_command(params: CommonTestParamsTypedDict):
             assert stdout == "abc\ndef\n", f"intsh={intsh}, su={su}"
             assert stderr == "", f"intsh={intsh}, su={su}"
 
-            # Mix of stdout and stderr across sub-commands, separated by ';'.
+            # Mix of stdout and stderr across subcommands, separated by ';'.
             stdout, stderr = pman.run_verify(
                 "printf 'out1\\n' ; printf 'err1\\n' >&2 ; printf 'out2\\n'",
                 timeout=_TIMEOUT, intsh=intsh, su=su)

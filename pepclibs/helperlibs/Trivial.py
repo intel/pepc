@@ -99,7 +99,7 @@ def get_groupname(gid: int | None = None) -> str:
              used.
 
     Returns:
-        The name of the group associated with the specified GID or the current process's GID.
+        The name of the group associated with the specified GID or the GID of the current process.
     """
 
     try:
@@ -120,8 +120,8 @@ def get_uid(username: str = "") -> int:
     Return the user ID for the specified username or the current process.
 
     Args:
-        username: The username to get the user ID for. If empty, the current process's user ID is
-                  returned.
+        username: The username to get the user ID for. If empty, the user ID of the current
+                  process is returned.
 
     Returns:
         The UID associated with the specified username or the current process.
@@ -138,11 +138,11 @@ def get_uid(username: str = "") -> int:
 
 def get_gid(groupname: str = ""):
     """
-    Return the group ID for a specified group name or for the current process's group.
+    Return the group ID for a specified group name or for the group of the current process.
 
     Args:
-        groupname: The name of the group to return the GID for. If empty, the current process's
-                   group is used.
+        groupname: The name of the group to return the GID for. If empty, the group of the
+                   current process is used.
 
     Returns:
         The GID corresponding to the specified or current group.

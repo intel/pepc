@@ -171,7 +171,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         for optname in list(enable_opts):
             if not enable_opts[optname]:
                 # Handle the special case of '--enable' and '--disable' option without arguments. In
-                # this case we just print the C-states enable/disable status.
+                # this case, print only the C-states enable/disable status.
                 if not all_cstates_printed:
                     printer.print_cstates(csnames="all", cpus=optar.get_cpus(), mnames=mnames)
                     all_cstates_printed = True

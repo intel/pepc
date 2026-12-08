@@ -154,7 +154,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
     @staticmethod
     def _get_freq_regname(ftype: _FreqValueType) -> tuple[str, str]:
         """
-        Return the TPMI register name and bit-field name corresponding to the frequency value type.
+        Return the TPMI register name and bit field name corresponding to the frequency value type.
 
         Args:
             ftype: The frequency value type.
@@ -198,7 +198,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
     @staticmethod
     def _get_elc_zone_freq_regname(ztype: _ELCZoneType, ftype: _FreqValueType) -> tuple[str, str]:
         """
-        Return the TPMI register name and bit-field name for the ELC zone frequency.
+        Return the TPMI register name and bit field name for the ELC zone frequency.
 
         Args:
             ztype: The ELC zone type.
@@ -326,7 +326,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
     def _get_elc_threshold_regname(thrtype: _ELCThresholdType,
                                    status: bool = False) -> tuple[str, str]:
         """
-        Return the TPMI register name and bit-field name corresponding to the ELC threshold type.
+        Return the TPMI register name and bit field name corresponding to the ELC threshold type.
 
         Args:
             thrtype: The ELC threshold type.

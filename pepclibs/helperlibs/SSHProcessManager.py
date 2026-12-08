@@ -143,7 +143,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self._dbg("SSHProcess.close()")
 
         if self._marker:
-            # Intsh process: kill only the command's PID (not the interactive shell), then release
+            # Intsh process: kill only the command PID (not the interactive shell), then release
             # the intsh lock so the shell remains usable. Do not call 'super().close()', the
             # channel belongs to the interactive shell and must stay open.
             if self.exitcode is None and self.pid != -1:

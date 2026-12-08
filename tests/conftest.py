@@ -41,7 +41,7 @@ The command line options map to execution targets as follows.
     requested real host and on the requested emulation dataset selection.
 - '-H localhost': Run on the local host.
     WARNING: This may modify the local host configuration, for example by offlining CPUs, which may
-             affect the system's performance and stability. Without root access or passwordless
+             affect the system performance and stability. Without root access or passwordless
              sudo, many host-dependent tests will fail due to insufficient permissions.
 - '-D <dataset>': Run on the named emulation dataset.
 - '-D all': Run host-dependent tests on all emulation datasets.

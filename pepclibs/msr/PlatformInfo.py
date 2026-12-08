@@ -146,7 +146,7 @@ class PlatformInfo(_FeaturedMSR.FeaturedMSR):
 
     def _init_features_dict(self):
         """
-        Initialize the 'features' dictionary with platform-specific information. The sub-classes
+        Initialize the 'features' dictionary with platform-specific information. The subclasses
         can re-define this method and call individual '_init_features_dict_*()' methods.
         """
 

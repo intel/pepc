@@ -159,7 +159,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         Check whether the specified HWP feature is managed by the package-level MSR
         ('MSR_HWP_REQUEST_PKG') or by the per-CPU MSR ('MSR_HWP_REQUEST'). If package control is not
         supported, the feature is considered to be controlled per-CPU. If package control is
-        enabled, further check if the feature's "valid" bit allows per-CPU override.
+        enabled, further check if the "valid" bit of the feature allows per-CPU override.
 
         Args:
             fname: Name of the feature to check.
@@ -213,7 +213,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         Check whether the specified HWP feature is managed by the package-level MSR
         ('MSR_HWP_REQUEST_PKG') or by the per-CPU MSR ('MSR_HWP_REQUEST'). If package control is not
         supported, the feature is considered to be controlled per-CPU. If package control is
-        enabled, further check if the feature's "valid" bit allows per-CPU override.
+        enabled, further check if the "valid" bit of the feature allows per-CPU override.
 
         Args:
             fname: Name of the feature to check.

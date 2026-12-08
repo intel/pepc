@@ -10,7 +10,7 @@ A dummy 'paramiko' module for systems where 'paramiko' is not available. This al
 function correctly on the local host, where 'paramiko' is not required.
 
 Provide dummy implementations of the classes and methods used by the project. All dummy versions
-simply raise an exception if called.
+raise an exception if called.
 """
 
 from __future__ import annotations

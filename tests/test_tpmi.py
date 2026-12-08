@@ -301,7 +301,7 @@ def test_read_register(params: _TestParamsTypedDict):
                                                        bfname=bfname)
                     assert isinstance(bfval, int)
 
-                    # Skip bit-fields that may change their value at any time, such as
+                    # Skip bit fields that may change their value at any time, such as
                     # 'CURRENT_RATIO' or 'THROTTLE_COUNTER'.
                     if "CURRENT" in bfname or "COUNTER" in bfname:
                         continue

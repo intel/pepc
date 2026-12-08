@@ -674,7 +674,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             Property value info dictionaries ('PVInfoTypedDict') with the value set to 'val'.
         """
 
-        # The mechanism name does not matter in this case, just need to provide some.
+        # The mechanism name does not matter in this case, but some name must be provided.
         if mnames:
             mname = mnames[0]
         else:
@@ -723,7 +723,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             pname: Name of the property to retrieve.
             optar: Operation target object specifying CPUs, packages, etc.
             mnames: Mechanism names to use for retrieving the property.
-            override_sname: Optional scope name to use instead of the property's default scope.
+            override_sname: Optional scope name to use instead of the default scope of the property.
 
         Yields:
             Property value info dictionaries ('PVInfoTypedDict') for the specified property.

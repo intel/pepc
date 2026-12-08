@@ -115,7 +115,7 @@ class EmulFileBase:
 
         def _readonly_fobj_write(self: IO, _):
             """
-            The 'write()' method for read-only file objects. Just raise an exception.
+            The 'write()' method for read-only file objects. Raise an exception.
 
             Args:
                 _: Ignored.

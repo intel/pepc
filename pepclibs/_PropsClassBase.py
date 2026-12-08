@@ -112,8 +112,8 @@ class ErrorUsePerCPU(Error):
     Raise when a per-die or per-package property "get" method cannot provide a reliable result due
     to sibling CPUs having different property values.
 
-    Use the per-CPU 'get_prop_cpus()' method instead. This situation can occur when a property's
-    scope differs from its I/O scope, resulting in inconsistent values among sibling CPUs.
+    Use the per-CPU 'get_prop_cpus()' method instead. This situation can occur when the scope of a
+    property differs from its I/O scope, resulting in inconsistent values among sibling CPUs.
     """
 
 class ErrorTryAnotherMechanism(ErrorNotSupported):
@@ -197,16 +197,16 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         self._enable_scope = True
 
-        # The properties dictionary, has to be initialized by the sub-class.
+        # The properties dictionary, has to be initialized by the subclass.
         self.props: dict[str, PropertyTypedDict]
 
         # Internal version of 'self.props'. Contains some data which we don't want to expose to the
-        # user. Has to be initialized by the sub-class.
+        # user. Has to be initialized by the subclass.
         self._props: dict[str, _PropertyTypedDict]
 
         # Dictionary describing all supported mechanisms. Same as 'MECHANISMS', but includes only
         # the mechanisms that at least one property supports. Has to be initialized by the
-        # sub-class.
+        # subclass.
         self.mechanisms: dict[MechanismNameType, MechanismTypedDict]
 
         if pman:
@@ -353,7 +353,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         the given property name based on the platform. If the scope name is already set, return
         immediately.
 
-        Expected to be overridden by the sub-class.
+        Expected to be overridden by the subclass.
 
         Args:
             pname: Name of the property to assign a scope name to.
@@ -407,9 +407,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Validate that the provided list of CPUs matches the scope of the specified property.
 
-        Ensure that the CPUs provided align with the property's scope (e.g., global, package, core,
-        die). E.g., if the scope is 'global', all CPUs must be included. For other scopes, verify
-        that the CPUs form complete groups according to the scope.
+        Ensure that the CPUs provided align with the scope of the property (e.g., global, package,
+        core, die). E.g., if the scope is 'global', all CPUs must be included. For other scopes,
+        verify that the CPUs form complete groups according to the scope.
 
         Args:
             pname: Name of the property whose scope is being validated.
@@ -448,7 +448,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             if sname in {"core", "die"}:
                 # Build the cores or dies to packages map, in order to make the error message more
                 # helpful. We use "core" in variable names, but in case of the "die" scope name,
-                # they actually mean "die".
+                # they mean "die".
                 pkg_cores = getattr(self._cpuinfo, f"package_to_{sname}s")(pkg)
                 pkg_cores_str = Trivial.rangify(pkg_cores)
                 mapping += f"\n               {sname}s: {pkg_cores_str}"
@@ -827,7 +827,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Retrieve and yield property values for the specified CPUs using the specified mechanism.
 
-        Has to be implemented by the sub-class.
+        Has to be implemented by the subclass.
 
         Args:
             pname: Name of the property to retrieve.
@@ -1767,7 +1767,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Set a property to a specified value for specified CPUs using a specified mechanism.
 
-        Has to be implemented by the sub-class.
+        Has to be implemented by the subclass.
 
         Args:
             pname: Name of the property to set.
@@ -1948,7 +1948,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Set a property to a specified value for specified dies using a specified mechanism.
 
-        Has to be implemented by the sub-class.
+        Has to be implemented by the subclass.
 
         Args:
             pname: Name of the property to set.
@@ -2121,7 +2121,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Set a property to a specified value for a specified package using a specified mechanism.
 
-        Has to be implemented by the sub-class.
+        Has to be implemented by the subclass.
 
         Args:
             pname: Name of the property to set.

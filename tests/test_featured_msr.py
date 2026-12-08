@@ -31,7 +31,7 @@ if typing.TYPE_CHECKING:
 def _get_fmsr(params: FeaturedMSRTestParamsTypedDict) -> \
                                             Generator[_FeaturedMSR.FeaturedMSR, None, None]:
     """
-    Yield initialized FeaturedMSR sub-class objects for testing (e.g., 'PCStateConfigCtl').
+    Yield initialized FeaturedMSR subclass objects for testing (e.g., 'PCStateConfigCtl').
 
     Args:
         params: The test parameters dictionary.

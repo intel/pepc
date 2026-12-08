@@ -132,7 +132,7 @@ def _test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
         pkg_cpus = cpuinfo.package_to_cpus(pkg)
         _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --packages {pkg}", pman)
 
-        # Make sure the 'info' sub-command works with a mixed online/offline state.
+        # Make sure the 'info' subcommand works with a mixed online/offline state.
         _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
         offline_set = set(pkg_cpus) - {0}
@@ -189,7 +189,7 @@ def _test_cpuhotplug_offline_dies(params: _TestParamsTypedDict):
         _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --packages {pkg} --dies {dies_str}", pman)
         offline_cpus += cpuinfo.dies_to_cpus(dies=dies_to_offline, packages=(pkg,))
 
-    # Make sure the 'info' sub-command works with a mixed online/offline state.
+    # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
@@ -240,7 +240,7 @@ def _test_cpuhotplug_offline_modules(params: _TestParamsTypedDict):
     modules_str = ",".join(str(m) for m in modules_to_offline)
     _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --modules {modules_str}", pman)
 
-    # Make sure the 'info' sub-command works with a mixed online/offline state.
+    # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
@@ -302,7 +302,7 @@ def _test_cpuhotplug(params: _TestParamsTypedDict):
         cmd = f"cpu-hotplug offline --packages {pkg} --cores {cores_str}"
         _PropsCommonCmdl.run_pepc(cmd, pman)
 
-    # Make sure the 'info' sub-command works.
+    # Make sure the 'info' subcommand works.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Online every 2nd core.
@@ -372,7 +372,7 @@ def _test_cpuhotplug_offline_core_siblings(params: _TestParamsTypedDict):
 
     _PropsCommonCmdl.run_pepc("cpu-hotplug offline --core-siblings 1", pman)
 
-    # Make sure the 'info' sub-command works with a mixed online/offline state.
+    # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
@@ -422,7 +422,7 @@ def _test_cpuhotplug_offline_module_siblings(params: _TestParamsTypedDict):
 
     _PropsCommonCmdl.run_pepc("cpu-hotplug offline --module-siblings 1", pman)
 
-    # Make sure the 'info' sub-command works with a mixed online/offline state.
+    # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
@@ -467,7 +467,7 @@ def _test_cpuhotplug_offline_all(params: _TestParamsTypedDict):
     # remains online even though it is included in the target set.
     _PropsCommonCmdl.run_pepc("cpu-hotplug offline --cpus all", pman)
 
-    # Make sure the 'info' sub-command works with a mixed online/offline state.
+    # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     for cpu in all_cpus:
@@ -512,7 +512,7 @@ def test_cpuhotplug_online_bad(params: _TestParamsTypedDict):
 
 def test_cpuhotplug_offline_bad(params: _TestParamsTypedDict):
     """
-    Test the 'pepc cpu-hotplug offline' sub-command with invalid input options.
+    Test the 'pepc cpu-hotplug offline' subcommand with invalid input options.
 
     Args:
         params: The test parameters.
