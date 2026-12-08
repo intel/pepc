@@ -195,7 +195,7 @@ class MSR(_SimpleMSR.SimpleMSR):
         tinfo["verify"] = verify
         tinfo["iosname"] = iosname
 
-    def start_transaction(self):
+    def start_transaction(self) -> None:
         """
         Begin a transaction to cache MSR writes and merge multiple writes to the same MSR.
 
@@ -643,7 +643,7 @@ for cpu, cpus_info in transaction_buffer.items():
                          regval: int,
                          cpus: Sequence[int],
                          iosname: ScopeNameType = "CPU",
-                         verify: bool = False):
+                         verify: bool = False) -> None:
         """
         Write a value to an MSR using optimized I/O.
 
@@ -721,7 +721,7 @@ for cpu, cpus_info in transaction_buffer.items():
               regval: int,
               cpus: Sequence[int],
               iosname: ScopeNameType = "CPU",
-              verify: bool = False):
+              verify: bool = False) -> None:
         """
         Write a value to an MSR on specified CPUs.
 

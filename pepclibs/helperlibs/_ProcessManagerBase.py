@@ -688,7 +688,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                 pfx += f"PID {self.pid}: "
             _LOG.debug(pfx + fmt, *args)
 
-    def _dbg_log_buffered_output(self, pfx: str):
+    def _dbg_log_buffered_output(self, pfx: str) -> None:
         """
         Log buffered output contents for debugging purposes.
 
@@ -1128,7 +1128,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         return opts
 
     @staticmethod
-    def _rsync_debug_log(stdout: str | list[str]):
+    def _rsync_debug_log(stdout: str | list[str]) -> None:
         """
         Log the 'stdout' output of the 'rsync' command if debug-level logging is enabled.
 

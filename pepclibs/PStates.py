@@ -1190,7 +1190,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         else:
             raise Error(f"BUG: Unsupported property '{pname}'")
 
-    def _set_sname(self, pname: str):
+    def _set_sname(self, pname: str) -> None:
         """
         Set the scope name ('sname') for the specified property.
 

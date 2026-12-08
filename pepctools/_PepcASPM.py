@@ -106,7 +106,7 @@ def _handle_policy_option(cmdl: _CmdlineArgsTypedDict,
 def _handle_l1_aspm_option(cmdl: _CmdlineArgsTypedDict,
                             aspm: ASPM.ASPM,
                             pman: ProcessManagerType,
-                            state: str | None):
+                            state: str | None) -> None:
     """
     Handle the '--l1-aspm' option of the 'pepc aspm config' command.
 

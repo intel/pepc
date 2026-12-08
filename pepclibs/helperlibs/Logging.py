@@ -272,7 +272,7 @@ class Logger(logging.Logger):
 
         super().__init__(name)
 
-    def _init_colors(self):
+    def _init_colors(self) -> None:
         """
         Initialize the colorama colors for different log levels.
         """
@@ -545,7 +545,7 @@ class Logger(logging.Logger):
             self._seen_msgs.add(msg_hash)
             self.log(WARNING, fmt, *args)
 
-    def add_info_stream(self, stream: IO[str]):
+    def add_info_stream(self, stream: IO[str]) -> None:
         """
         Add an additional stream for INFO level messages.
 
@@ -567,7 +567,7 @@ class Logger(logging.Logger):
         self.addHandler(handler)
         self._extra_info_handlers[stream] = handler
 
-    def add_error_stream(self, stream: IO[str]):
+    def add_error_stream(self, stream: IO[str]) -> None:
         """
         Add an additional stream for all log levels except INFO.
 

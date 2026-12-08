@@ -253,7 +253,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
     def _add_modules_remote(self,
                             cpu_tdict: dict[int, dict[ScopeNameType, int]],
-                            cpus: AbsNumsType):
+                            cpus: AbsNumsType) -> None:
         """
         Add module numbers for the specified CPUs to the CPU topology dictionary (remote hosts).
 
@@ -380,7 +380,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                     cpu_tdict.setdefault(cpu, {})
                     cpu_tdict[cpu]["die"] = die
 
-    def _add_nodes(self, cpu_tdict: dict[int, dict[ScopeNameType, int]]):
+    def _add_nodes(self, cpu_tdict: dict[int, dict[ScopeNameType, int]]) -> None:
         """
         Add NUMA node numbers for CPUs in the CPU topology dictionary.
 
@@ -888,7 +888,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         return self._all_cpus_set
 
-    def _probe_lpe_cores_l3(self):
+    def _probe_lpe_cores_l3(self) -> None:
         """
         Look for LPE (Low Power Efficiency) cores on a hybrid system.
 

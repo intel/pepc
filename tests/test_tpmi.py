@@ -660,7 +660,7 @@ def test_invalid_cluster(params: _TestParamsTypedDict):
             tpmi.write_register_cluster(0, fname, addr, instance, 1, regname)
         break
 
-def test_readonly_register_write(params: _TestParamsTypedDict):
+def test_readonly_register_write(params: _TestParamsTypedDict) -> None:
     """
     Test that attempting to write to read-only registers raises appropriate errors.
 
@@ -688,7 +688,7 @@ def test_readonly_register_write(params: _TestParamsTypedDict):
 
     pytest.skip("No read-only registers found")
 
-def test_readonly_bitfield_write(params: _TestParamsTypedDict):
+def test_readonly_bitfield_write(params: _TestParamsTypedDict) -> None:
     """
     Test that attempting to write to read-only bitfields raises appropriate errors.
 

@@ -103,7 +103,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         # The emulation data dictionary.
         self._emd: _EMDTypedDict = {"files": {}}
 
-    def __del__(self):
+    def __del__(self) -> None:
         """The class destructor."""
 
         if getattr(self, "_basepath_removed", True):
@@ -242,7 +242,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             emul_file = _EmulFile.get_emul_file(path, self._basepath, data=data, readonly=readonly)
             self._emd["files"][path] = emul_file
 
-    def _process_sysfs_rcopy(self, yinfo: EDConfSysfsTypedDict):
+    def _process_sysfs_rcopy(self, yinfo: EDConfSysfsTypedDict) -> None:
         """
         Create emulated sysfs files from recursively copied sysfs directories.
 
@@ -297,7 +297,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         self._process_sysfs_inlinefiles(yinfo)
         self._process_sysfs_rcopy(yinfo)
 
-    def _process_msrs(self, yinfo: EDConfMSRTypedDict):
+    def _process_msrs(self, yinfo: EDConfMSRTypedDict) -> None:
         """
         Create emulated MSR device files from the dataset.
 

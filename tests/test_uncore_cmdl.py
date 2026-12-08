@@ -169,7 +169,7 @@ def _get_bad_config_freq_opts() -> Generator[str, None, None]:
                 "--elc-low-threshold 10 --elc-high-threshold 5",
                 "--elc-high-threshold-status b1"]
 
-def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict):
+def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict) -> None:
     """
     Test the 'pepc uncore config' command with bad frequency options.
 
@@ -198,7 +198,7 @@ def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict):
         for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
             _PropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt}", pman, exp_exc=Error)
 
-def test_uncore_set_range(params: PropsCmdlTestParamsTypedDict):
+def test_uncore_set_range(params: PropsCmdlTestParamsTypedDict) -> None:
     """
     Test setting out of range frequency and ELC threshold values.
 
@@ -303,7 +303,7 @@ def test_uncore_set_order(params: PropsCmdlTestParamsTypedDict):
     if pobj.prop_is_supported_cpu("elc_low_threshold", 0):
         _set_freq_pairs(params, "elc_low_threshold", "elc_high_threshold", 1, 2, 99, 100)
 
-def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict):
+def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict) -> None:
     """
     Test the '--cpus' option for uncore commands.
 

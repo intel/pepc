@@ -154,7 +154,10 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         return self._sysfs_base / f"cpu{cpu}" / "online"
 
-    def _toggle(self, cpus: Iterable[int] | Literal["all"], online: bool, skip_unsupported: bool):
+    def _toggle(self,
+                cpus: Iterable[int] | Literal["all"],
+                online: bool,
+                skip_unsupported: bool) -> None:
         """
         Toggle the online or offline state of specified CPUs.
 

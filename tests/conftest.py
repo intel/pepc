@@ -157,7 +157,7 @@ def _get_all_datasets() -> Generator[str, None, None]:
         if datapath.is_dir() and (datapath / EMUL_CONFIG_FNAME).exists():
             yield datapath.name
 
-def pytest_generate_tests(metafunc: pytest.Metafunc):
+def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     """
     Parametrize test cases based on custom options.
 

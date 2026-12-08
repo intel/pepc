@@ -151,7 +151,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         close_attrs = ("_sysfs_io", "_msr", "_hwp_msr_obj", "_cpuinfo", "_pman")
         ClassHelpers.close(self, close_attrs=close_attrs)
 
-    def _warn_no_ecores_bug(self):
+    def _warn_no_ecores_bug(self) -> None:
         """
         Warn about a known kernel bug affecting hybrid systems with disabled E-cores.
 
@@ -849,7 +849,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
             yield cpu, mode
 
-    def set_intel_pstate_mode(self, mode: str, cpus: Sequence[int]):
+    def set_intel_pstate_mode(self, mode: str, cpus: Sequence[int]) -> None:
         """
         Set the operational mode of the 'intel_pstate' driver to one of the supported modes:
         "active", "passive", or "off".

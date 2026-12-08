@@ -94,7 +94,7 @@ class PerCPUCache:
 
         return key in self._cache and cpu in self._cache[key]
 
-    def remove(self, key: Hashable, cpu: int, sname: ScopeNameType = "CPU"):
+    def remove(self, key: Hashable, cpu: int, sname: ScopeNameType = "CPU") -> None:
         """
         Remove the specified key and CPU entry, along with all items sharing the same scope.
 

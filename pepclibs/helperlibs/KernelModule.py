@@ -152,7 +152,7 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
         if self.is_loaded():
             self._run_mod_cmd(f"rmmod {self.name}")
 
-    def unload(self):
+    def unload(self) -> None:
         """Unload the module if it is loaded."""
 
         if self._pman.is_emulated:
@@ -160,7 +160,7 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
 
         self._unload()
 
-    def load(self, opts: str = "", unload: bool = False):
+    def load(self, opts: str = "", unload: bool = False) -> None:
         """
         Load the module.
 

@@ -397,7 +397,7 @@ def _pfx_blanks(level: int) -> str:
 
 def _list_specs(sdicts: dict[str, SDictTypedDict],
                 sdds: dict[Path, SDDTypedDict],
-                yaml: bool):
+                yaml: bool) -> None:
     """
     List available TPMI spec files.
 
@@ -463,7 +463,7 @@ def _get_ls_supported(cmdl: _LsCmdlineArgsTypedDict,
     # Sort supported features by feature ID for better readability.
     return dict(sorted(info.items(), key=lambda item: item[1]["feature_id"]))
 
-def _tpmi_ls_flat(cmdl: _LsCmdlineArgsTypedDict, tpmi: TPMI.TPMI):
+def _tpmi_ls_flat(cmdl: _LsCmdlineArgsTypedDict, tpmi: TPMI.TPMI) -> None:
     """
     Implement the flat output for the 'tpmi ls' command (no '--topology').
 
@@ -520,7 +520,7 @@ def _get_ls_topology(tpmi: TPMI.TPMI,
 
     return info
 
-def _tpmi_ls_topology(cmdl: _LsCmdlineArgsTypedDict, tpmi: TPMI.TPMI):
+def _tpmi_ls_topology(cmdl: _LsCmdlineArgsTypedDict, tpmi: TPMI.TPMI) -> None:
     """
     Implement the topology output for the 'tpmi ls' command ('--topology').
 
@@ -600,7 +600,7 @@ def _get_tpmi(cmdl: _CommonCmdlineArgsTypedDict,
         with TPMI.TPMI(vfm=vfm, base=cmdl["base"]) as tpmi:
             yield tpmi
 
-def tpmi_ls_command(args: argparse.Namespace, pman: ProcessManagerType | None):
+def tpmi_ls_command(args: argparse.Namespace, pman: ProcessManagerType | None) -> None:
     """
     Implement the 'tpmi ls' command.
 

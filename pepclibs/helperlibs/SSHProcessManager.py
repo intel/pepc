@@ -1290,7 +1290,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               remotesrc: bool = False,
               remotedst: bool = False,
               exclude: Iterable[str] = (),
-              output_fobjs: Sequence[IO[str] | None] = (None, None)):
+              output_fobjs: Sequence[IO[str] | None] = (None, None)) -> None:
         """Refer to 'ProcessManagerBase.rsync()'."""
 
         opts = self._rsync_add_debug_opts(opts)
@@ -1573,7 +1573,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         return exitcode == 0
 
-    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False):
+    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkdir()'."""
 
         if self._shell_test(dirpath, "-e"):
@@ -1587,7 +1587,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         cmd += f" -- {shlex.quote(str(dirpath))}"
         self.run_verify(cmd)
 
-    def mksocket(self, path: str | Path, exist_ok: bool = False):
+    def mksocket(self, path: str | Path, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mksocket()'."""
 
         python_path = self.get_python_path()
@@ -1617,7 +1617,7 @@ except OSError as err:
 
         raise Error(self.get_cmd_failure_msg(cmd, stdout, stderr, exitcode))
 
-    def mkfifo(self, path: str | Path, exist_ok: bool = False):
+    def mkfifo(self, path: str | Path, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkfifo()'."""
 
         if self._shell_test(path, "-e"):

@@ -700,7 +700,7 @@ def test_offline_cpus(params: _TestParamsTypedDict, caplog: pytest.LogCaptureFix
 
 def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
                         noncomp_dies_sets: dict[int, set[int]],
-                        cmd: str):
+                        cmd: str) -> None:
     """
     Check that the non-compute dies are present in the output with proper markings.
 

@@ -290,7 +290,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
                 else:
                     raise Error(f"Unknown sudo alias style '{style}'")
 
-    def hookup_rc_file(self):
+    def hookup_rc_file(self) -> None:
         """
         Source the project RC file from the user's shell RC file (e.g. '.bashrc').
 

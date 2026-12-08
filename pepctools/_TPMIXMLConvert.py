@@ -458,7 +458,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                          instpath: Path,
                          feature_names_set: set[str],
                          include_intelrsvd: bool = False,
-                         include_nonos: bool = False):
+                         include_nonos: bool = False) -> None:
         """
         Implement '_parse_instance()' method, helps avoiding too many nested levels.
         """

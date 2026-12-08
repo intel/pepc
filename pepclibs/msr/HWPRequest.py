@@ -237,7 +237,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
 
         return False
 
-    def disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]):
+    def disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]) -> None:
         """
         An implementation of 'disable_feature_pkg_control()' optimized for a remote host,
         where it is more optimal to read the package control state for all CPUs in a single bulk
@@ -281,7 +281,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
             for cpu in cpus:
                 self.disable_cpu_feature_pkg_control(fname, cpu)
 
-    def disable_cpu_feature_pkg_control(self, fname: str, cpu: int):
+    def disable_cpu_feature_pkg_control(self, fname: str, cpu: int) -> None:
         """
         Disable the 'MSR_HWP_REQUEST_PKG' control for the specified HWP feature, allowing the
         feature to be managed on a per-CPU basis instead of at the package level. If package-level

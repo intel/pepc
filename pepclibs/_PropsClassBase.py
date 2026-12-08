@@ -344,7 +344,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         return Trivial.list_dedup(supported_mnames)
 
-    def _set_sname(self, pname: str):
+    def _set_sname(self, pname: str) -> None:
         """
         Assign a scope name to the specified property if not already set.
 
@@ -406,7 +406,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             pnames_str = ", ".join(set(self._props))
             raise Error(f"Unknown property name '{pname}', known properties are: {pnames_str}")
 
-    def _validate_cpus_vs_scope(self, pname: str, cpus: AbsNumsType):
+    def _validate_cpus_vs_scope(self, pname: str, cpus: AbsNumsType) -> None:
         """
         Validate that the provided list of CPUs matches the scope of the specified property.
 
@@ -525,7 +525,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                   cpus: AbsNumsType,
                                   mnames: Sequence[MechanismNameType],
                                   package: int | None = None,
-                                  die: int | None = None):
+                                  die: int | None = None) -> None:
         """
         Validate that a property has the same value across specified CPUs, considering differences
         between property functional scope and I/O scope.

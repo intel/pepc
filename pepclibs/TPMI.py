@@ -1855,7 +1855,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             raise Error(f"Bit field '{bfname}' does not exist in register '{regname}' of feature "
                         f"'{fname}', available bit fields: {available}")
 
-    def _validate_instance(self, fname: str, addr: str, instance: int):
+    def _validate_instance(self, fname: str, addr: str, instance: int) -> None:
         """
         Verify that the specified instance is valid for the given TPMI device.
 
@@ -1873,7 +1873,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         raise Error(f"Instance {instance} not available for the '{fname}' TPMI device '{addr}'"
                     f"{self._pman.hostmsg}, available instances are: {instances}")
 
-    def _validate_cluster(self, addr: str, instance: int, cluster: int, regname: str):
+    def _validate_cluster(self, addr: str, instance: int, cluster: int, regname: str) -> None:
         """
         Verify that the specified cluster ID is valid for the given TPMI UFS instance.
 

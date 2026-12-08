@@ -61,7 +61,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
 def _display_dies_info(cmdl: _CmdlineArgsTypedDict,
                        pman: ProcessManagerType,
-                       cpuinfo: CPUInfo.CPUInfo):
+                       cpuinfo: CPUInfo.CPUInfo) -> None:
     """
     Display detailed non-compute die information and exit.
 
@@ -114,7 +114,7 @@ def _display_dies_info(cmdl: _CmdlineArgsTypedDict,
                 _LOG.info(f"    - Instance: {die_info['instance']}")
                 _LOG.info(f"    - Cluster: {die_info['cluster']}")
 
-def uncore_info_command(args: argparse.Namespace, pman: ProcessManagerType):
+def uncore_info_command(args: argparse.Namespace, pman: ProcessManagerType) -> None:
     """
     Implement the 'uncore info' command which displays uncore properties of the target host.
 

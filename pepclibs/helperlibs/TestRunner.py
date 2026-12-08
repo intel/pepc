@@ -30,7 +30,7 @@ def _run_tool(tool: ModuleType,
               pman: ProcessManagerType | None,
               exp_exc: type[Exception] | None,
               ignore: dict[type[Exception], str],
-              re_raise: bool):
+              re_raise: bool) -> None:
     """
     Run the tool and handle exceptions.
 

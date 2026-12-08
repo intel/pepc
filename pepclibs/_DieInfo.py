@@ -572,7 +572,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             _LOG.debug("Discovered compute dies via sysfs:")
             self._print_dies_cpus(self._compute_dies_cpus, Logging.DEBUG)
 
-    def _discover_compute_dies_msr(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict):
+    def _discover_compute_dies_msr(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict) -> None:
         """
         Discover compute dies via MSR 0x54 and build the internal data structures.
 
@@ -651,7 +651,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             if not self._compute_dies_info:
                 self._init_die_info_tpmi()
 
-    def _discover_noncomp_dies(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict):
+    def _discover_noncomp_dies(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict) -> None:
         """
         Discover non-compute dies and build the internal data structures.
 

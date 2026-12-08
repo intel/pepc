@@ -424,7 +424,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
             self._add_die(package, die, dirname)
 
-    def _build_dies_info(self):
+    def _build_dies_info(self) -> None:
         """
         Build the dies information dictionary that maps package and die numbers to corresponding
         uncore frequency driver sysfs sub-directory names.
@@ -638,7 +638,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 # The frequency value is in kHz in sysfs.
                 yield package, die, freq * 1000
 
-    def _unlock_new_sysfs_api(self):
+    def _unlock_new_sysfs_api(self) -> None:
         """
         Unlock the new sysfs API for uncore frequency control by removing limits set via the legacy
         sysfs API.

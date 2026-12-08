@@ -134,7 +134,7 @@ def test_msr_write_good(params: FeaturedMSRTestParamsTypedDict):
                 assert cpu in params["cpus"]
                 assert val == newval
 
-def test_msr_write_bad(params: FeaturedMSRTestParamsTypedDict):
+def test_msr_write_bad(params: FeaturedMSRTestParamsTypedDict) -> None:
     """
     Test the 'write()' method with invalid values (readonly MSRs).
 

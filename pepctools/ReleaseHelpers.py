@@ -273,7 +273,7 @@ def prepare_changelog(src_path: Path,
         if tmp_path.exists():
             tmp_path.unlink()
 
-def restore_files(paths: Iterable[Path]):
+def restore_files(paths: Iterable[Path]) -> None:
     """
     Restore files to their last committed state using a single 'git checkout' call.
 

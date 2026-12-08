@@ -118,7 +118,7 @@ def test_uncore_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
 
     _PropsCommon.verify_set_bool_props(params, 0)
 
-def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict):
+def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     """
     Test the 'set_prop_cpus()' method for uncore properties.
 

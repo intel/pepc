@@ -453,7 +453,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                           val: _AggrPropertyValueType,
                           nums: AbsNumsType | RelNumsType,
                           action: str | None = None,
-                          prefix: str | None = None):
+                          prefix: str | None = None) -> None:
         """
         Format and print a message about a property in the human-readable format.
 

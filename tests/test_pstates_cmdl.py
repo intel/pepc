@@ -290,7 +290,7 @@ def test_pstates_config_non_freq_bad(params: PropsCmdlTestParamsTypedDict):
     for opt in _get_bad_config_non_freq_opts(sname="global"):
         _PropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
 
-def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pname: str):
+def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pname: str) -> None:
     """
     Set minimum and maximum CPU frequency pairs, validating how the order is handled.
 

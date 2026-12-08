@@ -130,7 +130,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
                         pname: str,
                         optar: _OpTarget.OpTarget,
                         mnames: Sequence[MechanismNameType],
-                        mnames_info: dict[str, MechanismNameType]):
+                        mnames_info: dict[str, MechanismNameType]) -> None:
         """
         Set the property.
 
@@ -260,7 +260,7 @@ class _PStatesUncoreSetter(_PropsSetter):
                         pname: str,
                         optar: _OpTarget.OpTarget,
                         mnames: Sequence[MechanismNameType],
-                        mnames_info: dict[str, MechanismNameType]):
+                        mnames_info: dict[str, MechanismNameType]) -> None:
         """
         Set the property and handle frequency property ordering.
 

@@ -127,7 +127,7 @@ def mount_debugfs(mnt: Path | None = None,
 def wait_for_a_file(path: Path,
                     interval: int = 1,
                     timeout: float = 60,
-                    pman: ProcessManagerType | None = None):
+                    pman: ProcessManagerType | None = None) -> None:
     """
     Wait for a file or directory to be created within a specified timeout.
 

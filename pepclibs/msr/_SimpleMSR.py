@@ -121,7 +121,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
         return Path(f"/dev/cpu/{cpu}/msr")
 
-    def _ensure_dev_msr(self):
+    def _ensure_dev_msr(self) -> None:
         """
         Ensure that device nodes for accessing Model-Specific Registers (MSRs) are available.
         Attempt to load the 'msr' kernel driver if the required device node does not exist.
@@ -495,7 +495,7 @@ for cpu in cpus:
                               regaddr: int,
                               regval: int,
                               cpus: Iterable[int],
-                              su: bool = False):
+                              su: bool = False) -> None:
         """
         Write a value to an MSR on specified CPUs using optimized I/O.
 

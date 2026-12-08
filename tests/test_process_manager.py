@@ -869,7 +869,7 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
     assert pman._scp_has_sftp is False  # pylint: disable=protected-access
 
-def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path):
+def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path) -> None:
     """Test the 'rsync()' method."""
 
     pman = params["pman"]

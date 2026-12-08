@@ -74,7 +74,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     return cmdl
 
-def _print_dies(die_type: str, dies: dict[int, list[int]]):
+def _print_dies(die_type: str, dies: dict[int, list[int]]) -> None:
     """
     Print die numbers.
 

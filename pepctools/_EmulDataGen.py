@@ -529,7 +529,7 @@ def _collect_procfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfT
 def _collect_msrs(cpuinfo: CPUInfo.CPUInfo,
                   pman: ProcessManagerType,
                   basedir: Path,
-                  config_yml: EDConfTypedDict):
+                  config_yml: EDConfTypedDict) -> None:
     """
     Collect MSR emulation data from the SUT and populate the emulation data configuration dictionary
     with MSR information.

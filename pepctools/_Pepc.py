@@ -1166,7 +1166,7 @@ def _list_mechanisms(args: argparse.Namespace):
 
     _LOG.info("* %s", "\n* ".join(info))
 
-def do_main(pman: ProcessManagerType | None = None):
+def do_main(pman: ProcessManagerType | None = None) -> None:
     """
     Implement the tool.
 

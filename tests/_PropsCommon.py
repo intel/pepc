@@ -113,7 +113,7 @@ def _resolve_min_max(pobj: PropsClassType,
 def _verify_after_set_per_cpu(pobj: PropsClassType,
                               pname: str,
                               val: PropertyValueType,
-                              cpus: AbsNumsType):
+                              cpus: AbsNumsType) -> None:
     """
     Verify that a property value was correctly set for specified CPUs.
 
@@ -155,7 +155,7 @@ def _verify_after_set_per_die(pobj: PropsClassType,
                               cpuinfo: CPUInfo.CPUInfo,
                               pname: str,
                               val: PropertyValueType,
-                              dies: RelNumsType):
+                              dies: RelNumsType) -> None:
     """
     Verify that a property value was correctly set for specified dies.
 
@@ -205,7 +205,7 @@ def _verify_after_set_per_die(pobj: PropsClassType,
 def _verify_after_set_per_package(pobj: PropsClassType,
                                   pname: str,
                                   val: PropertyValueType,
-                                  packages: AbsNumsType):
+                                  packages: AbsNumsType) -> None:
     """
     Verify that a property value was correctly set for specified packages.
 

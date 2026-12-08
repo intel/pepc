@@ -162,7 +162,7 @@ class FSBFreq(_FeaturedMSR.FeaturedMSR):
 
         super().__init__(cpuinfo, pman=pman, msr=msr)
 
-    def _init_features_dict_fsb(self):
+    def _init_features_dict_fsb(self) -> None:
         """Initialize the 'fsb' feature information in the 'self._features' dictionary."""
 
         proc_cpuinfo = self._cpuinfo.get_proc_cpuinfo()

@@ -171,7 +171,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         self._cache[path] = val
         return val
 
-    def cache_remove(self, path: Path):
+    def cache_remove(self, path: Path) -> None:
         """
         Remove the cached value for the specified sysfs file path. Do nothing if caching is disabled
         or if there is no cached value for the specified path.
@@ -186,7 +186,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         if path in self._cache:
             del self._cache[path]
 
-    def cache_flush(self):
+    def cache_flush(self) -> None:
         """
         Flush the entire cache, removing all cached values.
         """
@@ -252,7 +252,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         tinfo["sleep"] = sleep
         tinfo["su"] = su
 
-    def start_transaction(self):
+    def start_transaction(self) -> None:
         """
         Begin a new transaction for sysfs file writes.
 
@@ -374,7 +374,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
     def _write_paths_vals_optimized_helper(self,
                                             batch_info: dict[Path, _TransactionItemTypedDict],
                                             winfo: str,
-                                            su: bool = False):
+                                            su: bool = False) -> None:
         """
         Write multiple paths and values using optimized I/O.
 
@@ -571,7 +571,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
                 assert current_su is not None
             self._write_paths_vals_optimized_helper(batch_info, winfo, su=current_su)
 
-    def flush_transaction(self):
+    def flush_transaction(self) -> None:
         """
         Flush the transaction buffer and write all buffered data to sysfs files.
         """
@@ -1101,7 +1101,7 @@ for path in paths:
                                       paths: list[Path],
                                       val: str,
                                       what: str = "",
-                                      su: bool = False):
+                                      su: bool = False) -> None:
         """
         Write a value to multiple sysfs files using optimized I/O.
 
