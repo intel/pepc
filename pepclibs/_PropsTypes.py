@@ -87,7 +87,6 @@ if typing.TYPE_CHECKING:
         Type for the property value dictionary (pvinfo).
 
         Attributes:
-            *: All attributes from _PVInfoTypedDictBase.
             val: The value of the property.
         """
 
@@ -98,7 +97,6 @@ if typing.TYPE_CHECKING:
         Type for the property value dictionary (pvinfo) with integer value.
 
         Attributes:
-            *: All attributes from _PVInfoTypedDictBase.
             val: The value of the property.
         """
 
@@ -109,7 +107,6 @@ if typing.TYPE_CHECKING:
         Type for the property value dictionary (pvinfo) with float value.
 
         Attributes:
-            *: All attributes from _PVInfoTypedDictBase.
             val: The value of the property.
         """
 

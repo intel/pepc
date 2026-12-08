@@ -33,7 +33,6 @@ if typing.TYPE_CHECKING:
         A typed dictionary for command-line arguments of the 'pepc cstates info' command.
 
         Attributes:
-            *: All attributes of 'PropsCmdlineArgsTypedDict'.
             csnames: List of C-state names to operate on, or "all" to indicate all available
                      C-states.
         """

@@ -40,7 +40,6 @@ if typing.TYPE_CHECKING:
         A dictionary of common test parameters and a 'CPUInfo' object.
 
         Attributes:
-            *: All attributes of 'CommonTestParamsTypedDict'.
             cpuinfo: A 'CPUInfo.CPUInfo' object.
         """
 

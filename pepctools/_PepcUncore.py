@@ -36,7 +36,6 @@ if typing.TYPE_CHECKING:
         'pepc uncore config' commands.
 
         Attributes:
-            *: All attributes of 'PropsCmdlineArgsTypedDict'.
             dies_info: Display detailed non-compute dies information.
         """
 

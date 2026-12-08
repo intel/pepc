@@ -36,7 +36,6 @@ if typing.TYPE_CHECKING:
         A typed dictionary for command-line arguments of the 'pepc topology info' command.
 
         Attributes:
-            *: All attributes of 'OpTargetCmdlineArgsTypedDict'.
             order: The scope name to order the topology by.
             online_only: Whether to include only online CPUs.
             columns: Comma-separated list of column names to display.

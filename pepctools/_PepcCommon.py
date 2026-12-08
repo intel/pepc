@@ -57,7 +57,6 @@ if typing.TYPE_CHECKING:
         'pepc pstates info' and 'pepc pstates config'.
 
         Attributes:
-            *: All attributes of 'OpTargetCmdlineArgsTypedDict'.
             yaml: Whether to output results in YAML format.
             override_cpu_model: Override the CPU model with a custom value.
             mechanisms: Mechanism names to use for accessing the properties.
