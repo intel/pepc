@@ -35,6 +35,17 @@ if typing.TYPE_CHECKING:
         hostname: str
         pman: ProcessManagerType
 
+    class CommonTestParamsAndCPUInfoTypedDict(CommonTestParamsTypedDict, total=False):
+        """
+        A dictionary of common test parameters and a 'CPUInfo' object.
+
+        Attributes:
+            *: All attributes of 'CommonTestParamsTypedDict'.
+            cpuinfo: A 'CPUInfo.CPUInfo' object.
+        """
+
+        cpuinfo: CPUInfo.CPUInfo
+
 def get_prj_src_path() -> Path:
     """
     Return the path to the pepc project source tree root directory.
@@ -114,6 +125,24 @@ def build_params(pman: ProcessManagerType) -> CommonTestParamsTypedDict:
     """
 
     return {"hostname": pman.hostname, "pman": pman}
+
+def get_cpuinfo_params(hostspec: str,
+                       username: str) -> Generator[CommonTestParamsAndCPUInfoTypedDict, None, None]:
+    """
+    Establish a connection to the host described by 'hostspec' and yield a dictionary with common
+    test parameters and a 'CPUInfo' object.
+
+    Args:
+        hostspec: Host specification used to establish the connection.
+        username: The username to use when connecting to a remote host.
+
+    Yields:
+        A dictionary containing test parameters.
+    """
+
+    with get_pman(hostspec, username=username) as pman, CPUInfo.CPUInfo(pman=pman) as cpuinfo:
+        params: CommonTestParamsAndCPUInfoTypedDict = {**build_params(pman), "cpuinfo": cpuinfo}
+        yield params
 
 def get_cpuinfos(pman: ProcessManagerType) -> Generator[CPUInfo.CPUInfo, None, None]:
     """

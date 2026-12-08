@@ -20,46 +20,20 @@ from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import cast
 
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._Common import CommonTestParamsAndCPUInfoTypedDict
 
-    class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
-        """
-        The test parameters dictionary.
-
-        Attributes:
-            cpuinfo: A 'CPUInfo.CPUInfo' object.
-        """
-
-        cpuinfo: CPUInfo.CPUInfo
+    _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
     """
-    Generate a dictionary with testing parameters.
+    Yield a dictionary with testing parameters.
 
-    Establish a connection to the host described by 'hostspec' and build a dictionary of parameters
-    required for testing.
-
-    Args:
-        hostspec: Host specification used to establish the connection.
-        username: The username to use when connecting to a remote host.
-
-    Yields:
-        A dictionary containing test parameters.
+    Arguments are the same as in '_Common.get_cpuinfo_params()'.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
-         CPUInfo.CPUInfo(pman=pman) as cpuinfo:
-        params = _Common.build_params(pman)
-
-        if typing.TYPE_CHECKING:
-            params = cast(_TestParamsTypedDict, params)
-
-        params["cpuinfo"] = cpuinfo
-
-        yield params
+    yield from _Common.get_cpuinfo_params(hostspec, username)
 
 def test_percpucache_scope(params: _TestParamsTypedDict):
     """
