@@ -102,33 +102,33 @@ def _test_freq_methods_dies_good(uncfreq_obj: _UncoreFreqObjType, all_dies: RelN
 
         # Set the min uncore frequency to the middle value and check it.
         uncfreq_obj.set_min_freq_dies(mid_freq, {package: [die]})
-        read_pkg, read_die, read_freq = next(uncfreq_obj.get_min_freq_dies({package: [die]}))
+        [(read_pkg, read_die, read_freq)] = uncfreq_obj.get_min_freq_dies({package: [die]})
         assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                f"{read_freq})\n{errmsg_suffix}"
 
         # Restore the original min uncore frequency.
         uncfreq_obj.set_min_freq_dies(min_freq, {package: [die]})
-        _, _, read_freq = next(uncfreq_obj.get_min_freq_dies({package: [die]}))
+        [(_, _, read_freq)] = uncfreq_obj.get_min_freq_dies({package: [die]})
         assert read_freq == min_freq, f"Expected {min_freq}, but got {read_freq}\n{errmsg_suffix}"
 
         # Set the max uncore frequency to the middle value and check it.
         uncfreq_obj.set_max_freq_dies(mid_freq, {package: [die]})
-        read_pkg, read_die, read_freq = next(uncfreq_obj.get_max_freq_dies({package: [die]}))
+        [(read_pkg, read_die, read_freq)] = uncfreq_obj.get_max_freq_dies({package: [die]})
         assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                f"{read_freq})\n{errmsg_suffix}"
 
         # Restore the original max uncore frequency.
         uncfreq_obj.set_max_freq_dies(max_freq, {package: [die]})
-        _, _, read_freq = next(uncfreq_obj.get_max_freq_dies({package: [die]}))
+        [(_, _, read_freq)] = uncfreq_obj.get_max_freq_dies({package: [die]})
         assert read_freq == max_freq, f"Expected {max_freq}, but got {read_freq}\n{errmsg_suffix}"
 
         try:
             # Set the ELC low zone min uncore frequency to the middle value and check it.
             uncfreq_obj.set_elc_low_zone_min_freq_dies(mid_freq, {package: [die]})
             iterator = uncfreq_obj.get_elc_low_zone_min_freq_dies({package: [die]})
-            read_pkg, read_die, read_freq = next(iterator)
+            [(read_pkg, read_die, read_freq)] = iterator
             assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                 f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                 f"{read_freq})\n{errmsg_suffix}"
@@ -136,7 +136,7 @@ def _test_freq_methods_dies_good(uncfreq_obj: _UncoreFreqObjType, all_dies: RelN
             # Set the ELC middle zone min uncore frequency to the middle value and check it.
             uncfreq_obj.set_elc_mid_zone_min_freq_dies(mid_freq, {package: [die]})
             iterator = uncfreq_obj.get_elc_mid_zone_min_freq_dies({package: [die]})
-            read_pkg, read_die, read_freq = next(iterator)
+            [(read_pkg, read_die, read_freq)] = iterator
             assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                 f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                 f"{read_freq})\n{errmsg_suffix}"
@@ -179,14 +179,14 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
 
         # Set the min uncore frequency to the middle value and check it.
         uncfreq_obj.set_min_freq_dies(mid_freq, {package: [die]})
-        read_pkg, read_die, read_freq = next(uncfreq_obj.get_min_freq_dies({package: [die]}))
+        [(read_pkg, read_die, read_freq)] = uncfreq_obj.get_min_freq_dies({package: [die]})
         assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                f"{read_freq})\n{errmsg_suffix}"
 
         # Set the max uncore frequency to the middle value and check it.
         uncfreq_obj.set_max_freq_dies(mid_freq, {package: [die]})
-        read_pkg, read_die, read_freq = next(uncfreq_obj.get_max_freq_dies({package: [die]}))
+        [(read_pkg, read_die, read_freq)] = uncfreq_obj.get_max_freq_dies({package: [die]})
         assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                f"{read_freq})\n{errmsg_suffix}"
@@ -195,7 +195,7 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
             # Set the ELC low zone min uncore frequency to the middle value and check it.
             uncfreq_obj.set_elc_low_zone_min_freq_dies(mid_freq, {package: [die]})
             iterator = uncfreq_obj.get_elc_low_zone_min_freq_dies({package: [die]})
-            read_pkg, read_die, read_freq = next(iterator)
+            [(read_pkg, read_die, read_freq)] = iterator
             assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                 f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                 f"{read_freq})\n{errmsg_suffix}"
@@ -203,7 +203,7 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
             # Set the ELC middle zone min uncore frequency to the middle value and check it.
             uncfreq_obj.set_elc_mid_zone_min_freq_dies(mid_freq, {package: [die]})
             iterator = uncfreq_obj.get_elc_mid_zone_min_freq_dies({package: [die]})
-            read_pkg, read_die, read_freq = next(iterator)
+            [(read_pkg, read_die, read_freq)] = iterator
             assert read_pkg == package and read_die == die and read_freq == mid_freq, \
                 f"Expected ({package}, {die}, {mid_freq}), but got ({read_pkg}, {read_die}, " \
                 f"{read_freq})\n{errmsg_suffix}"
@@ -231,8 +231,8 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
         # Try to set min uncore frequency to a value lower than the minimum allowed or higher than
         # the maximum allowed. This should fail.
         if limits_supported:
-            *_, min_freq_limit = next(uncfreq_obj.get_min_freq_limit_dies({package: [die]}))
-            *_, max_freq_limit = next(uncfreq_obj.get_max_freq_limit_dies({package: [die]}))
+            [(*_, min_freq_limit)] = uncfreq_obj.get_min_freq_limit_dies({package: [die]})
+            [(*_, max_freq_limit)] = uncfreq_obj.get_max_freq_limit_dies({package: [die]})
         else:
             min_freq_limit = _UncoreFreqTPMI.MIN_FREQ_LIMIT
             max_freq_limit = _UncoreFreqTPMI.MAX_FREQ_LIMIT
@@ -273,12 +273,12 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
 
         # Restore the original min uncore frequency.
         uncfreq_obj.set_min_freq_dies(min_freq, {package: [die]})
-        _, _, read_freq = next(uncfreq_obj.get_min_freq_dies({package: [die]}))
+        [(_, _, read_freq)] = uncfreq_obj.get_min_freq_dies({package: [die]})
         assert read_freq == min_freq, f"Expected {min_freq}, but got {read_freq}\n{errmsg_suffix}"
 
         # Restore the original max uncore frequency.
         uncfreq_obj.set_max_freq_dies(max_freq, {package: [die]})
-        _, _, read_freq = next(uncfreq_obj.get_max_freq_dies({package: [die]}))
+        [(_, _, read_freq)] = uncfreq_obj.get_max_freq_dies({package: [die]})
         assert read_freq == max_freq, f"Expected {max_freq}, but got {read_freq}\n{errmsg_suffix}"
 
 def test_freq_methods_dies_good(params: _TestParamsTypedDict):
@@ -338,8 +338,8 @@ def _test_freq_methods_cpu_good(uncfreq_obj: _UncoreFreqObjType, cpu: int):
         cpu: The CPU number to test.
     """
 
-    _, min_freq = next(uncfreq_obj.get_min_freq_cpus((cpu,)))
-    _, max_freq = next(uncfreq_obj.get_max_freq_cpus((cpu,)))
+    [(_, min_freq)] = uncfreq_obj.get_min_freq_cpus((cpu,))
+    [(_, max_freq)] = uncfreq_obj.get_max_freq_cpus((cpu,))
 
     errmsg_suffix = f"Mechanism: {uncfreq_obj.mname}, cache enabled: {uncfreq_obj.cache_enabled}"
 
@@ -347,36 +347,36 @@ def _test_freq_methods_cpu_good(uncfreq_obj: _UncoreFreqObjType, cpu: int):
 
     # Set the min uncore frequency to the middle value and check it.
     uncfreq_obj.set_min_freq_cpus(mid_freq, (cpu,))
-    read_cpu, read_freq = next(uncfreq_obj.get_min_freq_cpus((cpu,)))
+    [(read_cpu, read_freq)] = uncfreq_obj.get_min_freq_cpus((cpu,))
     assert read_cpu == cpu and read_freq == mid_freq, \
             f"Expected ({cpu}, {mid_freq}), but got ({read_cpu}, {read_freq})\n{errmsg_suffix}"
 
     # Restore the original min uncore frequency.
     uncfreq_obj.set_min_freq_cpus(min_freq, (cpu,))
-    _, read_freq = next(uncfreq_obj.get_min_freq_cpus((cpu,)))
+    [(_, read_freq)] = uncfreq_obj.get_min_freq_cpus((cpu,))
     assert read_freq == min_freq, f"Expected {min_freq}, but got {read_freq}\n{errmsg_suffix}"
 
     # Set the max uncore frequency to the middle value and check it.
     uncfreq_obj.set_max_freq_cpus(mid_freq, (cpu,))
-    read_cpu, read_freq = next(uncfreq_obj.get_max_freq_cpus((cpu,)))
+    [(read_cpu, read_freq)] = uncfreq_obj.get_max_freq_cpus((cpu,))
     assert read_cpu == cpu and read_freq == mid_freq, \
             f"Expected ({cpu}, {mid_freq}), but got ({read_cpu}, {read_freq})\n{errmsg_suffix}"
 
     # Restore the original max uncore frequency.
     uncfreq_obj.set_max_freq_cpus(max_freq, (cpu,))
-    _, read_freq = next(uncfreq_obj.get_max_freq_cpus((cpu,)))
+    [(_, read_freq)] = uncfreq_obj.get_max_freq_cpus((cpu,))
     assert read_freq == max_freq, f"Expected {max_freq}, but got {read_freq}\n{errmsg_suffix}"
 
     try:
         # Set the ELC low zone min uncore frequency to the middle value and check it.
         uncfreq_obj.set_elc_low_zone_min_freq_cpus(mid_freq, (cpu,))
-        read_cpu, read_freq = next(uncfreq_obj.get_elc_low_zone_min_freq_cpus((cpu,)))
+        [(read_cpu, read_freq)] = uncfreq_obj.get_elc_low_zone_min_freq_cpus((cpu,))
         assert read_cpu == cpu and read_freq == mid_freq, \
                 f"Expected ({cpu}, {mid_freq}), but got ({read_cpu}, {read_freq})\n{errmsg_suffix}"
 
         # Set the ELC middle zone min uncore frequency to the middle value and check it.
         uncfreq_obj.set_elc_mid_zone_min_freq_cpus(mid_freq, (cpu,))
-        read_cpu, read_freq = next(uncfreq_obj.get_elc_mid_zone_min_freq_cpus((cpu,)))
+        [(read_cpu, read_freq)] = uncfreq_obj.get_elc_mid_zone_min_freq_cpus((cpu,))
         assert read_cpu == cpu and read_freq == mid_freq, \
                 f"Expected ({cpu}, {mid_freq}), but got ({read_cpu}, {read_freq})\n{errmsg_suffix}"
     except ErrorNotSupported:
@@ -463,16 +463,16 @@ def _test_elc_threshold_methods_dies(uncfreq_obj: _UncoreFreqObjType, all_dies: 
                 uncfreq_obj.set_elc_high_threshold_dies(hi_thresh, {package: [die]})
                 uncfreq_obj.set_elc_low_threshold_dies(lo_thresh, {package: [die]})
 
-                read_pkg, read_die, read_lo_thresh = \
-                                    next(uncfreq_obj.get_elc_low_threshold_dies({package: [die]}))
+                [(read_pkg, read_die, read_lo_thresh)] = \
+                                    uncfreq_obj.get_elc_low_threshold_dies({package: [die]})
 
                 errmsg_suffix1 = f"Package: {package}, Die: {die}, {errmsg_suffix}"
                 assert read_pkg == package and read_die == die and read_lo_thresh == lo_thresh, \
                     f"Expected ({package}, {die}, {lo_thresh}), " \
                     f"but got ({read_pkg}, {read_die}, {read_lo_thresh})\n{errmsg_suffix1}"
 
-                read_pkg, read_die, read_hi_thresh = \
-                    next(uncfreq_obj.get_elc_high_threshold_dies({package: [die]}))
+                [(read_pkg, read_die, read_hi_thresh)] = \
+                    uncfreq_obj.get_elc_high_threshold_dies({package: [die]})
 
                 assert read_pkg == package and read_die == die and read_hi_thresh == hi_thresh, \
                     f"Expected ({package}, {die}, {hi_thresh}), " \
@@ -555,17 +555,17 @@ def _test_elc_threshold_methods_cpu(uncfreq_obj: _UncoreFreqObjType, cpu: int):
     errmsg_suffix = f"Mechanism: {uncfreq_obj.mname}, cache enabled: {uncfreq_obj.cache_enabled}"
 
     # Save thresholds.
-    _, saved_lo_thresh = next(uncfreq_obj.get_elc_low_threshold_cpus((cpu,)))
-    _, saved_hi_thresh = next(uncfreq_obj.get_elc_high_threshold_cpus((cpu,)))
+    [(_, saved_lo_thresh)] = uncfreq_obj.get_elc_low_threshold_cpus((cpu,))
+    [(_, saved_hi_thresh)] = uncfreq_obj.get_elc_high_threshold_cpus((cpu,))
 
     uncfreq_obj.set_elc_low_threshold_cpus(0, (cpu,))
     uncfreq_obj.set_elc_high_threshold_cpus(50, (cpu,))
     uncfreq_obj.set_elc_low_threshold_cpus(20, (cpu,))
 
-    _, lo_thresh = next(uncfreq_obj.get_elc_low_threshold_cpus((cpu,)))
+    [(_, lo_thresh)] = uncfreq_obj.get_elc_low_threshold_cpus((cpu,))
     assert lo_thresh == 20, f"Expected ELC low threshold 20%, but got {lo_thresh}%\n{errmsg_suffix}"
 
-    _, hi_thresh = next(uncfreq_obj.get_elc_high_threshold_cpus((cpu,)))
+    [(_, hi_thresh)] = uncfreq_obj.get_elc_high_threshold_cpus((cpu,))
     assert hi_thresh == 50, f"Expected ELC high threshold 50%, but got {hi_thresh}%\n" \
                             f"{errmsg_suffix}"
 
