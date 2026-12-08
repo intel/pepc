@@ -18,7 +18,6 @@ from __future__ import annotations
 import contextlib
 import importlib
 import pkgutil
-import types
 import typing
 
 try:
@@ -36,6 +35,7 @@ from pepctools._Pepc import ArgParse
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from collections.abc import Generator, Sequence
     from types import ModuleType
     from typing import Final, TypedDict

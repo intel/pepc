@@ -13,7 +13,6 @@ support "include" statements and pre-rendering.
 from __future__ import annotations
 
 import typing
-from collections.abc import Callable
 from pathlib import Path, PosixPath
 
 import yaml
@@ -22,7 +21,7 @@ from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from typing import IO, Any, TypedDict, cast
 
     class RenderTypedDict(TypedDict):

@@ -28,7 +28,6 @@ import threading
 import time
 import types
 import typing
-from collections.abc import Callable
 from pathlib import Path
 
 try:
@@ -46,7 +45,7 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
     from typing import IO, Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (

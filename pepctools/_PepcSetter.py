@@ -14,7 +14,6 @@ import typing
 
 from pepclibs.helperlibs import ClassHelpers, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder
-from pepclibs.msr import MSR
 from pepctools import _PepcCommon
 from pepctools._OpTarget import ErrorNoCPUTarget
 
@@ -25,6 +24,7 @@ if typing.TYPE_CHECKING:
     from pepclibs import CPUInfo, CStates, PMQoS, PStates, Uncore, _SysfsIO
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
     from pepclibs.PropsTypes import MechanismNameType, PropertyValueType, PropsClassType
     from pepctools import _OpTarget, _PepcPrinter
 

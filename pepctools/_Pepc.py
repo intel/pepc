@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import argparse
-import types
 import typing
 from pathlib import Path
 
@@ -35,6 +34,7 @@ from pepclibs.helperlibs import ArgParse, Human, Logging, ProjectFiles
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
+    import types
     from collections.abc import Callable, Iterable, Sequence
     from typing import Any, Final, cast
 

@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import subprocess
-import types
 import typing
 from pathlib import Path
 
@@ -27,6 +26,7 @@ from pepctools import ReleaseHelpers
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from typing import Final, Literal, cast
 
     _SkippableStepsType = Literal["branch-check", "remotes-check", "uncommitted-check"]

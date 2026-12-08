@@ -14,7 +14,6 @@ The 'install_pepc()' function can be imported by other projects that depend on '
 
 from __future__ import annotations
 
-import types
 import typing
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from pepctools import PythonPrjInstaller
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from typing import Final
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict

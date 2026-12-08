@@ -12,7 +12,6 @@ tpmi-spec-files-generator - generate pepc TPMI spec files from Intel proprietary
 from __future__ import annotations
 
 import contextlib
-import types
 import typing
 from pathlib import Path
 
@@ -29,6 +28,7 @@ from pepctools import _TPMIXMLConvert
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from collections.abc import Sequence
     from typing import Final, TypedDict
 

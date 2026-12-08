@@ -9,7 +9,6 @@
 
 from __future__ import annotations
 
-import types
 import typing
 from pathlib import Path
 
@@ -26,6 +25,7 @@ from pepctools import InstallPepc, PythonPrjInstaller
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from typing import Final
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict

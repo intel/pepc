@@ -12,7 +12,6 @@ from __future__ import annotations
 import logging
 import sys
 import traceback
-import types
 import typing
 from pathlib import Path
 
@@ -20,13 +19,14 @@ try:
     colorama: types.ModuleType | None
     import colorama
 except ImportError:
-    # We can live without colorama, we only lose tab completions.
+    # We can live without colorama, we only lose colored output.
     colorama = None
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
+    import types
     from collections.abc import Sequence
     from typing import IO, Any, Final, NoReturn, cast
 

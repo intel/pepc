@@ -22,7 +22,6 @@ import pkgutil
 import re
 import shutil
 import stat
-import types
 import typing
 from pathlib import Path
 
@@ -42,6 +41,7 @@ from pepclibs.msr import MSR, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     import argparse
+    import types
     from collections.abc import Generator
     from typing import Final, TypedDict
 

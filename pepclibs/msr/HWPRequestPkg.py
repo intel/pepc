@@ -16,12 +16,12 @@ from __future__ import annotations
 import copy
 import typing
 
-from pepclibs import CPUInfo
 from pepclibs.msr import PMEnable, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
     from typing import Final
 
+    from pepclibs import CPUInfo
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
