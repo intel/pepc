@@ -79,7 +79,7 @@ def test_cpuonline_good(params: _TestParamsTypedDict):
 
     # Online all CPUs.
     off_cpus = cpuinfo.get_offline_cpus()
-    onl.online(off_cpus)
+    onl.online(cpus=off_cpus)
 
     cpus = cpuinfo.get_cpus()
     try:

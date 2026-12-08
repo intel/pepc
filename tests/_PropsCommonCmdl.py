@@ -83,7 +83,7 @@ def extend_params(params: CommonTestParamsTypedDict,
 
     for pkg in params["packages"]:
         params["cores"][pkg] = cpuinfo.get_package_cores(package=pkg)
-        params["modules"][pkg] = cpuinfo.package_to_modules(package=pkg)
+        params["modules"][pkg] = cpuinfo.package_to_modules(pkg)
         params["dies"][pkg] = cpuinfo.get_all_package_dies(package=pkg)
 
     return params

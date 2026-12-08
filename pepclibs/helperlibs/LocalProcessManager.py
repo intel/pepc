@@ -172,7 +172,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("LocalProcess._wait(): Process exited with status %d", self.exitcode)
                 break
 
-            streamid, data = self._get_next_queue_item(timeout)
+            streamid, data = self._get_next_queue_item(timeout=timeout)
             if streamid == -1:
                 self._dbg("LocalProcess._wait(): Nothing in the queue for %d seconds", timeout)
                 break
@@ -269,7 +269,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             pobj = subprocess.Popen(cmd, stdin=stdin, stdout=stdout, stderr=stderr, cwd=cwd,
                                     bufsize=0, env=env, shell=True, start_new_session=newgrp)
         except FileNotFoundError as err:
-            raise self._command_not_found(command, str(err))
+            raise self._command_not_found(command, errmsg=str(err))
         except OSError as err:
             raise Error(f"Cannot execute the following command{self.hostmsg}:\n{cmd}\n"
                         f"The error is: {err}") from err
@@ -337,8 +337,8 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         with self._run_async(cmd, stdout=stdout, stderr=stderr, cwd=cwd, env=env,
                              newgrp=newgrp, su=su) as proc:
             # Wait for the command to finish and handle the time-out situation.
-            result = proc.wait(capture_output=capture_output, output_fobjs=output_fobjs,
-                               timeout=timeout, join=join)
+            result = proc.wait(timeout=timeout, capture_output=capture_output,
+                               output_fobjs=output_fobjs, join=join)
 
         if result.exitcode is None:
             msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode,

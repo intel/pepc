@@ -136,7 +136,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
         return
 
     pkg = packages[0]
-    dies = cpuinfo.get_all_package_dies(pkg)
+    dies = cpuinfo.get_all_package_dies(package=pkg)
 
     if not dies:
         return
@@ -159,7 +159,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
 
     # Set max_freq using CPU numbers (all CPUs from the die)
     test_val = "max"
-    pobj.set_prop_cpus("max_freq", test_val, cpus=die_cpus)
+    pobj.set_prop_cpus("max_freq", test_val, die_cpus)
 
     # Verify the value was set correctly by reading it back.
     for cpu in die_cpus:
@@ -170,7 +170,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     # Set back to a different value using a subset of CPUs (should still work for
     # complete die).
     test_val = "min"
-    pobj.set_prop_cpus("max_freq", test_val, cpus=die_cpus)
+    pobj.set_prop_cpus("max_freq", test_val, die_cpus)
 
     # Verify again.
     for cpu in die_cpus:
@@ -179,11 +179,11 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
             f"Expected max_freq={min_limit} for CPU {cpu}, got {result['val']}"
 
     # Restore original value.
-    pobj.set_prop_cpus("max_freq", orig_val, cpus=die_cpus)
+    pobj.set_prop_cpus("max_freq", orig_val, die_cpus)
 
     # Test that incomplete die (single CPU) is rejected by validation.
     try:
-        pobj.set_prop_cpus("max_freq", "max", cpus=[die_cpus[0]])
+        pobj.set_prop_cpus("max_freq", "max", [die_cpus[0]])
         assert False, "Expected Error when calling set_prop_cpus() with incomplete die " \
                       "(single CPU)"
     except Error as err:
@@ -194,7 +194,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     # Test that incomplete die (partial CPUs) is rejected by validation.
     if len(die_cpus) > 2:
         try:
-            pobj.set_prop_cpus("max_freq", "max", cpus=die_cpus[:2])
+            pobj.set_prop_cpus("max_freq", "max", die_cpus[:2])
             assert False, "Expected Error when calling set_prop_cpus() with incomplete " \
                           "die (partial CPUs)"
         except Error as err:

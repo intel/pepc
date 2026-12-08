@@ -603,7 +603,7 @@ def _prepare(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo):
         except ErrorNotSupported:
             pass
 
-    dies = {pkg: cpuinfo.get_package_dies(pkg) for pkg in cpuinfo.get_packages()}
+    dies = {pkg: cpuinfo.get_package_dies(package=pkg) for pkg in cpuinfo.get_packages()}
     with Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as uncore:
         try:
             uncore.set_prop_dies("min_freq", "min", dies)

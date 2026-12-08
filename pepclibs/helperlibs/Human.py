@@ -515,7 +515,7 @@ def parse_human(hval: str | float,
         hval = f"{hval}{base_unit}"
 
     specs, scalers, multiple = _tokenize_prepare(base_unit)
-    tokens = _tokenize(hval, specs, what, multiple=multiple)
+    tokens = _tokenize(hval, specs, what=what, multiple=multiple)
 
     result = 0.0
     for base_unit, val in tokens.items():
@@ -538,7 +538,7 @@ def parse_human_int(hval: str | float,
     type.
     """
 
-    result = parse_human(hval, unit, target_unit, integer=False, what=what)
+    result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
 
     if not result.is_integer():
         what = what if what else ""
@@ -552,7 +552,7 @@ def parse_human_float(hval: str | float,
                       what: str | None = None) -> float:
     """Same as 'parse_human()', but returns the result as a float."""
 
-    result = parse_human(hval, unit, target_unit, integer=False, what=what)
+    result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
 
     if typing.TYPE_CHECKING:
         return cast(float, result)
@@ -599,7 +599,7 @@ def parse_human_range(rng: str,
     vals: list[int | float] = [0, 0]
 
     for idx, val in enumerate(split_rng):
-        vals[idx] = parse_human(val, unit=unit, target_unit=target_unit, integer=integer, what=what)
+        vals[idx] = parse_human(val, unit, target_unit=target_unit, integer=integer, what=what)
 
     if len(vals) == 2:
         if vals[1] - vals[0] < 0:
@@ -624,7 +624,7 @@ def parse_human_range_int(rng: str,
     returns them as 'int' types.
     """
 
-    result = parse_human_range(rng, unit=unit, target_unit=target_unit, integer=False, sep=sep,
+    result = parse_human_range(rng, unit, target_unit=target_unit, integer=False, sep=sep,
                                what=what, allow_equal=allow_equal)
 
     if not result[0].is_integer() or not result[1].is_integer():
@@ -641,7 +641,7 @@ def parse_human_range_float(rng: str,
                             allow_equal: bool = False) -> tuple[float, float]:
     """Same as 'parse_human_range()', but returns the resulting tuple as floats."""
 
-    result = parse_human_range(rng, unit=unit, target_unit=target_unit, integer=False, sep=sep,
+    result = parse_human_range(rng, unit, target_unit=target_unit, integer=False, sep=sep,
                                what=what, allow_equal=allow_equal)
 
     if typing.TYPE_CHECKING:

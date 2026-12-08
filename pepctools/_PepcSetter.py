@@ -146,7 +146,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
         if pname not in spinfo:
             return
 
-        mname = self._do_set_prop_sname(pname, optar, spinfo[pname]["val"], mnames=mnames)
+        mname = self._do_set_prop_sname(pname, optar, spinfo[pname]["val"], mnames)
         del spinfo[pname]
         mnames_info[pname] = mname
 
@@ -308,7 +308,7 @@ class _PStatesUncoreSetter(_PropsSetter):
                 raise
 
             for pnm in (other_pname, pname):
-                mname = self._do_set_prop_sname(pnm, optar, spinfo[pnm]["val"], mnames=mnames)
+                mname = self._do_set_prop_sname(pnm, optar, spinfo[pnm]["val"], mnames)
                 del spinfo[pnm]
                 mnames_info[pnm] = mname
 

@@ -477,7 +477,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The platform does not support EPP/EPB.
         """
 
-        return self._set_epp_or_epb(val, cpus=cpus, mnames=mnames)
+        return self._set_epp_or_epb(val, cpus, mnames)
 
     def set_cpu_val(self, val: str | int, cpu: int, mnames: Sequence[str] = ()) -> str:
         """
@@ -498,4 +498,4 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The platform does not support EPP/EPB.
         """
 
-        return self._set_epp_or_epb(val, cpus=(cpu,), mnames=mnames)
+        return self._set_epp_or_epb(val, (cpu,), mnames)

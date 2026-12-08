@@ -615,11 +615,11 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
         if sname == "package":
             return self.package_to_cpus(tline[sname])
         if sname == "node":
-            return self.nodes_to_cpus((tline[sname],))
+            return self.nodes_to_cpus(nodes=(tline[sname],))
         if sname == "die":
             return self.dies_to_cpus(dies=(tline[sname],), packages=(tline["package"],))
         if sname == "module":
-            return self.modules_to_cpus((tline[sname],))
+            return self.modules_to_cpus(modules=(tline[sname],))
         if sname == "core":
             return self.cores_to_cpus(cores=(tline[sname],), packages=(tline["package"],))
 

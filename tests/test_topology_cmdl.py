@@ -676,7 +676,7 @@ def test_offline_cpus(params: _TestParamsTypedDict, caplog: pytest.LogCaptureFix
 
     # Bring all CPUs back online even if a check fails or the test is skipped.
     try:
-        cpuonline.offline([mid_cpu])
+        cpuonline.offline(cpus=[mid_cpu])
 
         # Verify that the offline CPU is present in the output with proper markings.
         cmd = "topology info"
@@ -690,7 +690,7 @@ def test_offline_cpus(params: _TestParamsTypedDict, caplog: pytest.LogCaptureFix
                         "tests")
 
         offline_cpus = [cpu for cpu in cpus if 0 < cpu <= mid_cpu]
-        cpuonline.offline(offline_cpus)
+        cpuonline.offline(cpus=offline_cpus)
 
         cmd = "topology info"
         caplog.clear()

@@ -328,7 +328,7 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pn
 
     sname = pobj.get_sname(min_pname)
 
-    siblings = params["cpuinfo"].get_cpu_siblings(0, sname=sname)
+    siblings = params["cpuinfo"].get_cpu_siblings(0, sname)
     cpus_opt = f"--cpus {Trivial.rangify(siblings)}"
 
     # [Min ------------------ Max ----------------------------------------------------------]
@@ -360,7 +360,7 @@ def test_pstates_frequency_set_order(params: PropsCmdlTestParamsTypedDict):
     # When Turbo is disabled, the max frequency may be limited.
     if pobj.prop_is_supported_cpu("turbo", cpu):
         sname = pobj.get_sname("turbo")
-        siblings = cpuinfo.get_cpu_siblings(0, sname=sname)
+        siblings = cpuinfo.get_cpu_siblings(0, sname)
         pobj.set_prop_cpus("turbo", "on", siblings)
 
     if pobj.prop_is_supported_cpu("min_freq", cpu):

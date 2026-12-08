@@ -149,7 +149,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             if self.exitcode is None and self.pid != -1:
                 self._kill()
             # pylint: disable=protected-access
-            self.pman._mark_intsh_idle(self.cmd)
+            self.pman._mark_intsh_idle(command=self.cmd)
         else:
             super().close()
 
@@ -305,7 +305,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         start_time = time.time()
 
         self._dbg("SSHProcess._wait_intsh(): Starting with(): self._ll: %s", str(self._ll))
-        self._dbg_log_buffered_output(pfx="SSHProcess._wait_intsh(): Starting with")
+        self._dbg_log_buffered_output("SSHProcess._wait_intsh(): Starting with")
 
         exitcode: list[int | None] = [None, None]
 
@@ -319,7 +319,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             result = self._get_lines_to_return(lines)
             if self._process_is_done():
                 # pylint: disable=protected-access
-                self.pman._mark_intsh_idle(self.cmd)
+                self.pman._mark_intsh_idle(command=self.cmd)
             return result
 
         # The interactive shell ('sh -s') is started once and reused across multiple commands. Each
@@ -382,7 +382,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 # The queue is not empty, which is an error/bug condition, because the process has
                 # received both markers. Keep draining the queue, the code below will handle it.
 
-            streamid, data = self._get_next_queue_item(timeout)
+            streamid, data = self._get_next_queue_item(timeout=timeout)
             if streamid == -1:
                 # Timeout: nothing arrived in the queue within the timeout period. 'data' is 'None'
                 # in this case.
@@ -425,7 +425,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         if self._process_is_done():
             # Mark the interactive shell process as vacant.
             # pylint: disable=protected-access
-            self.pman._mark_intsh_idle(self.cmd)
+            self.pman._mark_intsh_idle(command=self.cmd)
 
         return result
 
@@ -443,7 +443,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         start_time = time.time()
 
-        self._dbg_log_buffered_output(pfx="SSHProcess._wait_nointsh(): Starting with")
+        self._dbg_log_buffered_output("SSHProcess._wait_nointsh(): Starting with")
 
         while not _ProcessManagerBase.have_enough_lines(self._output, lines=lines):
             if self.exitcode is not None:
@@ -451,7 +451,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                           self.exitcode)
                 break
 
-            streamid, data = self._get_next_queue_item(timeout)
+            streamid, data = self._get_next_queue_item(timeout=timeout)
             self._dbg("SSHProcess._wait_nointsh(): _get_next_queue_item() returned: stream %d, "
                       "data:\n%s", streamid, repr(data))
             if streamid == -1:
@@ -1131,7 +1131,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                      acquired.
         """
 
-        acquired = self._acquire_intsh_lock(command)
+        acquired = self._acquire_intsh_lock(command=command)
         if not acquired:
             _LOG.warning("Failed to mark the interactive shell process as free")
         else:
@@ -1261,14 +1261,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         if not su or self.is_superuser():
-            proc = self._do_run_async(command=command, cwd=cwd, intsh=intsh, env=env,
-                                      mix_output=mix_output)
+            proc = self._do_run_async(command, cwd=cwd, intsh=intsh, env=env, mix_output=mix_output)
             proc.sudo = False
             return proc
 
         if self.has_passwdless_sudo():
             sudo_cmd = self._format_sudo_cmd(command, cwd=cwd, env=env)
-            proc = self._do_run_async(command=sudo_cmd, intsh=intsh, mix_output=mix_output)
+            proc = self._do_run_async(sudo_cmd, intsh=intsh, mix_output=mix_output)
             proc.sudo = True
             return proc
 
@@ -1501,7 +1500,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The local destination path where the file or directory will be copied.
         """
 
-        self._scp(str(src), str(dst), remotesrc=True)
+        self._scp(str(src), str(dst), True)
 
     def put(self, src: str | Path, dst: str | Path):
         """
@@ -1512,7 +1511,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The remote destination path where the file or directory will be copied.
         """
 
-        self._scp(str(src), str(dst), remotesrc=False)
+        self._scp(str(src), str(dst), False)
 
     def _get_sftp(self) -> paramiko.SFTPClient | DummyParamiko.SFTPClient:
         """

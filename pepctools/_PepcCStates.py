@@ -81,7 +81,7 @@ def cstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
     fmt: PrintFormatType = "yaml" if cmdl["yaml"] else "human"
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, user_vfm=cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
 
         pobj = CStates.CStates(pman=pman, cpuinfo=cpuinfo)
@@ -149,7 +149,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     spinfo, print_opts = _PepcCommon.split_config_oargs(oargs)
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, user_vfm=cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
 
         msr = MSR.MSR(cpuinfo, pman=pman)
@@ -193,7 +193,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
                     else:
                         csnames = Trivial.split_csv_line(optval)
                     enable = optname == "enable"
-                    setter.set_cstates(csnames, cpus=optar.get_cpus(), enable=enable,
+                    setter.set_cstates(csnames=csnames, cpus=optar.get_cpus(), enable=enable,
                                        mnames=mnames)
 
             if spinfo:

@@ -507,9 +507,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
                 fobj.write(b"#!/usr/bin/env python3\n")
                 with zipfile.ZipFile(fobj, "w", compression=zipfile.ZIP_DEFLATED) as zipobj:
                     zipobj.writestr("__main__.py", tool_contents)
-                    self._add_packages_to_zip(zipobj=zipobj,
-                                              site_packages_path=site_packages_path,
-                                              exclude=exclude_python_packages)
+                    self._add_packages_to_zip(zipobj, site_packages_path, exclude_python_packages)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to create standalone '{output_path}':\n{errmsg}") from err

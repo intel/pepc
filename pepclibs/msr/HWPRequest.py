@@ -172,7 +172,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
 
         # Check if pkg_control is supported.
         try:
-            self.validate_feature_supported("pkg_control", cpus=cpus)
+            self.validate_feature_supported("pkg_control", cpus)
         except ErrorNotSupported:
             # If package control is not supported, 'fname' is controlled on a per-CPU basis.
             for cpu in cpus:
@@ -184,13 +184,13 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         fnames = ["pkg_control"]
 
         try:
-            self.validate_feature_supported(valid_fname, cpus=cpus)
+            self.validate_feature_supported(valid_fname, cpus)
             fnames.append(valid_fname)
         except ErrorNotSupported:
             pass
 
         # Read features in bulk.
-        for cpu, vals in self.read_features(fnames, cpus=cpus):
+        for cpu, vals in self.read_features(fnames, cpus):
             pkg_control = vals["pkg_control"] in {"on", "enabled"}
             if not pkg_control:
                 yield cpu, False
@@ -249,20 +249,20 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         """
 
         try:
-            self.validate_feature_supported("pkg_control", cpus=cpus)
+            self.validate_feature_supported("pkg_control", cpus)
         except ErrorNotSupported:
             # If package control is not supported, 'fname' is controlled on a per-CPU basis.
             return
 
         # Find CPUs where pkg_control is enabled.
         cpus_to_update: list[int] = []
-        for cpu, vals in self.read_features(["pkg_control"], cpus=cpus):
+        for cpu, vals in self.read_features(["pkg_control"], cpus):
             if vals["pkg_control"] in {"on", "enabled"}:
                 cpus_to_update.append(cpu)
 
         # Set the valid bit for all CPUs that need it in a single bulk operation.
         if cpus_to_update:
-            self.write_feature(f"{fname}_valid", "on", cpus=cpus_to_update)
+            self.write_feature(f"{fname}_valid", "on", cpus_to_update)
 
     def disable_feature_pkg_control(self, fname: str, cpus: Sequence[int]):
         """
@@ -276,7 +276,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         """
 
         if self._pman.is_remote:
-            self.disable_feature_pkg_control_remote(fname, cpus=cpus)
+            self.disable_feature_pkg_control_remote(fname, cpus)
         else:
             for cpu in cpus:
                 self.disable_cpu_feature_pkg_control(fname, cpu)

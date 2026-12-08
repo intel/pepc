@@ -59,7 +59,7 @@ def _run(options: str = "",
 def test_quiet():
     """Test that '-q' suppresses all output."""
 
-    stdout, stderr = _run("-q", capture_output=True)
+    stdout, stderr = _run(options="-q", capture_output=True)
 
     assert not stdout, "Expected no stdout output with '-q'"
     assert not stderr, "Expected no stderr output with '-q'"
@@ -80,7 +80,7 @@ def _get_debug_modules(text: str) -> set[str]:
 def test_debug():
     """Test that '-d' produces debug messages in stderr."""
 
-    _, stderr = _run("-d", capture_output=True)
+    _, stderr = _run(options="-d", capture_output=True)
 
     assert _get_debug_modules(stderr), "Expected debug messages in stderr with '-d'"
 
@@ -93,8 +93,8 @@ def test_debug_modules():
     debug messages from more than one module.
     """
 
-    _, stderr_all = _run("-d", capture_output=True)
-    _, stderr_filtered = _run("-d --debug-modules TPMI", capture_output=True)
+    _, stderr_all = _run(options="-d", capture_output=True)
+    _, stderr_filtered = _run(options="-d --debug-modules TPMI", capture_output=True)
 
     modules_all = _get_debug_modules(stderr_all)
     modules_filtered = _get_debug_modules(stderr_filtered)
@@ -109,12 +109,12 @@ def test_debug_modules():
 def test_quiet_debug_conflict():
     """Test that combining '-q' and '-d' raises an error."""
 
-    _run("-q -d", exp_exc=Error)
+    _run(options="-q -d", exp_exc=Error)
 
 def test_debug_modules_requires_debug():
     """Test that '--debug-modules' without '-d' raises an error."""
 
-    _run("--debug-modules TPMI", exp_exc=Error)
+    _run(options="--debug-modules TPMI", exp_exc=Error)
 
 def test_no_color():
     """
@@ -126,7 +126,7 @@ def test_no_color():
         - Debug mode ('-d') is used to generate enough output to check for color codes.
     """
 
-    stdout, stderr = _run("-d", capture_output=True)
+    stdout, stderr = _run(options="-d", capture_output=True)
 
     assert not _ANSI_COLOR_REGEX.search(stdout + stderr), \
         "Expected no ANSI color codes in non-TTY output without '--force-color'"
@@ -140,7 +140,7 @@ def test_force_color():
           output is produced when '--force-color' is active.
     """
 
-    stdout, stderr = _run("--force-color -d", capture_output=True)
+    stdout, stderr = _run(options="--force-color -d", capture_output=True)
 
     assert _ANSI_COLOR_REGEX.search(stdout + stderr), \
         "Expected ANSI color codes in non-TTY output with '--force-color'"

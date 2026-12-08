@@ -307,6 +307,16 @@ if typing.TYPE_CHECKING:
         integer: bool
         result: int | float
 
+    class _ParseHumanRangeTestDataType(TypedDict, total=False):
+        """Type for the '_PARSE_HUMAN_RANGE' list."""
+
+        hval: str
+        unit: str
+        target_unit: str | None
+        integer: bool
+        sep: str
+        result: tuple[int | float, int | float]
+
 _PARSE_HUMAN_DATA: Final[tuple[_ParseHumanTestDataType, ...]] = (
     {"hval": "0", "unit": "s", "target_unit": "s", "integer": True, "result": 0},
     {"hval": 0, "unit": "s", "target_unit": "s", "integer": True, "result": 0},
@@ -355,13 +365,13 @@ def test_parse_human():
         integer = entry["integer"]
         expected = entry["result"]
 
-        result = Human.parse_human(hval, unit, target_unit, integer)
+        result = Human.parse_human(hval, unit, target_unit=target_unit, integer=integer)
 
         assert result == expected, \
                f"Bad result of parse_human('{hval}', '{unit}', target_unit='{target_unit}', " \
                f"integer={integer}):\nexpected '{expected}', got '{result}'"
 
-_PARSE_HUMAN_RANGE: Final = (
+_PARSE_HUMAN_RANGE: Final[tuple[_ParseHumanRangeTestDataType, ...]] = (
     {"hval": "1,2", "unit": "s", "target_unit": "s", "integer": True, "sep": ",",
      "result": (1, 2)},
     {"hval": "-1,2", "unit": "s", "target_unit": "s", "integer": True, "sep": ",",
@@ -381,7 +391,8 @@ def test_parse_human_range():
         sep = entry["sep"]
         expected = entry["result"]
 
-        result = Human.parse_human_range(hval, unit, target_unit, integer, sep) # type: ignore
+        result = Human.parse_human_range(hval, unit, target_unit=target_unit, integer=integer,
+                                         sep=sep)
 
         assert result == expected, \
                f"Bad result of parse_human_range('{hval}', '{unit}', " \
@@ -394,22 +405,22 @@ def test_parse_human_range():
         for use_default in (True, False):
             try:
                 if use_default:
-                    Human.parse_human_range(rng, unit="us", target_unit="ns")
+                    Human.parse_human_range(rng, "us", target_unit="ns")
                 else:
-                    Human.parse_human_range(rng, unit="us", target_unit="ns", allow_equal=False)
+                    Human.parse_human_range(rng, "us", target_unit="ns", allow_equal=False)
             except Error:
                 pass
             else:
                 assert False, f"'parse_human_range()' accepted equal bounds '{rng}'"
 
-        result = Human.parse_human_range(rng, unit="us", target_unit="ns", allow_equal=True)
+        result = Human.parse_human_range(rng, "us", target_unit="ns", allow_equal=True)
         assert result == expected, \
                f"Bad result of 'parse_human_range()': Expected '{expected}', got '{result}'"
 
     # Verify that reversed bounds are rejected regardless of the equality policy.
     for allow_equal in (False, True):
         try:
-            Human.parse_human_range("2,1", unit="us", target_unit="ns", allow_equal=allow_equal)
+            Human.parse_human_range("2,1", "us", target_unit="ns", allow_equal=allow_equal)
         except Error:
             pass
         else:

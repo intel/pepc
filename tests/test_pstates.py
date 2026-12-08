@@ -259,8 +259,8 @@ def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
     bus_clock = pobj.get_cpu_prop_int("bus_clock", cpu)["val"]
 
     # Test with minimum frequency. Lower min first, then lower max.
-    pobj.set_prop_cpus("min_freq", "min", cpus=(cpu,))
-    pobj.set_prop_cpus("max_freq", "min", cpus=(cpu,))
+    pobj.set_prop_cpus("min_freq", "min", (cpu,))
+    pobj.set_prop_cpus("max_freq", "min", (cpu,))
 
     min_freq = pobj.get_cpu_prop_int("min_freq_limit", cpu)["val"]
     expected_perf = min_freq // bus_clock
@@ -275,8 +275,8 @@ def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
            f"'hwp_max_perf' ({hwp_max_perf}) != min_freq / bus_clock ({expected_perf}) on CPU {cpu}"
 
     # Test with maximum frequency. Raise max first, then raise min.
-    pobj.set_prop_cpus("max_freq", "max", cpus=(cpu,))
-    pobj.set_prop_cpus("min_freq", "max", cpus=(cpu,))
+    pobj.set_prop_cpus("max_freq", "max", (cpu,))
+    pobj.set_prop_cpus("min_freq", "max", (cpu,))
 
     max_freq = pobj.get_cpu_prop_int("max_freq_limit", cpu)["val"]
     expected_perf = max_freq // bus_clock

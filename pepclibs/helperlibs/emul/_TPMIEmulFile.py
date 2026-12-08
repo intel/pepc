@@ -41,9 +41,8 @@ def _mem_write_emul_file_write(self: IO[str], data: str) -> int:
 
     instance = Trivial.str_to_int(instance_str, what="TPMI instance")
     offset = Trivial.str_to_int(offset_str, what=f"TPMI instance {instance_str} offset")
-    value = Trivial.str_to_int(value_str,
-                               what=f"TPMI instance {instance_str}, offset {offset_str} value",
-                               base=16)
+    value = Trivial.str_to_int(value_str, base=16,
+                               what=f"TPMI instance {instance_str}, offset {offset_str} value")
 
     # The value has to be a 32-bit value.
     if value < 0 or value > 0xffffffff:

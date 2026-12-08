@@ -166,7 +166,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
 
         fname = f"{plname}_perf"
         hwpcap = self._get_hwpcap()
-        yield from hwpcap.read_feature_int(fname, cpus=cpus)
+        yield from hwpcap.read_feature_int(fname, cpus)
 
     def get_lowest_perf(self, cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
@@ -256,4 +256,4 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
         """
 
         pmenable = self._get_pmenable()
-        yield from pmenable.is_feature_enabled("hwp", cpus=cpus)
+        yield from pmenable.is_feature_enabled("hwp", cpus)

@@ -388,7 +388,7 @@ def verify_set_bool_props(params: PropsTestParamsTypedDict, cpu: int):
             sname = pobj.get_sname(pname)
 
             if sname not in siblings:
-                siblings[sname] = cpuinfo.get_cpu_siblings(cpu, sname=sname)
+                siblings[sname] = cpuinfo.get_cpu_siblings(cpu, sname)
             cpus = siblings[sname]
 
             dies: RelNumsType = {}

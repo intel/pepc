@@ -742,16 +742,16 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             if sname == "die":
                 if typing.TYPE_CHECKING:
                     nums = cast(RelNumsType, nums)
-                yield from self._pobj.get_prop_dies(pname, nums, mnames=mnames)
+                yield from self._pobj.get_prop_dies(pname, dies=nums, mnames=mnames)
             else:
                 if typing.TYPE_CHECKING:
                     nums = cast(AbsNumsType, nums)
                 if sname == "global":
-                    yield from self._pobj.get_prop_global(pname, nums, mnames=mnames)
+                    yield from self._pobj.get_prop_global(pname, cpus=nums, mnames=mnames)
                 elif sname == "package":
-                    yield from self._pobj.get_prop_packages(pname, nums, mnames=mnames)
+                    yield from self._pobj.get_prop_packages(pname, packages=nums, mnames=mnames)
                 else:
-                    yield from self._pobj.get_prop_cpus(pname, nums, mnames=mnames)
+                    yield from self._pobj.get_prop_cpus(pname, cpus=nums, mnames=mnames)
         except ErrorNotSupported as err:
             _LOG.debug(f"Property '{pname}' is not supported:\n{err.indent(2)}")
             _LOG.debug_print_stacktrace()
@@ -1236,7 +1236,7 @@ class CStatesPrinter(_PropsPrinter):
             # adjust 'aggr_pinfo'.
             cpus = optar.get_cpus()
             if self._pobj.prop_is_supported_cpu("pkg_cstate_limit_lock", cpus[0]):
-                aggr_pinfo = self._adjust_aggr_pinfo_pcs_limit(aggr_pinfo, cpus, mnames)
+                aggr_pinfo = self._adjust_aggr_pinfo_pcs_limit(aggr_pinfo, cpus, mnames=mnames)
 
         if self._fmt == "human":
             return self._print_aggr_pinfo_human(aggr_pinfo, group=group, action=action)
@@ -1331,7 +1331,7 @@ class CStatesPrinter(_PropsPrinter):
             printed += 1
             for val, cpus in csinfo["disable"].items():
                 val = "off" if val else "on"
-                self._print_val_msg(val, name=csname, cpus=cpus, action=action, prefix=prefix)
+                self._print_val_msg(val, name=csname, cpus=cpus, prefix=prefix, action=action)
 
             for key, kinfo in csinfo.items():
                 if key == "latency":

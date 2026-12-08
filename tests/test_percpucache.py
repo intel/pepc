@@ -58,7 +58,7 @@ def test_percpucache_scope(params: _TestParamsTypedDict):
         pcache.add(key, test_cpu, val, sname=sname)
 
         # Get CPUs that should have the cached value based on scope.
-        siblings = cpuinfo.get_cpu_siblings(test_cpu, sname=sname)
+        siblings = cpuinfo.get_cpu_siblings(test_cpu, sname)
 
         # Verify cache behavior for all CPUs.
         for cpu in cpus:
@@ -93,7 +93,7 @@ def test_percpucache_remove(params: _TestParamsTypedDict):
 
         # Add to cache.
         pcache.add(key, test_cpu, val, sname=sname)
-        siblings = cpuinfo.get_cpu_siblings(test_cpu, sname=sname)
+        siblings = cpuinfo.get_cpu_siblings(test_cpu, sname)
 
         # Verify it's cached.
         for cpu in siblings:
@@ -164,7 +164,7 @@ def test_percpucache_scope_disabled(params: _TestParamsTypedDict):
     assert pcache.get(key, test_cpu) is val, "Test CPU should have the value"
 
     # Other CPUs in the same package should NOT have the value.
-    package_siblings = cpuinfo.get_cpu_siblings(test_cpu, sname="package")
+    package_siblings = cpuinfo.get_cpu_siblings(test_cpu, "package")
     for cpu in package_siblings:
         if cpu != test_cpu:
             assert not pcache.is_cached(key, cpu), \

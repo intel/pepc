@@ -254,7 +254,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             for cpu in cpus:
                 yield cpu, 100000000
         else:
-            for cpu, bclk in fsbfreq.read_feature_int("fsb", cpus=cpus):
+            for cpu, bclk in fsbfreq.read_feature_int("fsb", cpus):
                 # Convert MHz to Hz.
                 yield cpu, bclk * 1000000
 
@@ -318,7 +318,7 @@ class PStates(_PropsClassBase.PropsClassBase):
               yielded as a string for simplicity.
         """
 
-        for cpu, val, _ in self._get_eppobj().get_vals(cpus=cpus, mnames=(mname,)):
+        for cpu, val, _ in self._get_eppobj().get_vals(cpus, mnames=(mname,)):
             yield cpu, str(val)
 
     def _get_epb(self,
@@ -335,7 +335,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             Tuples of (cpu, val), where 'cpu' is the CPU number and 'val' is its EPB value.
         """
 
-        for cpu, val, _ in self._get_epbobj().get_vals(cpus=cpus, mnames=(mname,)):
+        for cpu, val, _ in self._get_epbobj().get_vals(cpus, mnames=(mname,)):
             yield cpu, str(val)
 
     def _get_hwp(self,
@@ -356,7 +356,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'hwp'")
 
         hwp_msr_obj = self._get_hwp_msr_obj()
-        yield from hwp_msr_obj.get_hwp(cpus=cpus)
+        yield from hwp_msr_obj.get_hwp(cpus)
 
     def _get_freq_sysfs(self,
                         pname: str,
@@ -431,7 +431,7 @@ class PStates(_PropsClassBase.PropsClassBase):
 
         platinfo = self._get_platinfo()
 
-        platinfo_iter = platinfo.read_feature_int("max_non_turbo_ratio", cpus=cpus)
+        platinfo_iter = platinfo.read_feature_int("max_non_turbo_ratio", cpus)
         bclks_iter = self._get_bclks_cpus(cpus)
 
         iter_zip = zip(platinfo_iter, bclks_iter)
@@ -584,7 +584,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         """
 
         if mname == "msr":
-            for cpu, val in self._get_fsbfreq().read_feature_int("fsb", cpus=cpus):
+            for cpu, val in self._get_fsbfreq().read_feature_int("fsb", cpus):
                 yield cpu, val * 1000000
         elif mname == "doc":
             try:
@@ -872,7 +872,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'turbo'")
 
         cpufreq_obj = self._get_cpufreq_sysfs_obj()
-        cpufreq_obj.set_turbo(enable, cpus=cpus)
+        cpufreq_obj.set_turbo(enable, cpus)
 
     def _set_intel_pstate_mode(self, mode: str, cpus: AbsNumsType, mname: MechanismNameType):
         """
@@ -888,7 +888,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'intel_pstate_mode'")
 
         cpufreq_obj = self._get_cpufreq_sysfs_obj()
-        cpufreq_obj.set_intel_pstate_mode(mode, cpus=cpus)
+        cpufreq_obj.set_intel_pstate_mode(mode, cpus)
 
     def _set_governor(self,
                       governor: str,
@@ -910,7 +910,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'governor'")
 
         cpufreq_obj = self._get_cpufreq_sysfs_obj()
-        cpufreq_obj.set_governor(governor, cpus=cpus)
+        cpufreq_obj.set_governor(governor, cpus)
         return "sysfs"
 
     def _handle_write_and_read_freq_mismatch(self, err: ErrorVerifyFailedPerCPUPath) -> NoReturn:
@@ -1147,7 +1147,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             else:
                 _epp_val = val
             try:
-                self._get_eppobj().set_vals(_epp_val, cpus=cpus, mnames=(mname,))
+                self._get_eppobj().set_vals(_epp_val, cpus, mnames=(mname,))
             except ErrorPerCPU as err:
                 msg = self._improve_epp_error_message(str(val), mname, err)
                 if msg:
@@ -1158,7 +1158,7 @@ class PStates(_PropsClassBase.PropsClassBase):
                 _epb_val = cast(bool, val)
             else:
                 _epb_val = val
-            self._get_epbobj().set_vals(_epb_val, cpus=cpus, mnames=(mname,))
+            self._get_epbobj().set_vals(_epb_val, cpus, mnames=(mname,))
         elif pname == "turbo":
             if typing.TYPE_CHECKING:
                 _turbo_val = cast(bool, val)

@@ -161,7 +161,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         pkg_controlled_cpus: list[int] = []
         percpu_controlled_cpus: list[int] = []
 
-        for cpu, pkg_controlled in hwpreq.is_feature_pkg_controlled(fname, cpus=cpus):
+        for cpu, pkg_controlled in hwpreq.is_feature_pkg_controlled(fname, cpus):
             cpus_list.append(cpu)
             if pkg_controlled:
                 pkg_controlled_cpus.append(cpu)
@@ -171,13 +171,13 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         # Read from per-CPU MSR for CPUs not controlled by package MSR.
         perf_vals: dict[int, int] = {}
         if percpu_controlled_cpus:
-            for cpu, vals in hwpreq.read_features([fname], cpus=percpu_controlled_cpus):
+            for cpu, vals in hwpreq.read_features([fname], percpu_controlled_cpus):
                 perf_vals[cpu] = int(vals[fname])
 
         # Read from package MSR for CPUs controlled by package MSR.
         if pkg_controlled_cpus:
             hwpreq_pkg = self._get_hwpreq_pkg()
-            for cpu, vals in hwpreq_pkg.read_features([fname], cpus=pkg_controlled_cpus):
+            for cpu, vals in hwpreq_pkg.read_features([fname], pkg_controlled_cpus):
                 perf_vals[cpu] = int(vals[fname])
 
         # Yield in the order of input CPUs.
@@ -277,10 +277,10 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         hwpreq = self._get_hwpreq()
 
         # Disable package control for all CPUs.
-        hwpreq.disable_feature_pkg_control(fname, cpus=cpus)
+        hwpreq.disable_feature_pkg_control(fname, cpus)
 
         try:
-            hwpreq.write_feature(fname, val, cpus=cpus)
+            hwpreq.write_feature(fname, val, cpus)
         except Error as err:
             raise type(err)(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
                             f"{err.indent(2)}") from err

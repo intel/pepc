@@ -199,7 +199,7 @@ class EPP(_EPBase.EPBase):
         pkg_controlled_cpus: list[int] = []
         percpu_controlled_cpus: list[int] = []
 
-        for cpu, pkg_controlled in hwpreq.is_feature_pkg_controlled("epp", cpus=cpus):
+        for cpu, pkg_controlled in hwpreq.is_feature_pkg_controlled("epp", cpus):
             cpus_list.append(cpu)
             if pkg_controlled:
                 pkg_controlled_cpus.append(cpu)
@@ -209,13 +209,13 @@ class EPP(_EPBase.EPBase):
         # Read EPP from per-CPU MSR for CPUs not controlled by package MSR.
         epp_vals: dict[int, int] = {}
         if percpu_controlled_cpus:
-            for cpu, vals in hwpreq.read_features(["epp"], cpus=percpu_controlled_cpus):
+            for cpu, vals in hwpreq.read_features(["epp"], percpu_controlled_cpus):
                 epp_vals[cpu] = int(vals["epp"])
 
         # Read EPP from package MSR for CPUs controlled by package MSR.
         if pkg_controlled_cpus:
             hwpreq_pkg = self._get_hwpreq_pkg()
-            for cpu, vals in hwpreq_pkg.read_features(["epp"], cpus=pkg_controlled_cpus):
+            for cpu, vals in hwpreq_pkg.read_features(["epp"], pkg_controlled_cpus):
                 epp_vals[cpu] = int(vals["epp"])
 
         # Yield in the order of input cpus.
@@ -268,10 +268,10 @@ class EPP(_EPBase.EPBase):
                         f"integer value")
 
         # Disable package control for all CPUs.
-        hwpreq.disable_feature_pkg_control("epp", cpus=cpus)
+        hwpreq.disable_feature_pkg_control("epp", cpus)
 
         try:
-            hwpreq.write_feature("epp", val, cpus=cpus)
+            hwpreq.write_feature("epp", val, cpus)
         except Error as err:
             raise type(err)(f"Failed to set EPP{self._pman.hostmsg}:\n{err.indent(2)}") from err
 
@@ -335,7 +335,7 @@ class EPP(_EPBase.EPBase):
             return False
 
         if not self._kver:
-            self._kver = KernelVersion.get_kver(self._pman)
+            self._kver = KernelVersion.get_kver(pman=self._pman)
 
         return not KernelVersion.kver_ge(self._kver, "6.5.0")
 

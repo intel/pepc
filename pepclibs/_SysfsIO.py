@@ -982,7 +982,7 @@ for path in paths:
         if self._in_transaction:
             self._add_for_transaction(path, val, what, su=su)
         else:
-            self._write(path, val, what=what, su=su)
+            self._write(path, val, what, su=su)
         self.cache_add(path, val)
 
     def write_int(self, path: Path, val: str | int, what: str = "", su: bool = False):
@@ -1048,7 +1048,7 @@ for path in paths:
             self._add_for_transaction(path, val, what, verify=True, retries=retries, sleep=sleep,
                                       su=su)
         else:
-            self._write(path, val, what=what, su=su)
+            self._write(path, val, what, su=su)
             self._verify(path, val, what, retries, sleep)
 
         self.cache_add(path, val)
@@ -1091,7 +1091,7 @@ for path in paths:
             self._add_for_transaction(path, val, what, verify=True, retries=retries, sleep=sleep,
                                       su=su)
         else:
-            self._write(path, val, what=what, su=su)
+            self._write(path, val, what, su=su)
             try:
                 self._verify(path, val, what, retries, sleep)
             except ErrorVerifyFailed as err:
@@ -1260,7 +1260,7 @@ for path in paths:
             self._write_paths_optimized(paths_list, val, what=what, su=su)
         else:
             for path in paths_list:
-                self._write(path, val, what=what, su=su)
+                self._write(path, val, what, su=su)
 
         for path in paths_list:
             self.cache_add(path, val)
@@ -1356,7 +1356,7 @@ for path in paths:
                 self._write_paths_vals_optimized(batch_info)
             else:
                 for path in paths_list:
-                    self._write(path, val, what=what, su=su)
+                    self._write(path, val, what, su=su)
                     self._verify(path, val, what, retries, sleep)
 
             for path in paths_list:

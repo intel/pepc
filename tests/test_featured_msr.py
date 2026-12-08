@@ -75,13 +75,13 @@ def _get_msr_feature_test_params(fmsr: _FeaturedMSR.FeaturedMSR,
         elif not include_ro:
             continue
 
-        if not fmsr.is_feature_supported(name, cpus=params["cpus"]) and supported_only:
+        if not fmsr.is_feature_supported(name, params["cpus"]) and supported_only:
             continue
 
         # The 'pkg_cstate_limit' has a dependency to 'lock' feature. If 'lock' feature is
         # enabled, then 'pkg_cstate_limit' not included.
         if name == "pkg_cstate_limit" and \
-           fmsr.is_feature_supported("pkg_cstate_limit_lock", cpus=params["cpus"]) and \
+           fmsr.is_feature_supported("pkg_cstate_limit_lock", params["cpus"]) and \
            fmsr.is_cpu_feature_enabled("pkg_cstate_limit_lock", 0):
             continue
 
@@ -170,12 +170,12 @@ def test_msr_read_feature_good(params: FeaturedMSRTestParamsTypedDict):
 
     for fmsr in _get_fmsr(params):
         for name, _ in _get_msr_feature_test_params(fmsr, params):
-            for cpu, val in fmsr.read_feature(name, cpus=params["testcpus"]):
+            for cpu, val in fmsr.read_feature(name, params["testcpus"]):
                 _check_feature_val_and_type(val, name, fmsr)
                 assert cpu in params["testcpus"]
 
             allcpus = []
-            for cpu, val in fmsr.read_feature(name, cpus=params["cpus"]):
+            for cpu, val in fmsr.read_feature(name, params["cpus"]):
                 _check_feature_val_and_type(val, name, fmsr)
                 allcpus.append(cpu)
             assert allcpus == params["cpus"]
@@ -191,13 +191,13 @@ def test_msr_read_feature_bad(params: FeaturedMSRTestParamsTypedDict):
     for fmsr in _get_fmsr(params):
         for name in _get_bad_feature_names():
             with pytest.raises(Error):
-                for cpu, val in fmsr.read_feature(name, cpus=params["testcpus"]):
+                for cpu, val in fmsr.read_feature(name, params["testcpus"]):
                     _check_feature_val_and_type(val, name, fmsr)
                     assert cpu in params["testcpus"]
             with pytest.raises(Error):
                 for bad_cpus in _MSRCommon.get_bad_cpus_nums(params):
                     bad_cpus_norm = params["cpuinfo"].normalize_cpus(bad_cpus)
-                    for cpu, val in fmsr.read_feature(name, cpus=bad_cpus_norm):
+                    for cpu, val in fmsr.read_feature(name, bad_cpus_norm):
                         _check_feature_val_and_type(val, name, fmsr)
                         assert cpu in params["testcpus"]
 
@@ -254,7 +254,7 @@ def test_msr_write_feature_good(params: FeaturedMSRTestParamsTypedDict):
             for name, finfo in _get_msr_feature_test_params(fmsr, params, include_ro=False):
                 if "vals" in finfo:
                     for val in finfo["vals"]:
-                        fmsr.write_feature(name, val, cpus=params["testcpus"])
+                        fmsr.write_feature(name, val, params["testcpus"])
                 else:
                     val = fmsr.read_cpu_feature(name, params["testcpus"][0])
                     assert finfo["type"] == "int", \
@@ -262,7 +262,7 @@ def test_msr_write_feature_good(params: FeaturedMSRTestParamsTypedDict):
                     if typing.TYPE_CHECKING:
                         val = cast(int, val)
                     newval = _flip_bits(val, finfo["bits"])
-                    fmsr.write_feature(name, newval, cpus=params["testcpus"])
+                    fmsr.write_feature(name, newval, params["testcpus"])
         except ErrorVerifyFailed as err:
             if not _is_verify_error_ok(params, err):
                 raise
@@ -279,19 +279,19 @@ def test_msr_write_feature_bad(params: FeaturedMSRTestParamsTypedDict):
         try:
             for name in _get_bad_feature_names():
                 with pytest.raises(Error):
-                    fmsr.write_feature(name, 0, cpus=params["testcpus"])
+                    fmsr.write_feature(name, 0, params["testcpus"])
 
             for name, _ in _get_msr_feature_test_params(fmsr, params, include_rw=False):
                 val = fmsr.read_cpu_feature(name, params["testcpus"][0])
                 with pytest.raises(Error):
-                    fmsr.write_feature(name, val, cpus=params["testcpus"])
+                    fmsr.write_feature(name, val, params["testcpus"])
 
             for name, finfo in _get_msr_feature_test_params(fmsr, params, include_ro=False):
                 val = fmsr.read_cpu_feature(name, params["testcpus"][0])
                 if "vals" in finfo:
                     for bad_val in _get_bad_feature_values(finfo):
                         with pytest.raises(Error):
-                            fmsr.write_feature(name, bad_val, cpus=params["testcpus"])
+                            fmsr.write_feature(name, bad_val, params["testcpus"])
                 else:
                     bad_bits = (finfo["bits"][0] + 1, finfo["bits"][1])
                     assert finfo["type"] == "int", \
@@ -300,7 +300,7 @@ def test_msr_write_feature_bad(params: FeaturedMSRTestParamsTypedDict):
                         val = cast(int, val)
                     bad_val = _flip_bits(val, bad_bits)
                     with pytest.raises(Error):
-                        fmsr.write_feature(name, bad_val, cpus=params["testcpus"])
+                        fmsr.write_feature(name, bad_val, params["testcpus"])
         except ErrorVerifyFailed as err:
             if not _is_verify_error_ok(params, err):
                 raise
@@ -320,8 +320,8 @@ def test_msr_enable_feature_good(params: FeaturedMSRTestParamsTypedDict):
                     continue
 
                 for enable in _get_good_feature_values(finfo):
-                    fmsr.enable_feature(name, enable, cpus=params["testcpus"])
-                    fmsr.enable_feature(name, enable, cpus=params["cpus"])
+                    fmsr.enable_feature(name, enable, params["testcpus"])
+                    fmsr.enable_feature(name, enable, params["cpus"])
         except ErrorVerifyFailed as err:
             if not _is_verify_error_ok(params, err):
                 raise
@@ -341,17 +341,17 @@ def test_msr_enable_feature_bad(params: FeaturedMSRTestParamsTypedDict):
                     finfo["type"] = "bool"
                     valid = next(_get_good_feature_values(finfo))
                     with pytest.raises(Error):
-                        fmsr.enable_feature(name, valid, cpus=params["testcpus"])
+                        fmsr.enable_feature(name, valid, params["testcpus"])
                     with pytest.raises(Error):
-                        fmsr.enable_feature(name, valid, cpus=params["cpus"])
+                        fmsr.enable_feature(name, valid, params["cpus"])
 
                 for invalid in _get_bad_feature_values(finfo):
                     if typing.TYPE_CHECKING:
                         invalid = cast(bool | str, invalid)
                     with pytest.raises(Error):
-                        fmsr.enable_feature(name, invalid, cpus=params["testcpus"])
+                        fmsr.enable_feature(name, invalid, params["testcpus"])
                     with pytest.raises(Error):
-                        fmsr.enable_feature(name, invalid, cpus=params["cpus"])
+                        fmsr.enable_feature(name, invalid, params["cpus"])
         except ErrorVerifyFailed as err:
             if not _is_verify_error_ok(params, err):
                 raise
@@ -371,14 +371,14 @@ def test_msr_is_feature_enabled_good(params: FeaturedMSRTestParamsTypedDict):
                     continue
 
                 for enable in (True, False):
-                    fmsr.enable_feature(name, enable, cpus=params["testcpus"])
-                    for cpu, enabled in fmsr.is_feature_enabled(name, cpus=params["testcpus"]):
+                    fmsr.enable_feature(name, enable, params["testcpus"])
+                    for cpu, enabled in fmsr.is_feature_enabled(name, params["testcpus"]):
                         assert enable == enabled
                         assert cpu in params["testcpus"]
 
-                    fmsr.enable_feature(name, enable, cpus=params["cpus"])
+                    fmsr.enable_feature(name, enable, params["cpus"])
                     allcpus = []
-                    for cpu, enabled in fmsr.is_feature_enabled(name, cpus=params["cpus"]):
+                    for cpu, enabled in fmsr.is_feature_enabled(name, params["cpus"]):
                         assert enable == enabled
                         allcpus.append(cpu)
                     assert allcpus == params["cpus"]
@@ -398,15 +398,15 @@ def test_msr_is_feature_enabled_bad(params: FeaturedMSRTestParamsTypedDict):
         for name, finfo in _get_msr_feature_test_params(fmsr, params, include_ro=False):
             if finfo.get("type") != "bool":
                 with pytest.raises(Error):
-                    for cpu, _ in fmsr.is_feature_enabled(name, cpus=params["testcpus"]):
+                    for cpu, _ in fmsr.is_feature_enabled(name, params["testcpus"]):
                         assert cpu in params["testcpus"]
                 with pytest.raises(Error):
-                    for cpu, _ in fmsr.is_feature_enabled(name, cpus=params["cpus"]):
+                    for cpu, _ in fmsr.is_feature_enabled(name, params["cpus"]):
                         assert cpu in params["cpus"]
 
         for name in _get_bad_feature_names():
             with pytest.raises(Error):
-                for cpu, _ in fmsr.is_feature_enabled(name, cpus=params["cpus"]):
+                for cpu, _ in fmsr.is_feature_enabled(name, params["cpus"]):
                     assert cpu in params["cpus"]
 
 def test_msr_is_feature_supported_good(params: FeaturedMSRTestParamsTypedDict):
@@ -420,12 +420,12 @@ def test_msr_is_feature_supported_good(params: FeaturedMSRTestParamsTypedDict):
     for fmsr in _get_fmsr(params):
         supported = []
         for name, _ in _get_msr_feature_test_params(fmsr, params):
-            assert fmsr.is_feature_supported(name, cpus=params["cpus"])
+            assert fmsr.is_feature_supported(name, params["cpus"])
             supported.append(name)
         for name, _ in _get_msr_feature_test_params(fmsr, params, supported_only=False):
             if name in supported:
                 continue
-            assert not fmsr.is_feature_supported(name, cpus=params["cpus"])
+            assert not fmsr.is_feature_supported(name, params["cpus"])
 
 def test_msr_is_feature_supported_bad(params: FeaturedMSRTestParamsTypedDict):
     """
@@ -438,7 +438,7 @@ def test_msr_is_feature_supported_bad(params: FeaturedMSRTestParamsTypedDict):
     for fmsr in _get_fmsr(params):
         for name in _get_bad_feature_names():
             with pytest.raises(Error):
-                fmsr.is_feature_supported(name, cpus=params["cpus"])
+                fmsr.is_feature_supported(name, params["cpus"])
 
 def test_msr_validate_feature_supported_good(params: FeaturedMSRTestParamsTypedDict):
     """
@@ -451,13 +451,13 @@ def test_msr_validate_feature_supported_good(params: FeaturedMSRTestParamsTypedD
     for fmsr in _get_fmsr(params):
         supported = []
         for name, _ in _get_msr_feature_test_params(fmsr, params):
-            fmsr.validate_feature_supported(name, cpus=params["cpus"])
+            fmsr.validate_feature_supported(name, params["cpus"])
             supported.append(name)
         for name, _ in _get_msr_feature_test_params(fmsr, params, supported_only=False):
             if name in supported:
                 continue
             with pytest.raises(Error):
-                fmsr.validate_feature_supported(name, cpus=params["cpus"])
+                fmsr.validate_feature_supported(name, params["cpus"])
 
 def test_msr_validate_feature_supported_bad(params: FeaturedMSRTestParamsTypedDict):
     """
@@ -470,4 +470,4 @@ def test_msr_validate_feature_supported_bad(params: FeaturedMSRTestParamsTypedDi
     for fmsr in _get_fmsr(params):
         for name in _get_bad_feature_names():
             with pytest.raises(Error):
-                fmsr.is_feature_supported(name, cpus=params["cpus"])
+                fmsr.is_feature_supported(name, params["cpus"])

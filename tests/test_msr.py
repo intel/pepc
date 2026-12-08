@@ -169,7 +169,7 @@ def test_msr_read_cpu_good(params: FeaturedMSRTestParamsTypedDict):
     for msr in _MSRCommon.get_msr_objs(params):
         for tp in _get_msr_test_params(params):
             for cpu in params["testcpus"]:
-                msr.read_cpu(tp["addr"], cpu=cpu, iosname=tp["sname"])
+                msr.read_cpu(tp["addr"], cpu, iosname=tp["sname"])
 
 def test_msr_write_cpu_good(params: FeaturedMSRTestParamsTypedDict):
     """

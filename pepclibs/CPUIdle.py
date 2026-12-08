@@ -813,7 +813,7 @@ except Exception as err:
             ErrorNotSupported: No idle driver is in use on the target host.
         """
 
-        return self._toggle_cstates(cpus, csnames, True)
+        return self._toggle_cstates(cpus, csnames=csnames, enable=True)
 
     def disable_cstates(self,
                         cpus: Sequence[int],
@@ -836,7 +836,7 @@ except Exception as err:
             ErrorNotSupported: No idle driver is in use on the target host.
         """
 
-        return self._toggle_cstates(cpus, csnames, False)
+        return self._toggle_cstates(cpus, csnames=csnames, enable=False)
 
     def set_current_governor(self, governor: str):
         """

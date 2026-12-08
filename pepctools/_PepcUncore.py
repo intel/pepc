@@ -170,7 +170,7 @@ def uncore_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     spinfo, print_opts = _PepcCommon.split_config_oargs(cmdl["oargs"])
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, user_vfm=cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
 
         msr = MSR.MSR(cpuinfo, pman=pman)

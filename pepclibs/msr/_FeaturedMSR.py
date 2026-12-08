@@ -398,7 +398,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         result: bool = True
         try:
-            self.validate_feature_supported(fname, cpus=cpus)
+            self.validate_feature_supported(fname, cpus)
         except ErrorNotSupported:
             result = False
 
@@ -419,7 +419,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             True if the specified CPU supports the feature, False otherwise.
         """
 
-        return self.is_feature_supported(fname, cpus=(cpu,))
+        return self.is_feature_supported(fname, (cpu,))
 
     def _check_fname(self, fname: str):
         """
@@ -542,7 +542,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         """
 
         for fname in fnames:
-            self.validate_feature_supported(fname, cpus=cpus)
+            self.validate_feature_supported(fname, cpus)
 
         _LOG.debug("Reading features %s on CPUs %s",
                    ",".join(fnames), self._cpuinfo.cpus_to_str(cpus))
@@ -588,7 +588,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             feature read from that CPU.
         """
 
-        self.validate_feature_supported(fname, cpus=cpus)
+        self.validate_feature_supported(fname, cpus)
 
         _LOG.debug("Reading feature '%s' (%s) on CPUs %s",
                    fname, self.msr_bits_str(fname), self._cpuinfo.cpus_to_str(cpus))
@@ -620,10 +620,10 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             raise Error(f"BUG: Feature '{fname}' is not of integer type")
 
         if typing.TYPE_CHECKING:
-            for cpu, val in self.read_feature(fname, cpus=cpus):
+            for cpu, val in self.read_feature(fname, cpus):
                 yield cpu, cast(int, val)
         else:
-            yield from self.read_feature(fname, cpus=cpus)
+            yield from self.read_feature(fname, cpus)
 
     def read_cpu_feature(self, fname: str, cpu: int) -> FeatureValueType:
         """
@@ -637,7 +637,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             The value of the requested feature for the specified CPU.
         """
 
-        for _, val in self.read_feature(fname, cpus=(cpu,)):
+        for _, val in self.read_feature(fname, (cpu,)):
             return val
 
         raise Error(f"Failed to read feature '{fname}' from CPU {cpu}")
@@ -674,7 +674,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             feature is enabled, False otherwise.
         """
 
-        self.validate_feature_supported(fname, cpus=cpus)
+        self.validate_feature_supported(fname, cpus)
 
         if self._features[fname]["type"] != "bool":
             raise Error(f"Feature '{fname}' is not boolean, use 'read_feature()' instead")
@@ -682,7 +682,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         _LOG.debug("Checking if feature '%s' (%s) is enabled on CPUs %s",
                    fname, self.msr_bits_str(fname), self._cpuinfo.cpus_to_str(cpus))
 
-        for cpu, vals in self.read_features([fname], cpus=cpus):
+        for cpu, vals in self.read_features([fname], cpus):
             enabled = vals[fname] in {"on", "enabled"}
             yield cpu, enabled
 
@@ -698,7 +698,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             True if the feature is enabled for the specified CPU, False otherwise.
         """
 
-        for _, enabled in self.is_feature_enabled(fname, cpus=(cpu,)):
+        for _, enabled in self.is_feature_enabled(fname, (cpu,)):
             return enabled
 
         raise Error(f"Failed to check if feature '{fname}' is enabled on CPU {cpu}")
@@ -713,7 +713,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             cpus: CPU numbers to write the feature on (the caller must validate CPU numbers).
         """
 
-        self.validate_feature_supported(fname, cpus=cpus)
+        self.validate_feature_supported(fname, cpus)
         val = self._normalize_feature_value(fname, val)
 
         _LOG.debug("Writing feature '%s' (%s) on CPUs %s, value: %s",
@@ -737,7 +737,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             cpu: CPU number to write the feature for (the caller must validate CPU number).
         """
 
-        self.write_feature(fname, val, cpus=(cpu,))
+        self.write_feature(fname, val, (cpu,))
 
     def enable_feature(self, fname: str, enable: bool | str, cpus: Sequence[int]):
         """
@@ -751,7 +751,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
                   numbers).
         """
 
-        self.validate_feature_supported(fname, cpus=cpus)
+        self.validate_feature_supported(fname, cpus)
 
         if self._features[fname]["type"] != "bool":
             name = self._features[fname]["name"]
@@ -766,7 +766,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             good_vals = "True/False, 'on'/'off', 'enable'/'disable'"
             raise Error(f"Bad value '{enable}' for a boolean feature '{name}', use: {good_vals}")
 
-        self.write_feature(fname, val, cpus=cpus)
+        self.write_feature(fname, val, cpus)
 
     def enable_cpu_feature(self, fname: str, enable: bool | str, cpu: int):
         """
@@ -780,4 +780,4 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
                  number).
         """
 
-        self.enable_feature(fname, enable, cpus=(cpu,))
+        self.enable_feature(fname, enable, (cpu,))

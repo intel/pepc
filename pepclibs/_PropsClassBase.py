@@ -1461,7 +1461,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         for mname in mnames:
             package = None
             try:
-                for package, val in self._get_prop_packages(pname, packages, mname, all_mnames):
+                for package, val in self._get_prop_packages(pname, packages, mname,
+                                                            mnames=all_mnames):
                     _LOG.debug("'%s' is '%s' for package %d using mechanism '%s'%s",
                                pname, val, package, mname, self._pman.hostmsg)
                     pvinfo = self._construct_package_pvinfo(pname, package, mname, val)
@@ -1754,7 +1755,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             # something like that.
             is_integer = prop["type"] == "int"
             name = Human.uncapitalize(prop["name"])
-            val = Human.parse_human(val, unit=prop["unit"], integer=is_integer, what=name)
+            val = Human.parse_human(val, prop["unit"], integer=is_integer, what=name)
 
         return val
 

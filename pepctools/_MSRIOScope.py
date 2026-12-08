@@ -312,7 +312,7 @@ def _check_feature_ok_to_test(fmsr: _FeaturedMSR.FeaturedMSR,
 
     if fmsr.regname == "MSR_PKG_CST_CONFIG_CONTROL" and fname == "pkg_cstate_limit":
         # Check that the package C-state limit is unlocked.
-        for _, val in fmsr.read_feature("pkg_cstate_limit_lock", cpus=cpus):
+        for _, val in fmsr.read_feature("pkg_cstate_limit_lock", cpus):
             if val != "off":
                 finfo = fmsr.features[fname]
                 bits_str = ":".join([str(bit) for bit in finfo["bits"]])
@@ -371,7 +371,7 @@ def _get_featured_msrs(pman: ProcessManagerType,
                            fname, bits_str, fmsr_cls.regname, fmsr_cls.regaddr)
                 continue
 
-            if not fmsr.is_feature_supported(fname, cpus=allcpus):
+            if not fmsr.is_feature_supported(fname, allcpus):
                 _LOG.info("Skipping unsupported feature '%s' (bits %s) in MSR '%s' (%#x)",
                           fname, bits_str, fmsr_cls.regname, fmsr_cls.regaddr)
                 continue

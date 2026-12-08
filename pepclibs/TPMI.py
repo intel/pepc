@@ -1837,7 +1837,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         for addr in _addrs:
             for package in _packages:
                 if addr or package:
-                    self._validate_addr(fname, addr, package=package)
+                    self._validate_addr(fname, addr=addr, package=package)
 
     def _validate_regname(self, fname: str, regname: str, bfname: str = ""):
         """
@@ -2287,7 +2287,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         """
 
         self._validate_fname(fname)
-        self._validate_addr(fname, addr)
+        self._validate_addr(fname, addr=addr)
         self._validate_regname(fname, regname, bfname=bfname)
         self._validate_instance(fname, addr, instance)
 
@@ -2316,7 +2316,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             - Unlike other TPMI features, UFS may have multiple clusters per instance.
         """
 
-        self._validate_addr("ufs", addr)
+        self._validate_addr("ufs", addr=addr)
         self._validate_regname("ufs", regname, bfname=bfname)
         self._validate_instance("ufs", addr, instance)
         self._validate_cluster(addr, instance, cluster, regname)
@@ -2404,7 +2404,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         """
 
         self._validate_fname(fname)
-        self._validate_addr(fname, addr)
+        self._validate_addr(fname, addr=addr)
         self._validate_regname(fname, regname, bfname=bfname)
         self._validate_instance(fname, addr, instance)
 
@@ -2435,7 +2435,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             - Unlike other TPMI features, UFS may have multiple clusters per instance.
         """
 
-        self._validate_addr("ufs", addr)
+        self._validate_addr("ufs", addr=addr)
         self._validate_regname("ufs", regname, bfname=bfname)
         self._validate_instance("ufs", addr, instance)
         self._validate_cluster(addr, instance, cluster, regname)
