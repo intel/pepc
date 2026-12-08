@@ -98,8 +98,6 @@ def get_params(hostspec: str,
             params["testcpus"].append(allcpus[-1])
         if len(allcpus) > 3:
             params["testcpus"].append(allcpus[len(allcpus) // 2])
-        medidx = int(len(allcpus)/2)
-        params["testcpus"] = [allcpus[0], allcpus[medidx], allcpus[-1]]
 
         # The MSR addresses that will be tested.
         params["finfo"] = {}
@@ -122,7 +120,7 @@ def get_params(hostspec: str,
                             continue
                         if fmsr.regaddr not in params["finfo"]:
                             params["finfo"][fmsr.regaddr] = {}
-                        params["finfo"][fmsr.regaddr]["name"] = finfo
+                        params["finfo"][fmsr.regaddr][name] = finfo
             except ErrorNotSupported:
                 continue
 

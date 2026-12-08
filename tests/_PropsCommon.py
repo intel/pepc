@@ -338,7 +338,7 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
                 pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=(mname,))
 
                 assert pvinfo["mname"] == mname, \
-                        f"Bad mechanism name returned by" \
+                        f"Bad mechanism name returned by " \
                         f"'get_cpu_props(\"{pname}\", {cpu}, mnames=(\"{mname}\",))'.\n" \
                         f"Expected '{mname}', got '{pvinfo['mname']}'."
 
@@ -353,7 +353,7 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
             pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=reverse_mnames)
 
             assert pvinfo["mname"] in reverse_mnames, \
-                   f"Bad mechanism name returned by" \
+                   f"Bad mechanism name returned by " \
                    f"'get_cpu_props(\"{pname}\", {cpu}, mnames=(\"{reverse_mnames}\",))'.\n" \
                    f"Expected one of '{reverse_mnames}', got '{pvinfo['mname']}'."
 
@@ -362,7 +362,7 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
             pvinfo1 = pobj.get_cpu_prop(pname, cpu, mnames=mnames)
 
             assert pvinfo1["mname"] == pvinfo["mname"], \
-                   f"Bad mechanism name returned by" \
+                   f"Bad mechanism name returned by " \
                    f"'get_cpu_props(\"{pname}\", {cpu}, mnames=(\"{mnames}\",))'\n" \
                    f"Expected '{pvinfo['mname']}', got '{pvinfo1['mname']}'."
 

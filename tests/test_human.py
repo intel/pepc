@@ -234,7 +234,7 @@ def test_num2si():
         result = Human.num2si(value, unit=unit, decp=decp, sep=sep, strip_zeroes=strip_zeroes)
 
         assert result == expected, \
-               f"Bad result of num2si({value}, '{unit}', decp={decp}, sep='{sep}'" \
+               f"Bad result of num2si({value}, '{unit}', decp={decp}, sep='{sep}', " \
                f"strip_zeroes={strip_zeroes}):\n" \
                f"expected '{expected}', got '{result}'"
 
@@ -388,7 +388,7 @@ def test_parse_human_range():
 
         assert result == expected, \
                f"Bad result of parse_human_range('{hval}', '{unit}', " \
-               f"target_unit='{target_unit}', integer={integer}, sep='{sep}):\n" \
+               f"target_unit='{target_unit}', integer={integer}, sep='{sep}'):\n" \
                f"expected '{expected}', got '{result}'"
 
     # Verify that equal bounds are rejected unless equality is explicitly allowed.

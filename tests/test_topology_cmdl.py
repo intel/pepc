@@ -675,28 +675,31 @@ def test_offline_cpus(params: _TestParamsTypedDict, caplog: pytest.LogCaptureFix
 
     mid_cpu = cpus[len(cpus) // 2]
     cpuonline = params["cpuonline"]
-    cpuonline.offline([mid_cpu])
 
-    # Verify that the offline CPU is present in the output with proper markings.
-    cmd = "topology info"
-    caplog.clear()
-    _PropsCommonCmdl.run_pepc(cmd, params["pman"])
-    _check_offline_cpus(caplog, [mid_cpu], cmd)
+    # Bring all CPUs back online even if a check fails or the test is skipped.
+    try:
+        cpuonline.offline([mid_cpu])
 
-    # Offline the first half of the CPUs (excluding CPU 0) if there are at least four CPUs.
-    if len(cpus) < 4:
-        pytest.skip("The system has fewer than four CPUs, skipping some of the offline CPUs tests")
+        # Verify that the offline CPU is present in the output with proper markings.
+        cmd = "topology info"
+        caplog.clear()
+        _PropsCommonCmdl.run_pepc(cmd, params["pman"])
+        _check_offline_cpus(caplog, [mid_cpu], cmd)
 
-    offline_cpus = [cpu for cpu in cpus if 0 < cpu <= mid_cpu]
-    cpuonline.offline(offline_cpus)
+        # Offline the first half of the CPUs (excluding CPU 0) if there are at least four CPUs.
+        if len(cpus) < 4:
+            pytest.skip("The system has fewer than four CPUs, skipping some of the offline CPUs "
+                        "tests")
 
-    cmd = "topology info"
-    caplog.clear()
-    _PropsCommonCmdl.run_pepc(cmd, params["pman"])
-    _check_offline_cpus(caplog, offline_cpus, cmd)
+        offline_cpus = [cpu for cpu in cpus if 0 < cpu <= mid_cpu]
+        cpuonline.offline(offline_cpus)
 
-    # Online all CPUs back.
-    cpuonline.online()
+        cmd = "topology info"
+        caplog.clear()
+        _PropsCommonCmdl.run_pepc(cmd, params["pman"])
+        _check_offline_cpus(caplog, offline_cpus, cmd)
+    finally:
+        cpuonline.online()
 
 def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
                         noncomp_dies_sets: dict[int, set[int]],

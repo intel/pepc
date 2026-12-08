@@ -651,7 +651,6 @@ def test_freq_cross_mechanisms(params: _TestParamsTypedDict):
 
                 # Set min and max frequencies to known values using the first mechanism.
                 uncfreq_obj0.set_min_freq_dies(min_freq, {package: [die]})
-                uncfreq_obj0.set_min_freq_dies(min_freq, {package: [die]})
                 uncfreq_obj0.set_max_freq_dies(max_freq, {package: [die]})
 
                 # Verify that the set values are visible using the second mechanism.
