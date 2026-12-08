@@ -360,12 +360,12 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         for package, dies_info in self._compute_dies_info.items():
             if package not in self._compute_dies:
                 raise Error(f"BUG: Discovered compute dies via MSR do not match TPMI results: "
-                            f"package {package} is missing in MSR results")
+                            f"Package {package} is missing in MSR results")
             dies_from_info = list(dies_info)
             dies_from_msr = self._compute_dies[package]
             if dies_from_info != dies_from_msr:
                 raise Error(f"BUG: Discovered compute dies via MSR do not match TPMI results: "
-                            f"package {package} dies from TPMI: {dies_from_info}, dies from "
+                            f"Package {package} dies from TPMI: {dies_from_info}, dies from "
                             f"MSR: {dies_from_msr}")
 
     def _init_die_info_tpmi(self):

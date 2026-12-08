@@ -335,7 +335,7 @@ for cpu in cpus:
             # Normal output: CPU,value
             split = Trivial.split_csv_line(line)
             if len(split) != 2:
-                raise Error(f"BUG: bad MSR read script line '{line}'")
+                raise Error(f"BUG: Bad MSR read script line '{line}'")
 
             cpu = Trivial.str_to_int(split[0], what="CPU number")
             regval = Trivial.str_to_int(split[1], what=f"MSR {regaddr:#x} value on CPU {cpu}")

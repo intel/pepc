@@ -290,10 +290,10 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                 if cpu != cpus_to_read[0]:
                     # Cache topology info was found for some CPUs but not this one.
                     raise Error(f"CPU cache topology info is inconsistent{self._pman.hostmsg}: "
-                                f"found for some CPUs but not for CPU {cpu}")
+                                f"Found for some CPUs but not for CPU {cpu}")
 
                 # First CPU failure: cache topology info not available system-wide.
-                _LOG.debug("No CPU cache topology info found%s.", self._pman.hostmsg)
+                _LOG.debug("No CPU cache topology info found%s", self._pman.hostmsg)
 
                 for cpu in cpus:
                     cpu_tdict[cpu]["module"] = cpu_tdict[cpu]["core"]
@@ -342,7 +342,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             except ErrorNotFound as err:
                 if cache_info_available:
                     raise Error(f"CPU cache topology info is inconsistent{self._pman.hostmsg}: "
-                                f"found for some CPUs but not for CPU {cpu}") from err
+                                f"Found for some CPUs but not for CPU {cpu}") from err
 
                 # First CPU failure: cache topology info not available system-wide.
                 _LOG.debug("No CPU cache topology info found%s:\n%s.",

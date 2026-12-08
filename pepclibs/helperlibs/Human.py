@@ -196,7 +196,7 @@ def num2si(value: float,
         unit = ""
 
     if decp < 0:
-        raise Error("BUG: decimal places number bust be a positive integer")
+        raise Error("BUG: Decimal places number must be a positive integer")
     if decp > 8:
         raise Error("Specify at max. 8 decimal places")
 
@@ -373,7 +373,7 @@ def _tokenize(hval: str,
         raise Error(f"Failed to parse{what} value '{hval}'")
 
     if not multiple and len(tokens_str) > 1:
-        raise Error(f"Failed to parse{what} value '{hval}': should be one value")
+        raise Error(f"Failed to parse{what} value '{hval}': Should be one value")
 
     for idx, (spec, val) in enumerate(tokens_str.items()):
         if idx < len(tokens_str) - 1:
@@ -381,14 +381,14 @@ def _tokenize(hval: str,
             try:
                 tokens[spec] = int(val)
             except ValueError:
-                raise Error(f"Failed to parse{what} value '{hval}': non-integer amount of "
+                raise Error(f"Failed to parse{what} value '{hval}': Non-integer amount of "
                             f"{specs[spec]}") from None
         else:
             # This is the last element. It can be a floating point or integer.
             try:
                 tokens[spec] = float(val)
             except ValueError:
-                raise Error(f"Failed to parse{what} value '{hval}': non-numeric amount of "
+                raise Error(f"Failed to parse{what} value '{hval}': Non-numeric amount of "
                             f"{specs[spec]}") from None
 
             if Trivial.is_int(val):
@@ -542,7 +542,7 @@ def parse_human_int(hval: str | float,
 
     if not result.is_integer():
         what = what if what else ""
-        raise Error(f"Bad{what} value '{hval}': not an integer")
+        raise Error(f"Bad{what} value '{hval}': Not an integer")
 
     return int(result)
 
@@ -629,7 +629,7 @@ def parse_human_range_int(rng: str,
 
     if not result[0].is_integer() or not result[1].is_integer():
         what = what if what else ""
-        raise Error(f"Bad{what} range '{rng}': must be integers")
+        raise Error(f"Bad{what} range '{rng}': Must be integers")
 
     return int(result[0]), int(result[1])
 

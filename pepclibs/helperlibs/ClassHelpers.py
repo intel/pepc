@@ -194,7 +194,7 @@ class WrapExceptions:
         """Return the next iteration item."""
 
         if self._iterable is None:
-            raise Error("No iterable object found.")
+            raise Error("No iterable object found")
 
         name = "__next__"
         method = getattr(self._iterable, name)
@@ -227,7 +227,7 @@ def close(cls_obj: Any,
 
     for attr in close_attrs:
         if not hasattr(cls_obj, attr):
-            _LOG.warning("close(close_attrs=<attrs>): non-existing attribute '%s' in '%s'",
+            _LOG.warning("close(close_attrs=<attrs>): Non-existing attribute '%s' in '%s'",
                          attr, cls_obj)
 
         obj = getattr(cls_obj, attr, None)
@@ -259,7 +259,7 @@ def close(cls_obj: Any,
 
     for attr in unref_attrs:
         if not hasattr(cls_obj, attr):
-            _LOG.warning("close(unref_attrs=<list>): non-existing attribute '%s' in '%s'",
+            _LOG.warning("close(unref_attrs=<list>): Non-existing attribute '%s' in '%s'",
                          attr, cls_obj)
 
         obj = getattr(cls_obj, attr, None)

@@ -383,7 +383,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         for arg in ("remotesrc", "remotedst"):
             if locals()[arg]:
                 raise Error(f"The 'LocalProcessManager' class does not support 'rsync' "
-                            f"from/to a remote host: the {arg} argument must be 'False'")
+                            f"from/to a remote host: The {arg} argument must be 'False'")
 
         opts = self._rsync_add_debug_opts(opts)
         exclude_opts = "".join(f" --exclude={shlex.quote(p)}" for p in exclude)

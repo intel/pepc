@@ -350,7 +350,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             # Read CPU frequency back and verify that it was set correctly.
             self.cache_remove(path)
             new_val = self.read(path, what=what)
-            _LOG.debug("Verifying %s value '%s' in sysfs file '%s'%s: read back '%s'",
+            _LOG.debug("Verifying %s value '%s' in sysfs file '%s'%s: Read back '%s'",
                        what, val, path, self._pman.hostmsg, new_val)
             if val == new_val:
                 return new_val

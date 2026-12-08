@@ -432,7 +432,7 @@ for cpu, cpus_info in transaction_buffer.items():
         """
 
         if not self._in_transaction:
-            raise Error("Cannot commit transaction: no transaction is currently in progress")
+            raise Error("Cannot commit transaction: No transaction is currently in progress")
 
         flushed = self.flush_transaction()
         self._in_transaction = False

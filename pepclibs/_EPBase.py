@@ -118,7 +118,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             pcinfo = self._cpuinfo.get_proc_percpuinfo()
             return {cpu: "hwp_epp" in pcinfo["flags"][cpu] for cpu in self._cpuinfo.get_cpus()}
 
-        raise Error(f"BUG: unknown self._what='{self._what}'")
+        raise Error(f"BUG: Unknown self._what='{self._what}'")
 
     def _get_msr(self) -> MSR.MSR:
         """
@@ -171,7 +171,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             if mname in _MNAMES:
                 continue
             mnames_str = ", ".join(_MNAMES)
-            raise Error(f"BUG: bad mechanism name '{mname}', supported mechanisms are: "
+            raise Error(f"BUG: Bad mechanism name '{mname}', supported mechanisms are: "
                         f"{mnames_str}")
 
         return Trivial.list_dedup(mnames)

@@ -208,12 +208,12 @@ def prepare_changelog(src_path: Path,
 
     if state == "preamble":
         raise Error(f"No upcoming release entry found in '{changelog_path}'.\n"
-                    f"Expected a line '## [ADD NEW VERSION HERE] - ADD DATE HERE'")
+                    f"Expected a line '## [ADD NEW VERSION HERE] - ADD DATE HERE'.")
 
     if not released_lines:
         raise Error(f"No current release entry found in '{changelog_path}'.\n"
                     f"Expected a line like "
-                    f"'## [{cur_version[0]}.{cur_version[1]}.{cur_version[2]}] - <date>'")
+                    f"'## [{cur_version[0]}.{cur_version[1]}.{cur_version[2]}] - <date>'.")
 
     expected_header = f"## [{cur_version[0]}.{cur_version[1]}.{cur_version[2]}]"
     cur_release_line = released_lines[0]

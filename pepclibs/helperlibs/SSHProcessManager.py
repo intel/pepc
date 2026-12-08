@@ -1198,7 +1198,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             return self._run_in_intsh(command, cwd=cwd, env=env, mix_output=mix_output)
         except BaseException as err: # pylint: disable=broad-except
             msg = Error(str(err)).indent(2)
-            _LOG.warning("Failed to run the following command in an interactive shell:  %s\n"
+            _LOG.warning("Failed to run the following command in an interactive shell: %s\n"
                          "The error was:\n%s", command, msg)
 
             # Close the interactive shell and try to run in a new session.

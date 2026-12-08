@@ -118,7 +118,7 @@ class ASPM(ClassHelpers.SimpleCloseContext):
         active = [policy for policy in policies if policy.startswith("[") and policy.endswith("]")]
 
         if not active:
-            raise Error(f"No active ASPM policy found{self._pman.hostmsg}\nFound the following "
+            raise Error(f"No active ASPM policy found{self._pman.hostmsg}.\nFound the following "
                         f"policies in the '{self._policy_path}' file:\n  {','.join(policies)}")
 
         return active[0].strip("[]")

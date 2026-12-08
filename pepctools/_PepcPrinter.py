@@ -649,7 +649,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         if "package" in pvinfo:
             return "package", pvinfo["package"]
 
-        raise Error("BUG: Bad property value dictionary, no 'cpu', 'die', or 'package' key found\n"
+        raise Error("BUG: Bad property value dictionary, no 'cpu', 'die', or 'package' key found.\n"
                     f"The dictionary: {pvinfo}")
 
     def _get_prop_sname_dummy(self,
@@ -858,7 +858,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                     nums.append(num_int)
 
             if sname != pinfo["sname"]:
-                raise Error(f"BUG: Varying scope name for property '{pname}': was "
+                raise Error(f"BUG: Varying scope name for property '{pname}': Was "
                             f"'{pinfo['sname']}', now '{sname}'")
 
         return apinfo

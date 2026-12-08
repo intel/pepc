@@ -350,8 +350,8 @@ class EPP(_EPBase.EPBase):
         if proc_cpuinfo["vendor"] == CPUModels.VENDOR_AMD and Trivial.is_int(val_str):
             policies = self._get_available_policies(cpus[0])
             policies_str = ", ".join(policies) if policies else "(unknown)"
-            raise ErrorNotSupported(f"Numeric EPP values are not supported "
-                                    f"'{self._cpuinfo.get_cpudescr()}'\n"
+            raise ErrorNotSupported(f"Numeric EPP values are not supported on "
+                                    f"'{self._cpuinfo.get_cpudescr()}'.\n"
                                     f"Use one of the following EPP policies: {policies_str}")
 
         # Check if workaround for write bug is needed. The bug causes writes to fail when the new

@@ -230,7 +230,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         if "ID" in osinfo:
             return osinfo["ID"].capitalize()
 
-        raise ErrorNotFound(f"Cannot determine OS name{self._pman.hostmsg}.")
+        raise ErrorNotFound(f"Cannot determine OS name{self._pman.hostmsg}")
 
     def get_osid(self) -> str:
         """
@@ -246,7 +246,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         if "ID" in osinfo:
             return osinfo["ID"]
 
-        raise ErrorNotFound(f"Cannot determine OS ID{self._pman.hostmsg}.")
+        raise ErrorNotFound(f"Cannot determine OS ID{self._pman.hostmsg}")
 
     def tool_to_pkg(self, tool: str, osid: str = "") -> str:
         """
@@ -269,7 +269,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
         if osid not in _PKGINFO:
             raise ErrorNotFound(f"Cannot find OS package for tool '{tool}'{self._pman.hostmsg}: "
-                                f"Unsupported OS '{osid}'.")
+                                f"Unsupported OS '{osid}'")
 
         pkg = _PKGINFO[osid].get(tool, "")
         if not pkg:

@@ -447,7 +447,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
                     result[package].append(num)
                     continue
 
-                raise Error(f"Ambiguous {sname} number {num}: there is {sname} {num} in packages "
+                raise Error(f"Ambiguous {sname} number {num}: There is {sname} {num} in packages "
                             f"{num2pkg[num]} and {package}.\nSpecify package numbers as well, "
                             f"because {sname} numbers are not unique{self._pman.hostmsg}, they "
                             f"are relative to package.")

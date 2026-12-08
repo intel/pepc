@@ -144,8 +144,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         proc_cpuinfo = self._cpuinfo.get_proc_cpuinfo()
         if not CPUModels.is_intel(proc_cpuinfo["vendor"]):
             raise ErrorNotSupported(f"Unsupported CPU model '{self._cpuinfo.get_cpudescr()}'"
-                                    f"{self._pman.hostmsg}\nOnly Intel CPU uncore frequency "
-                                    f"control is currently supported")
+                                    f"{self._pman.hostmsg}.\nOnly Intel CPU uncore frequency "
+                                    f"control is currently supported.")
 
     def close(self):
         """Uninitialize the class instance."""
@@ -939,18 +939,18 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             for _, _, high_threshold in self._get_elc_threshold_dies("high", {package: [die]}):
                 if threshold > high_threshold:
                     raise ErrorBadOrder(f"Cannot set the ELC low threshold to "
-                                        f"{threshold}%{self._pman.hostmsg}: it is higher than the "
+                                        f"{threshold}%{self._pman.hostmsg}: It is higher than the "
                                         f"currently configured high threshold of {high_threshold}%")
                 break
         elif thrtype == "high":
             for _, _, low_threshold in self._get_elc_threshold_dies("low", {package: [die]}):
                 if threshold < low_threshold:
                     raise ErrorBadOrder(f"Cannot set the ELC high threshold to "
-                                        f"{threshold}%{self._pman.hostmsg}: it is lower than the "
+                                        f"{threshold}%{self._pman.hostmsg}: It is lower than the "
                                         f"currently configured low threshold of {low_threshold}%")
                 break
         else:
-            raise Error(f"BUG: bad ELC threshold type '{thrtype}'")
+            raise Error(f"BUG: Bad ELC threshold type '{thrtype}'")
 
     def _set_elc_threshold_dies(self,
                                 threshold: int,

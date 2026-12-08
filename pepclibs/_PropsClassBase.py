@@ -251,12 +251,12 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         if mname not in self.mechanisms:
             mnames = ", ".join(self.mechanisms)
             raise ErrorNotSupported(f"Unsupported mechanism '{mname}', supported mechanisms are: "
-                                    f"{mnames}.", mname=mname)
+                                    f"{mnames}", mname=mname)
 
         try:
             return self.mechanisms[mname]["long"]
         except KeyError:
-            raise Error(f"BUG: missing mechanism description for '{mname}'") from None
+            raise Error(f"BUG: Missing mechanism description for '{mname}'") from None
 
     def _validate_mname(self,
                         mname: MechanismNameType,
@@ -293,7 +293,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                                f"Use one the following mechanism(s) instead: "
                                                f"{mnames}.", mname=mname)
             raise ErrorNotSupported(f"Unsupported mechanism '{mname}', supported mechanisms are: "
-                                    f"{mnames}.", mname=mname)
+                                    f"{mnames}", mname=mname)
 
         if not allow_readonly and not self.mechanisms[mname]["writable"]:
             if pname:
@@ -899,7 +899,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
                                 f"{err.indent(2)}\nSucceeded getting it for some CPUs "
                                 f"(e.g., CPU {cpu}), but not for all the requested "
-                                f"CPUs") from err
+                                f"CPUs.") from err
 
         # None of the methods succeeded.
         self._prop_not_supported_cpus(pname, cpus, mnames, "get", exceptions=exceptions)
@@ -1182,7 +1182,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             for die in pkg_dies:
                 cpus = self._cpuinfo.dies_to_cpus(dies=(die,), packages=(package,))
                 if not cpus:
-                    raise Error(f"Cannot get property '{pname}': no CPUs in package {package}, "
+                    raise Error(f"Cannot get property '{pname}': No CPUs in package {package}, "
                                 f"die {die}")
                 val = self._get_cpu_prop_mnames(pname, cpus[0], (mname,), all_mnames=mnames)
                 yield package, die, val
@@ -1238,9 +1238,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     got_pkg = pvinfo["package"]
                     got_die = pvinfo["die"]
                     raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for for some dies (e.g., "
+                                f"{err.indent(2)}\nSucceeded getting it for some dies (e.g., "
                                 f"package {got_pkg}, die {got_die}), but not for all the requested "
-                                f"dies") from err
+                                f"dies.") from err
 
         # None of the methods succeeded.
         self._prop_not_supported_dies(pname, dies, mnames, "get", exceptions=exceptions)
@@ -1474,9 +1474,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 if package is not None:
                     name = self._props[pname]["name"]
                     raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for for some packages "
+                                f"{err.indent(2)}\nSucceeded getting it for some packages "
                                 f"(e.g., package {package}), but not for all the requested "
-                                f"packages") from err
+                                f"packages.") from err
 
         # None of the methods succeeded.
         self._prop_not_supported_packages(pname, packages, mnames, "get", exceptions=exceptions)
@@ -1731,7 +1731,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         if isinstance(val, (list, dict)):
             # At this point properties of this type are all read-only.
-            raise Error(f"Bad type {type(val)} for {prop['name']}: expected a single value")
+            raise Error(f"Bad type {type(val)} for {prop['name']}: Expected a single value")
 
         if "unit" not in prop:
             return val
@@ -1966,7 +1966,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             for die in pkg_dies:
                 die_cpus = self._cpuinfo.dies_to_cpus(dies=(die,), packages=(package,))
                 if not die_cpus:
-                    raise Error(f"Cannot set property '{pname}': no CPUs in package {package}, "
+                    raise Error(f"Cannot set property '{pname}': No CPUs in package {package}, "
                                 f"die {die}")
                 cpus += die_cpus
 

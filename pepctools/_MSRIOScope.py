@@ -453,7 +453,7 @@ def _print_ioscope_all(pman: ProcessManagerType,
         for idx, (fname, _finfo) in enumerate(info[regname].items()):
             if idx == 0:
                 _LOG.info(" - MSR '%s' (%#x):", regname, _finfo["addr"])
-            _LOG.info("     Feature '%s' (bits %s): detected I/O scope is '%s'",
+            _LOG.info("     Feature '%s' (bits %s): Detected I/O scope is '%s'",
                       fname, _finfo["bits_str"], _finfo["sname"])
             if _finfo["sname"] != _finfo["expected_sname"]:
                 _LOG.warning("Expected I/O scope is '%s', but detected '%s'",

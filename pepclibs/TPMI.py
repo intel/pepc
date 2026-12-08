@@ -326,15 +326,15 @@ def _load_sdict(specpath: Path) -> SDictTypedDict:
             event = loader.get_event()
             if not event:
                 keys = ", ".join(left_keys)
-                raise Error(f"Bad spec file '{specpath}': missing keys '{keys}'")
+                raise Error(f"Bad spec file '{specpath}': Missing keys '{keys}'")
 
             key = str(event.value)
 
             if key not in _SDICT_KEYS:
-                raise Error(f"Bad spec file '{specpath}' format: the first 3 keys must be "
+                raise Error(f"Bad spec file '{specpath}' format: The first 3 keys must be "
                             f"'name', 'desc', and 'feature_id', got key '{key}' instead")
             if key in sdict:
-                raise Error(f"Bad spec file '{specpath}': repeating key '{key}'")
+                raise Error(f"Bad spec file '{specpath}': Repeating key '{key}'")
 
             if typing.TYPE_CHECKING:
                 vkey: _SDictKeysType = cast(_SDictKeysType, key)
@@ -342,7 +342,7 @@ def _load_sdict(specpath: Path) -> SDictTypedDict:
                 vkey = key
             event = loader.get_event()
             if not event:
-                raise Error(f"Bad spec file '{specpath}': no value for key '{key}'")
+                raise Error(f"Bad spec file '{specpath}': No value for key '{key}'")
 
             if vkey == "feature_id":
                 sdict["feature_id"] = Trivial.str_to_int(event.value, what="'feature_id' key value")
@@ -438,7 +438,7 @@ def _parse_index_file(specpath: Path) -> SDDTypedDict:
     version: str = idxdict["version"]
     if version != "1.0":
         raise ErrorNotSupported(f"Unsupported index format version '{version}' in "
-                                f"'{idxpath}': only version '1.0' is supported")
+                                f"'{idxpath}': Only version '1.0' is supported")
 
     vfms: dict[int, IdxDictVFMEntryTypedDict] = idxdict["vfms"]
 
@@ -589,7 +589,7 @@ def get_features(specdirs: Iterable[Path] = (),
                 if load_errors_cnt > _MAX_SCAN_LOAD_ERRORS:
                     raise type(err)(f"Failed to load spec file '{specpath}':\n{err.indent(2)}\n"
                                     f"Reached the maximum spec file load errors count of "
-                                    f"{_MAX_SCAN_LOAD_ERRORS}") from err
+                                    f"{_MAX_SCAN_LOAD_ERRORS}.") from err
                 continue
 
             if sdict["name"] in sdicts:
@@ -729,8 +729,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             try:
                 self._debugfs_mnt, self._unmount_debugfs = FSHelpers.mount_debugfs(pman=self._pman)
             except ErrorNotFound as err:
-                raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: debugfs mount "
-                                        f"point not found.\n{err.indent(2)}") from err
+                raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: The debugfs "
+                                        f"mount point was not found.\n{err.indent(2)}") from err
         else:
             # The base path plays the role of debugfs mount point when accessing a debugfs dump.
             self._debugfs_mnt = self.base
@@ -813,8 +813,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 if tpmi_dir_pattern.match(entry["name"]):
                     debugfs_tpmi_dirs.append(entry["path"])
         except ErrorNotFound as err:
-            raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: debugfs directory "
-                                    f"'{self._debugfs_mnt}' not found.\n{err.indent(2)}") from err
+            raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: The debugfs "
+                                    f"directory '{self._debugfs_mnt}' was not found.\n"
+                                    f"{err.indent(2)}") from err
 
         if debugfs_tpmi_dirs:
             return debugfs_tpmi_dirs
@@ -929,7 +930,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 try:
                     regval = vals[instance][regdict["offset"]]
                 except KeyError:
-                    raise Error(f"BUG: missing register {regname} at offset {regdict['offset']:#x} "
+                    raise Error(f"BUG: Missing register {regname} at offset {regdict['offset']:#x} "
                                 f"for TPMI feature '{fname}', instance {instance}, address "
                                 f"{addr}{self._pman.hostmsg}") from None
 
@@ -939,7 +940,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     # Version 0xFF indicates that the instance of the feature is not
                     # implemented.
                     _LOG.debug("TPMI feature '%s', address %s, instance %d%s is not "
-                               "implemented (version %#x): dropping it",
+                               "implemented (version %#x): Dropping it",
                                 fname, addr, instance, self._pman.hostmsg, version)
                     mdmap[instance] = {}
                     continue
@@ -1026,7 +1027,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     vals[instance] = {}
                 else:
                     if instance == -1:
-                        raise Error(f"BUG: unexpected line in TPMI 'mem_dump' file '{path}' "
+                        raise Error(f"BUG: Unexpected line in TPMI 'mem_dump' file '{path}' "
                                     f"before any instance is defined:\n{line}")
 
                     # Matches two different line formats:
@@ -1577,7 +1578,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         read_len = file_offset1 - file_offset0 + 8
 
         if read_len < 16:
-            raise Error(f"BUG: invalid read length '{read_len}' for 64-bit register '{regname}' "
+            raise Error(f"BUG: Invalid read length '{read_len}' for 64-bit register '{regname}' "
                         f"(offset '{offset:#x}') of TPMI feature '{fname}'")
 
         with self._pman.open(path, "r", su=self._use_su) as fobj:
@@ -1693,7 +1694,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                    "device '%s'", value, fname, regname, instance, offset, addr)
 
         if value < 0:
-            raise Error(f"Bad value '{value}' for register '{regname}': should be a positive "
+            raise Error(f"Bad value '{value}' for register '{regname}': Should be a positive "
                         f"{width}-bit integer")
 
         if bfname:

@@ -328,7 +328,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
         # Check if the rcfile is already sourced to avoid adding a duplicate entry.
         if str(rcfile_path) in shrc_contents:
             if self._logging:
-                _LOG.info("'%s' is already sourced in '%s'%s, skipping.",
+                _LOG.info("'%s' is already sourced in '%s'%s, skipping",
                           rcfile_path, shrc_path, self._pman.hostmsg)
             return
 

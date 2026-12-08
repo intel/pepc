@@ -57,7 +57,7 @@ def pstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
 
         printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
         if not printed:
-            _LOG.info("No P-states properties supported%s.", pman.hostmsg)
+            _LOG.info("No P-states properties supported%s", pman.hostmsg)
 
 def pstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """

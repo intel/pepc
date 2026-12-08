@@ -170,7 +170,7 @@ def check_tuned_presence(pman: ProcessManagerType):
         with Systemctl.Systemctl(pman=pman) as systemctl:
             if systemctl.is_active("tuned"):
                 _LOG.warning("The 'tuned' service is active%s! It may override the changes made by "
-                             "'pepc'\nConsider having 'tuned' disabled while experimenting with "
+                             "'pepc'.\nConsider having 'tuned' disabled while experimenting with "
                              "power management settings.", pman.hostmsg)
     except ErrorNotSupported:
         pass

@@ -956,8 +956,8 @@ def parse_user_vfm(user_vfm: str) -> CPUModelTypedDict:
     # Assume that this is a CPU model in '[<Vendor>]:<Family>:<Model>' format.
     split = user_vfm.split(":")
     if len(split) > 3 or len(split) < 2:
-        raise ErrorBadFormat(f"Bad CPU model '{user_vfm}': should be in the form of "
-                             f"'[<Vendor>]:<Family>:<Model>'.")
+        raise ErrorBadFormat(f"Bad CPU model '{user_vfm}': Should be in the form of "
+                             f"'[<Vendor>]:<Family>:<Model>'")
 
     if len(split) == 3:
         # Vendor is specified. It can be either name or ID.

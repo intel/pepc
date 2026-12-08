@@ -762,7 +762,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         if self._features[fname]["type"] != "bool":
             name = self._features[fname]["name"]
-            raise Error(f"feature '{name}' is not boolean, use 'write_feature()' instead")
+            raise Error(f"Feature '{name}' is not boolean, use 'write_feature()' instead")
 
         if enable in {True, "on", "enable"}:
             val = "on"
@@ -771,7 +771,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         else:
             name = self._features[fname]["name"]
             good_vals = "True/False, 'on'/'off', 'enable'/'disable'"
-            raise Error(f"bad value '{enable}' for a boolean feature '{name}', use: {good_vals}")
+            raise Error(f"Bad value '{enable}' for a boolean feature '{name}', use: {good_vals}")
 
         self.write_feature(fname, val, cpus=cpus)
 

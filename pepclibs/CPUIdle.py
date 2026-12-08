@@ -478,7 +478,7 @@ except Exception as err:
                 cstate_info = ""
                 for key, val in cstate.items():
                     cstate_info += f"\n{key} - {val}"
-                raise Error(f"Unexpected Linux sysfs C-states file structure: the 'name' file "
+                raise Error(f"Unexpected Linux sysfs C-states file structure: The 'name' file "
                             f"is missing.\nHere is all the collected information about the\n"
                             f"C-state:{cstate_info}")
 
@@ -618,7 +618,7 @@ except Exception as err:
             return csnames
 
         if not Trivial.is_iterable(csnames):
-            raise Error("Bad collection of C-state names: must be an iterable")
+            raise Error("Bad collection of C-state names: Must be an iterable")
 
         csnames = Trivial.list_dedup(csnames)
         return [self._normalize_csname(csname) for csname in csnames]

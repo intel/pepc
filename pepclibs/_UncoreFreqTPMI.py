@@ -79,10 +79,10 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                 cluster = die_info["cluster"]
                 break
             else:
-                raise Error(f"BUG: no dies found{self._pman.hostmsg}")
+                raise Error(f"BUG: No dies found{self._pman.hostmsg}")
             break
         else:
-            raise Error(f"BUG: no dies found{self._pman.hostmsg}")
+            raise Error(f"BUG: No dies found{self._pman.hostmsg}")
 
         # Verify TPMI interface version. Both uncore frequency control and ELC require
         # version 0.2 or later.
@@ -106,7 +106,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         if ratio_unit != 0:
             raise ErrorNotSupported(
                 f"Unsupported RATIO_UNIT value {ratio_unit}{self._pman.hostmsg}: "
-                f"only value 0 (100MHz) is supported")
+                f"Only value 0 (100MHz) is supported")
 
     def close(self):
         """Uninitialize the class instance."""
@@ -147,7 +147,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         """
 
         if not self._elc_enabled:
-            raise ErrorNotSupported(f"ELC is disabled{self._pman.hostmsg}: the "
+            raise ErrorNotSupported(f"ELC is disabled{self._pman.hostmsg}: The "
                                     f"AUTONOMOUS_UFS_DISABLED bit is set in the TPMI UFS_HEADER "
                                     f"register")
 

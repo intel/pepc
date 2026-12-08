@@ -54,7 +54,7 @@ def pmqos_info_command(args: argparse.Namespace, pman: ProcessManagerType):
 
         printed = pprinter.print_props_info(cmdl["oargs"], optar)
         if not printed:
-            _LOG.info("No PM QoS properties supported%s.", pman.hostmsg)
+            _LOG.info("No PM QoS properties supported%s", pman.hostmsg)
 
 def pmqos_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """

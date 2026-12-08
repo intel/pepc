@@ -160,11 +160,11 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         proc_cpuinfo = self._cpuinfo.get_proc_cpuinfo()
         if not CPUModels.is_intel(proc_cpuinfo["vendor"]):
             raise ErrorNotSupported(f"Unsupported CPU model '{self._cpuinfo.get_cpudescr()}'"
-                                    f"{self._pman.hostmsg}\nOnly Intel CPU uncore frequency "
-                                    f"control is currently supported")
+                                    f"{self._pman.hostmsg}.\nOnly Intel CPU uncore frequency "
+                                    f"control is currently supported.")
 
         if not self._pman.exists(self._sysfs_base):
-            _LOG.debug("The uncore frequency sysfs directory '%s' does not exist%s.",
+            _LOG.debug("The uncore frequency sysfs directory '%s' does not exist%s",
                        self._sysfs_base, self._pman.hostmsg)
             self._probe_driver()
 
@@ -848,7 +848,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         if loaded:
             # The sysfs directories do not exist, but the driver is loaded.
             _LOG.debug("The uncore frequency driver '%s' is loaded, but the sysfs directory '%s' "
-                       "does not exist\n%s.", drvname, self._sysfs_base, msg)
+                       "does not exist.\n%s.", drvname, self._sysfs_base, msg)
             errmsg = msg
         else:
             try:

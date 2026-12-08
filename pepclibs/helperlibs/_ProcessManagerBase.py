@@ -361,7 +361,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                           (do not write if 'None').
         """
 
-        self._dbg("ProcessBase._handle_queue_item(): got data from stream %d:\n%s",
+        self._dbg("ProcessBase._handle_queue_item(): Got data from stream %d:\n%s",
                   streamid, repr(data))
 
         lines, self._partial[streamid] = extract_full_lines(self._partial[streamid] + data)
@@ -595,7 +595,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         if self.debug:
             sout = "".join(output[0])
             serr = "".join(output[1])
-            self._dbg("ProcessBase.wait(): returning: exitcode %s, stdout:\n%s\nstderr:\n%s",
+            self._dbg("ProcessBase.wait(): Returning: exitcode %s, stdout:\n%s\nstderr:\n%s",
                       str(exitcode), repr(sout), repr(serr))
 
         return ProcWaitResultType(stdout=stdout, stderr=stderr, exitcode=exitcode)
@@ -1141,7 +1141,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         if isinstance(stdout, list):
             stdout = "".join(stdout)
-        _LOG.debug("rsync output:\n%s", stdout)
+        _LOG.debug("The 'rsync' output:\n%s", stdout)
 
     def rsync(self,
               src: str | Path,
@@ -1391,7 +1391,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """
 
         if "b" in mode:
-            _LOG.warning("Incorrect usage of ProcessManagerBase.open(): the 'mode' argument "
+            _LOG.warning("Incorrect usage of ProcessManagerBase.open(): The 'mode' argument "
                          "should not include 'b'")
             _LOG.print_stacktrace(level=Logging.WARNING)
             mode = mode.replace("b", "")
@@ -1426,7 +1426,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """
 
         if "b" not in mode:
-            _LOG.warning("Incorrect usage of ProcessManagerBase.openb(): the 'mode' argument "
+            _LOG.warning("Incorrect usage of ProcessManagerBase.openb(): The 'mode' argument "
                          "should include 'b'")
             _LOG.print_stacktrace(level=Logging.WARNING)
             mode += "b"
@@ -1621,7 +1621,7 @@ print(json.dumps(result))"""
         try:
             entries = json.loads(stdout)
         except ValueError as err:
-            raise Error(f"Failed to list directory '{path}'{self.hostmsg}: bad JSON output:\n"
+            raise Error(f"Failed to list directory '{path}'{self.hostmsg}: Bad JSON output:\n"
                         f"{stdout}") from err
 
         info: dict[str, LsdirTypedDict] = {}

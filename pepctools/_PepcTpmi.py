@@ -756,7 +756,7 @@ def tpmi_read_command(args: argparse.Namespace, pman: ProcessManagerType | None)
                         bfinfo[bfname] = bfval
 
         if not info:
-            raise Error("BUG: no TPMI data collected, this should not happen")
+            raise Error("BUG: No TPMI data collected")
 
         if cmdl["yaml"]:
             YAML.dump(info, sys.stdout, int_format="%#x")

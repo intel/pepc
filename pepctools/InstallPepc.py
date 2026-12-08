@@ -226,7 +226,7 @@ def install_pepc(pman: ProcessManagerType,
         installer.hookup_rc_file()
     else:
         _LOG.info("Skipping shell RC file hookup%s, run '. %s' to configure "
-                  "the 'pepc' environment manually.", pman.hostmsg, installer.rcfile_path)
+                  "the 'pepc' environment manually", pman.hostmsg, installer.rcfile_path)
 
 def _main(pman: ProcessManagerType, cmdl: _CmdlineArgsTypedDict):
     """

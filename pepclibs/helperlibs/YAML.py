@@ -168,14 +168,14 @@ def dump(data: Mapping[Any, Any],
         if hasattr(path, "write"):
             yaml.dump(data, path, default_flow_style=False, sort_keys=False)
             if hasattr(path, "name"):
-                _LOG.debug("wrote YAML file at '%s'", path.name)
+                _LOG.debug("Wrote YAML file at '%s'", path.name)
         else:
             with open(path, "w", encoding="utf-8") as fobj:
                 yaml.dump(data, fobj, default_flow_style=False, sort_keys=False)
-            _LOG.debug("wrote YAML file at '%s'", path)
+            _LOG.debug("Wrote YAML file at '%s'", path)
     except OSError as err:
         msg = Error(str(err)).indent(2)
-        raise Error(f"failed to write YAML file '{path}':\n{msg}") from err
+        raise Error(f"Failed to write YAML file '{path}':\n{msg}") from err
 
 def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
     """
@@ -197,7 +197,7 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
             pairs[idx] = (f"__include_{includes}", pair[1])
             includes += 1
         elif str(pair[0]).startswith("__include_"):
-            raise Error(f"illegal key '{pair[0]}', keys beginning with '__include_' are reserved "
+            raise Error(f"Illegal key '{pair[0]}', keys beginning with '__include_' are reserved "
                         f"for internal functions")
     return dict(pairs)
 

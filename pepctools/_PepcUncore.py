@@ -150,7 +150,7 @@ def uncore_info_command(args: argparse.Namespace, pman: ProcessManagerType) -> N
 
         printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
         if not printed:
-            _LOG.info("No uncore properties supported%s.", pman.hostmsg)
+            _LOG.info("No uncore properties supported%s", pman.hostmsg)
 
 def uncore_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """
