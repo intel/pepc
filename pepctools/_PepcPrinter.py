@@ -680,7 +680,10 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         if mnames:
             mname = mnames[0]
         else:
-            mname = next(iter(self._pobj.mechanisms))
+            first_mname = next(iter(self._pobj.mechanisms), None)
+            if first_mname is None:
+                raise Error("BUG: No mechanisms available")
+            mname = first_mname
 
         pvinfo: PVInfoTypedDict = {"val": val, "mname": mname}
 

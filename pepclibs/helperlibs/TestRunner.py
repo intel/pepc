@@ -40,7 +40,7 @@ def _run_tool(tool: ModuleType,
 
     try:
         tool.do_main(pman=pman)
-    except Exception as err: # pylint: disable=broad-except
+    except Exception as err:
         err_type = type(err)
         msg = f"Command '{toolname} {arguments}' raised the following exception:\n" \
               f"- {type(err).__name__}({err})"
