@@ -17,10 +17,18 @@ import typing
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotSupported,
+    ErrorPath,
+    ErrorPerCPUPath,
+    ErrorVerifyFailedPath,
+    ErrorVerifyFailedPerCPUPath,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
+    from pathlib import Path
     from typing import Callable, Final, NoReturn
 
     from pepclibs import _SysfsIO
@@ -241,6 +249,33 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: '_write_to_msr()' method is not implemented in the child "
                                   "class")
 
+    def _extract_cpu_from_path(self, path: Path) -> int:
+        """
+        Extract the CPU number from an EPB or EPP sysfs path.
+
+        Args:
+            path: The EPB or EPP sysfs path.
+
+        Returns:
+            The CPU number.
+        """
+
+        raise NotImplementedError("BUG: '_extract_cpu_from_path()' method is not implemented in "
+                                  "the child class")
+
+    def _do_fetch_from_sysfs(self,
+                             cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
+        """
+        Fetch EPB or EPP for CPUs in 'cpus' from sysfs. Arguments are the same as in
+        '_fetch_from_sysfs()'.
+
+        Raises:
+            ErrorPath: Reading a sysfs file failed.
+        """
+
+        raise NotImplementedError("BUG: '_do_fetch_from_sysfs()' method is not implemented in the "
+                                  "child class")
+
     def _fetch_from_sysfs(self,
                           cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
         """
@@ -253,10 +288,26 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Tuple of (cpu, value) for each CPU.
 
         Raises:
-            ErrorNotSupported: If EPP/EPB sysfs entry is not found for any of the CPUs.
+            ErrorPerCPUPath: Reading a sysfs file failed.
         """
 
-        raise NotImplementedError("BUG: '_fetch_from_sysfs()' method is not implemented in the "
+        try:
+            yield from self._do_fetch_from_sysfs(cpus)
+        except ErrorPath as err:
+            cpu = self._extract_cpu_from_path(err.path)
+            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+
+    def _do_write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
+        """
+        Write EPB or EPP for CPUs in 'cpus' to sysfs. Arguments are the same as in
+        '_write_to_sysfs()'.
+
+        Raises:
+            ErrorPath: Writing a sysfs file failed.
+            ErrorVerifyFailedPath: The written value does not match the read back value.
+        """
+
+        raise NotImplementedError("BUG: '_do_write_to_sysfs()' method is not implemented in the "
                                   "child class")
 
     def _write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
@@ -266,10 +317,21 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         Args:
             val: The EPB/EPP value to write.
             cpus: Collection of integer CPU numbers (already normalized).
+
+        Raises:
+            ErrorPerCPUPath: Writing a sysfs file failed.
+            ErrorVerifyFailedPerCPUPath: The written value does not match the read back value.
         """
 
-        raise NotImplementedError("BUG: '_write_to_sysfs()' method is not implemented in the child "
-                                  "class")
+        try:
+            self._do_write_to_sysfs(val, cpus)
+        except ErrorVerifyFailedPath as err:
+            cpu = self._extract_cpu_from_path(err.path)
+            raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
+                                              expected=err.expected, actual=err.actual) from err
+        except ErrorPath as err:
+            cpu = self._extract_cpu_from_path(err.path)
+            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
     def _get_epp_or_epb(self,
                         cpus: Sequence[int],

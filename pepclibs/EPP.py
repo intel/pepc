@@ -18,14 +18,7 @@ from pathlib import Path
 
 from pepclibs import CPUModels, _EPBase
 from pepclibs.helperlibs import ClassHelpers, KernelVersion, Logging, Trivial
-from pepclibs.helperlibs.Exceptions import (
-    Error,
-    ErrorNotSupported,
-    ErrorPath,
-    ErrorPerCPUPath,
-    ErrorVerifyFailedPath,
-    ErrorVerifyFailedPerCPUPath,
-)
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -317,9 +310,9 @@ class EPP(_EPBase.EPBase):
             for cpu in cpus:
                 self._write_cpu_msr(val, cpu)
 
-    def __fetch_from_sysfs(self,
-                           cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
-        """Implement '_fetch_from_sysfs()'. Arguments are the same."""
+    def _do_fetch_from_sysfs(self,
+                             cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
+        """Refer to '_EPBase._do_fetch_from_sysfs()'."""
 
         sysfs_io = self._get_sysfs_io()
         paths_iter = (Path(self._sysfs_epp_path % cpu) for cpu in cpus)
@@ -329,21 +322,6 @@ class EPP(_EPBase.EPBase):
             if Trivial.is_int(val):
                 _val = int(val)
             yield cpu, _val
-
-    def _fetch_from_sysfs(self,
-                          cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
-        """
-        Refer to '_EPBase._fetch_from_sysfs()'.
-
-        Raises:
-            ErrorPerCPUPath: If reading the sysfs file fails with path-related error.
-        """
-
-        try:
-            yield from self.__fetch_from_sysfs(cpus)
-        except ErrorPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
     def _has_write_bug(self) -> bool:
         """
@@ -364,8 +342,8 @@ class EPP(_EPBase.EPBase):
 
         return not KernelVersion.kver_ge(self._kver, "6.5.0")
 
-    def __write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
-        """Implement '_write_to_sysfs()'. Arguments are the same."""
+    def _do_write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
+        """Refer to '_EPBase._do_write_to_sysfs()'."""
 
         val_str = str(val).strip()
 
@@ -394,22 +372,3 @@ class EPP(_EPBase.EPBase):
             sysfs_io = self._get_sysfs_io()
             paths_iter = (Path(self._sysfs_epp_path % cpu) for cpu in cpus_to_write)
             sysfs_io.write_paths(paths_iter, val_str, what="EPP", su=True)
-
-    def _write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
-        """
-        Refer to '_EPBase._write_to_sysfs()'.
-
-        Raises:
-            ErrorPerCPUPath: If writing the sysfs file fails with path-related error.
-            ErrorVerifyFailedPerCPUPath: If the written value doesn't match the expected value.
-        """
-
-        try:
-            self.__write_to_sysfs(val, cpus)
-        except ErrorVerifyFailedPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
-                                              expected=err.expected, actual=err.actual) from err
-        except ErrorPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
