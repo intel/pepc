@@ -15,8 +15,8 @@ from __future__ import annotations
 import os
 import stat
 import typing
+import urllib.parse
 from pathlib import Path
-from urllib.parse import urlparse
 
 from pepclibs.helperlibs import (
     ClassHelpers,
@@ -133,7 +133,7 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
         """
 
         try:
-            parsed_src = urlparse(src)
+            parsed_src = urllib.parse.urlparse(src)
         except ValueError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to parse '{src}':\n{errmsg}") from err

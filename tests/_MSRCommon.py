@@ -11,8 +11,8 @@
 
 from __future__ import annotations
 
+import importlib
 import typing
-from importlib import import_module
 
 import pytest
 
@@ -101,7 +101,7 @@ def get_params(hostspec: str,
         params["finfo"] = {}
         params["feature_classes"] = []
         for modname in _MSR_MODULES:
-            fmsr_class = getattr(import_module(f"pepclibs.msr.{modname}"), modname)
+            fmsr_class = getattr(importlib.import_module(f"pepclibs.msr.{modname}"), modname)
             if typing.TYPE_CHECKING:
                 fmsr_class = cast(type[_FeaturedMSR.FeaturedMSR], fmsr_class)
 

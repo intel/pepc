@@ -16,11 +16,11 @@ from __future__ import annotations
 import codecs
 import contextlib
 import json
+import operator
 import queue
 import shlex
 import threading
 import typing
-from operator import itemgetter
 from pathlib import Path
 
 from pepclibs.helperlibs import (
@@ -1594,9 +1594,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """
 
         if sort_by == "ctime":
-            yield from sorted(info.values(), key=itemgetter("ctime"), reverse=reverse)
+            yield from sorted(info.values(), key=operator.itemgetter("ctime"), reverse=reverse)
         elif sort_by == "alphabetic":
-            yield from sorted(info.values(), key=itemgetter("name"), reverse=reverse)
+            yield from sorted(info.values(), key=operator.itemgetter("name"), reverse=reverse)
         elif sort_by == "natural":
             yield from sorted(info.values(),
                               key=lambda x: Trivial.natural_sort_key(x["name"]),

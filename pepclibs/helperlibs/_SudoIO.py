@@ -17,9 +17,9 @@ per-operation process creation cost.
 
 from __future__ import annotations
 
+import collections
 import shlex
 import typing
-from collections import deque
 from pathlib import Path
 
 from pepclibs.helperlibs import ClassHelpers, Logging
@@ -62,7 +62,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
         self._mode = mode
 
         self.name = Path(path).name
-        self._lines: deque[str] | deque[bytes] = deque()
+        self._lines: collections.deque[str] | collections.deque[bytes] = collections.deque()
 
         _LOG.debug(f"Opening file '{path}' with mode '{mode}' via sudo{self._pman.hostmsg}")
 
@@ -251,9 +251,9 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
 
         lines = self.readlines()
         if typing.TYPE_CHECKING:
-            self._lines = deque(cast(list, lines))
+            self._lines = collections.deque(cast(list, lines))
         else:
-            self._lines = deque(lines)
+            self._lines = collections.deque(lines)
         return self
 
     def __next__(self) -> str | bytes:

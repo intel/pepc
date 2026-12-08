@@ -10,9 +10,9 @@
 
 from __future__ import annotations
 
+import io
 import sys
 import typing
-from io import StringIO
 
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
@@ -98,8 +98,8 @@ def run_tool(tool: ModuleType,
     Notes:
         - Raise 'AssertionError' when the tool raises an unexpected exception, or does not raise
           the exception type specified by 'exp_exc', and 're_raise' is 'False'.
-        - When 'capture_output' is True, stdout and stderr are redirected to 'StringIO' buffers.
-          'StringIO.isatty()' returns 'False', so the logger treats output as non-TTY and
+        - When 'capture_output' is True, stdout and stderr are redirected to 'io.StringIO' buffers.
+          'io.StringIO.isatty()' returns 'False', so the logger treats output as non-TTY and
           suppresses ANSI color codes unless '--force-color' is specified.
         - Combining 're_raise' with 'exp_exc' or 'ignore' is a programming error.
     """
@@ -125,8 +125,8 @@ def run_tool(tool: ModuleType,
 
     try:
         if capture_output:
-            stdout_buf = StringIO()
-            stderr_buf = StringIO()
+            stdout_buf = io.StringIO()
+            stderr_buf = io.StringIO()
             log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
             # Save existing handlers and log level to restore later (for test isolation).

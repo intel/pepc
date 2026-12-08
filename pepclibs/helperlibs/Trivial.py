@@ -10,11 +10,11 @@
 from __future__ import annotations
 
 import grp
+import itertools
 import os
 import pwd
 import re
 import typing
-from itertools import groupby
 
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorOutOfRange
 
@@ -579,7 +579,7 @@ def rangify(numbers: Iterable[int | str]) -> str:
 
     range_strs = []
     numbers_int = sorted(numbers_int)
-    for _, pairs in groupby(enumerate(numbers_int), lambda x: x[0] - x[1]):
+    for _, pairs in itertools.groupby(enumerate(numbers_int), lambda x: x[0] - x[1]):
         # The 'pairs' is an iterable of tuples (enumerate value, number). E.g. 'numbers_int'
         # [5,6,7,8,10,11,13] would result in three iterable groups:
         # ((0, 5), (1, 6), (2, 7), (3, 8)), ((4, 10), (5, 11)), and (6, 13).

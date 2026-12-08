@@ -16,12 +16,12 @@ Terminology used throughout this module:
 
 from __future__ import annotations
 
+import datetime
 import os
 import re
 import shutil
 import subprocess
 import typing
-from datetime import date
 from pathlib import Path
 
 import tomllib
@@ -241,7 +241,7 @@ def prepare_changelog(src_path: Path,
     #   3. The upcoming release section with version and date filled in.
     #   4. Current and previous releases.
     upcoming_ver_str = f"{upcoming_version[0]}.{upcoming_version[1]}.{upcoming_version[2]}"
-    today = date.today().strftime("%Y-%m-%d")
+    today = datetime.date.today().strftime("%Y-%m-%d")
     upcoming_lines[0] = f"## [{upcoming_ver_str}] - {today}"
     upcoming_lines = _drop_empty_sections(upcoming_lines)
 
