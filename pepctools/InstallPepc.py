@@ -58,8 +58,8 @@ if typing.TYPE_CHECKING:
         no_sudo_alias: bool
         sudo_alias_style: SudoAliasStyle
 
-_VERSION: str = "0.1"
-_TOOLNAME: str = "install-pepc"
+_VERSION: Final = "0.1"
+_TOOLNAME: Final = "install-pepc"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)

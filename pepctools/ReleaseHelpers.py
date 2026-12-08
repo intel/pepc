@@ -31,11 +31,12 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
+    from typing import Final
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
 # Future release section template to prepend to 'CHANGELOG.md' after each release.
-_FUTURE_RELEASE_SECTION = """\
+_FUTURE_RELEASE_SECTION: Final = """\
 ## [ADD NEW VERSION HERE] - ADD DATE HERE
 
 ### Fixed
@@ -82,10 +83,10 @@ def _drop_empty_sections(lines: list[str]) -> list[str]:
     return result
 
 # Standard branches used for publishing a release.
-_BRANCHES = ("main", "release")
+_BRANCHES: Final = ("main", "release")
 
 # Standard remotes used for publishing a release.
-_REMOTES = ("public", "upstream", "origin")
+_REMOTES: Final = ("public", "upstream", "origin")
 
 def get_current_version(src_path: Path) -> tuple[int, int, int]:
     """

@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 
     PerfLevelNameType = Literal["lowest", "lowest_nonlinear", "guaranteed", "nominal", "highest"]
 
-_PERF_LEVEL_NAMES: frozenset[PerfLevelNameType] = frozenset({
+_PERF_LEVEL_NAMES: Final[frozenset[PerfLevelNameType]] = frozenset({
     "lowest",
     "lowest_nonlinear",
     "guaranteed",

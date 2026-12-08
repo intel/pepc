@@ -47,7 +47,7 @@ CRITICAL: Final = logging.CRITICAL
 MAIN_LOGGER_NAME: Final = "main"
 
 # The default prefix for debug messages.
-_DEFAULT_DBG_PREFIX: str = "[%(created)f] [%(asctime)s] [%(module)s,%(lineno)d]"
+_DEFAULT_DBG_PREFIX: Final = "[%(created)f] [%(asctime)s] [%(module)s,%(lineno)d]"
 
 def _parse_debug_modules(argv: Sequence[str]) -> set[str]:
     """

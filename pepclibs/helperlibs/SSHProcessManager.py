@@ -48,7 +48,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import IO, cast
+    from typing import IO, Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
 
@@ -57,7 +57,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 # Paramiko is a bit too noisy, lower its log level.
 logging.getLogger("paramiko").setLevel(logging.WARNING)
 
-_FAKE_EXIT_CODE = 69696969
+_FAKE_EXIT_CODE: Final = 69696969
 
 class SSHProcess(_ProcessManagerBase.ProcessBase):
     """

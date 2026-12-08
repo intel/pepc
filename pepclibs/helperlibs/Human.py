@@ -31,8 +31,8 @@ SUPPORTED_UNITS: Final = MappingProxyType({
     "W"  : "watt",
 })
 
-_BYTESIZE_PREFIXES = ("KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
-_BYTESIZE_FULLNAMES = MappingProxyType({
+_BYTESIZE_PREFIXES: Final = ("KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
+_BYTESIZE_FULLNAMES: Final = MappingProxyType({
     "Ei": "exbi",
     "Pi": "pebi",
     "Ti": "tebi",
@@ -40,7 +40,7 @@ _BYTESIZE_FULLNAMES = MappingProxyType({
     "Mi": "mebi",
     "Ki": "kibi",
 })
-_BYTESIZE_SCALERS = MappingProxyType({
+_BYTESIZE_SCALERS: Final = MappingProxyType({
     "Ei": 1024*1024*1024*1024*1024*1024,
     "Pi": 1024*1024*1024*1024*1024,
     "Ti": 1024*1024*1024*1024,
@@ -100,9 +100,9 @@ def bytesize(size: float,
 
     return f"{result}{sep}{unit}"
 
-_SIPFX_LARGE = ("k", "M", "G", "T", "P", "E")
-_SIPFX_SMALL = ("m", "u", "n")
-_SIPFX_SCALERS = MappingProxyType({
+_SIPFX_LARGE: Final = ("k", "M", "G", "T", "P", "E")
+_SIPFX_SMALL: Final = ("m", "u", "n")
+_SIPFX_SCALERS: Final = MappingProxyType({
     "E": 1000000000000000000,
     "P": 1000000000000000,
     "T": 1000000000000,
@@ -113,7 +113,7 @@ _SIPFX_SCALERS = MappingProxyType({
     "u": 0.000001,
     "n": 0.000000001,
 })
-_SIPFX_FULLNAMES = MappingProxyType({
+_SIPFX_FULLNAMES: Final = MappingProxyType({
     "E": "exa",
     "P": "peta",
     "T": "tera",

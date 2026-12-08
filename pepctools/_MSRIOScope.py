@@ -38,7 +38,7 @@ if typing.TYPE_CHECKING:
     import argparse
     from collections.abc import Generator, Sequence
     from types import ModuleType
-    from typing import TypedDict
+    from typing import Final, TypedDict
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
@@ -84,8 +84,8 @@ if typing.TYPE_CHECKING:
         values: list[int]
         cpu: int
 
-_TOOLNAME = "msr-ioscope"
-_VERSION = "0.2"
+_TOOLNAME: Final = "msr-ioscope"
+_VERSION: Final = "0.2"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)

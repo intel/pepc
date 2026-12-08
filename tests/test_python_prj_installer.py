@@ -38,7 +38,7 @@ if typing.TYPE_CHECKING:
         tpmi_debugfs: Path
 
 # Path to the TPMI debugfs dump used for data-file verification tests.
-_TPMI_DEBUGFS_DUMP: Path = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+_TPMI_DEBUGFS_DUMP: Final = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:

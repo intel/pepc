@@ -36,12 +36,12 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropertyTypedDict
 
-_VERSION: str = "2.0.8"
+_VERSION: Final = "2.0.8"
 TOOLNAME: Final = "pepc"
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
-_DATASET_OPTION: ArgTypedDict = {
+_DATASET_OPTION: Final[ArgTypedDict] = {
     "short": "-D",
     "long": "--dataset",
     "argcomplete": None,
@@ -52,7 +52,7 @@ _DATASET_OPTION: ArgTypedDict = {
     },
 }
 
-_OVERRIDE_CPU_OPTION: ArgTypedDict = {
+_OVERRIDE_CPU_OPTION: Final[ArgTypedDict] = {
     "short": None,
     "long": "--override-cpu-model",
     "argcomplete": None,
@@ -66,7 +66,7 @@ _OVERRIDE_CPU_OPTION: ArgTypedDict = {
     },
 }
 
-_MECHANISMS_OPTIONS: tuple[ArgTypedDict, ...] = (
+_MECHANISMS_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     {
         "short": None,
         "long": "--list-mechanisms",
@@ -90,7 +90,7 @@ _MECHANISMS_OPTIONS: tuple[ArgTypedDict, ...] = (
     },
 )
 
-_COMMON_TPMI_OPTIONS: tuple[ArgTypedDict, ...] = (
+_COMMON_TPMI_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     {
         "short": "-B",
         "long": "--base",

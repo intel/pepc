@@ -51,8 +51,8 @@ if typing.TYPE_CHECKING:
         include_intelrsvd: bool
         include_nonos: bool
 
-_VERSION: str = "1.0"
-_TOOLNAME: str = "tpmi-spec-files-generator"
+_VERSION: Final = "1.0"
+_TOOLNAME: Final = "tpmi-spec-files-generator"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)

@@ -25,11 +25,11 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
-    from typing import Final, Literal
+    from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-_CPU_BYTEORDER: Literal['little', 'big'] = "little"
+_CPU_BYTEORDER: Final = "little"
 
 class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
     """

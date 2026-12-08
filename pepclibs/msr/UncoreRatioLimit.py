@@ -33,7 +33,7 @@ MSR_UNCORE_RATIO_LIMIT: Final = 0x620
 #
 # CPUs that support the uncore ratio limit MSR.
 #
-_VMFS = CPUModels.CPU_GROUPS["EMR"] +               \
+_VMFS: Final = CPUModels.CPU_GROUPS["EMR"] +               \
         CPUModels.CPU_GROUPS["METEORLAKE"] +        \
         CPUModels.CPU_GROUPS["SPR"] +               \
         CPUModels.CPU_GROUPS["RAPTORLAKE"] +        \

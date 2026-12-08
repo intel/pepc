@@ -34,7 +34,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable
-    from typing import TypedDict
+    from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
@@ -61,7 +61,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The maximum total length of file paths for the optimized I/O operations.
-_MAX_PATHS_LEN = 32000
+_MAX_PATHS_LEN: Final = 32000
 
 class SysfsIO(ClassHelpers.SimpleCloseContext):
     """

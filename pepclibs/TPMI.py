@@ -219,28 +219,28 @@ if typing.TYPE_CHECKING:
         idxdict: IdxDictTypedDict
 
 # Size of the UFS header in bytes.
-_UFS_HEADER_SIZE: int = 16
+_UFS_HEADER_SIZE: Final = 16
 
 # TPMI interface version constants.
-_TPMI_UNIMPLEMENTED_VERSION: int = 0xFF
-_TPMI_MAX_MAJOR_VERSION: int = 0
-_TPMI_MAX_MINOR_VERSION: int = 3
+_TPMI_UNIMPLEMENTED_VERSION: Final = 0xFF
+_TPMI_MAX_MAJOR_VERSION: Final = 0
+_TPMI_MAX_MINOR_VERSION: Final = 3
 
 # Users can define this environment variable to extend the default spec files.
-_SPECS_PATH_ENVVAR: str = "PEPC_TPMI_DATA_PATH"
+_SPECS_PATH_ENVVAR: Final = "PEPC_TPMI_DATA_PATH"
 
 # Maximum count of spec files per directory.
-_MAX_SPEC_FILES: int = 256
+_MAX_SPEC_FILES: Final = 256
 # Maximum count of non-YAML files (extension is other than '.yml' or '.yaml') per directory.
-_MAX_NON_YAML: int = 32
+_MAX_NON_YAML: Final = 32
 # Maximum count of spec file loading/parsing errors during scanning per spec directory.
-_MAX_SCAN_LOAD_ERRORS: int = 4
+_MAX_SCAN_LOAD_ERRORS: Final = 4
 # Maximum spec file size in bytes.
-_MAX_SPEC_FILE_BYTES: int = 4 * 1024 * 1024 * 1024
+_MAX_SPEC_FILE_BYTES: Final = 4 * 1024 * 1024 * 1024
 # Maximum number of addresses to display in formatted address lists.
-_MAX_FORMATTED_ADDRS: int = 8
+_MAX_FORMATTED_ADDRS: Final = 8
 
-_SDICT_KEYS: tuple[_SDictKeysType, ...] = ("name", "desc", "feature_id")
+_SDICT_KEYS: Final[tuple[_SDictKeysType, ...]] = ("name", "desc", "feature_id")
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

@@ -39,13 +39,13 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import Final, Literal
+    from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-_CPU_BYTEORDER: Literal['little', 'big'] = "little"
+_CPU_BYTEORDER: Final = "little"
 
 class SimpleMSR(ClassHelpers.SimpleCloseContext):
     """Provide a capability to read and write CPU Model Specific Registers."""

@@ -36,7 +36,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR
 
 # Supported mechanism names.
-_MNAMES: tuple[str, ...] = ("sysfs", "msr")
+_MNAMES: Final = ("sysfs", "msr")
 
 class EPBase(ClassHelpers.SimpleCloseContext):
     """

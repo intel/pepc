@@ -25,7 +25,7 @@ if typing.TYPE_CHECKING:
     from typing import IO, Callable, Final
 
 # Dictionary mapping EPB policy names to their corresponding EPB values.
-_EPB_POLICIES: MappingProxyType[str, int] = MappingProxyType({
+_EPB_POLICIES: Final = MappingProxyType({
     "performance": 0,
     "balance-performance": 4,
     "normal": 6,

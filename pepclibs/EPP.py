@@ -27,8 +27,8 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
 
 # The minimum and maximum EPP values.
-_EPP_MIN: int = 0
-_EPP_MAX: int = 0xFF
+_EPP_MIN: Final = 0
+_EPP_MAX: Final = 0xFF
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

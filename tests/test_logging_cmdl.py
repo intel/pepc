@@ -11,23 +11,26 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
+import typing
 
 from pepclibs.helperlibs import TestRunner
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _Pepc
 from tests import _Common
 
+if typing.TYPE_CHECKING:
+    from typing import Final
+
 # Path to the TPMI debugfs dump test data directory.
-_TPMI_DEBUGFS_DUMP: Path = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+_TPMI_DEBUGFS_DUMP: Final = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
 # Debug messages use the default prefix: [timestamp] [time] [module,lineno].
 # Example: "[1745987654.12] [12:34:56] [TPMI,226] ..."
 # 're.MULTILINE' makes '^' match at the start of each line, not just the start of the string.
-_DEBUG_LINE_REGEX = re.compile(r"^\[[\d.]+\] \[[\d:]+\] \[(\w+),\d+\]", re.MULTILINE)
+_DEBUG_LINE_REGEX: Final = re.compile(r"^\[[\d.]+\] \[[\d:]+\] \[(\w+),\d+\]", re.MULTILINE)
 
 # ANSI color escape sequence pattern (e.g., '\x1b[32m', '\x1b[1;33m', '\x1b[0m').
-_ANSI_COLOR_REGEX = re.compile(r"\x1b\[[0-9;]*m")
+_ANSI_COLOR_REGEX: Final = re.compile(r"\x1b\[[0-9;]*m")
 
 def _run(options: str = "",
          exp_exc: type[Exception] | None = None,

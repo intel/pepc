@@ -31,8 +31,8 @@ if typing.TYPE_CHECKING:
 MSR_ENERGY_PERF_BIAS: Final = 0x1B0
 
 # MSR_ENERGY_PERF_BIAS features have CPU scope, except for the following CPUs.
-_CORE_SCOPE_VFMS = CPUModels.CPU_GROUPS["SILVERMONT"]
-_PACKAGE_SCOPE_VFMS = CPUModels.CPU_GROUPS["WESTMERE"] + CPUModels.CPU_GROUPS["SANDYBRIDGE"]
+_CORE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["SILVERMONT"]
+_PACKAGE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["WESTMERE"] + CPUModels.CPU_GROUPS["SANDYBRIDGE"]
 
 # Description of CPU features controlled by the the Power Control MSR.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {

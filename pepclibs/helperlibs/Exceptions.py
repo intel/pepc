@@ -46,10 +46,10 @@ from pathlib import Path
 
 if typing.TYPE_CHECKING:
     from re import Match
-    from typing import Any
+    from typing import Any, Final
 
 # Just a unique object to distinguish "no value provided".
-_DEFAULT_VALUE = object()
+_DEFAULT_VALUE: Final = object()
 
 class Error(Exception):
     """The base class for all exceptions raised by this project."""

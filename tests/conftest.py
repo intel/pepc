@@ -73,7 +73,7 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
 # Host-independent tests.
-_HOST_INDEPENDENT_MODULES: frozenset[str] = frozenset({
+_HOST_INDEPENDENT_MODULES: Final = frozenset({
     "tests.test_human",
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",
@@ -84,19 +84,19 @@ _HOST_INDEPENDENT_MODULES: frozenset[str] = frozenset({
 })
 
 # Real-host-only host-dependent tests.
-_REAL_HOST_ONLY_MODULES: frozenset[str] = frozenset({
+_REAL_HOST_ONLY_MODULES: Final = frozenset({
     "tests.test_process_manager",
     "tests.test_python_prj_installer"
 })
 
 # The special '--dataset' option value meaning "run tests on all available datasets".
-_ALL_DATASETS: str = "all"
+_ALL_DATASETS: Final = "all"
 
 # The default '--dataset' option value meaning the user did not explicitly request a dataset.
-_NO_DATASET: str = ""
+_NO_DATASET: Final = ""
 
 # Default emulation datasets for tests when the user did not explicitly provide '--dataset'.
-_DEFAULT_DATASETS: MappingProxyType[str, tuple[str, ...]] = MappingProxyType({
+_DEFAULT_DATASETS: Final = MappingProxyType({
     # 'cpx0' provides the global ASPM policy sysfs file and multiple PCI 'l1_aspm' files, which
     # is sufficient coverage for the 'test_aspm_cmdl' tests.
     "tests.test_aspm_cmdl": ("cpx0",),

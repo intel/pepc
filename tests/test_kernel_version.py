@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import typing
 from typing import TYPE_CHECKING
 
 import pytest
@@ -16,10 +17,13 @@ import pytest
 from pepclibs.helperlibs import KernelVersion
 from pepclibs.helperlibs.Exceptions import Error
 
+if typing.TYPE_CHECKING:
+    from typing import Final
+
 if TYPE_CHECKING:
     from pathlib import Path
 
-_SPECIAL_NAME = "x ' \" $HOME `id`"
+_SPECIAL_NAME: Final = "x ' \" $HOME `id`"
 
 
 def test_split_kver():

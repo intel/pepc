@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
     from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
-_IGNORE: MappingProxyType[ExceptionTypeType, str] = MappingProxyType({
+_IGNORE: Final[MappingProxyType[ExceptionTypeType, str]] = MappingProxyType({
     ErrorNotSupported: "",
     ErrorTryAnotherMechanism: "",
 })

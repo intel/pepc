@@ -19,7 +19,7 @@ if typing.TYPE_CHECKING:
 
     from typing_extensions import Self
 
-_TEST_VALUE: int = 42
+_TEST_VALUE: Final = 42
 
 class _TestClass:
     """A test class for testing the functionality of the 'WrapExceptions' class."""

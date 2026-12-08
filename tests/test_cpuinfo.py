@@ -22,7 +22,7 @@ from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import TypedDict, cast
+    from typing import Final, TypedDict, cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
@@ -48,7 +48,7 @@ if typing.TYPE_CHECKING:
         packages: AbsNumsType
 
 # A unique object used in '_run_method()' for ignoring a method's return value by default.
-_IGNORE = object()
+_IGNORE: Final = object()
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedDict, None, None]:

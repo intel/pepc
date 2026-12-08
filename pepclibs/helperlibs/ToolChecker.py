@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # Common for CentOS, Fedora, RHEL, Debian, and Ubuntu.
-_COMMON_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
+_COMMON_PKGINFO: Final = MappingProxyType({
     "cat":       "coreutils",
     "cc":        "gcc",
     "clang":     "clang",
@@ -59,7 +59,7 @@ _COMMON_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
 })
 
 # Fedora.
-_FEDORA_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
+_FEDORA_PKGINFO: Final = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute-tc",
     "bpftool":    "bpftool",
@@ -73,7 +73,7 @@ _FEDORA_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
 })
 
 # CentOS, RHEL.
-_RHEL_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
+_RHEL_PKGINFO: Final = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute-tc",
     "bpftool":    "bpftool",
@@ -86,7 +86,7 @@ _RHEL_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
 })
 
 # Ubuntu.
-_UBUNTU_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
+_UBUNTU_PKGINFO: Final = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute2",
     "bpftool":    "linux-tools-common",
@@ -100,7 +100,7 @@ _UBUNTU_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
 })
 
 # Debian.
-_DEBIAN_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
+_DEBIAN_PKGINFO: Final = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute2",
     "bpftool":    "bpftool",
@@ -116,7 +116,7 @@ _DEBIAN_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
 #
 # The tools information dictionary. Map tool names to OS package names.
 #
-_PKGINFO: MappingProxyType[str, MappingProxyType[str, str]] = MappingProxyType({
+_PKGINFO: Final = MappingProxyType({
     "fedora": _FEDORA_PKGINFO,
     "centos": _RHEL_PKGINFO,
     "rhel":   _RHEL_PKGINFO,
@@ -125,7 +125,7 @@ _PKGINFO: MappingProxyType[str, MappingProxyType[str, str]] = MappingProxyType({
 })
 
 # Maps OS IDs to the package manager installer command.
-_PKG_INSTALLER: MappingProxyType[str, str] = MappingProxyType({
+_PKG_INSTALLER: Final = MappingProxyType({
     "fedora": "dnf",
     "centos": "dnf",
     "rhel":   "dnf",

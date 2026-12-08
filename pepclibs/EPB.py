@@ -36,8 +36,8 @@ EPB_POLICY_NAMES: Final = ("performance",
                                             "power")
 
 # The minimum and maximum EPB values.
-_EPB_MIN: int = 0
-_EPB_MAX: int = 15
+_EPB_MIN: Final = 0
+_EPB_MAX: Final = 15
 
 class EPB(_EPBase.EPBase):
     """

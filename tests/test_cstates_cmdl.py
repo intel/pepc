@@ -42,7 +42,7 @@ if typing.TYPE_CHECKING:
 
 # If the '--mechanism' option is present, the command may fail because the mechanism may not be
 # supported. Ignore these failures.
-_IGNORE: MappingProxyType[ExceptionTypeType, str] = MappingProxyType({
+_IGNORE: Final[MappingProxyType[ExceptionTypeType, str]] = MappingProxyType({
     ErrorNotSupported: "--mechanism",
     ErrorTryAnotherMechanism: "--mechanism",
 })

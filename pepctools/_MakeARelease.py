@@ -52,8 +52,8 @@ if typing.TYPE_CHECKING:
         skip: set[_SkippableStepsType]
         restore: bool
 
-_VERSION: str = "0.1"
-_TOOLNAME: str = "make-a-release"
+_VERSION: Final = "0.1"
+_TOOLNAME: Final = "make-a-release"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)

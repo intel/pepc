@@ -31,6 +31,7 @@ from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict
@@ -98,21 +99,21 @@ def test_time_time(params: CommonTestParamsTypedDict):
     assert isinstance(timestamp, float)
     assert timestamp > 0
 
-_HELLO_WORLD_START = """-c 'import sys
+_HELLO_WORLD_START: Final = """-c 'import sys
 print("1: hello")
 print("2: world")
 print("1: hello-x", file=sys.stderr)
 print("2: world-x", file=sys.stderr)"""
 
-_HELLO_WORLD_CMD = _HELLO_WORLD_START + "'"
-_HELLO_WORLD_CMD_EXIT_7 = _HELLO_WORLD_START + "\nraise SystemExit(7)'"
+_HELLO_WORLD_CMD: Final = _HELLO_WORLD_START + "'"
+_HELLO_WORLD_CMD_EXIT_7: Final = _HELLO_WORLD_START + "\nraise SystemExit(7)'"
 
 # The timeout for run* and wait() operations in seconds.
-_TIMEOUT = 16
+_TIMEOUT: Final = 16
 
 # The SSH options disabling host key verification.
-_NO_HOSTKEY_OPTS = ("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o",
-                    "GlobalKnownHostsFile=/dev/null")
+_NO_HOSTKEY_OPTS: Final = ("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                           "-o", "GlobalKnownHostsFile=/dev/null")
 
 def test_run_verify_join_capture_output(params: CommonTestParamsTypedDict):
     """Test the 'join' and 'capture_output' arguments of the 'run_verify()' method."""

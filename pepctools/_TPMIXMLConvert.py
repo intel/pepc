@@ -224,7 +224,7 @@ FEATURES_INFO: Final[MappingProxyType[int, _TPMIFeatureInfoTypedDict]] = Mapping
 # Some TPMI register bit-fields are named differently depending on the data/version of the XML
 # files. This table defines such bit-field renaming to ensure consistent naming in the generated
 # spec files.
-_BITFIELDS_RENAME_TABLE: MappingProxyType[str, dict[str, dict[str, str]]] = MappingProxyType({
+_BITFIELDS_RENAME_TABLE: Final = MappingProxyType({
     "ufs": {"UFS_CONTROL": {"EFFICIENCY_LATENCY_CTRL_RATIO": "EFFICIENCY_LATENCY_CTRL_LOW_RATIO"}},
 })
 

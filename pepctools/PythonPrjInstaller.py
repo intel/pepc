@@ -44,7 +44,7 @@ DEFAULT_INSTALL_PATH: Final = Path("$HOME/.pmtools")
 
 # Packages that are typically present in a Python virtual environment, but they are not needed for
 # the project at runtime.
-_NON_RUNTIME_PYTHON_PACKAGES: frozenset[str] = frozenset((
+_NON_RUNTIME_PYTHON_PACKAGES: Final = frozenset((
     "pip",
     "setuptools",
     "wheel",

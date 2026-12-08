@@ -42,7 +42,7 @@ if typing.TYPE_CHECKING:
 VENDOR_INTEL: Final = 0
 VENDOR_AMD: Final = 2
 
-_VENDOR_NAMES: MappingProxyType[str, int] = MappingProxyType({
+_VENDOR_NAMES: Final = MappingProxyType({
     "GenuineIntel": VENDOR_INTEL,
     "AuthenticAMD": VENDOR_AMD,
 })

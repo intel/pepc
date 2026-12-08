@@ -58,37 +58,37 @@ MSR_PKG_CST_CONFIG_CONTROL: Final = 0xE2
 # Xeons.
 #
 # Ice Lake, Granite Rapids, Sierra Forest, Clear Water Forest, Diamond Rapids Xeons.
-_ICX_PKG_CST_LIMITS: _LimitsTypedDict = {
+_ICX_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 2, "unlimited": 7},
     "bits": (2, 0)
 }
 
 # Emerald Rapids, Sapphire Rapids, Cooper Lake, Cascade Lake, Sky Lake Xeons. Knights Mill and
 # Knights Landing Xeon Phis.
-_SKX_PKG_CST_LIMITS: _LimitsTypedDict = {
+_SKX_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 2, "PC6R": 3, "unlimited": 7},
     "bits": (2, 0)
 }
 
 # Broadwell-D Xeon.
-_BDWD_PKG_CST_LIMITS: _LimitsTypedDict = {
+_BDWD_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC3": 2, "PC6": 3},
     "bits": (3, 0)
 }
 
 # Broadwell and Haswell Xeons.
-_HSX_PKG_CST_LIMITS: _LimitsTypedDict = {
+_HSX_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC3": 2, "PC6": 3, "unlimited": 7},
     "bits": (2, 0)
 }
 
 # Ivy Bridge Xeon (Ivy Town).
-_IVT_PKG_CST_LIMITS: _LimitsTypedDict = {
+_IVT_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 2, "PC6R": 3, "unlimited": 7},
     "bits": (2, 0)
 }
 
-_UNKNOWN_PKG_CST_LIMITS: _LimitsTypedDict = {
+_UNKNOWN_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0},
     "bits": (2, 0)
 }
@@ -98,7 +98,7 @@ _UNKNOWN_PKG_CST_LIMITS: _LimitsTypedDict = {
 #
 # Denverton SoC (Goldmont). Note, successor of Denverton is Snow Ridge, and its successor is Grand
 # Ridge. They do not support package C-states.
-_DNV_PKG_CST_LIMITS: _LimitsTypedDict = {
+_DNV_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC2": 2, "PC6": 3, "unlimited": 0},
     "bits": (3, 0)
 }
@@ -106,24 +106,24 @@ _DNV_PKG_CST_LIMITS: _LimitsTypedDict = {
 #
 # Clients.
 #
-_CLIENT_LNL_CST_LIMITS: _LimitsTypedDict = {
+_CLIENT_LNL_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 3, "PC10": 8},
     "bits": (3, 0)
 }
 
-_CLIENT_PC8_CST_LIMITS: _LimitsTypedDict = {
+_CLIENT_PC8_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC3": 2, "PC6": 3, "PC7": 4, "PC7S": 5, "PC8": 6, "PC9": 7,
               "PC10": 8},
     "bits": (3, 0)
 }
 
-_CLIENT_PC7S_CST_LIMITS: _LimitsTypedDict = {
+_CLIENT_PC7S_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC3": 2, "PC6": 3, "PC7": 4, "PC7S": 5},
     "bits": (3, 0)
 }
 
 # CPU model -> Package C-state limit map.
-_PKG_CST_LIMITS: MappingProxyType[int, _LimitsTypedDict] = MappingProxyType({
+_PKG_CST_LIMITS: Final = MappingProxyType({
     # Xeons.
     CPUModels.MODELS["DIAMONDRAPIDS_X"]["vfm"]:  _ICX_PKG_CST_LIMITS,
     CPUModels.MODELS["ATOM_DARKMONT_X"]["vfm"]:  _ICX_PKG_CST_LIMITS,
@@ -182,11 +182,11 @@ _PKG_CST_LIMITS: MappingProxyType[int, _LimitsTypedDict] = MappingProxyType({
 })
 
 # MSR_PKG_CST_CONFIG_CONTROL features have core scope, except for the following CPUs.
-_MODULE_IO_SCOPE_VFMS = CPUModels.CPU_GROUPS["SILVERMONT"] + CPUModels.CPU_GROUPS["AIRMONT"]
-_PACKAGE_IO_SCOPE_VFMS = CPUModels.CPU_GROUPS["PHI"]
+_MODULE_IO_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["SILVERMONT"] + CPUModels.CPU_GROUPS["AIRMONT"]
+_PACKAGE_IO_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["PHI"]
 
 # Platforms that where C1 demotion/undemotion I/O scope is "core".
-_CORE_C1D_SCOPE_VFMS = CPUModels.CPU_GROUPS["EMR"] + \
+_CORE_C1D_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["EMR"] + \
                               CPUModels.CPU_GROUPS["SPR"] + \
                               CPUModels.CPU_GROUPS["ICX"]
 

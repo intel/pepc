@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
         keep_empty: bool
         result: list[str]
 
-_SPLIT_CSV_LINE_TEST_DATA: tuple[_SplitCSVLineTestDataType, ...] = (
+_SPLIT_CSV_LINE_TEST_DATA: Final[tuple[_SplitCSVLineTestDataType, ...]] = (
     {"line": "", "result": []},
     {"line": " ", "result": []},
     {"line": "a", "result": ["a"]},

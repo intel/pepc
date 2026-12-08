@@ -48,7 +48,7 @@ if typing.TYPE_CHECKING:
         finfo: dict[int,  dict[str, FeatureTypedDict]]
         feature_classes: list[type[_FeaturedMSR.FeaturedMSR]]
 
-_MSR_MODULES: tuple[str, ...] = ("PMEnable", "HWPRequest", "EnergyPerfBias", "FSBFreq",
+_MSR_MODULES: Final = ("PMEnable", "HWPRequest", "EnergyPerfBias", "FSBFreq",
                                         "HWPRequestPkg", "PCStateConfigCtl", "PlatformInfo",
                                         "PowerCtl", "TurboRatioLimit1", "TurboRatioLimit")
 
@@ -57,7 +57,7 @@ _MSR_MODULES: tuple[str, ...] = ("PMEnable", "HWPRequest", "EnergyPerfBias", "FS
 # behavior.
 # Note: 'dcu_hw_prefetcher' was in the list, but then it was removed due to the value changing state
 # randomly on some systems.
-_SAFE_TO_SET_FEATURES: tuple[str, ...] = ("epb", "epp", "pkg_control", "c1e_autopromote",
+_SAFE_TO_SET_FEATURES: Final = ("epb", "epp", "pkg_control", "c1e_autopromote",
                                                  "cstate_prewake", "c1_demotion", "c1_undemotion",
                                                  "l2_hw_prefetcher", "l2_adj_prefetcher",
                                                  "limit1_clamp", "limit2_clamp")

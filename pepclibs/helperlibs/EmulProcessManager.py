@@ -38,7 +38,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import IO, Final, Literal, TypedDict, cast
+    from typing import IO, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
     from pepclibs.helperlibs.emul.EmulCommon import (
@@ -62,10 +62,10 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-_DEFAULT_HOSTNAME: str = "emulated_host"
+_DEFAULT_HOSTNAME: Final = "emulated_host"
 
 # Byte order of MSR values in emulated '/dev/cpu/<N>/msr' files.
-_CPU_BYTEORDER: Literal["little", "big"] = "little"
+_CPU_BYTEORDER: Final = "little"
 
 class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     """
