@@ -42,7 +42,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The debugfs mount point path.
-DEBUGFS_MOUNT_POINT: Final[Path] = Path("/sys/kernel/debug")
+DEBUGFS_MOUNT_POINT: Final = Path("/sys/kernel/debug")
 
 def get_mount_points(pman: ProcessManagerType | None = None) -> Generator[MountInfoTypedDict,
                                                                           None, None]:

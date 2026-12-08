@@ -14,6 +14,7 @@ import textwrap
 import typing
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import MappingProxyType
 
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
@@ -106,7 +107,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-FEATURES_INFO: Final[dict[int, _TPMIFeatureInfoTypedDict]] = {
+FEATURES_INFO: Final[MappingProxyType[int, _TPMIFeatureInfoTypedDict]] = MappingProxyType({
     0x0: {
         "name": "rapl",
         "desc": "Running Average Power Limit (RAPL) reporting and control",
@@ -218,14 +219,14 @@ FEATURES_INFO: Final[dict[int, _TPMIFeatureInfoTypedDict]] = {
         # Cannot be accessed by the OS.
         "ignore": True,
     }
-}
+})
 
 # Some TPMI register bit-fields are named differently depending on the data/version of the XML
 # files. This table defines such bit-field renaming to ensure consistent naming in the generated
 # spec files.
-_BITFIELDS_RENAME_TABLE: Final[dict[str, dict[str, dict[str, str]]]] = {
+_BITFIELDS_RENAME_TABLE: MappingProxyType[str, dict[str, dict[str, str]]] = MappingProxyType({
     "ufs": {"UFS_CONTROL": {"EFFICIENCY_LATENCY_CTRL_RATIO": "EFFICIENCY_LATENCY_CTRL_LOW_RATIO"}},
-}
+})
 
 class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
     """Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files."""

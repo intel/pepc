@@ -28,7 +28,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr._FeaturedMSR import PartialFeatureTypedDict
 
 # The Uncore Ratio Limit Model Specific Register.
-MSR_UNCORE_RATIO_LIMIT = 0x620
+MSR_UNCORE_RATIO_LIMIT: Final = 0x620
 
 #
 # CPUs that support the uncore ratio limit MSR.

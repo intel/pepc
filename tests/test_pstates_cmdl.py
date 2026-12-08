@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import typing
+from types import MappingProxyType
 
 import pytest
 
@@ -32,8 +33,10 @@ if typing.TYPE_CHECKING:
 
 # If the '--mechanism' option is present, the command may fail because the mechanism may not be
 # supported. Ignore these failures.
-_IGNORE: Final[dict[ExceptionTypeType, str]] = {ErrorNotSupported: "",
-                                                ErrorTryAnotherMechanism: "--mechanism"}
+_IGNORE: MappingProxyType[ExceptionTypeType, str] = MappingProxyType({
+    ErrorNotSupported: "",
+    ErrorTryAnotherMechanism: "--mechanism",
+})
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTypedDict, None, None]:

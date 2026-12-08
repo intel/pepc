@@ -58,17 +58,17 @@ if typing.TYPE_CHECKING:
         no_sudo_alias: bool
         sudo_alias_style: SudoAliasStyle
 
-_VERSION: Final[str] = "0.1"
-_TOOLNAME: Final[str] = "install-pepc"
+_VERSION: str = "0.1"
+_TOOLNAME: str = "install-pepc"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
 
 # The upstream 'pepc' project Git URL and branch.
-PEPC_GIT_INSTALL_SRC: Final[str] = "git+https://github.com/intel/pepc.git@release"
+PEPC_GIT_INSTALL_SRC: Final = "git+https://github.com/intel/pepc.git@release"
 
 # The tools pepc relies on to be installed and to operate.
-PEPC_DEPENDENCIES: Final[tuple[str, ...]] = (
+PEPC_DEPENDENCIES: Final = (
     "pip3",
     "cat",
     "dmesg",
@@ -79,7 +79,7 @@ PEPC_DEPENDENCIES: Final[tuple[str, ...]] = (
     "modprobe")
 
 # Directories and files to exclude when copying pepc project sources to a remote host.
-PEPC_COPY_EXCLUDE: Final[tuple[str, ...]] = ("/tests", "/docs", "**/*.md", ".*")
+PEPC_COPY_EXCLUDE: Final = ("/tests", "/docs", "**/*.md", ".*")
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """

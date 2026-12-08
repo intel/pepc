@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-_CPU_BYTEORDER: Final[Literal["little", "big"]] = "little"
+_CPU_BYTEORDER: Literal['little', 'big'] = "little"
 
 class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
     """

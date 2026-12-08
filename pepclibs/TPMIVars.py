@@ -20,12 +20,12 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
 # The default VFM to use when the user does not provide one.
-DEFAULT_VFM: Final[int] = CPUModels.MODELS["GRANITERAPIDS_X"]["vfm"]
-DEFAULT_PLATFORM_NAME: Final[str] = CPUModels.MODELS["GRANITERAPIDS_X"]["codename"]
+DEFAULT_VFM: Final = CPUModels.MODELS["GRANITERAPIDS_X"]["vfm"]
+DEFAULT_PLATFORM_NAME: Final = CPUModels.MODELS["GRANITERAPIDS_X"]["codename"]
 
 # UFS header register names. These registers are per-instance rather than per-cluster. All other
 # registers are "control registers" and are per-cluster.
-UFS_HEADER_REGNAMES: Final[set[str]] = {
+UFS_HEADER_REGNAMES: Final = frozenset({
     "UFS_HEADER",
     "UFS_FABRIC_CLUSTER_OFFSET",
-}
+})

@@ -40,10 +40,10 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The default process timeout in seconds.
-TIMEOUT: Final[int] = 24 * 60 * 60
+TIMEOUT: Final = 24 * 60 * 60
 
 # Default options for the 'rsync' command.
-DEFAULT_RSYNC_OPTS: Final[str] = "-rlD"
+DEFAULT_RSYNC_OPTS: Final = "-rlD"
 
 def get_err_prefix(fobj: IO, method_name: str) -> str:
     """

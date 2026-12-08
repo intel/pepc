@@ -133,11 +133,11 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # A special property value indicating that the property is not supported.
-_UNSUPPORTED_PROP: Final[str] = "not supported"
+_UNSUPPORTED_PROP: str = "not supported"
 # A special property value indicating that permission is denied to access the property.
-_PERMISSION_DENIED: Final[str] = "permission denied"
+_PERMISSION_DENIED: str = "permission denied"
 
-SUPPORTED_PRINT_FORMATS: Final[frozenset[str]] = frozenset({"human", "yaml"})
+SUPPORTED_PRINT_FORMATS: Final = frozenset({"human", "yaml"})
 
 class _PropsPrinter(ClassHelpers.SimpleCloseContext):
     """Provide API for printing properties."""

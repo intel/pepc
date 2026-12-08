@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import typing
+from types import MappingProxyType
 
 from pepclibs import CPUModels
 from pepclibs.msr import _FeaturedMSR
@@ -45,7 +46,7 @@ if typing.TYPE_CHECKING:
 MSR_FSB_FREQ: Final = 0xCD
 
 # Core 2 clients.
-_CORE2_FSB_CODES: Final[_FSBCodesTypedDict] = {
+_CORE2_FSB_CODES: _FSBCodesTypedDict = {
     "codes": {100.00: 0b101,
               133.33: 0b001,
               166.67: 0b011,
@@ -57,7 +58,7 @@ _CORE2_FSB_CODES: Final[_FSBCodesTypedDict] = {
 }
 
 # Pre-Silvermont Atoms.
-_OLD_ATOM_FSB_CODES: Final[_FSBCodesTypedDict] = {
+_OLD_ATOM_FSB_CODES: _FSBCodesTypedDict = {
     "codes": {083.00: 0b111,
               100.00: 0b101,
               133.33: 0b001,
@@ -66,7 +67,7 @@ _OLD_ATOM_FSB_CODES: Final[_FSBCodesTypedDict] = {
 }
 
 # Silvermont Atoms.
-_SILVERMONT_FSB_CODES: Final[_FSBCodesTypedDict] = {
+_SILVERMONT_FSB_CODES: _FSBCodesTypedDict = {
     "codes": {080.0: 0b100,
               083.3: 0b000,
               100.0: 0b001,
@@ -76,7 +77,7 @@ _SILVERMONT_FSB_CODES: Final[_FSBCodesTypedDict] = {
 }
 
 # Airmont Atoms.
-_AIRMONT_FSB_CODES: Final[_FSBCodesTypedDict] = {
+_AIRMONT_FSB_CODES: _FSBCodesTypedDict = {
     "codes": {083.3: 0b0000,
               100.0: 0b0001,
               133.3: 0b0010,
@@ -90,7 +91,7 @@ _AIRMONT_FSB_CODES: Final[_FSBCodesTypedDict] = {
 }
 
 # CPU ID -> FSB codes map.
-_FSB_CODES: Final[dict[int, _FSBCodesTypedDict]] = {
+_FSB_CODES: MappingProxyType[int, _FSBCodesTypedDict] = MappingProxyType({
     CPUModels.MODELS["CORE2_MEROM"]["vfm"]:          _CORE2_FSB_CODES,
     CPUModels.MODELS["ATOM_BONNELL_MID"]["vfm"]:     _OLD_ATOM_FSB_CODES,
     CPUModels.MODELS["ATOM_BONNELL"]["vfm"]:         _OLD_ATOM_FSB_CODES,
@@ -101,10 +102,10 @@ _FSB_CODES: Final[dict[int, _FSBCodesTypedDict]] = {
     CPUModels.MODELS["ATOM_SILVERMONT_MID"]["vfm"]:  _SILVERMONT_FSB_CODES,
     CPUModels.MODELS["ATOM_SILVERMONT_MID1"]["vfm"]: _SILVERMONT_FSB_CODES,
     CPUModels.MODELS["ATOM_AIRMONT"]["vfm"]:         _AIRMONT_FSB_CODES,
-}
+})
 
 # MSR_FSB_FREQ features have core scope, except for the following CPUs.
-_MODULE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["SILVERMONT"] + CPUModels.CPU_GROUPS["AIRMONT"]
+_MODULE_SCOPE_VFMS = CPUModels.CPU_GROUPS["SILVERMONT"] + CPUModels.CPU_GROUPS["AIRMONT"]
 
 # Description of CPU features controlled by the the Power Control MSR.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {

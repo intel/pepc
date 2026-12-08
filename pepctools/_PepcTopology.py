@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import typing
+from types import MappingProxyType
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import Logging, Trivial
@@ -45,14 +46,14 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-COLNAMES: Final[tuple[str, ...]] = tuple(list(CPUInfo.SCOPE_NAMES) + ["hybrid", "dtype"])
-HEADERS: Final[tuple[str, ...]] = tuple(
+COLNAMES: Final = tuple(list(CPUInfo.SCOPE_NAMES) + ["hybrid", "dtype"])
+HEADERS: Final = tuple(
     [nm[0].upper() + nm[1:] for nm in COLNAMES if nm != "dtype"] + ["DieType"]
 )
-COLNAMES_HEADERS: Final[dict[str, str]] = dict(zip(COLNAMES, HEADERS))
+COLNAMES_HEADERS: Final = MappingProxyType(dict(zip(COLNAMES, HEADERS)))
 
-OFFLINE_MARKER: Final[str] = "?"
-NA_MARKER: Final[str] = "-"
+OFFLINE_MARKER: Final = "?"
+NA_MARKER: Final = "-"
 
 def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
     """

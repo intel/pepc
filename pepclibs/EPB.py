@@ -29,15 +29,15 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR, EnergyPerfBias
 
 # EPB policy names, from the following Linux kernel file: arch/x86/kernel/cpu/intel_epb.c
-EPB_POLICY_NAMES: Final[tuple[str, ...]] = ("performance",
+EPB_POLICY_NAMES: Final = ("performance",
                                             "balance-performance",
                                             "normal",
                                             "balance-power",
                                             "power")
 
 # The minimum and maximum EPB values.
-_EPB_MIN: Final[int] = 0
-_EPB_MAX: Final[int] = 15
+_EPB_MIN: int = 0
+_EPB_MAX: int = 15
 
 class EPB(_EPBase.EPBase):
     """

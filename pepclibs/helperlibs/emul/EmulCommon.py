@@ -115,4 +115,4 @@ if typing.TYPE_CHECKING:
         procfs: EDConfProcfsTypedDict
 
 # The name of the main configuration file in each emulation dataset directory.
-EMUL_CONFIG_FNAME: Final[str] = "config.yml"
+EMUL_CONFIG_FNAME: Final = "config.yml"

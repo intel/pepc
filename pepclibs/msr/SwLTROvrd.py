@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 MSR_SW_LTR_OVRD: Final = 0xA02
 
 # CPU models supporting the LTR feature.
-_LTR_CPUS: Final = PowerCtl.LTR_VFMS
+_LTR_CPUS = PowerCtl.LTR_VFMS
 
 # Description of CPU features controlled by the MSR.
 #

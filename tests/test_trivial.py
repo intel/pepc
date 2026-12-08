@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
         keep_empty: bool
         result: list[str]
 
-_SPLIT_CSV_LINE_TEST_DATA: Final[list[_SplitCSVLineTestDataType]] = [
+_SPLIT_CSV_LINE_TEST_DATA: tuple[_SplitCSVLineTestDataType, ...] = (
     {"line": "", "result": []},
     {"line": " ", "result": []},
     {"line": "a", "result": ["a"]},
@@ -40,7 +40,7 @@ _SPLIT_CSV_LINE_TEST_DATA: Final[list[_SplitCSVLineTestDataType]] = [
     {"line": "", "keep_empty": True, "result": [""]},
     {"line": ",a,,b,", "keep_empty": True, "result": ["", "a", "", "b", ""]},
     {"line": "a, ,b", "keep_empty": True, "result": ["a", "", "b"]},
-]
+)
 
 def test_split_csv_line():
     """Test the 'split_csv_line()' function."""

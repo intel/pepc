@@ -13,22 +13,26 @@ without loading the entire module, improving import efficiency.
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 if typing.TYPE_CHECKING:
+    from typing import Final
+
     from pepclibs.CPUInfoTypes import HybridCPUKeyInfoType, HybridCPUKeyType, ScopeNameType
 
 # Must be in the order from the smallest to the largest scope.
-SCOPE_NAMES: tuple[ScopeNameType, ...] = ("CPU", "core", "module", "die", "node", "package")
+SCOPE_NAMES: Final[tuple[ScopeNameType, ...]] = ("CPU", "core", "module", "die", "node", "package")
 
 # 'NA' is used as the CPU/core/module number for non-compute dies, which lack CPUs, cores, or
 # modules.
-NA = 0xFFFFFFFF
+NA: Final = 0xFFFFFFFF
 # A helpful CPU/core/etc (all scopes) number that is guaranteed to never be used.
-INVALID = NA - 1
+INVALID: Final = NA - 1
 
 # The hybrid CPU information dictionary.
-HYBRID_TYPE_INFO: dict[HybridCPUKeyType, HybridCPUKeyInfoType] = {
+HYBRID_TYPE_INFO: Final[MappingProxyType[HybridCPUKeyType, HybridCPUKeyInfoType]] = \
+    MappingProxyType({
         "pcore":   {"name": "P-core", "title": "Performance core"},
         "ecore":   {"name": "E-core", "title": "Efficiency core"},
         "lpecore": {"name": "LPE-core", "title": "Low Power Efficiency core"},
-}
+    })

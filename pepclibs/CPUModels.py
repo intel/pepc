@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import ErrorBadFormat, ErrorNotSupported
@@ -38,13 +39,13 @@ if typing.TYPE_CHECKING:
         vfm: int
         codename: str
 
-VENDOR_INTEL: Final[int] = 0
-VENDOR_AMD: Final[int] = 2
+VENDOR_INTEL: Final = 0
+VENDOR_AMD: Final = 2
 
-_VENDOR_NAMES: Final[dict[str, int]] = {
+_VENDOR_NAMES: MappingProxyType[str, int] = MappingProxyType({
     "GenuineIntel": VENDOR_INTEL,
     "AuthenticAMD": VENDOR_AMD,
-}
+})
 
 def _make_intel_vfm(family: int, model: int) -> int:
     """
@@ -60,7 +61,7 @@ def _make_intel_vfm(family: int, model: int) -> int:
 
     return (VENDOR_INTEL << 16) | (family << 8) | model
 
-MODELS: Final[dict[str, CPUModelTypedDict]] = {
+MODELS: Final[MappingProxyType[str, CPUModelTypedDict]] = MappingProxyType({
     # Xeons.
     "DIAMONDRAPIDS_X": {
         "vendor": VENDOR_INTEL,
@@ -697,12 +698,12 @@ MODELS: Final[dict[str, CPUModelTypedDict]] = {
         "model": 0x57,
         "vfm": _make_intel_vfm(6, 0x57),
         "codename": "Knights Landing", },
-}
+})
 
 #
 # Various handy CPU groups.
 #
-CPU_GROUPS: Final[dict[str, tuple[int, ...]]] = {
+CPU_GROUPS: Final = MappingProxyType({
     "DMR": (MODELS["DIAMONDRAPIDS_X"]["vfm"],),
     "NOVALAKE": (MODELS["NOVALAKE"]["vfm"],
                  MODELS["NOVALAKE_L"]["vfm"],),
@@ -782,13 +783,13 @@ CPU_GROUPS: Final[dict[str, tuple[int, ...]]] = {
                    MODELS["ATOM_SILVERMONT_D"]["vfm"],),
     "PHI": (MODELS["XEON_PHI_KNL"]["vfm"],
             MODELS["XEON_PHI_KNM"]["vfm"],),
-}
+})
 
 # CPU models that have dies but they are not enumerated via the CPUID instruction:
 # - Granite Rapids Xeon
 # - Sierra Forest Xeon
 # - Clearwater Forest Xeon
-MODELS_WITH_HIDDEN_DIES: Final[tuple[int, ...]] = CPU_GROUPS["GNR"] + \
+MODELS_WITH_HIDDEN_DIES: Final = CPU_GROUPS["GNR"] + \
                                                   CPU_GROUPS["DARKMONT"] + \
                                                   CPU_GROUPS["CRESTMONT"]
 
@@ -798,7 +799,7 @@ MODELS_WITH_HIDDEN_DIES: Final[tuple[int, ...]] = CPU_GROUPS["GNR"] + \
 # - Granite Rapids Xeon
 # - Sierra Forest Xeon
 # - Clearwater Forest Xeon
-MODELS_WITH_NONCOMP_DIES: Final[tuple[int, ...]] = CPU_GROUPS["DMR"] + \
+MODELS_WITH_NONCOMP_DIES: Final = CPU_GROUPS["DMR"] + \
                                                    CPU_GROUPS["GNR"] + \
                                                    CPU_GROUPS["DARKMONT"] + \
                                                    CPU_GROUPS["CRESTMONT"]

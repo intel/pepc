@@ -69,7 +69,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The C-state sysfs file names which are read by 'get_cstates_info()'.
-_CST_SYSFS_FNAMES: Final[frozenset[str]] = frozenset({
+_CST_SYSFS_FNAMES: tuple[str, ...] = (
     "name",
     "desc",
     "disable",
@@ -77,7 +77,7 @@ _CST_SYSFS_FNAMES: Final[frozenset[str]] = frozenset({
     "residency",
     "time",
     "usage",
-})
+)
 
 class CPUIdle(ClassHelpers.SimpleCloseContext):
     """

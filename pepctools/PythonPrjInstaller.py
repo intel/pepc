@@ -40,11 +40,11 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME)
 
 # Sentinel value: resolve '$HOME/.pmtools' at runtime on the target host.
-DEFAULT_INSTALL_PATH: Final[Path] = Path("$HOME/.pmtools")
+DEFAULT_INSTALL_PATH: Final = Path("$HOME/.pmtools")
 
 # Packages that are typically present in a Python virtual environment, but they are not needed for
 # the project at runtime.
-_NON_RUNTIME_PYTHON_PACKAGES: Final[frozenset[str]] = frozenset((
+_NON_RUNTIME_PYTHON_PACKAGES: frozenset[str] = frozenset((
     "pip",
     "setuptools",
     "wheel",

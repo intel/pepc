@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 MSR_PLATFORM_INFO: Final = 0xCE
 
 # CPUs supporting the "minimum operating ratio" feature.
-_MIN_OPER_RATIO_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +              \
+_MIN_OPER_RATIO_VFMS = CPUModels.CPU_GROUPS["DMR"] +              \
                               CPUModels.CPU_GROUPS["GNR"] +              \
                               CPUModels.CPU_GROUPS["EMR"] +              \
                               CPUModels.CPU_GROUPS["ARROWLAKE"] +        \
@@ -55,7 +55,7 @@ _MIN_OPER_RATIO_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +              \
                               CPUModels.CPU_GROUPS["PHI"]
 
 # CPUs supporting the "maximum efficiency ratio" feature.
-_BASEFREQ_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +         \
+_BASEFREQ_VFMS = CPUModels.CPU_GROUPS["DMR"] +         \
                         CPUModels.CPU_GROUPS["GNR"] +         \
                         CPUModels.CPU_GROUPS["EMR"] +         \
                         CPUModels.CPU_GROUPS["ARROWLAKE"] +   \

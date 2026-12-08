@@ -25,7 +25,7 @@ if typing.TYPE_CHECKING:
         strip_zeroes: bool
         result: str
 
-_BYTESIZE_TEST_DATA: Final[list[_BytesizeTestDataType]] = [
+_BYTESIZE_TEST_DATA: tuple[_BytesizeTestDataType, ...] = (
     {"size": 0, "decp": 0, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
     {"size": 0, "decp": 1, "sep": None, "strip_zeroes": True, "result": "0 bytes"},
     {"size": 0, "decp": 1, "sep": None, "strip_zeroes": False, "result": "0 bytes"},
@@ -89,7 +89,7 @@ _BYTESIZE_TEST_DATA: Final[list[_BytesizeTestDataType]] = [
      "decp": 1, "sep": None, "strip_zeroes": False, "result": "5.0 EiB"},
     {"size": 5 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1000,
      "decp": 0, "sep": None, "strip_zeroes": True, "result": "5000 EiB"},
-]
+)
 
 def test_bytesize():
     """Test the 'bytesize()' function."""
@@ -114,7 +114,7 @@ if typing.TYPE_CHECKING:
         unit: str
         result: tuple[str | None, str]
 
-_SEPARATE_SI_PREFIX_TEST_DATA: Final[list[_SeparateSiPrefixTestDataType]] = [
+_SEPARATE_SI_PREFIX_TEST_DATA: tuple[_SeparateSiPrefixTestDataType, ...] = (
     {"unit": "B", "result": (None, "B")},
     {"unit": "kB", "result": ("k", "B")},
     {"unit": "MB", "result": ("M", "B")},
@@ -123,7 +123,7 @@ _SEPARATE_SI_PREFIX_TEST_DATA: Final[list[_SeparateSiPrefixTestDataType]] = [
     {"unit": "PB", "result": ("P", "B")},
     {"unit": "EB", "result": ("E", "B")},
     {"unit": "byte", "result": (None, "byte")},
-]
+)
 
 def test_separate_si_prefix():
     """Test the 'separate_si_prefix()' function."""
@@ -148,7 +148,7 @@ if typing.TYPE_CHECKING:
         strip_zeroes: bool
         result: str
 
-_NUM2SI_TEST_DATA: Final[list[_Num2SiTestDataType]] = [
+_NUM2SI_TEST_DATA: tuple[_Num2SiTestDataType, ...] = (
     {"value": 0.00009999001,
      "unit": "uW", "decp": 5, "sep": " ", "strip_zeroes": False, "result": "0.09999 nW"},
     {"value": 0.00009999001,
@@ -216,7 +216,7 @@ _NUM2SI_TEST_DATA: Final[list[_Num2SiTestDataType]] = [
      "unit": "mW", "decp": 1, "sep": " ", "strip_zeroes": True, "result": "500 mW"},
     {"value": 999.0,
      "unit": "mW", "decp": 0, "sep": " ", "strip_zeroes": False, "result": "999 mW"},
-]
+)
 
 def test_num2si():
     """Test the 'num2si()' function."""
@@ -245,12 +245,12 @@ if typing.TYPE_CHECKING:
         unit: str
         result: float
 
-_SCALE_SI_VAL_TEST_DATA: Final[list[_ScaleSiValTestDataType]] = [
+_SCALE_SI_VAL_TEST_DATA: tuple[_ScaleSiValTestDataType, ...] = (
     {"value": 0, "unit": "kW", "result": 0},
     {"value": -5, "unit": "kW", "result": -5000},
     {"value": 1000000, "unit": "uHz", "result": 1},
     {"value": 5, "unit": "kHz", "result": 5000},
-]
+)
 
 def test_scale_si_val():
     """Test the 'scale_si_val()' function."""
@@ -274,7 +274,7 @@ if typing.TYPE_CHECKING:
         s: bool
         result: str
 
-_DURATION_TEST_DATA: Final[list[_DurationTestDataType]] = [
+_DURATION_TEST_DATA: tuple[_DurationTestDataType, ...] = (
     {"seconds": 0.001, "s": True, "result": "1ms"},
     {"seconds": 0, "s": True, "result": "0s"},
     {"seconds": -0, "s": True, "result": "0s"},
@@ -283,7 +283,7 @@ _DURATION_TEST_DATA: Final[list[_DurationTestDataType]] = [
     {"seconds": 3661, "s": False, "result": "1h 1m"},
     {"seconds": 3661001.9, "s": True, "result": "42 days 8h 56m 42s"},
     {"seconds": 3661001.9, "s": False, "result": "42 days 8h 56m"},
-]
+)
 
 def test_duration():
     """Test the 'duration()' function."""
@@ -308,7 +308,7 @@ if typing.TYPE_CHECKING:
         integer: bool
         result: int | float
 
-_PARSE_HUMAN_DATA: Final[list[_ParseHumanTestDataType]] = [
+_PARSE_HUMAN_DATA: tuple[_ParseHumanTestDataType, ...] = (
     {"hval": "0", "unit": "s", "target_unit": "s", "integer": True, "result": 0},
     {"hval": 0, "unit": "s", "target_unit": "s", "integer": True, "result": 0},
     {"hval": 0.0, "unit": "s", "target_unit": "s", "integer": True, "result": 0},
@@ -344,7 +344,7 @@ _PARSE_HUMAN_DATA: Final[list[_ParseHumanTestDataType]] = [
     {"hval": "1MiB", "unit": "B", "target_unit": "B", "integer": True, "result": 1024**2},
     {"hval": "1kB", "unit": "B", "target_unit": "B", "integer": True, "result": 1000},
     {"hval": "1MB", "unit": "B", "target_unit": "B", "integer": True, "result": 1000000},
-]
+)
 
 def test_parse_human():
     """Test the 'parse_human()' function."""
@@ -362,14 +362,14 @@ def test_parse_human():
                f"Bad result of parse_human('{hval}', '{unit}', target_unit='{target_unit}', " \
                f"integer={integer}):\nexpected '{expected}', got '{result}'"
 
-_PARSE_HUMAN_RANGE: Final = [
+_PARSE_HUMAN_RANGE = (
     {"hval": "1,2", "unit": "s", "target_unit": "s", "integer": True, "sep": ",",
      "result": (1, 2)},
     {"hval": "-1,2", "unit": "s", "target_unit": "s", "integer": True, "sep": ",",
      "result": (-1, 2)},
     {"hval": "500us - 1ms", "unit": "s", "target_unit": "ms", "integer": False, "sep": "-",
      "result": (0.5, 1)},
-]
+)
 
 def test_parse_human_range():
     """Test the 'parse_human_range()' function."""
@@ -416,11 +416,11 @@ def test_parse_human_range():
         else:
             assert False, "'parse_human_range()' accepted reversed bounds"
 
-_CAPITALIZE_TEST_DATA: Final = [
+_CAPITALIZE_TEST_DATA = (
     {"sentence": "hello, world!", "result": "Hello, world!"},
     {"sentence": "DMA latency", "result": "DMA latency"},
     {"sentence": "c-state latency", "result": "C-state latency"},
-]
+)
 
 def test_capitalize():
     """Test the 'capitalize()' function."""
@@ -435,11 +435,11 @@ def test_capitalize():
                f"Bad result of capitalize('{sentence}'):\n" \
                f"expected '{expected}', got '{result}'"
 
-_UNCAPITALIZE_TEST_DATA: Final = [
+_UNCAPITALIZE_TEST_DATA = (
     {"sentence": "Hello, world!", "result": "hello, world!"},
     {"sentence": "DMA latency", "result": "DMA latency"},
     {"sentence": "C-state latency", "result": "C-state latency"},
-]
+)
 
 def test_uncapitalize():
     """Test the 'uncapitalize()' function."""

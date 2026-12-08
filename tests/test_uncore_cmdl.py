@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 import pytest
 
@@ -28,7 +29,10 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
     from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
-_IGNORE: Final[dict[ExceptionTypeType, str]] = {ErrorNotSupported: "", ErrorTryAnotherMechanism: ""}
+_IGNORE: MappingProxyType[ExceptionTypeType, str] = MappingProxyType({
+    ErrorNotSupported: "",
+    ErrorTryAnotherMechanism: "",
+})
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTypedDict, None, None]:

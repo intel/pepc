@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import typing
 from pathlib import Path
+from types import MappingProxyType
 
 from pepclibs.helperlibs import ClassHelpers, Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
@@ -29,7 +30,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # Common for CentOS, Fedora, RHEL, Debian, and Ubuntu.
-_COMMON_PKGINFO: Final[dict[str, str]] = {
+_COMMON_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
     "cat":       "coreutils",
     "cc":        "gcc",
     "clang":     "clang",
@@ -55,10 +56,10 @@ _COMMON_PKGINFO: Final[dict[str, str]] = {
     "uname":     "coreutils",
     "unlink":    "coreutils",
     "xargs":     "findutils",
-}
+})
 
 # Fedora.
-_FEDORA_PKGINFO: Final[dict[str, str]] = {
+_FEDORA_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute-tc",
     "bpftool":    "bpftool",
@@ -69,10 +70,10 @@ _FEDORA_PKGINFO: Final[dict[str, str]] = {
     "ps":         "procps-ng",
     "sch_etf.ko": "kernel-modules-extra",
     "virtualenv": "python3-virtualenv",
-}
+})
 
 # CentOS, RHEL.
-_RHEL_PKGINFO: Final[dict[str, str]] = {
+_RHEL_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute-tc",
     "bpftool":    "bpftool",
@@ -82,10 +83,10 @@ _RHEL_PKGINFO: Final[dict[str, str]] = {
     "pkill":      "procps-ng",
     "ps":         "procps-ng",
     "sch_etf.ko": "kernel-modules-extra",
-}
+})
 
 # Ubuntu.
-_UBUNTU_PKGINFO: Final[dict[str, str]] = {
+_UBUNTU_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute2",
     "bpftool":    "linux-tools-common",
@@ -96,10 +97,10 @@ _UBUNTU_PKGINFO: Final[dict[str, str]] = {
     "ps":         "procps",
     "sch_etf.ko": "linux-modules",
     "virtualenv": "python3-venv",
-}
+})
 
 # Debian.
-_DEBIAN_PKGINFO: Final[dict[str, str]] = {
+_DEBIAN_PKGINFO: MappingProxyType[str, str] = MappingProxyType({
     **_COMMON_PKGINFO,
     "tc":         "iproute2",
     "bpftool":    "bpftool",
@@ -110,36 +111,36 @@ _DEBIAN_PKGINFO: Final[dict[str, str]] = {
     "ps":         "procps",
     "sch_etf.ko": "linux-modules",
     "virtualenv": "python3-venv",
-}
+})
 
 #
 # The tools information dictionary. Map tool names to OS package names.
 #
-_PKGINFO: Final[dict[str, dict[str, str]]] = {
+_PKGINFO: MappingProxyType[str, MappingProxyType[str, str]] = MappingProxyType({
     "fedora": _FEDORA_PKGINFO,
     "centos": _RHEL_PKGINFO,
     "rhel":   _RHEL_PKGINFO,
     "ubuntu": _UBUNTU_PKGINFO,
     "debian": _DEBIAN_PKGINFO,
-}
+})
 
 # Maps OS IDs to the package manager installer command.
-_PKG_INSTALLER: Final[dict[str, str]] = {
+_PKG_INSTALLER: MappingProxyType[str, str] = MappingProxyType({
     "fedora": "dnf",
     "centos": "dnf",
     "rhel":   "dnf",
     "ubuntu": "apt",
     "debian": "apt",
-}
+})
 
 # Maps supported OS IDs to human-readable OS names.
-SUPPORTED_OSIDS: Final[dict[str, str]] = {
+SUPPORTED_OSIDS: Final = MappingProxyType({
     "fedora": "Fedora",
     "centos": "CentOS",
     "rhel":   "Red Hat Enterprise Linux",
     "ubuntu": "Ubuntu",
     "debian": "Debian",
-}
+})
 
 class ToolChecker(ClassHelpers.SimpleCloseContext):
     """

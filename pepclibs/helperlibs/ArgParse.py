@@ -26,7 +26,7 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
-    from typing import Any, TypedDict
+    from typing import Any, Final, TypedDict
 
     # The class type returned by the 'add_subparsers()' method of the arguments classes. Even though
     # the class is private, it is documented and will unlikely to change.
@@ -106,7 +106,7 @@ if typing.TYPE_CHECKING:
         username: str
         privkey: str | Path
 
-SSH_OPTIONS: list[ArgTypedDict] = [
+SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     {
         "short" : "-H",
         "long" : "--host",
@@ -143,7 +143,7 @@ SSH_OPTIONS: list[ArgTypedDict] = [
                      "standard key files (e.g. '~/.ssh/id_rsa') and the SSH agent are tried."
         },
     },
-]
+)
 
 def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[ArgTypedDict]):
     """

@@ -46,13 +46,13 @@ if typing.TYPE_CHECKING:
         src_path: str
         no_pkg_install: bool
 
-_VERSION: Final[str] = "0.1"
-_TOOLNAME: Final[str] = "make-standalone"
+_VERSION: str = "0.1"
+_TOOLNAME: str = "make-standalone"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
 
-_DEFAULT_PEPC_STANDALONE_NAME: Final[str] = "pepc-standalone"
+_DEFAULT_PEPC_STANDALONE_NAME: str = "pepc-standalone"
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """

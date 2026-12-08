@@ -45,7 +45,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-_CPU_BYTEORDER: Final[Literal["little", "big"]] = "little"
+_CPU_BYTEORDER: Literal['little', 'big'] = "little"
 
 class SimpleMSR(ClassHelpers.SimpleCloseContext):
     """Provide a capability to read and write CPU Model Specific Registers."""

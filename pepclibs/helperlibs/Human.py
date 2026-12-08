@@ -13,40 +13,41 @@ formats.
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import cast
+    from typing import Final, cast
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The units this module supports.
-SUPPORTED_UNITS = {
+SUPPORTED_UNITS: Final = MappingProxyType({
     "B"  : "byte",
     "Hz" : "hertz",
     "s"  : "second",
     "W"  : "watt",
-}
+})
 
-_BYTESIZE_PREFIXES = ["KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
-_BYTESIZE_FULLNAMES = {
+_BYTESIZE_PREFIXES = ("KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
+_BYTESIZE_FULLNAMES = MappingProxyType({
     "Ei": "exbi",
     "Pi": "pebi",
     "Ti": "tebi",
     "Gi": "gibi",
     "Mi": "mebi",
     "Ki": "kibi",
-}
-_BYTESIZE_SCALERS = {
+})
+_BYTESIZE_SCALERS = MappingProxyType({
     "Ei": 1024*1024*1024*1024*1024*1024,
     "Pi": 1024*1024*1024*1024*1024,
     "Ti": 1024*1024*1024*1024,
     "Gi": 1024*1024*1024,
     "Mi": 1024*1024,
     "Ki": 1024,
-}
+})
 
 def bytesize(size: float,
              decp: int = 1,
@@ -99,9 +100,9 @@ def bytesize(size: float,
 
     return f"{result}{sep}{unit}"
 
-_SIPFX_LARGE = ["k", "M", "G", "T", "P", "E"]
-_SIPFX_SMALL = ["m", "u", "n"]
-_SIPFX_SCALERS = {
+_SIPFX_LARGE = ("k", "M", "G", "T", "P", "E")
+_SIPFX_SMALL = ("m", "u", "n")
+_SIPFX_SCALERS = MappingProxyType({
     "E": 1000000000000000000,
     "P": 1000000000000000,
     "T": 1000000000000,
@@ -111,8 +112,8 @@ _SIPFX_SCALERS = {
     "m": 0.001,
     "u": 0.000001,
     "n": 0.000000001,
-}
-_SIPFX_FULLNAMES = {
+})
+_SIPFX_FULLNAMES = MappingProxyType({
     "E": "exa",
     "P": "peta",
     "T": "tera",
@@ -122,7 +123,7 @@ _SIPFX_FULLNAMES = {
     "m": "milli",
     "u": "micro",
     "n": "nano",
-}
+})
 
 def separate_si_prefix(unit: str) -> tuple[str | None, str]:
     """

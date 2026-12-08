@@ -33,7 +33,7 @@ MSR_TURBO_RATIO_LIMIT: Final = 0x1AD
 # CPUs that include core turbo ratios in the MSR (as apposed to group turbo ratio). "CT" in
 # the names stands for "Core Turbo".
 #
-_CT_VFMS: Final = CPUModels.CPU_GROUPS["ARROWLAKE"] +                \
+_CT_VFMS = CPUModels.CPU_GROUPS["ARROWLAKE"] +                \
                   CPUModels.CPU_GROUPS["METEORLAKE"] +               \
                   CPUModels.CPU_GROUPS["RAPTORLAKE"] +               \
                   CPUModels.CPU_GROUPS["ALDERLAKE"] +                \
@@ -59,7 +59,7 @@ _CT_VFMS: Final = CPUModels.CPU_GROUPS["ARROWLAKE"] +                \
 # MSR is named 'MSR_TURBO_GROUP_CORECNT' for Atom CPUs and 'MSR_TURBO_RATIO_LIMIT_CORES' for "big
 # core" CPUs. The same MSR is called 'MSR_TURBO_RATIO_LIMIT1' for CPUs that do not have groups in
 # 'MSR_TURBO_RATIO_LIMIT'.
-_GT_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +                     \
+_GT_VFMS = CPUModels.CPU_GROUPS["DMR"] +                     \
                   CPUModels.CPU_GROUPS["DARKMONT"] +                \
                   CPUModels.CPU_GROUPS["GNR"] +                     \
                   CPUModels.CPU_GROUPS["CRESTMONT"] +               \

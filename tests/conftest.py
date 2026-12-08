@@ -61,6 +61,7 @@ from __future__ import annotations
 import logging
 import typing
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
@@ -72,7 +73,7 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
 # Host-independent tests.
-_HOST_INDEPENDENT_MODULES: Final[frozenset[str]] = frozenset({
+_HOST_INDEPENDENT_MODULES: frozenset[str] = frozenset({
     "tests.test_human",
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",
@@ -83,19 +84,19 @@ _HOST_INDEPENDENT_MODULES: Final[frozenset[str]] = frozenset({
 })
 
 # Real-host-only host-dependent tests.
-_REAL_HOST_ONLY_MODULES: Final[frozenset[str]] = frozenset({
+_REAL_HOST_ONLY_MODULES: frozenset[str] = frozenset({
     "tests.test_process_manager",
     "tests.test_python_prj_installer"
 })
 
 # The special '--dataset' option value meaning "run tests on all available datasets".
-_ALL_DATASETS: Final[str] = "all"
+_ALL_DATASETS: str = "all"
 
 # The default '--dataset' option value meaning the user did not explicitly request a dataset.
-_NO_DATASET: Final[str] = ""
+_NO_DATASET: str = ""
 
 # Default emulation datasets for tests when the user did not explicitly provide '--dataset'.
-_DEFAULT_DATASETS: Final[dict[str, tuple[str, ...]]] = {
+_DEFAULT_DATASETS: MappingProxyType[str, tuple[str, ...]] = MappingProxyType({
     # 'cpx0' provides the global ASPM policy sysfs file and multiple PCI 'l1_aspm' files, which
     # is sufficient coverage for the 'test_aspm_cmdl' tests.
     "tests.test_aspm_cmdl": ("cpx0",),
@@ -120,7 +121,7 @@ _DEFAULT_DATASETS: Final[dict[str, tuple[str, ...]]] = {
     "tests.test_percpucache": ("bdwup0", "srf2"),
     # PM QoS is a Linux kernel feature, not CPU-architecture specific. One dataset is enough.
     "tests.test_pmqos_cmdl": ("bdwup0",),
-}
+})
 
 def pytest_addoption(parser: pytest.Parser):
     """Add custom command-line options for pytest."""

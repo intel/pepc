@@ -35,19 +35,19 @@ if typing.TYPE_CHECKING:
 #   * NOTICE: An INFO message, but with a prefix.
 #   * DEBUG, WARNING, ERROR, CRITICAL: Also have the prefix.
 #   * ERRINFO: An ERROR message, but without a prefix.
-INFO: Final[int] = logging.INFO
-NOTICE: Final[int] = logging.INFO + 1
-DEBUG: Final[int] = logging.DEBUG
-WARNING: Final[int] = logging.WARNING
-ERROR: Final[int] = logging.ERROR
-ERRINFO: Final[int] = logging.ERROR + 1
-CRITICAL: Final[int] = logging.CRITICAL
+INFO: Final = logging.INFO
+NOTICE: Final = logging.INFO + 1
+DEBUG: Final = logging.DEBUG
+WARNING: Final = logging.WARNING
+ERROR: Final = logging.ERROR
+ERRINFO: Final = logging.ERROR + 1
+CRITICAL: Final = logging.CRITICAL
 
 # Name of the main logger instance. Other project loggers are supposed to be children of this one.
-MAIN_LOGGER_NAME: Final[str] = "main"
+MAIN_LOGGER_NAME: Final = "main"
 
 # The default prefix for debug messages.
-_DEFAULT_DBG_PREFIX: Final[str] = "[%(created)f] [%(asctime)s] [%(module)s,%(lineno)d]"
+_DEFAULT_DBG_PREFIX: str = "[%(created)f] [%(asctime)s] [%(module)s,%(lineno)d]"
 
 def _parse_debug_modules(argv: Sequence[str]) -> set[str]:
     """

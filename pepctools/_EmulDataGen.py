@@ -74,41 +74,41 @@ if typing.TYPE_CHECKING:
         outdir: Path
         replace: bool
 
-_TOOLNAME: Final[str] = "emulation-data-generator"
-_VERSION: Final[str] = "0.1"
+_TOOLNAME: str = "emulation-data-generator"
+_VERSION: str = "0.1"
 
 # Default base directory for emulation datasets, relative to the current working directory.
 # The tool is intended to be run from the project root.
-_EMUL_DATA_DIR: Final[Path] = Path("tests") / "emul-data"
+_EMUL_DATA_DIR: Path = Path("tests") / "emul-data"
 
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
 
 # The procfs data sub-directory name in the dataset directory.
-_PROCFS_SUBDIR: Final[str] = "proc"
+_PROCFS_SUBDIR: str = "proc"
 
 # The procfs files to collect from the SUT.
-_PROCFS_FILES: list[Path] = [
+_PROCFS_FILES: tuple[Path, ...] = (
     Path("/proc/cpuinfo"),
     Path("/proc/cmdline"),
     Path("/proc/version"),
     Path("/proc/mounts"),
     Path("/proc/modules"),
-]
+)
 
 # The sysfs data sub-directory name in the dataset directory.
-_SYSFS_SUBDIR: Final[str] = "sys"
+_SYSFS_SUBDIR: str = "sys"
 # The sysfs inline data file name in the dataset directory.
-_SYSFS_DATA_FILE: Final[str] = "inlinefiles.txt"
+_SYSFS_DATA_FILE: str = "inlinefiles.txt"
 # Base directory for TPMI sysfs files.
-_SYSFS_TPMI_BASEDIR: Final[Path] = Path("/sys/kernel/debug")
+_SYSFS_TPMI_BASEDIR: Path = Path("/sys/kernel/debug")
 # Regex patterns for TPMI sysfs files that should be registered as read-write in emulation.
 # 'mem_write' is the only writable TPMI debugfs file; all others are read-only.
-_SYSFS_TPMI_RW_PATTERNS: Final[list[str]] = [r".*/mem_write$"]
+_SYSFS_TPMI_RW_PATTERNS: tuple[str, ...] = (r".*/mem_write$",)
 
 # Each entry describes a set of sysfs files to collect, grouped by read-only status.
 # 'command' is passed directly to the process manager (grep with sysfs glob patterns).
-_SYSFS_INLINE_CMDS: list[_SysfsInlineCmdTypedDict] = [
+_SYSFS_INLINE_CMDS: tuple[_SysfsInlineCmdTypedDict, ...] = (
     # CPU topology.
     {"command": r"grep -Z -H '.*' "
                 r"/sys/devices/system/cpu/cpu[0-9]*/topology/die_id "
@@ -189,15 +189,15 @@ _SYSFS_INLINE_CMDS: list[_SysfsInlineCmdTypedDict] = [
     {"command": r"grep -Z -H --directories=skip '.*' "
                 r"/sys/devices/system/cpu/cpu[0-9]*/power/pm_qos_resume_latency_us",
      "readonly": False},
-]
+)
 
 # MSR data are stored in a text file, one line per MSR address, in the
 # "<hex_addr>:<cpu_num>|<hex_val> ...", for example:
 # 1a0:0|45 1|45 2|45 3|45 ...
 # The MSR data sub-directory name in the dataset directory.
-_MSR_SUBDIR: Final[str] = "msr"
+_MSR_SUBDIR: str = "msr"
 # The MSR data file name in the dataset directory.
-_MSR_DATA_FILE: Final[str] = "msr.txt"
+_MSR_DATA_FILE: str = "msr.txt"
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """
@@ -504,7 +504,7 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
     if rcopy_paths:
         config_yml["sysfs"]["rcopy"] = {
             "paths": rcopy_paths,
-            "rw_patterns": _SYSFS_TPMI_RW_PATTERNS,
+            "rw_patterns": list(_SYSFS_TPMI_RW_PATTERNS),
         }
 
 def _collect_procfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTypedDict):

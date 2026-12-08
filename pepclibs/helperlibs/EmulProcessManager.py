@@ -62,7 +62,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-_DEFAULT_HOSTNAME: Final[str] = "emulated_host"
+_DEFAULT_HOSTNAME: str = "emulated_host"
 
 # Byte order of MSR values in emulated '/dev/cpu/<N>/msr' files.
 _CPU_BYTEORDER: Literal["little", "big"] = "little"

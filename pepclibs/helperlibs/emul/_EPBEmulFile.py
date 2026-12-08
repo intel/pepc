@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import types
 import typing
+from types import MappingProxyType
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.emul import _EmulFileBase
@@ -24,8 +25,13 @@ if typing.TYPE_CHECKING:
     from typing import IO, Callable, Final
 
 # Dictionary mapping EPB policy names to their corresponding EPB values.
-_EPB_POLICIES: Final[dict[str, int]] = {"performance": 0, "balance-performance": 4, "normal": 6,
-                                        "balance-power": 8, "power": 15}
+_EPB_POLICIES: MappingProxyType[str, int] = MappingProxyType({
+    "performance": 0,
+    "balance-performance": 4,
+    "normal": 6,
+    "balance-power": 8,
+    "power": 15,
+})
 
 def _epb_emul_file_write(self: IO[str], data: str) -> int:
     """

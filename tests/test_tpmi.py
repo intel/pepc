@@ -381,7 +381,7 @@ def test_default_vfm(params: _TestParamsTypedDict):
         # Should be able to use TPMI functionality with default VFM.
         assert isinstance(tpmi.get_known_features(), dict)
 
-_TMP_UFS_SPEC_FILE_CONTENTS: Final[str] = r"""# Modified version of the UFS spec file for testing.
+_TMP_UFS_SPEC_FILE_CONTENTS: str = r"""# Modified version of the UFS spec file for testing.
 name: "ufs"
 desc: >-
     Processor uncore (fabric) monitoring and control

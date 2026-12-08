@@ -23,7 +23,7 @@ if typing.TYPE_CHECKING:
 
     PerfLevelNameType = Literal["lowest", "efficient", "guaranteed", "highest"]
 
-_PERF_LEVEL_NAMES: Final[frozenset[PerfLevelNameType]] = frozenset({
+_PERF_LEVEL_NAMES: frozenset[PerfLevelNameType] = frozenset({
     "lowest",
     "efficient",
     "guaranteed",
