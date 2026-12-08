@@ -22,7 +22,7 @@ Naming conventions:
     - pname: The name of a property.
     - sname: The functional scope name of the property, indicating whether the property is per-CPU,
              per-core, per-package, etc.
-    - iosname: The I/O scope name of the property. Typically the same as 'sname', but may may be
+    - iosname: The I/O scope name of the property. Typically the same as 'sname', but may be
                different to the functional scope in case of some MSR-backed properties. More
                information: https://github.com/dedekind/dedekind-share/blob/master/2025/msr-scope.md
     - core siblings: All CPUs sharing the same core. For example, "CPU6 core siblings" are all CPUs
@@ -924,7 +924,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             CPU, yield (cpu, None).
 
         Raises:
-            ErrorNotSupported: None of the the specified mechanisms are supported.
+            ErrorNotSupported: None of the specified mechanisms are supported.
         """
 
         for pvinfo in self._get_prop_pvinfo_cpus(pname, cpus, mnames, all_mnames=all_mnames):

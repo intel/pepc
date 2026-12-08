@@ -7,7 +7,7 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide a capability of retrieving and setting S-state related properties."""
+"""Provide a capability of retrieving and setting C-state related properties."""
 
 from __future__ import annotations
 

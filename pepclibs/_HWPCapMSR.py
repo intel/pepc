@@ -115,7 +115,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
         Return an instance of the 'PMEnable.PMEnable' class.
 
         Returns:
-            The an initialized 'PMEnable.PMEnable' object.
+            An initialized 'PMEnable.PMEnable' object.
         """
 
         if not self._pmenable:
@@ -132,7 +132,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
         Return an instance of the 'HWPCapabilities.HWPCapabilities' class.
 
         Returns:
-            The an initialized 'HWPCapabilities.HWPCapabilities' object.
+            An initialized 'HWPCapabilities.HWPCapabilities' object.
         """
 
         if not self._hwpcap:

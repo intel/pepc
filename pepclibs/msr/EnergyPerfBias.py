@@ -34,7 +34,7 @@ MSR_ENERGY_PERF_BIAS: Final = 0x1B0
 _CORE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["SILVERMONT"]
 _PACKAGE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["WESTMERE"] + CPUModels.CPU_GROUPS["SANDYBRIDGE"]
 
-# Description of CPU features controlled by the the Power Control MSR.
+# Description of CPU features controlled by 'MSR_ENERGY_PERF_BIAS'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     "epb": {
         "name": "Energy Performance Bias",
@@ -69,8 +69,8 @@ class EnergyPerfBias(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

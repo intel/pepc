@@ -400,7 +400,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             for idx, xmlfields in enumerate(xmlreg):
                 if xmlfields.tag != "BitGroup":
                     raise Error(f"Unexpected 3rd-level XML element tag '{xmlfields.tag}' in TPMI "
-                                f"{name} inf XML file '{self._xml_paths['regs']}'")
+                                f"{name} in XML file '{self._xml_paths['regs']}'")
                 if idx != 0:
                     raise Error(f"Multiple 'BitGroup' XML elements found in TPMI register '{name}' "
                                 f"in the XML file '{self._xml_paths['regs']}'")

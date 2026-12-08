@@ -7,7 +7,7 @@
 # Author: Niklas Neronin <niklas.neronin@intel.com>
 
 """
-Common functions for class-level C-state, P-state, and uncore property tests ('CStates.Cstates',
+Common functions for class-level C-state, P-state, and uncore property tests ('CStates.CStates',
 'PStates.PStates', 'Uncore.Uncore').
 """
 

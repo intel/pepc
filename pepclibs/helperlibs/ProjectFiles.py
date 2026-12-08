@@ -5,7 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API for fining project files."""
+"""Provide API for finding project files."""
 
 from __future__ import annotations
 

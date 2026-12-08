@@ -43,7 +43,7 @@ _VMFS: Final = CPUModels.CPU_GROUPS["EMR"] +               \
          CPUModels.MODELS["BROADWELL_D"]["vfm"],
          CPUModels.MODELS["BROADWELL_X"]["vfm"])
 
-# Description of CPU features controlled by the the Turbo Ratio Limit MSR.
+# Description of CPU features controlled by 'MSR_UNCORE_RATIO_LIMIT'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     "max_ratio": {
         "name": "Maximum uncore ratio",
@@ -89,8 +89,8 @@ class UncoreRatioLimit(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

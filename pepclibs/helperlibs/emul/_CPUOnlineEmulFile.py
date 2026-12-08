@@ -169,8 +169,8 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
         Open the emulated global CPU online file.
 
         Args:
-            mode: The mode in which to open the file, similar to 'mode' argument the built-in Python
-                  'open()' function.
+            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
+                  Python 'open()' function.
 
         Returns:
             An emulated read-only file object with a patched 'read()' method.

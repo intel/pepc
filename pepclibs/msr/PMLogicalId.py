@@ -7,7 +7,7 @@
 #          Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide an API for MSR 0x0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many Intel
+Provide an API for MSR 0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many Intel
 platforms.
 """
 
@@ -71,7 +71,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
 
 class PMLogicalId(_FeaturedMSR.FeaturedMSR):
     """
-    Provide an API for MSR 0x0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many
+    Provide an API for MSR 0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many
     Intel platforms.
     """
 
@@ -88,8 +88,8 @@ class PMLogicalId(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

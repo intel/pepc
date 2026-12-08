@@ -47,7 +47,7 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             title: A short description of the die.
-            path: The sysfs path of the the uncore frequency control interface for the die.
+            path: The sysfs path of the uncore frequency control interface for the die.
             addr: The TPMI PCI device address.
             instance: The TPMI instance number.
             cluster: The TPMI cluster number.

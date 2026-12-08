@@ -1672,8 +1672,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             stdout, stderr, exitcode = self.run(cmd)
         except ErrorNotFound:
             # For some reason the 'test' command was not recognized as a built-in shell command and
-            # the external 'test' program was not fond in '$PATH'. Let's try running 'sh' with '-l',
-            # which will make it read '/etc/profile' and possibly ensure that 'test' is in '$PATH'.
+            # the external 'test' program was not found in '$PATH'. Let's try running 'sh' with
+            # '-l', which will make it read '/etc/profile' and possibly ensure that 'test' is in
+            # '$PATH'.
             cmd = f"sh -c -l {shlex.quote(test_cmd)}"
             stdout, stderr, exitcode = self.run(cmd)
 

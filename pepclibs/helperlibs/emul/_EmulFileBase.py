@@ -68,8 +68,8 @@ class EmulFileBase:
         Open the emulated file in the base directory.
 
         Args:
-            mode: The mode in which to open the file, similar to 'mode' argument the built-in Python
-                  'open()' function.
+            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
+                  Python 'open()' function.
 
         Returns:
             A file object.
@@ -106,8 +106,8 @@ class EmulFileBase:
         Open the emulated file with read-only enforcement if configured.
 
         Args:
-            mode: The mode in which to open the file, similar to 'mode' argument the built-in Python
-                  'open()' function.
+            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
+                  Python 'open()' function.
 
         Returns:
             File object with 'write()' method patched if the file is read-only.

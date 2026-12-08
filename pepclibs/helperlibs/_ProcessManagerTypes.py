@@ -45,9 +45,9 @@ class ProcWaitResultJoinType(NamedTuple):
     The result of the 'run_join()' and 'wait_join()' methods for a process with joined output.
 
     Attributes:
-        stdout: The standard output of the process as a single string. The tailing newline is
+        stdout: The standard output of the process as a single string. The trailing newline is
                 not stripped.
-        stderr: The standard error of the process as a single string. The tailing newline is
+        stderr: The standard error of the process as a single string. The trailing newline is
                 not stripped.
         exitcode: The exit code of the process. Can be 'None' if the process is still running.
     """
@@ -79,9 +79,9 @@ class ProcWaitResultType(NamedTuple):
 
     Attributes:
         stdout: The standard output of the process. Can be a single string or a list of strings
-                lines. The tailing newline is not stripped.
+                lines. The trailing newline is not stripped.
         stderr: The standard error of the process. Can be a single string or a list of strings
-                lines. The tailing newline is not stripped.
+                lines. The trailing newline is not stripped.
         exitcode: The exit code of the process. Can be an integer or None if the process is still
                   running.
     """

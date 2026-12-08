@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
 # The Turbo Ratio Limit Model Specific Register.
 MSR_TURBO_RATIO_LIMIT: Final = 0x1AD
 
-# CPUs that include core turbo ratios in the MSR (as apposed to group turbo ratio). "CT" in
+# CPUs that include core turbo ratios in the MSR (as opposed to group turbo ratio). "CT" in
 # the names stands for "Core Turbo".
 _CT_VFMS: Final = CPUModels.CPU_GROUPS["ARROWLAKE"] +                \
                   CPUModels.CPU_GROUPS["METEORLAKE"] +               \
@@ -70,7 +70,7 @@ _GT_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +                     \
                    CPUModels.MODELS["ATOM_GOLDMONT"]["vfm"],
                    CPUModels.MODELS["ATOM_GOLDMONT_PLUS"]["vfm"],)
 
-# Description of CPU features controlled by the the Turbo Ratio Limit MSR.
+# Description of CPU features controlled by 'MSR_TURBO_RATIO_LIMIT'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     "max_1c_turbo_ratio": {
         "name": "Max. 1 Core Turbo Ratio",
@@ -116,8 +116,8 @@ class TurboRatioLimit(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

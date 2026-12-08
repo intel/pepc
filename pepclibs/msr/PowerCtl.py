@@ -127,8 +127,8 @@ class PowerCtl(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

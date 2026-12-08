@@ -31,7 +31,7 @@ MSR_TURBO_RATIO_LIMIT1: Final = 0x1AE
 MSR_TURBO_GROUP_CORECNT: Final = 0x1AE
 MSR_TURBO_RATIO_LIMIT_CORES: Final = 0x1AE
 
-# Description of CPU features controlled by the the Turbo Ratio Limit MSR.
+# Description of CPU features controlled by 'MSR_TURBO_RATIO_LIMIT1'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     "g0_cpu_cnt": {
         "name": "Group 0 cores count",
@@ -68,8 +68,8 @@ class TurboRatioLimit1(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 

@@ -119,7 +119,7 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             base: Path to a copy of the TPMI debugfs contents (debugfs dump).
-            mdict: The CPU model dictionary describing the the CPU model the debugfs dump was
+            mdict: The CPU model dictionary describing the CPU model the debugfs dump was
                    captured from.
         """
 

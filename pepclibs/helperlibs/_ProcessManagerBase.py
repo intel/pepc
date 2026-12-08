@@ -7,7 +7,7 @@
 
 """
 Base classes for process managers. Process managers provide an interface for executing commands and
-managing files and processes. The idea is to have the same API for doing these regardless on whether
+managing files and processes. The idea is to have the same API for doing these regardless of whether
 the command is executed on the local or remote system.
 """
 
@@ -510,9 +510,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Returns:
             A 'ProcWaitResultType' named tuple containing:
                 - stdout: Captured stdout output as a string or list of strings (depending on
-                  'join'). Empty list of string inf 'capture_output' is 'False'.
+                  'join'). Empty list of strings if 'capture_output' is 'False'.
                 - stderr: Captured stderr output as a string or list of strings (depending on
-                  'join'). Empty list of string inf 'capture_output' is 'False'.
+                  'join'). Empty list of strings if 'capture_output' is 'False'.
                 - exitcode: Exit code of the process, or 'None' if the process did not exit.
         """
 
@@ -745,7 +745,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     Base class for process managers.
 
     Process managers provide an interface for executing commands and managing files and processes.
-    The idea is to have the same API for doing these regardless on whether the command is executed
+    The idea is to have the same API for doing these regardless of whether the command is executed
     on the local or remote system.
 
     Subclasses must satisfy the 'ProcessManagerProtocol' protocol defined in
@@ -1389,8 +1389,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         Args:
             path: The path to the file to open.
-            mode: The mode in which to open the file, similar to 'mode' argument the built-in Python
-                  'open()' function.
+            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
+                  Python 'open()' function.
             su: Whether to open the file with superuser privileges.
 
         Returns:
@@ -1423,9 +1423,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         Args:
             path: The path to the file to open.
-            mode: The mode in which to open the file, similar to 'mode' argument the built-in Python
-                  'open()' function. The "b" character is implied in the mode for this method, so it
-                  does not have to be included in the 'mode' argument.
+            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
+                  Python 'open()' function. The "b" character is implied in the mode for this
+                  method, so it does not have to be included in the 'mode' argument.
             su: Whether to open the file with superuser privileges.
 
         Returns:

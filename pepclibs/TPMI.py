@@ -674,7 +674,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             base: Path to a copy of the TPMI debugfs contents (debugfs dump), in case of decoding
                   TPMI registers from a dump instead of the live system. If not provided, use the
                   live system defined by 'pman'.
-            pman: The Process manager object that defines the host to access TPMI registers on. If
+            pman: The process manager object that defines the host to access TPMI registers on. If
                   not provided, a local process manager will be used.
 
         Raises:
@@ -1158,7 +1158,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         if "tpmi_info" not in fname2addrs and not self.base:
             # The 'tpmi_info' feature is mandatory, because it provides package information for all
-            # TPMI devices. However, for for the case of decoding a debugfs dump, it is handy to
+            # TPMI devices. However, for the case of decoding a debugfs dump, it is handy to
             # allow proceeding even if the 'tpmi_info' spec file is missing.
             dirs = "\n * ".join([str(path) for path in self.sdds])
             raise Error(f"Spec file for the 'tpmi_info' TPMI feature was not found, checked in "

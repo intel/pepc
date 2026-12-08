@@ -84,7 +84,7 @@ _BASEFREQ_VFMS: Final = CPUModels.CPU_GROUPS["DMR"] +         \
                         CPUModels.CPU_GROUPS["SILVERMONT"] +  \
                         CPUModels.CPU_GROUPS["PHI"]
 
-# Description of CPU features controlled by the the Platform Information MSR.
+# Description of CPU features controlled by 'MSR_PLATFORM_INFO'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     "max_non_turbo_ratio": {
         "name": "Max. Non-Turbo Ratio",
@@ -127,8 +127,8 @@ class PlatformInfo(_FeaturedMSR.FeaturedMSR):
 
         Args:
             cpuinfo: The CPU information object.
-            pman: The Process manager object that defines the host to run the measurements on. If
-                  not provided, a local process manager will be used.
+            pman: The process manager object that defines the target host. If not provided, a
+                  local process manager will be used.
             msr: An optional 'MSR.MSR()' object to use for writing to the MSR register. If not
                  provided, a new MSR object will be created.
 
