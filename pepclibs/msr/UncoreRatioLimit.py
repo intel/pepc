@@ -31,7 +31,7 @@ if typing.TYPE_CHECKING:
 MSR_UNCORE_RATIO_LIMIT: Final = 0x620
 
 # CPUs that support the uncore ratio limit MSR.
-_VMFS: Final = CPUModels.CPU_GROUPS["EMR"] +               \
+_VFMS: Final = CPUModels.CPU_GROUPS["EMR"] +               \
         CPUModels.CPU_GROUPS["METEORLAKE"] +        \
         CPUModels.CPU_GROUPS["SPR"] +               \
         CPUModels.CPU_GROUPS["RAPTORLAKE"] +        \
@@ -51,7 +51,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
         "iosname": None,
         "help": """The maximum allowed uncore ratio. This ratio multiplied by bus clock speed gives
                    the maximum allowed uncore frequency.""",
-        "vfms": frozenset(_VMFS),
+        "vfms": frozenset(_VFMS),
         "type": "int",
         "writable": True,
         "bits": (6, 0),
@@ -62,7 +62,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
         "iosname": None,
         "help": """The minimum allowed uncore ratio. This ratio multiplied by bus clock speed gives
                    the minimum allowed uncore frequency.""",
-        "vfms": frozenset(_VMFS),
+        "vfms": frozenset(_VFMS),
         "type": "int",
         "writable": True,
         "bits": (14, 8),
