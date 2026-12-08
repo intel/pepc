@@ -304,7 +304,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             ErrorConnect: The SSH connection to the remote host is lost.
         """
 
-        start_time = time.time()
+        start_time = time.monotonic()
 
         self._dbg("SSHProcess._wait_intsh(): Starting with(): self._ll: %s", str(self._ll))
         self._dbg_log_buffered_output("SSHProcess._wait_intsh(): Starting with")
@@ -418,7 +418,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             if not timeout:
                 self._dbg(f"SSHProcess._wait_intsh(): Timeout is {timeout}, exit immediately")
                 break
-            if time.time() - start_time > timeout:
+            if time.monotonic() - start_time > timeout:
                 self._dbg("SSHProcess._wait_intsh(): Stop waiting for the process: Timeout")
                 break
 
@@ -443,7 +443,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             ErrorConnect: The SSH connection to the remote host is lost.
         """
 
-        start_time = time.time()
+        start_time = time.monotonic()
 
         self._dbg_log_buffered_output("SSHProcess._wait_nointsh(): Starting with")
 
@@ -484,7 +484,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             if not timeout:
                 self._dbg(f"SSHProcess._wait_nointsh(): Timeout is {timeout}, exit immediately")
                 break
-            if time.time() - start_time > timeout:
+            if time.monotonic() - start_time > timeout:
                 self._dbg("SSHProcess._wait_nointsh(): Stop waiting for the process: Timeout")
                 break
 

@@ -168,7 +168,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
         self._dbg_log_buffered_output("LocalProcess._wait()")
 
-        start_time = time.time()
+        start_time = time.monotonic()
 
         while not _ProcessManagerBase.have_enough_lines(self._output, lines=lines):
             if self.exitcode is not None:
@@ -203,7 +203,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg(f"LocalProcess._wait(): Timeout is {timeout}, exit immediately")
                 break
 
-            if time.time() - start_time >= timeout:
+            if time.monotonic() - start_time >= timeout:
                 self._dbg("LocalProcess._wait(): Stop waiting for the process: Timeout")
                 break
 
