@@ -112,9 +112,9 @@ def run_pepc(arguments: str,
     Returns:
         Tuple of (stdout, stderr) strings. Return empty strings when 'capture_output' is 'False'.
 
-    Raises:
-        AssertionError: The command raised an unexpected exception, or it did not raise the
-                        exception type specified by 'exp_exc', and 're_raise' is 'False'.
+    Notes:
+        - Raise 'AssertionError' when the command raises an unexpected exception, or does not
+          raise the exception type specified by 'exp_exc', and 're_raise' is 'False'.
     """
 
     if typing.TYPE_CHECKING:

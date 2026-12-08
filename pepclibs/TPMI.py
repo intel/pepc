@@ -397,8 +397,7 @@ def _parse_index_file(specpath: Path) -> SDDTypedDict:
         The spec directory dictionary (sdd) containing the parsed index information.
 
     Raises:
-        Error: If the index file is malformed or has validation errors.
-        ErrorNotSupported: If the index format version is not supported.
+        ErrorNotSupported: The index format version is not supported.
     """
 
     def _raise_exc(msg: str) -> NoReturn:
@@ -463,7 +462,7 @@ def _match_vfm_in_index(sdd: SDDTypedDict, vfm: int) -> SDDTypedDict:
         The updated sdd with the matching VFM entry set.
 
     Raises:
-        ErrorNotSupported: If the platform (VFM) is not found in the index.
+        ErrorNotSupported: The platform (VFM) is not found in the index.
     """
 
     idxpath = sdd["idxpath"]
@@ -503,7 +502,7 @@ def get_features(specdirs: Iterable[Path] = (),
             - A dictionary of scanned spec directories. Keys are spec directory paths.
 
     Raises:
-        ErrorNotSupported: If no TPMI spec files are found in the specified directories, if the
+        ErrorNotSupported: No TPMI spec files are found in the specified directories, if the
                            index format version is not supported, or if the platform (VFM) is not
                            supported.
 
@@ -675,7 +674,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                   not provided, a local process manager will be used.
 
         Raises:
-            ErrorNotSupported: If the CPU vendor is not Intel, if no TPMI spec files are found,
+            ErrorNotSupported: The CPU vendor is not Intel, if no TPMI spec files are found,
                                if no TPMI-related sub-directories are found in debugfs, or if no
                                TPMI features are found on the system.
 
@@ -799,7 +798,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             list[Path]: The found TPMI-related sub-directories.
 
         Raises:
-            ErrorNotSupported: If no TPMI-related sub-directories are found, indicating TPMI is not
+            ErrorNotSupported: No TPMI-related sub-directories are found, indicating TPMI is not
                                supported on the system.
         """
 
@@ -909,7 +908,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             vals: Register values for all instances and offsets.
 
         Raises:
-            ErrorNotSupported: If the TPMI interface version is not supported.
+            ErrorNotSupported: The TPMI interface version is not supported.
         """
 
         expected_major_version = -1
@@ -1109,7 +1108,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         Build fmap for all TPMI features and save them in 'self._fmap'.
 
         Raises:
-            ErrorNotSupported: If no TPMI features are found on the system or in the debugfs dump.
+            ErrorNotSupported: No TPMI features are found on the system or in the debugfs dump.
         """
 
         # A dictionary mapping feature names to the list of TPMI device addresses that provide this
@@ -1356,7 +1355,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             The feature dictionary corresponding to 'fname' (maps register names to regdicts).
 
         Raises:
-            ErrorNotSupported: If the feature is not supported or no spec files for the feature are
+            ErrorNotSupported: The feature is not supported or no spec files for the feature are
                                found.
         """
 
@@ -2390,8 +2389,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             bfname: Name of the bit field to write to. If not provided, write the entire register.
 
         Raises:
-            ErrorPermissionDenied: If TPMI is read-only, or if the register or bit field is
-                                   read-only.
+            ErrorPermissionDenied: TPMI, the register, or the bit field is read-only.
 
         Notes:
             - For the 'ufs' feature, this method assumes cluster number 0.
@@ -2425,8 +2423,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             bfname: Name of the bit field to write to. If not provided, write the entire register.
 
         Raises:
-            ErrorPermissionDenied: If TPMI is read-only, or if the register or bit field is
-                                   read-only.
+            ErrorPermissionDenied: TPMI, the register, or the bit field is read-only.
 
         Notes:
             - Unlike other TPMI features, UFS may have multiple clusters per instance.
@@ -2460,8 +2457,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             bfname: Name of the bit field to write to. If not provided, write the entire register.
 
         Raises:
-            ErrorPermissionDenied: If TPMI is read-only, or if the register or bit field is
-                                   read-only.
+            ErrorPermissionDenied: TPMI, the register, or the bit field is read-only.
 
         Notes:
             - Only the 'ufs' feature has multiple clusters.

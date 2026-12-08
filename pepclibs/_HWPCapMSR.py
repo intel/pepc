@@ -161,7 +161,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         fname = f"{plname}_perf"
@@ -181,7 +181,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If the HWP is not supported or disabled.
+            ErrorNotSupported: The HWP is not supported or disabled.
         """
 
         yield from self._get_perf_level("lowest", cpus)
@@ -199,7 +199,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If the HWP is not supported or disabled.
+            ErrorNotSupported: The HWP is not supported or disabled.
         """
 
         yield from self._get_perf_level("efficient", cpus)
@@ -217,7 +217,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If the HWP is not supported or disabled.
+            ErrorNotSupported: The HWP is not supported or disabled.
         """
 
         yield from self._get_perf_level("guaranteed", cpus)
@@ -235,7 +235,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If the HWP is not supported or disabled.
+            ErrorNotSupported: The HWP is not supported or disabled.
         """
 
         yield from self._get_perf_level("highest", cpus)
@@ -252,7 +252,7 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             HWP is enabled, False otherwise).
 
         Raises:
-            ErrorNotSupported: If the platform does not support HWP.
+            ErrorNotSupported: The platform does not support HWP.
         """
 
         pmenable = self._get_pmenable()

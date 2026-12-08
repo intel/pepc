@@ -245,7 +245,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             A string containing a 1-line description of the mechanism.
 
         Raises:
-            ErrorNotSupported: If the mechanism is not supported.
+            ErrorNotSupported: The mechanism is not supported.
         """
 
         if mname not in self.mechanisms:
@@ -273,8 +273,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                             otherwise, allow only read-write read-write access model.
 
         Raises:
-            ErrorNotSupported: If the mechanism is not supported for the property or overall.
-            ErrorTryAnotherMechanism: If the mechanism is not supported for the property, but
+            ErrorNotSupported: The mechanism is not supported for the property or overall.
+            ErrorTryAnotherMechanism: The mechanism is not supported for the property, but
                                       alternative mechanisms are available.
         """
 
@@ -320,7 +320,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             List of validated and deduplicated mechanism names.
 
         Raises:
-            ErrorNotSupported: If none of the provided mechanism names are supported.
+            ErrorNotSupported: None of the provided mechanism names are supported.
         """
 
         if not mnames:
@@ -374,7 +374,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             The scope name for the property, or None if unavailable.
 
         Raises:
-            ErrorNotSupported: If the property is not supported,  but this is not guaranteed. In
+            ErrorNotSupported: The property is not supported,  but this is not guaranteed. In
                                some cases, a valid scope name may be returned even if the property
                                is not supported on the current platform. Therefore, the caller
                                should check if the property is supported before or after calling
@@ -396,9 +396,6 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         Args:
             pname: Property name to validate.
-
-        Raise:
-            Error: If the property name is not recognized.
         """
 
         if pname not in self._props:
@@ -544,7 +541,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             die: Die number to validate for.
 
         Raises:
-            ErrorUsePerCPU: If the property value differs across CPUs within the same scope.
+            ErrorUsePerCPU: The property value differs across CPUs within the same scope.
         """
 
         prev_cpu: int | None = None
@@ -866,7 +863,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for each CPU in 'cpus'.
 
         Raises:
-            ErrorNotSupported: If none of the mechanisms support the property.
+            ErrorNotSupported: None of the mechanisms support the property.
         """
 
         _LOG.debug("Request to get property '%s' CPUs for %s via mechanisms '%s'",
@@ -925,7 +922,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             CPU, yield (cpu, None).
 
         Raises:
-            ErrorNotSupported: If none of the the specified mechanisms are supported.
+            ErrorNotSupported: None of the the specified mechanisms are supported.
         """
 
         for pvinfo in self._get_prop_pvinfo_cpus(pname, cpus, mnames, all_mnames=all_mnames):
@@ -967,7 +964,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             The value of the requested property for the specified CPU.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         for pvinfo in self._get_prop_pvinfo_cpus(pname, (cpu,), mnames, all_mnames=all_mnames):
@@ -1013,7 +1010,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for every CPU in 'cpus'.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms are supported.
+            ErrorNotSupported: None of the specified mechanisms are supported.
 
         Notes:
             Properties of "bool" type use the following values:
@@ -1090,7 +1087,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: Dictionary containing the property value for the specified CPU.
 
         Raises:
-            ErrorNotSupported: If none of the mechanisms support the property.
+            ErrorNotSupported: None of the mechanisms support the property.
         """
 
         for pvinfo in self.get_prop_cpus(pname, cpus=(cpu,), mnames=mnames):
@@ -1175,7 +1172,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Tuples of (package, die, value), where 'value' is the property value or None.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         for package, pkg_dies in dies.items():
@@ -1208,7 +1205,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for each die in 'dies'.
 
         Raises:
-            ErrorNotSupported: If none of the mechanisms support the property.
+            ErrorNotSupported: None of the mechanisms support the property.
         """
 
         _LOG.debug("Request to get property '%s' for %s via mechanisms '%s'",
@@ -1265,7 +1262,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Tuples of (package, die, value) for each die.
 
         Raises:
-            ErrorNotSupported: If none of the dies and mechanisms support the property.
+            ErrorNotSupported: None of the dies and mechanisms support the property.
         """
 
         for pvinfo in self._get_prop_pvinfo_dies(pname, dies, mnames, all_mnames=all_mnames):
@@ -1292,7 +1289,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             The value of the requested property for the specified die.
 
         Raises:
-            ErrorNotSupported: If none of the mechanisms support the property.
+            ErrorNotSupported: None of the mechanisms support the property.
         """
 
         for pvinfo in self._get_prop_pvinfo_dies(pname, {package: [die]}, mnames,
@@ -1323,7 +1320,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for every die in 'dies'.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
 
         Notes:
             Properties of "bool" type use the following values:
@@ -1377,7 +1374,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             The property value dictionary for the specified die and property.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         dies: RelNumsType = {package: (die,)}
@@ -1420,7 +1417,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Tuple of (package, value), where value is the property value or None.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         for package in packages:
@@ -1449,7 +1446,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: Property value dictionary for each package in 'packages'.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         if not all_mnames:
@@ -1503,7 +1500,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             supported for a package, yield (package, None).
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         for pvinfo in self._get_prop_pvinfo_packages(pname, packages, mnames,
@@ -1529,7 +1526,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             The value of the requested property for the specified package.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
         """
 
         for pvinfo in self._get_prop_pvinfo_packages(pname, (package,), mnames,
@@ -1560,7 +1557,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for every package in 'packages'.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms support the property.
+            ErrorNotSupported: None of the specified mechanisms support the property.
 
         Notes:
             Properties of "bool" type use the following values:
@@ -1604,7 +1601,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: Dictionary containing the property value for the specified package.
 
         Raises:
-            ErrorNotSupported: If none of the mechanisms support the property.
+            ErrorNotSupported: None of the mechanisms support the property.
         """
 
         for pvinfo in self.get_prop_packages(pname, packages=(package,), mnames=mnames):
@@ -1646,7 +1643,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             PVInfoTypedDict: A property value dictionary for every CPU in 'cpus'.
 
         Raises:
-            ErrorNotSupported: If none of the specified mechanisms are supported.
+            ErrorNotSupported: None of the specified mechanisms are supported.
 
         Notes:
             Properties of "bool" type use the following values:
@@ -1774,9 +1771,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             mnames: All mechanism names that were requested for the operation.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified CPUs or
+            ErrorNotSupported: The property is not supported for the specified CPUs or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified CPUs by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified CPUs by the
                                       specified mechanism, but may be supported by another
                                       mechanism.
         """
@@ -1807,9 +1804,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified CPUs or
+            ErrorNotSupported: The property is not supported for the specified CPUs or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified CPUs by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified CPUs by the
                                       specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -1853,9 +1850,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified CPUs or
+            ErrorNotSupported: The property is not supported for the specified CPUs or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified CPUs by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified CPUs by the
                                       specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -1893,8 +1890,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified CPU or mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for CPU by the specified
+            ErrorNotSupported: The property is not supported for the specified CPU or mechanisms.
+            ErrorTryAnotherMechanism: The property is not supported for CPU by the specified
                                       mechanisms, but may be supported by other mechanisms.
         """
 
@@ -1955,9 +1952,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             mnames: All mechanism names that were requested for the operation.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified dies or
+            ErrorNotSupported: The property is not supported for the specified dies or
                                mechanism.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified dies by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified dies by the
                                       specified mechanism, but may be supported by other mechanisms.
         """
 
@@ -2001,9 +1998,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified CPUs or
+            ErrorNotSupported: The property is not supported for the specified CPUs or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified CPUs by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified CPUs by the
                                       specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -2049,9 +2046,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified dies or
+            ErrorNotSupported: The property is not supported for the specified dies or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified dies by the
+            ErrorTryAnotherMechanism: The property is not supported for the specified dies by the
                                       specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -2101,8 +2098,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified die or mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for die by the specified
+            ErrorNotSupported: The property is not supported for the specified die or mechanisms.
+            ErrorTryAnotherMechanism: The property is not supported for die by the specified
                                       mechanisms, but may be supported by other mechanisms.
         """
 
@@ -2131,9 +2128,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified packages or
+            ErrorNotSupported: The property is not supported for the specified packages or
                                mechanism.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified packages by
+            ErrorTryAnotherMechanism: The property is not supported for the specified packages by
                                       the specified mechanism, but may be supported by other
                                       mechanisms.
         """
@@ -2174,9 +2171,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified packages or
+            ErrorNotSupported: The property is not supported for the specified packages or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified packages by
+            ErrorTryAnotherMechanism: The property is not supported for the specified packages by
                                       the specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -2218,9 +2215,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified packages or
+            ErrorNotSupported: The property is not supported for the specified packages or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for the specified packages by
+            ErrorTryAnotherMechanism: The property is not supported for the specified packages by
                                       the specified mechanisms, but may be supported by other
                                       mechanisms.
         """
@@ -2258,9 +2255,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified package or
+            ErrorNotSupported: The property is not supported for the specified package or
                                mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported for package by the specified
+            ErrorTryAnotherMechanism: The property is not supported for package by the specified
                                       mechanisms, but may be supported by other mechanisms.
         """
 
@@ -2287,8 +2284,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNotSupported: If the property is not supported for the specified mechanisms.
-            ErrorTryAnotherMechanism: If the property is not supported by the specified mechanisms,
+            ErrorNotSupported: The property is not supported for the specified mechanisms.
+            ErrorTryAnotherMechanism: The property is not supported by the specified mechanisms,
                                       but may be supported by other mechanisms.
         """
 

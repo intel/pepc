@@ -153,7 +153,7 @@ class EPB(_EPBase.EPBase):
             Tuple of (cpu, value) for each CPU.
 
         Raises:
-            ErrorNotSupported: If EPB MSR is not supported or disabled.
+            ErrorNotSupported: EPB MSR is not supported or disabled.
         """
 
         epbmsr_obj = self._get_epbmsr_obj()

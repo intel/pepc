@@ -170,7 +170,7 @@ def str_to_int(snum: str | int, base: int = 0, what: str = "") -> int:
         int: The converted integer value.
 
     Raises:
-        ErrorBadFormat: If 'snum' cannot be converted to an integer.
+        ErrorBadFormat: 'snum' cannot be converted to an integer.
     """
 
     try:
@@ -209,7 +209,7 @@ def str_to_float(snum: str | float, what: str = "") -> float:
         float: The converted floating point value.
 
     Raises:
-        ErrorBadFormat: If 'snum' cannot be converted to a floating point value.
+        ErrorBadFormat: 'snum' cannot be converted to a floating point value.
     """
 
     try:
@@ -232,7 +232,7 @@ def str_to_num(snum: str | int, what: str = "") -> int | float:
         int or float: The converted numeric value.
 
     Raises:
-        ErrorBadFormat: If 'snum' cannot be converted to a numeric value.
+        ErrorBadFormat: 'snum' cannot be converted to a numeric value.
     """
 
     try:
@@ -499,7 +499,7 @@ def split_csv_line_int(csv_line: str,
         list: A list of integer values.
 
     Raises:
-        ErrorBadFormat: If 'csv_line' cannot be converted to a list of integers.
+        ErrorBadFormat: 'csv_line' cannot be converted to a list of integers.
 
     Example:
         Input: csv_line = "0,1-3,7"

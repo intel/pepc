@@ -186,7 +186,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             the sysfs file.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -233,7 +233,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -253,7 +253,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -272,7 +272,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -291,7 +291,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -310,7 +310,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """
@@ -353,7 +353,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorNotSupported: If the ACPI CPPC CPU frequency sysfs file does not exist.
+            ErrorNotSupported: The ACPI CPPC CPU frequency sysfs file does not exist.
             ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
                              sysfs path that caused the error.
         """

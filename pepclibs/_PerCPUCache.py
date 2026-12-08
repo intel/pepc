@@ -69,7 +69,7 @@ class PerCPUCache:
             The retrieved cache entry.
 
         Raises:
-            ErrorNotFound: If caching is disabled or the item is not found in the cache.
+            ErrorNotFound: Caching is disabled or the item is not found in the cache.
         """
 
         if not self._enable_cache:

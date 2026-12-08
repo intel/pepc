@@ -98,7 +98,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             Name of the mechanism used to set the property.
 
         Raises:
-            ErrorNoCPUTarget: If no valid CPUs/dies/packages can be determined for the operation.
+            ErrorNoCPUTarget: No valid CPUs/dies/packages can be determined for the operation.
         """
 
         try:

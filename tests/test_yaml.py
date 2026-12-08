@@ -25,9 +25,6 @@ def _assert(fobj: IO[str], expected: str):
     Args:
         fobj: A file-like object to be checked.
         expected: The expected string content to compare against.
-
-    Raises:
-        AssertionError: If the contents of the file object do not match the expected string.
     """
 
     fobj.seek(0)

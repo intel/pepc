@@ -464,9 +464,6 @@ class Logger(logging.Logger):
 
         Notes:
             If debugging is enabled, the stack trace is printed regardless of the 'print_tb' value.
-
-        Raises:
-            SystemExit: Terminates the program with exit code 1.
         """
 
         if args:

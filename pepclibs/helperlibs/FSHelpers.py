@@ -57,7 +57,7 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> Generator[MountI
         Instances of 'MountInfoTypedDict' for each mount point found in '/proc/mounts'.
 
     Raises:
-        ErrorNotFound: If '/proc/mounts' does not exist on the host.
+        ErrorNotFound: '/proc/mounts' does not exist on the host.
     """
 
     mounts_file = Path("/proc/mounts")
@@ -101,7 +101,7 @@ def mount_debugfs(mnt: Path | None = None,
         - If debugfs is already mounted at the specified mount point, do not remount it.
 
     Raises:
-        ErrorNotFound: If the mount point directory does not exist on the host.
+        ErrorNotFound: The mount point directory does not exist on the host.
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
@@ -135,9 +135,6 @@ def wait_for_a_file(path: Path,
         timeout: Maximum number of seconds to wait before raising an exception.
         pman: The process manager object specifying the host where 'path' resides. If not provided,
                the local host is used.
-
-    Raises:
-        Error: If the file or directory does not appear within the specified timeout.
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:

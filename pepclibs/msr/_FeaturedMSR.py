@@ -425,10 +425,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         Args:
             fname: Name of the feature to check.
-
-        Raises:
-            Error: If the feature name is not recognized, raises an error listing all known
-                   features.
         """
 
         if fname not in self._features:

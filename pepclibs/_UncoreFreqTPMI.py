@@ -143,7 +143,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         Check if ELC (Efficiency Latency Control) is enabled.
 
         Raises:
-            ErrorNotSupported: If ELC is disabled because AUTONOMOUS_UFS_DISABLED is set.
+            ErrorNotSupported: ELC is disabled because AUTONOMOUS_UFS_DISABLED is set.
         """
 
         if not self._elc_enabled:
@@ -257,8 +257,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                    None value means that this is not an ELC zone frequency.
 
         Raises:
-            ErrorOutOfRange: If the uncore frequency value is outside the allowed range.
-            ErrorBadOrder: If max. uncore frequency is less than min. uncore frequency.
+            ErrorOutOfRange: The uncore frequency value is outside the allowed range.
+            ErrorBadOrder: Max. uncore frequency is less than min. uncore frequency.
 
         Note:
             The sysfs implementation has access to correct frequency limits because the kernel

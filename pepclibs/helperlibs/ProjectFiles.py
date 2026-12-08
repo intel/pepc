@@ -222,7 +222,7 @@ def search_project_data(tpath: str | Path,
         Path objects pointing to found project data paths matching the search criteria.
 
     Raises:
-        ErrorNotFound: If project data cannot be found in any of the searched locations.
+        ErrorNotFound: Project data cannot be found in any of the searched locations.
     """
 
     if not prjname and not pkgname:
@@ -357,7 +357,7 @@ def find_project_data(prjname: str,
         The found project data path.
 
     Raises:
-        ErrorNotFound: If project data cannot be found in any of the searched locations.
+        ErrorNotFound: Project data cannot be found in any of the searched locations.
     """
 
     envar = get_project_data_envar(prjname)
@@ -447,7 +447,7 @@ def find_project_helper(prjname: str,
         Path to the found helper program executable.
 
     Raises:
-        ErrorNotFound: If the helper program cannot be found in any of the searched locations.
+        ErrorNotFound: The helper program cannot be found in any of the searched locations.
     """
 
     candidates = []

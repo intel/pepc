@@ -219,7 +219,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         if self._pman.is_remote:
@@ -241,7 +241,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         yield from self._get_perf("min_perf", cpus)
@@ -259,7 +259,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         yield from self._get_perf("max_perf", cpus)
@@ -314,7 +314,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             cpus: CPU numbers to set the performance level for.
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         if self._pman.is_remote:
@@ -333,7 +333,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
                   CPU numbers).
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         self._set_perf("min_perf", val, cpus)
@@ -348,7 +348,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
                   CPU numbers).
 
         Raises:
-            ErrorNotSupported: If HWP is not supported or disabled.
+            ErrorNotSupported: HWP is not supported or disabled.
         """
 
         self._set_perf("max_perf", val, cpus)

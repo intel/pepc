@@ -230,7 +230,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Tuple of (cpu, value) for each CPU.
 
         Raises:
-            ErrorNotSupported: If EPP/EPB MSR is not supported or disabled.
+            ErrorNotSupported: EPP/EPB MSR is not supported or disabled.
         """
 
         raise NotImplementedError("BUG: '_fetch_from_msr()' method is not implemented in the child "
@@ -395,7 +395,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism that was used for setting.
 
         Raises:
-            ErrorNotSupported: If the platform does not support EPB/EPP.
+            ErrorNotSupported: The platform does not support EPB/EPP.
         """
 
         mnames = self._normalize_mnames(mnames)
@@ -479,7 +479,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism that was used for setting EPP or EPB.
 
         Raises:
-            ErrorNotSupported: If the platform does not support EPP/EPB.
+            ErrorNotSupported: The platform does not support EPP/EPB.
         """
 
         return self._set_epp_or_epb(val, cpus=cpus, mnames=mnames)
@@ -503,7 +503,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Name of the mechanism that was used for setting EPP or EPB.
 
         Raises:
-            ErrorNotSupported: If the platform does not support EPP/EPB.
+            ErrorNotSupported: The platform does not support EPP/EPB.
         """
 
         return self._set_epp_or_epb(val, cpus=(cpu,), mnames=mnames)

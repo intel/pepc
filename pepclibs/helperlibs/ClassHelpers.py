@@ -102,11 +102,8 @@ class WrapExceptions:
             err: The exception object raised by the method.
 
         Raises:
-            # noqa: DAR401
-            # noqa: DAR402
-            ErrorPermissionDenied: If the exception is a PermissionError.
-            ErrorNotFound: If the exception is a FileNotFoundError.
-            Error: For all other types of exceptions.
+            ErrorPermissionDenied: The exception is a PermissionError.
+            ErrorNotFound: The exception is a FileNotFoundError.
         """
 
         exc_type: type[Error]

@@ -169,7 +169,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             The 'TPMI.TPMI' object.
 
         Raises:
-            ErrorNotSupported: if TPMI is not supported on the target system.
+            ErrorNotSupported: TPMI is not supported on the target system.
         """
 
         if self._tpmi:

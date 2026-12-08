@@ -152,8 +152,8 @@ class CStates(_PropsClassBase.PropsClassBase):
             A dictionary providing a list of enabled C-state names for every CPU number.
 
         Raises:
-            ErrorTryAnotherMechanism: If none of the provided mechanisms support enabling C-states.
-            ErrorNotSupported: If one or more of the specified C-states are not supported.
+            ErrorTryAnotherMechanism: None of the provided mechanisms support enabling C-states.
+            ErrorNotSupported: One or more of the specified C-states are not supported.
         """
 
         mnames = self._normalize_mnames(mnames, allow_readonly=False)

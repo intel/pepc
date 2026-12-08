@@ -815,7 +815,7 @@ def vendor_name_to_id(vendor_name: str) -> int:
         The CPU vendor ID.
 
     Raises:
-        ErrorNotSupported: If the CPU vendor is not supported.
+        ErrorNotSupported: The CPU vendor is not supported.
     """
 
     vendor_id = _VENDOR_NAMES.get(vendor_name, -1)
@@ -837,7 +837,7 @@ def vendor_id_to_name(vendor_id: int) -> str:
         The CPU vendor name.
 
     Raises:
-        ErrorNotSupported: If the CPU vendor ID is not supported.
+        ErrorNotSupported: The CPU vendor ID is not supported.
     """
 
     for vename, vid in _VENDOR_NAMES.items():
@@ -945,8 +945,8 @@ def parse_user_vfm(user_vfm: str) -> CPUModelTypedDict:
         The CPU model dictionary.
 
     Raises:
-        ErrorBadFormat: If the user-provided string is not in the correct format.
-        ErrorNotSupported: If the specified CPU model is not supported.
+        ErrorBadFormat: The user-provided string is not in the correct format.
+        ErrorNotSupported: The specified CPU model is not supported.
     """
 
     if Trivial.is_int(user_vfm):

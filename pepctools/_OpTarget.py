@@ -147,8 +147,8 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             operation based on the input arguments.
 
         Raises:
-            ErrorNoTarget: If no operation target is specified or found.
-            ErrorNoCPUTarget: If the operation target does not include any CPUs (e.g., only
+            ErrorNoTarget: No operation target is specified or found.
+            ErrorNoCPUTarget: The operation target does not include any CPUs (e.g., only
                               non-compute dies are specified).
 
         Examples:
@@ -463,9 +463,9 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             exclude: Scope names to exclude from the target selection.
 
         Raises:
-            ErrorNoTarget: If no CPUs, cores, modules, dies, or packages were specified,
+            ErrorNoTarget: No CPUs, cores, modules, dies, or packages were specified,
                            indicating that there is no operation target at all.
-            ErrorNoCPUTarget: If an operation target exists, but it does not include CPUs
+            ErrorNoCPUTarget: An operation target exists, but it does not include CPUs
                               (e.g., only non-compute dies were specified).
 
         Returns:
@@ -539,9 +539,9 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         Retrieve target CPU numbers.
 
         Raises:
-            ErrorNoTarget: If no CPUs, cores, modules, dies, or packages were specified,
+            ErrorNoTarget: No CPUs, cores, modules, dies, or packages were specified,
                            indicating that there is no operation target at all.
-            ErrorNoCPUTarget: If an operation target exists, but it does not include CPUs
+            ErrorNoCPUTarget: An operation target exists, but it does not include CPUs
                               (e.g., only non-compute dies were specified).
 
         Returns:
@@ -578,7 +578,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             Dictionary where keys are package numbers and values are lists of die numbers.
 
         Raises:
-            ErrorNoTarget: If 'strict' is True and some CPUs do not comprise a full die.
+            ErrorNoTarget: 'strict' is True and some CPUs do not comprise a full die.
 
         Notes:
             - In strict mode, ensure that only dies are targeted. Raise 'ErrorNoTarget' exception
@@ -673,7 +673,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             Dictionary where keys are package numbers and values are lists of die numbers.
 
         Raises:
-            ErrorNoTarget: If 'strict' is True and some CPUs do not comprise a full die.
+            ErrorNoTarget: 'strict' is True and some CPUs do not comprise a full die.
 
         Notes:
             - In strict mode, ensure that only dies are targeted. Raise 'ErrorNoTarget' exception
@@ -707,7 +707,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             List of target package numbers.
 
         Raises:
-            ErrorNoTarget: If strict is True and some CPUs do not comprise a full package.
+            ErrorNoTarget: 'strict' is True and some CPUs do not comprise a full package.
 
         Notes:
             - In strict mode, ensure that only full packages are targeted. If any CPUs do not

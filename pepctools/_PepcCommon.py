@@ -187,9 +187,9 @@ def override_cpu_model(cpuinfo: CPUInfo.CPUInfo, user_vfm: str):
                   or a string in the format '[<Vendor>]:<Family>:<Model>'.
 
     Raises:
-        ErrorBadFormat: If the provided 'user_vfm' string is not in the correct format or contains
+        ErrorBadFormat: The provided 'user_vfm' string is not in the correct format or contains
                         invalid values.
-        ErrorNotSupported: If the specified CPU vendor is not supported.
+        ErrorNotSupported: The specified CPU vendor is not supported.
     """
 
     mdict = CPUModels.parse_user_vfm(user_vfm)
@@ -265,7 +265,7 @@ def parse_mechanisms(mechanisms: str | None, pobj: PropsClassType) -> list[Mecha
         List of validated mechanism names. An empty list if 'mechanisms' is empty or None.
 
     Raises:
-        ErrorNotSupported: If any mechanism name is not supported by 'pobj'.
+        ErrorNotSupported: A mechanism in 'mechanisms' is not supported by 'pobj'.
     """
 
     if not mechanisms:

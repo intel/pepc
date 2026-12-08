@@ -220,7 +220,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         '/etc/os-release' file. Examples: 'Fedora Linux', 'Ubuntu', 'Debian GNU/Linux'.
 
         Raises:
-            ErrorNotFound: If the OS name could not be determined.
+            ErrorNotFound: The OS name could not be determined.
         """
 
         osinfo = self._get_osinfo()
@@ -238,7 +238,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         '/etc/os-release' file. Examples: 'fedora', 'ubuntu', 'debian'.
 
         Raises:
-            ErrorNotFound: If the OS ID could not be determined.
+            ErrorNotFound: The OS ID could not be determined.
         """
 
         osinfo = self._get_osinfo()
@@ -260,7 +260,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
             Name of the OS package that provides 'tool'.
 
         Raises:
-            ErrorNotFound: If the package name could not be found, or if 'osid' is not provided
+            ErrorNotFound: The package name could not be found, or if 'osid' is not provided
                            and the OS ID could not be determined.
         """
 
@@ -324,7 +324,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
             the OS is not recognized.
 
         Raises:
-            ErrorNotFound: If 'osid' is not provided and the OS ID could not be determined.
+            ErrorNotFound: 'osid' is not provided and the OS ID could not be determined.
         """
 
         if not osid:

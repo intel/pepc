@@ -95,11 +95,9 @@ def run_tool(tool: ModuleType,
     Returns:
         Tuple of (stdout, stderr) strings. Return empty strings when 'capture_output' is 'False'.
 
-    Raises:
-        AssertionError: The tool raised an unexpected exception, or it did not raise the
-                        exception type specified by 'exp_exc', and 're_raise' is 'False'.
-
     Notes:
+        - Raise 'AssertionError' when the tool raises an unexpected exception, or does not raise
+          the exception type specified by 'exp_exc', and 're_raise' is 'False'.
         - When 'capture_output' is True, stdout and stderr are redirected to 'StringIO' buffers.
           'StringIO.isatty()' returns 'False', so the logger treats output as non-TTY and
           suppresses ANSI color codes unless '--force-color' is specified.

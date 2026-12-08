@@ -500,7 +500,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             frequencies in Hz for that CPU.
 
         Raises:
-            ErrorNotSupported: If the CPU frequency driver is not 'intel_pstate'.
+            ErrorNotSupported: The CPU frequency driver is not 'intel_pstate'.
         """
 
         driver_iter = self._get_prop_cpus_mnames("driver", cpus, self._props["driver"]["mnames"])
@@ -573,8 +573,8 @@ class PStates(_PropsClassBase.PropsClassBase):
             'bus_clock_speed' is the bus clock speed in Hz.
 
         Raises:
-            ErrorNotSupported: If the mechanism is not supported for the CPU model or vendor.
-            ErrorTryAnotherMechanism: If the 'doc' mechanism is not available and 'msr' should be
+            ErrorNotSupported: The mechanism is not supported for the CPU model or vendor.
+            ErrorTryAnotherMechanism: The 'doc' mechanism is not available and 'msr' should be
                                       used.
         """
 

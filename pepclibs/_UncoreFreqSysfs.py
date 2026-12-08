@@ -257,7 +257,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             A collection of agent types supported by the die.
 
         Raises:
-            ErrorNotFound: If the 'agent_types' sysfs file does not exist.
+            ErrorNotFound: The 'agent_types' sysfs file does not exist.
         """
 
         path = path / "agent_types"
@@ -363,9 +363,6 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             dirname2die_info: Expected mapping of directory names to (package, die, die_info)
                               tuples.
             sysfs_base_lsdir: List of directory names found in the sysfs base directory.
-
-        Raises:
-            Error: If validation fails (missing directories, mismatched package IDs, etc.).
         """
 
         # First pass: build a list of uncore frequency sysfs directory names in the order they
@@ -654,7 +651,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         allowing the full frequency range to be configured.
 
         Raises:
-            ErrorNotSupported: If the uncore frequency sysfs files do not exist.
+            ErrorNotSupported: The uncore frequency sysfs files do not exist.
         """
 
         if not self._has_sysfs_legacy_api:
@@ -718,8 +715,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                    None value means that this is not an ELC zone frequency.
 
         Raises:
-            ErrorOutOfRange: If the uncore frequency value is outside the allowed range.
-            ErrorBadOrder: If min. uncore frequency is greater than max. uncore frequency.
+            ErrorOutOfRange: The uncore frequency value is outside the allowed range.
+            ErrorBadOrder: Min. uncore frequency is greater than max. uncore frequency.
         """
 
         if ztype:

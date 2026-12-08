@@ -37,7 +37,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
                   manager if not provided.
 
         Raises:
-            ErrorNotSupported: If 'pman' is an emulated process manager.
+            ErrorNotSupported: 'pman' is an emulated process manager.
         """
 
         self._close_pman = pman is None

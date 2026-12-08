@@ -727,7 +727,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             Property value info dictionaries ('PVInfoTypedDict') for the specified property.
 
         Raises:
-            ErrorNoCPUTarget: If no valid CPUs/dies/packages can be determined for the operation.
+            ErrorNoCPUTarget: No valid CPUs/dies/packages can be determined for the operation.
         """
 
         try:
@@ -779,9 +779,9 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             override_sname: Override the default scope name for the property.
 
         Raises:
-            ErrorUsePerCPU: If the property value is inconsistent across package or die siblings,
+            ErrorUsePerCPU: The property value is inconsistent across package or die siblings,
                             indicating that per-CPU access should be used instead.
-            ErrorTryAnotherMechanism: If the property is not supported by the requested mechanism,
+            ErrorTryAnotherMechanism: The property is not supported by the requested mechanism,
                                       and another mechanism should be used instead.
         Returns:
             The aggregate properties dictionary for the property.
