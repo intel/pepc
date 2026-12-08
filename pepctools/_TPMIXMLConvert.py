@@ -44,11 +44,11 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             name: Field name.
-            desc: Field description.
             lsb: Field least significant bit.
             msb: Field most significant bit.
             bits: Field bits within the register in "msb:lsb" format.
             readonly: Whether the field is read-only.
+            desc: Field description.
         """
 
         name: str

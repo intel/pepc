@@ -210,6 +210,7 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             vfm: The used VFM entry from the index file (key in 'idxdict["vfms"]).
+            idxpath: Path to the 'index.yml' file.
             idxdict: The index dictionary parsed from the 'index.yml' file.
         """
 

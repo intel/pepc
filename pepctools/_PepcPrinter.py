@@ -120,8 +120,8 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             mechanism: Name of the mechanism used for reading the property.
-            values: A list of dictionaries mapping, each dictionary contains a property value and
-                    its CPU numbers (as a rangified string).
+            properties: A list of dictionaries, each dictionary contains a property value and its
+                        CPU numbers (as a rangified string).
         """
 
         mechanism: MechanismNameType

@@ -47,7 +47,6 @@ if typing.TYPE_CHECKING:
             unit: The unit of the property value (e.g., "Hz", "W").
             type: The type of the property value (e.g., "int", "float", "bool").
             sname: The scope name of the property (e.g., "CPU", "core", "package").
-            iosname: The I/O scope name of the property.
             mnames: A tuple of mechanism names supported by the property.
             writable: Whether the property is writable.
             special_vals: A frozenset of special values for the property.
