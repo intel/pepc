@@ -700,9 +700,7 @@ MODELS: Final[MappingProxyType[str, CPUModelTypedDict]] = MappingProxyType({
         "codename": "Knights Landing", },
 })
 
-#
 # Various handy CPU groups.
-#
 CPU_GROUPS: Final = MappingProxyType({
     "DMR": (MODELS["DIAMONDRAPIDS_X"]["vfm"],),
     "NOVALAKE": (MODELS["NOVALAKE"]["vfm"],
@@ -793,7 +791,6 @@ MODELS_WITH_HIDDEN_DIES: Final = CPU_GROUPS["GNR"] + \
                                                   CPU_GROUPS["DARKMONT"] + \
                                                   CPU_GROUPS["CRESTMONT"]
 
-#
 # CPU models that have non-compute dies.
 # - Diamond Rapids Xeon
 # - Granite Rapids Xeon

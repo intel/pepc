@@ -523,7 +523,9 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         # Build the cache by walking topology once.
         parent_to_child_dict: dict[int, dict[int, None]] = {}
-        all_nums_dict: dict[int, None] = {}  # To deduplicate while preserving order.
+
+        # Use a dictionary to deduplicate while preserving order.
+        all_nums_dict: dict[int, None] = {}
 
         for tline in self._get_topology((parent_sname, sname), order=order):
             parent_num = tline[parent_sname]

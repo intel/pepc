@@ -245,8 +245,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         if basename == "policy":
             # e.g., /sys/.../policy42/... -> policy42
             dir_name = path.parent.name
-        else:  # "cpu"
-            # e.g., /sys/.../cpu42/cpufreq/... -> cpu42
+        else:
+            # The basename is "cpu", e.g., /sys/.../cpu42/cpufreq/... -> cpu42
             dir_name = path.parent.parent.name
 
         cpu_str = dir_name.replace(basename, "")
@@ -789,7 +789,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             for path, name in self._sysfs_io.read_paths(paths_iter, what=what, val_if_not_found=""):
                 # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-                policy_dir = path.parent.name  # e.g., "policy42"
+                policy_dir = path.parent.name
                 cpu = int(policy_dir.replace("policy", ""))
 
                 if not name:
@@ -812,8 +812,9 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
                 yield cpu, name
         except ErrorPath as err:
-            # Extract CPU number from path and convert to ErrorPerCPUPath.
-            policy_dir = err.path.parent.name  # e.g., "policy42"
+            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42) and convert to
+            # ErrorPerCPUPath.
+            policy_dir = err.path.parent.name
             cpu = int(policy_dir.replace("policy", ""))
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 

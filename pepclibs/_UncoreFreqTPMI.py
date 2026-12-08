@@ -31,17 +31,17 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType
 
-# The uncore frequency ratio -> uncore frequency Hz multiplier.
-RATIO_MULTIPLIER: Final = 100_000_000 # 100MHz
+# The uncore frequency ratio -> uncore frequency Hz multiplier (100MHz).
+RATIO_MULTIPLIER: Final = 100_000_000
 
 # TPMI hardware does not provide frequency limit values. The sysfs implementation has access
 # to correct limits because the Linux kernel driver initializes at boot time and reads the
 # BIOS-configured values, which it then assumes are the actual hardware limits. However, when
 # using TPMI directly, we don't have access to those boot-time initial values - the current
 # TPMI register values may have been modified after boot by software. Therefore, we use
-# hard-coded reasonable limits instead.
-MIN_FREQ_LIMIT: Final = 100_000_000   # 100MHz
-MAX_FREQ_LIMIT: Final = 5_000_000_000 # 5GHz
+# hard-coded reasonable limits instead: 100MHz and 5GHz.
+MIN_FREQ_LIMIT: Final = 100_000_000
+MAX_FREQ_LIMIT: Final = 5_000_000_000
 
 class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
     """

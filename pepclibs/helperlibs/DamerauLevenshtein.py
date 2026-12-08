@@ -39,12 +39,14 @@ def closest_match(string: str,
                 # Cost 1 if we need an action to correct this part of the string.
                 cost = 0 if first[fdx - 1] == second[sdx - 1] else 1
 
-                matrix[fdx].append(min(matrix[fdx - 1][sdx] + 1, # Deletion.
-                                       matrix[fdx][sdx - 1] + 1, # Insertion.
-                                       matrix[fdx - 1][sdx - 1] + cost)) # Substitution.
+                deletion = matrix[fdx - 1][sdx] + 1
+                insertion = matrix[fdx][sdx - 1] + 1
+                substitution = matrix[fdx - 1][sdx - 1] + cost
+                matrix[fdx].append(min(deletion, insertion, substitution))
 
+                # Transposition of two adjacent characters.
                 if fdx > 1 and sdx > 1 and first[fdx - 1] == second[sdx - 2] and \
-                   first[fdx - 2] == second[sdx - 1]: # Transposition.
+                   first[fdx - 2] == second[sdx - 1]:
                     matrix[fdx][sdx] = min(matrix[fdx][sdx], matrix[fdx - 2][sdx - 2] + cost)
 
         return matrix[len(first)][len(second)]

@@ -48,15 +48,10 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 # Package C-state configuration control Model Specific Register.
 MSR_PKG_CST_CONFIG_CONTROL: Final = 0xE2
 
-#
 # Package C-state limits are documented in Intel SDM, but it describes all the possible package
 # C-states for a CPU model. In practice, however, specific platforms often do not support many of
 # those package C-states. For example, Xeons typically do not support anything deeper than PC6.
-#
 
-#
-# Xeons.
-#
 # Ice Lake, Granite Rapids, Sierra Forest, Clear Water Forest, Diamond Rapids Xeons.
 _ICX_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 2, "unlimited": 7},
@@ -93,19 +88,13 @@ _UNKNOWN_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "bits": (2, 0)
 }
 
-#
-# Atom-based micro servers.
-#
-# Denverton SoC (Goldmont). Note, successor of Denverton is Snow Ridge, and its successor is Grand
-# Ridge. They do not support package C-states.
+# Atom-based microserver Denverton SoC (Goldmont). Note, successor of Denverton is Snow Ridge, and
+# its successor is Grand Ridge. They do not support package C-states.
 _DNV_PKG_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC2": 2, "PC6": 3, "unlimited": 0},
     "bits": (3, 0)
 }
 
-#
-# Clients.
-#
 _CLIENT_LNL_CST_LIMITS: Final[_LimitsTypedDict] = {
     "codes": {"PC0": 0, "PC2": 1, "PC6": 3, "PC10": 8},
     "bits": (3, 0)

@@ -408,5 +408,4 @@ class ArgsParser(argparse.ArgumentParser):
                           f"similar argument is\n  {suggestion}"
 
         # Raise an error instead of calling the superclass method, because it exits the program.
-        # super().error(message)
         raise Error(message)

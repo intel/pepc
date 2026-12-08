@@ -168,4 +168,6 @@ def test_percpucache_scope_disabled(params: _TestParamsTypedDict):
         if cpu != test_cpu:
             assert not pcache.is_cached(key, cpu), \
                 f"CPU {cpu} should not be cached when scope is disabled"
-            break  # Found at least one sibling to test.
+
+            # Testing one sibling is enough.
+            break

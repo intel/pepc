@@ -30,9 +30,7 @@ if typing.TYPE_CHECKING:
 # The Uncore Ratio Limit Model Specific Register.
 MSR_UNCORE_RATIO_LIMIT: Final = 0x620
 
-#
 # CPUs that support the uncore ratio limit MSR.
-#
 _VMFS: Final = CPUModels.CPU_GROUPS["EMR"] +               \
         CPUModels.CPU_GROUPS["METEORLAKE"] +        \
         CPUModels.CPU_GROUPS["SPR"] +               \

@@ -192,17 +192,9 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self._dbg("SSHProcess._recv_exit_status_timeout(): Waiting for exit status, timeout %s sec",
                   timeout)
 
-#        This is non-hacky, but polling implementation.
-#        if timeout:
-#            start_time = time.time()
-#            while not chan.exit_status_ready():
-#                if time.time() - start_time > timeout:
-#                    self._dbg("exit status not ready for %s seconds", timeout)
-#                    return None
-#                time.sleep(1)
-#        exitcode = chan.recv_exit_status()
-
-        # This is hacky, but non-polling implementation.
+        # Wait on the 'status_event' attribute of the channel instead of polling
+        # 'exit_status_ready()'. The attribute is a paramiko implementation detail, not a public
+        # API.
         if not chan.status_event.wait(timeout=timeout):
             self._dbg("SSHProcess._recv_exit_status_timeout(): Exit status not ready for %s "
                       "seconds", timeout)

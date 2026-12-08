@@ -113,9 +113,7 @@ _DEBIAN_PKGINFO: Final = MappingProxyType({
     "virtualenv": "python3-venv",
 })
 
-#
 # The tools information dictionary. Map tool names to OS package names.
-#
 _PKGINFO: Final = MappingProxyType({
     "fedora": _FEDORA_PKGINFO,
     "centos": _RHEL_PKGINFO,

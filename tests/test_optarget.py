@@ -169,7 +169,8 @@ def test_module_siblings(params: _TestParamsTypedDict):
                        f"module_siblings={module_indices} did not select the specified CPU"
 
             if module_cpus[-1] == 0:
-                continue # Cannot offline CPU 0.
+                # CPU 0 cannot be offlined.
+                continue
             if module_cpus[-1] not in module_sibling_cpus:
                 # The CPU that is going to be offlined is not in the selection, skip the test.
                 continue
