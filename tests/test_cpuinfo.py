@@ -503,7 +503,7 @@ def _test_div_create_exp_res(sname: ScopeNameType,
 
     return ({}, cpus)
 
-def _test_cpuinfo_div(cpuinfo):
+def _test_cpuinfo_div(cpuinfo: CPUInfo.CPUInfo):
     """
     Test the division methods of the 'cpuinfo' object for various CPU topology levels.
 

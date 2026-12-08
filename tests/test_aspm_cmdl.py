@@ -73,7 +73,7 @@ def test_aspm_info(params: CommonTestParamsTypedDict):
     _PropsCommonCmdl.run_pepc(f"aspm info --device {device}", pman)
     _PropsCommonCmdl.run_pepc(f"aspm info --policy --policies --device {device}", pman)
 
-def test_aspm_config(params):
+def test_aspm_config(params: CommonTestParamsTypedDict):
     """
     Test 'pepc aspm config'.
 

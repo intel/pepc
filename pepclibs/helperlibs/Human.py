@@ -51,7 +51,7 @@ _BYTESIZE_SCALERS = {
 def bytesize(size: float,
              decp: int = 1,
              sep: str | None = None,
-             strip_zeroes = False) -> str:
+             strip_zeroes: bool = False) -> str:
     """
     Convert a size in bytes into a human-friendly string.
 

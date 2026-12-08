@@ -121,7 +121,7 @@ class _MyFormatter(logging.Formatter):
                           Use an empty string to disable the debug prefix.
         """
 
-        def _start(level):
+        def _start(level: int) -> str:
             """
             Return the "start color output" code for the given log level.
 
@@ -133,7 +133,7 @@ class _MyFormatter(logging.Formatter):
             """
             return str(self._colors.get(level, ""))
 
-        def _end(level):
+        def _end(level: int) -> str:
             """
             Return the "end color output" code for the given log level.
 
@@ -211,7 +211,7 @@ class _MyFilter(logging.Filter):
         self._let_go: set[int] = set(let_go)
         self._logger = logger
 
-    def filter(self, record):
+    def filter(self, record: logging.LogRecord) -> bool:
         """
         Filter log records based on their log level and other criteria.
 

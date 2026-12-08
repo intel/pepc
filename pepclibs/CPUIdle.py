@@ -110,7 +110,7 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
                  pman: ProcessManagerType | None = None,
                  cpuinfo: CPUInfo.CPUInfo | None = None,
                  sysfs_io: _SysfsIO.SysfsIO | None = None,
-                 enable_cache=True):
+                 enable_cache: bool = True):
         """
         Initialize a class instance.
 
