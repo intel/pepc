@@ -7,11 +7,20 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix 'SSHProcessManager' 'scp' and 'rsync' connecting to 'hostname' instead of
+  'ipaddr'.
+
 ### Added
+
+- Add the 'jump_pman' argument to 'SSHProcessManager' for connecting through a
+  jump host.
 
 ### Removed
 
 ### Changed
+
+- Do not verify host keys in 'SSHProcessManager' local 'ssh', 'scp', and 'rsync'
+  commands, the same as for the SSH connection.
 
 ## [2.0.8] - 2026-10-20
 
