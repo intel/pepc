@@ -428,12 +428,13 @@ except Exception as err:
         #                /path/to/cpu1/cpuidle/state0/name,
         #                /path/to/cpu1/cpuidle/state0/desc,
         #                ...
-        paths_iter = (state_dir_path / fname
-                      for state_dir_path in self._get_cstate_dirs(cpus)
-                      for fname in _CST_SYSFS_FNAMES)
+        paths: list[Path] = []
+        for state_dir_path in self._get_cstate_dirs(cpus):
+            for fname in _CST_SYSFS_FNAMES:
+                paths.append(state_dir_path / fname)
 
         # Read all C-state attribute files.
-        for path, val in self._sysfs_io.read_paths(paths_iter, what="C-state attribute"):
+        for path, val in self._sysfs_io.read_paths(paths, what="C-state attribute"):
             yielded_any = True
 
             # Extract cpu, index, and fname from the path.

@@ -238,8 +238,8 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
             _LOG.info("Creating a configuration file '%s'%s", rcfile_path, self._pman.hostmsg)
 
         tools = argcomplete_tools if argcomplete_tools else (self._prjname,)
-        argcomplete_lines = "".join(
-            f'eval "$($VENV_BIN/register-python-argcomplete {t})"\n' for t in tools)
+        register_cmd = "$VENV_BIN/register-python-argcomplete"
+        argcomplete_lines = "".join(f'eval "$({register_cmd} {tool})"\n' for tool in tools)
 
         contents = f""" \
 # === {self._prjname} settings ===

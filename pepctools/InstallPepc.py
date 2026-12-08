@@ -209,11 +209,12 @@ def install_pepc(pman: ProcessManagerType,
         stdout, _ = pman.run_verify_join(f"'{pepc_bin}' --version")
         installed_version = stdout.strip()
         what = "pepc version component"
-        installed_ver = tuple(Trivial.str_to_int(num, what=what)
-                              for num in Trivial.split_csv_line(installed_version, sep="."))
+        installed_nums = Trivial.split_csv_line(installed_version, sep=".")
+        installed_ver = tuple(Trivial.str_to_int(num, what=what) for num in installed_nums)
 
-        min_ver = tuple(Trivial.str_to_int(num, what=what)
-                        for num in Trivial.split_csv_line(min_version, sep="."))
+        min_nums = Trivial.split_csv_line(min_version, sep=".")
+        min_ver = tuple(Trivial.str_to_int(num, what=what) for num in min_nums)
+
         if installed_ver < min_ver:
             raise Error(f"Installed pepc version is {installed_version}, but minimum required "
                         f"version is {min_version}")

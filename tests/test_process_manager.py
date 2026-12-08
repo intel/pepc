@@ -1199,8 +1199,8 @@ def test_lsdir(params: CommonTestParamsTypedDict):
 
     # Test that reverse is ignored when sort_by="none".
     names_none = [info["name"] for info in pman.lsdir(test_dir, sort_by="none")]
-    names_none_reverse = [info["name"] for info in pman.lsdir(test_dir, sort_by="none",
-                                                               reverse=True)]
+    infos = pman.lsdir(test_dir, sort_by="none", reverse=True)
+    names_none_reverse = [info["name"] for info in infos]
 
     assert set(names_none) == set(names_none_reverse) == {"subdir", "test.fifo", "test.socket"}, \
            "sort_by='none' should ignore reverse parameter"
@@ -1258,8 +1258,8 @@ def test_lsdir(params: CommonTestParamsTypedDict):
            f"sort_by='natural' failed: {names}"
 
     # Test reverse natural sort.
-    names = [info["name"] for info in pman.lsdir(test_natural_dir, sort_by="natural",
-                                                  reverse=True)]
+    infos = pman.lsdir(test_natural_dir, sort_by="natural", reverse=True)
+    names = [info["name"] for info in infos]
 
     assert names == ["z", "row52col7", "row5col10", "row5col7", "row5col0", "row"], \
            f"sort_by='natural', reverse=True failed: {names}"

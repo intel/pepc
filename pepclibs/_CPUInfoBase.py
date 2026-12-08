@@ -277,11 +277,12 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             return
 
         # Generate paths for module IDs and shared CPU lists.
-        id_paths = (self._cpu_sysfs_base / f"cpu{cpu}" / "cache/index2/id"
-                    for cpu in cpus_to_read)
-
-        shared_paths = (self._cpu_sysfs_base / f"cpu{cpu}" / "cache/index2/shared_cpu_list"
-                        for cpu in cpus_to_read)
+        id_paths: list[Path] = []
+        shared_paths: list[Path] = []
+        for cpu in cpus_to_read:
+            cache_path = self._cpu_sysfs_base / f"cpu{cpu}" / "cache/index2"
+            id_paths.append(cache_path / "id")
+            shared_paths.append(cache_path / "shared_cpu_list")
 
         # Read module IDs and shared CPU lists in bulk.
         modules_iter = sysfs_io.read_paths_int(id_paths, what="module number",
