@@ -948,7 +948,8 @@ def parse_user_vfm(user_vfm: str) -> CPUModelTypedDict:
 
     if Trivial.is_int(user_vfm):
         # Assume this is already a VFM integer.
-        return get_model_dict_by_vfm(Trivial.str_to_int(user_vfm, what="CPU VFM"))
+        vfm = Trivial.str_to_int(user_vfm, what="CPU VFM")
+        return get_model_dict_by_vfm(vfm)
 
     # Assume that this is a CPU model in '[<Vendor>]:<Family>:<Model>' format.
     split = user_vfm.split(":")

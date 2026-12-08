@@ -187,7 +187,9 @@ def get_good_optarget_opts(params: PropsCmdlTestParamsTypedDict,
         first_die = params["dies"][pkg][0]
         last_die = params["dies"][pkg][-1]
 
-        yield from [f"--packages {pkg} --dies {first_die}", f"--package {pkg} --dies all"]
+        opts: tuple[str, ...] = (f"--packages {pkg} --dies {first_die}",
+                                 f"--package {pkg} --dies all")
+        yield from opts
 
         if first_die != last_die:
             yield f"--packages {pkg} --dies {last_die}"
@@ -208,7 +210,8 @@ def get_good_optarget_opts(params: PropsCmdlTestParamsTypedDict,
         first_module = params["modules"][pkg][0]
         last_module = params["modules"][pkg][-1]
 
-        yield from [f"--package {pkg} --modules {first_module}", f"--package {pkg} --modules all"]
+        opts = (f"--package {pkg} --modules {first_module}", f"--package {pkg} --modules all")
+        yield from opts
 
         if first_module != last_module:
             yield f"--package {pkg} --modules {last_module}"
@@ -285,9 +288,10 @@ def get_bad_optarget_opts(params: PropsCmdlTestParamsTypedDict) -> Generator[str
         Invalid operation target command-line options.
     """
 
-    yield from [f"--cpus {params['cpus'][-1] + 1}",
-                f"--packages 0 --cores {params['cores'][0][-1] + 1}",
-                f"--packages {params['packages'][-1] + 1}"]
+    opts = (f"--cpus {params['cpus'][-1] + 1}",
+            f"--packages 0 --cores {params['cores'][0][-1] + 1}",
+            f"--packages {params['packages'][-1] + 1}")
+    yield from opts
 
     # The '--cores' option must be used together with '--packages', except on single-package or
     # single-socket systems.

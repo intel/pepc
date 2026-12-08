@@ -77,8 +77,8 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        ClassHelpers.close(self, unref_attrs=("_sysfs_io", "_msr", "_pprinter", "_cpuinfo", "_pobj",
-                                              "_pman"))
+        unref_attrs = ("_sysfs_io", "_msr", "_pprinter", "_cpuinfo", "_pobj", "_pman")
+        ClassHelpers.close(self, unref_attrs=unref_attrs)
 
     def _do_set_prop_sname(self,
                            pname: str,

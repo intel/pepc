@@ -350,8 +350,8 @@ def check_remote_branches(src_path: Path):
 
     for ref in refs:
         try:
-            result = subprocess.run(["git", "merge-base", "--is-ancestor", ref, "HEAD"],
-                                    cwd=src_path, capture_output=True, text=True, check=False)
+            cmd = ("git", "merge-base", "--is-ancestor", ref, "HEAD")
+            result = subprocess.run(cmd, cwd=src_path, capture_output=True, text=True, check=False)
         except subprocess.SubprocessError as err:
             raise Error(f"Failed to run 'git merge-base' in '{src_path}': {err}") from err
 
@@ -470,8 +470,8 @@ def commit_release(src_path: Path, upcoming_version: tuple[int, int, int], paths
         subprocess.run(["git", "add", "--"] + [str(p) for p in paths],
                        cwd=src_path, capture_output=True, text=True, check=True)
 
-        subprocess.run(["git", "commit", "-s", "-m", msg],
-                       cwd=src_path, capture_output=True, text=True, check=True)
+        cmd = ("git", "commit", "-s", "-m", msg)
+        subprocess.run(cmd, cwd=src_path, capture_output=True, text=True, check=True)
     except subprocess.SubprocessError as err:
         raise Error(f"Failed to commit release '{msg}': {err}") from err
 
@@ -486,8 +486,8 @@ def uncommit_release(src_path: Path):
     """
 
     try:
-        subprocess.run(["git", "reset", "--soft", "HEAD^"],
-                       cwd=src_path, capture_output=True, text=True, check=True)
+        cmd = ("git", "reset", "--soft", "HEAD^")
+        subprocess.run(cmd, cwd=src_path, capture_output=True, text=True, check=True)
     except subprocess.SubprocessError as err:
         raise Error(f"Failed to uncommit in '{src_path}': {err}") from err
 
@@ -508,8 +508,8 @@ def tag_release(src_path: Path, upcoming_version: tuple[int, int, int]):
 
     _LOG.info("Signing tag '%s'", tag_name)
     try:
-        subprocess.run(["git", "tag", "-s", "-m", tag_msg, tag_name],
-                       cwd=src_path, capture_output=True, text=True, check=True)
+        cmd = ("git", "tag", "-s", "-m", tag_msg, tag_name)
+        subprocess.run(cmd, cwd=src_path, capture_output=True, text=True, check=True)
     except subprocess.SubprocessError as err:
         raise Error(f"Failed to create tag '{tag_name}': {err}") from err
 
@@ -526,8 +526,8 @@ def untag_release(src_path: Path, upcoming_version: tuple[int, int, int]):
     tag_name = f"v{ver_str}"
 
     try:
-        subprocess.run(["git", "tag", "-d", tag_name],
-                       cwd=src_path, capture_output=True, text=True, check=True)
+        cmd = ("git", "tag", "-d", tag_name)
+        subprocess.run(cmd, cwd=src_path, capture_output=True, text=True, check=True)
     except subprocess.SubprocessError as err:
         raise Error(f"Failed to delete tag '{tag_name}': {err}") from err
 

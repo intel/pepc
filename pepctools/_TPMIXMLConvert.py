@@ -307,7 +307,8 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                             f"TPMI register '{regname}' in XML file "
                             f"'{self._xml_paths['regs']}'")
 
-            for attrname in ("Name", "AccessType", "BitOffset", "BitWidth"):
+            attrnames = ("Name", "AccessType", "BitOffset", "BitWidth")
+            for attrname in attrnames:
                 if attrname not in xmlfield.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                                attrname, ET.tostring(xmlfield, encoding='unicode'))

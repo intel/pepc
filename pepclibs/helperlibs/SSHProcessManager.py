@@ -1485,8 +1485,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 _LOG.debug("'scp' does not support '-s', using the legacy SCP protocol")
                 self._scp_has_sftp = False
 
+            cmd = _format_cmd(False)
             try:
-                lpman.run_verify(_format_cmd(False))
+                lpman.run_verify(cmd)
             except Error as err:
                 raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n"
                                 f"{err.indent(2)}") from err

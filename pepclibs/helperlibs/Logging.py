@@ -43,6 +43,9 @@ ERROR: Final = logging.ERROR
 ERRINFO: Final = logging.ERROR + 1
 CRITICAL: Final = logging.CRITICAL
 
+# All log levels except for 'INFO'.
+_NON_INFO_LEVELS: Final = (DEBUG, WARNING, NOTICE, ERROR, ERRINFO, CRITICAL)
+
 # Name of the main logger instance. Other project loggers are supposed to be children of this one.
 MAIN_LOGGER_NAME: Final = "main"
 
@@ -155,8 +158,9 @@ class _MyFormatter(logging.Formatter):
 
         self._prefix = prefix
 
-        for lvl, pfx in ((WARNING, "warning"), (ERROR, "error"), (CRITICAL, "critical error"),
-                         (NOTICE, "notice")):
+        lvl_pfxs = ((WARNING, "warning"), (ERROR, "error"), (CRITICAL, "critical error"),
+                    (NOTICE, "notice"))
+        for lvl, pfx in lvl_pfxs:
             if not prefix:
                 pfx = pfx.title()
             self._myfmt[lvl] = _start(lvl) + prefix + pfx + _end(lvl) + ": %(message)s"
@@ -360,8 +364,7 @@ class Logger(logging.Logger):
 
         stream_handler = logging.StreamHandler(error_stream)
         stream_handler.setFormatter(formatter)
-        stream_handler.addFilter(_MyFilter([DEBUG, WARNING, NOTICE, ERROR, ERRINFO, CRITICAL],
-                                           logger=self))
+        stream_handler.addFilter(_MyFilter(_NON_INFO_LEVELS, logger=self))
         self.addHandler(stream_handler)
 
         return self
@@ -396,8 +399,7 @@ class Logger(logging.Logger):
 
         file_handler = logging.FileHandler(str(fpath))
         file_handler.setFormatter(formatter)
-        file_handler.addFilter(_MyFilter([DEBUG, WARNING, NOTICE, ERROR, ERRINFO, CRITICAL],
-                                         logger=self))
+        file_handler.addFilter(_MyFilter(_NON_INFO_LEVELS, logger=self))
         self.addHandler(file_handler)
 
         file_handler = logging.FileHandler(str(fpath))
@@ -583,8 +585,7 @@ class Logger(logging.Logger):
         formatter = _MyFormatter(prefix=self.prefix, colors=self._colors if self.colored else {})
         handler = logging.StreamHandler(stream)
         handler.setFormatter(formatter)
-        handler.addFilter(_MyFilter([DEBUG, WARNING, NOTICE, ERROR, ERRINFO, CRITICAL],
-                                    logger=self))
+        handler.addFilter(_MyFilter(_NON_INFO_LEVELS, logger=self))
         self.addHandler(handler)
         self._extra_error_handlers[stream] = handler
 

@@ -247,7 +247,8 @@ def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    pgid = Trivial.get_pgid(Trivial.get_pid())
+    pid = Trivial.get_pid()
+    pgid = Trivial.get_pgid(pid)
 
     # Note, in case of a remote host, the 'newgrp' argument is useless, and the PGID of the remote
     # process will always be different from the PGID of the local process.
@@ -1243,7 +1244,8 @@ def test_lsdir(params: CommonTestParamsTypedDict):
     pman.mkdir(test_natural_dir)
 
     # Create files in a deliberately unsorted order.
-    for name in ["row5col7", "z", "row52col7", "row5col0", "row5col10", "row"]:
+    fnames = ("row5col7", "z", "row52col7", "row5col0", "row5col10", "row")
+    for name in fnames:
         with pman.open(test_natural_dir / name, "w") as fobj:
             fobj.write(name)
 

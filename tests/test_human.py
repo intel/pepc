@@ -400,8 +400,9 @@ def test_parse_human_range():
                f"expected '{expected}', got '{result}'"
 
     # Verify that equal bounds are rejected unless equality is explicitly allowed.
-    for rng, expected in (("1000,1000", (1000000, 1000000)),
-                          ("1ms,1000us", (1000000, 1000000)), ("0,0", (0, 0))):
+    ranges = (("1000,1000", (1000000, 1000000)),
+              ("1ms,1000us", (1000000, 1000000)), ("0,0", (0, 0)))
+    for rng, expected in ranges:
         for use_default in (True, False):
             try:
                 if use_default:

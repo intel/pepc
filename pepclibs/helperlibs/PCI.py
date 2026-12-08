@@ -59,8 +59,9 @@ def get_basic_info(addr: str, pman: ProcessManagerType | None = None) -> PCIInfo
     _keys: tuple[Literal["vendorid", "devid"], ...] = ("vendorid", "devid")
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        for key, descr, fname in ((_keys[0], "Vendor ID", "vendor"),
-                                  (_keys[1], "Device ID", "device")):
+        ids_info = ((_keys[0], "Vendor ID", "vendor"),
+                    (_keys[1], "Device ID", "device"))
+        for key, descr, fname in ids_info:
             path = basepath / fname
             try:
                 with wpman.open(path, "r") as fobj:

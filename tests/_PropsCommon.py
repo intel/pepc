@@ -270,7 +270,8 @@ def set_and_verify(params: PropsTestParamsTypedDict,
             elif sname == "package":
                 pobj.set_prop_packages(pname, val, packages)
             elif sname == "global":
-                pobj.set_prop_packages(pname, val, cpuinfo.get_packages())
+                all_packages = cpuinfo.get_packages()
+                pobj.set_prop_packages(pname, val, all_packages)
             else:
                 assert False, f"Unknown scope name '{sname}'."
 

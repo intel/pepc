@@ -165,4 +165,5 @@ def cpu_hotplug_offline_command(args: argparse.Namespace, pman: ProcessManagerTy
                                    core_siblings=cmdl.get("core_siblings") or (),
                                    module_siblings=cmdl.get("module_siblings") or ())
 
-        onl.offline(cpus=optar.get_cpus(), skip_unsupported=skip_unsupported)
+        cpus = optar.get_cpus()
+        onl.offline(cpus=cpus, skip_unsupported=skip_unsupported)

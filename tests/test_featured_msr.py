@@ -93,7 +93,8 @@ def _get_msr_feature_test_params(fmsr: _FeaturedMSR.FeaturedMSR,
 def _get_bad_feature_names() -> Generator[str, None, None]:
     """Yield invalid feature names for testing purposes."""
 
-    yield from ("C1_demotion", " c1_demotion", "c1_demotion ", "", "all", "0")
+    vals = ("C1_demotion", " c1_demotion", "c1_demotion ", "", "all", "0")
+    yield from vals
 
 def _get_bad_feature_values(finfo: FeatureTypedDict) -> Generator[bool | str | int, None, None]:
     """
@@ -135,7 +136,8 @@ def _get_good_feature_values(finfo: FeatureTypedDict) -> Generator[bool | str, N
 
     ftype = finfo.get("type")
     if ftype == "bool":
-        yield from (True, False, "enable", "disable")
+        vals = (True, False, "enable", "disable")
+        yield from vals
 
 def _check_feature_val_and_type(val: FeatureValueType, name: str, fmsr: _FeaturedMSR.FeaturedMSR):
     """

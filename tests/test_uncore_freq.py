@@ -457,7 +457,8 @@ def _test_elc_threshold_methods_dies(uncfreq_obj: _UncoreFreqObjType, all_dies: 
     # Test setting and getting various threshold values.
     for package, dies in all_dies.items():
         for die in dies:
-            for lo_thresh, hi_thresh in ((0, 0), (0, 1), (1, 1), (99, 100), (100, 100)):
+            thresholds = ((0, 0), (0, 1), (1, 1), (99, 100), (100, 100))
+            for lo_thresh, hi_thresh in thresholds:
                 uncfreq_obj.set_elc_low_threshold_dies(0, {package: [die]})
                 uncfreq_obj.set_elc_high_threshold_dies(hi_thresh, {package: [die]})
                 uncfreq_obj.set_elc_low_threshold_dies(lo_thresh, {package: [die]})

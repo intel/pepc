@@ -74,21 +74,24 @@ def _get_good_info_opts(sname: ScopeNameType = "package") -> Generator[str, None
     """
 
     if sname == "global":
-        yield from ["",
-                    "--turbo",
-                    "--intel-pstate-mode",
-                    "--governor",
-                    "--governors",
-                    "--governors --turbo"]
+        opts: tuple[str, ...] = ("",
+                                 "--turbo",
+                                 "--intel-pstate-mode",
+                                 "--governor",
+                                 "--governors",
+                                 "--governors --turbo")
+        yield from opts
     elif sname == "package":
-        yield from ["--bus-clock",
-                    "--epp"]
+        opts = ("--bus-clock",
+                "--epp")
+        yield from opts
     elif sname == "CPU":
-        yield from ["--min-freq",
-                    "--base-freq",
-                    "--epp",
-                    "--epp --base-freq",
-                    "--max-freq-limit"]
+        opts = ("--min-freq",
+                "--base-freq",
+                "--epp",
+                "--epp --base-freq",
+                "--max-freq-limit")
+        yield from opts
     else:
         assert False, f"BUG: Bad scope name {sname}"
 
@@ -126,18 +129,19 @@ def _get_good_config_freq_opts(sname: ScopeNameType = "CPU") -> Generator[str, N
     """
 
     if sname == "CPU":
-        yield from ["--min-freq",
-                    "--max-freq",
-                    "--min-freq --max-freq",
-                    "--min-freq min",
-                    "--max-freq min",
-                    "--max-freq max",
-                    "--min-freq min --max-freq max",
-                    "--max-freq max --min-freq min",
-                    "--max-freq base",
-                    "--max-freq hfm",
-                    "--min-freq base",
-                    "--min-freq hfm"]
+        opts = ("--min-freq",
+                "--max-freq",
+                "--min-freq --max-freq",
+                "--min-freq min",
+                "--max-freq min",
+                "--max-freq max",
+                "--min-freq min --max-freq max",
+                "--max-freq max --min-freq min",
+                "--max-freq base",
+                "--max-freq hfm",
+                "--min-freq base",
+                "--min-freq hfm")
+        yield from opts
     else:
         assert False, f"BUG: Bad scope name {sname}"
 
@@ -164,11 +168,12 @@ def _get_bad_config_freq_opts() -> Generator[str, None, None]:
         Invalid frequency command-line option strings.
     """
 
-    yield from ["--min-freq 1000ghz",
-                "--max-freq 3",
-                "--max-freq hfm --mechanism kuku",
-                "--min-freq maximum",
-                "--min-freq max --max-freq min"]
+    opts = ("--min-freq 1000ghz",
+            "--max-freq 3",
+            "--max-freq hfm --mechanism kuku",
+            "--min-freq maximum",
+            "--min-freq max --max-freq min")
+    yield from opts
 
 def test_pstates_config_freq_bad(params: PropsCmdlTestParamsTypedDict):
     """
@@ -212,11 +217,12 @@ def _get_good_config_non_freq_opts(params: PropsCmdlTestParamsTypedDict,
         # Note, the last mode is intentionally something else but "off", because in "off" mode
         # many options do not work. For example, switching turbo on/off does not work in the
         # "off" mode.
-        yield from ["--intel-pstate-mode",
-                    "--intel-pstate-mode passive",
-                    "--turbo",
-                    "--turbo enable",
-                    "--turbo OFF"]
+        opts: tuple[str, ...] = ("--intel-pstate-mode",
+                                 "--intel-pstate-mode passive",
+                                 "--turbo",
+                                 "--turbo enable",
+                                 "--turbo OFF")
+        yield from opts
 
         yield "--governor"
 
@@ -227,14 +233,15 @@ def _get_good_config_non_freq_opts(params: PropsCmdlTestParamsTypedDict,
         for governor in governors:
             yield f"--governor {governor}"
 
-    yield from ["--epp",
-                "--epp 0",
-                "--epp 128",
-                "--epp performance",
-                "--epb",
-                "--epb 0",
-                "--epb 15",
-                "--epb performance"]
+    opts = ("--epp",
+            "--epp 0",
+            "--epp 128",
+            "--epp performance",
+            "--epb",
+            "--epb 0",
+            "--epb 15",
+            "--epb performance")
+    yield from opts
 
 def test_pstates_config_non_freq_good(params: PropsCmdlTestParamsTypedDict):
     """
@@ -269,13 +276,14 @@ def _get_bad_config_non_freq_opts(sname: ScopeNameType = "package") -> Generator
     """
 
     if sname == "global":
-        yield from ["--intel-pstate-mode Dagny",
-                    "--turbo 1",
-                    "--governor savepower",
-                    "--epp 256",
-                    "--epp green_tree",
-                    "--epb 16",
-                    "--epb green_tree"]
+        opts = ("--intel-pstate-mode Dagny",
+                "--turbo 1",
+                "--governor savepower",
+                "--epp 256",
+                "--epp green_tree",
+                "--epb 16",
+                "--epb green_tree")
+        yield from opts
 
 def test_pstates_config_non_freq_bad(params: PropsCmdlTestParamsTypedDict):
     """

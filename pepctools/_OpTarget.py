@@ -564,7 +564,8 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         if not self._only_noncomp_dies():
             raise ErrorNoTarget("BUG: Failed to figure out CPU numbers")
 
-        dies_str = self._cpuinfo.dies_to_str(self.get_all_dies())
+        all_dies = self.get_all_dies()
+        dies_str = self._cpuinfo.dies_to_str(all_dies)
         raise ErrorNoCPUTarget(f"No CPU numbers were specified.\n  The following non-compute dies "
                                f"were selected, but they do not have CPUs: {dies_str}.")
 

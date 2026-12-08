@@ -183,8 +183,8 @@ def test_standalone_data_files(params: _TestParamsTypedDict, tmp_path: Path):
     output_path = tmp_path / "pepc-standalone"
     params["installer"].create_standalone("pepc", output_path)
 
-    result = subprocess.run([str(output_path), "tpmi", "ls", "--base", str(_TPMI_DEBUGFS_DUMP)],
-                            capture_output=True, check=False)
+    cmd = (str(output_path), "tpmi", "ls", "--base", str(_TPMI_DEBUGFS_DUMP))
+    result = subprocess.run(cmd, capture_output=True, check=False)
 
     assert result.returncode == 0, \
            f"Standalone 'pepc tpmi ls' failed with exit code {result.returncode}:\n" \

@@ -94,13 +94,13 @@ def cstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
 
         optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
+        cpus = optar.get_cpus()
 
         printed = 0
         if not cmdl["oargs"] and not cmdl["csnames"]:
             # No options were specified. Print all the information. Skip the unsupported ones as
             # they add clutter.
-            printed += pprinter.print_cstates(csnames="all", cpus=optar.get_cpus(), mnames=mnames,
-                                              group=True)
+            printed += pprinter.print_cstates(csnames="all", cpus=cpus, mnames=mnames, group=True)
 
             printed += pprinter.print_props("all", optar, mnames=mnames, skip_unsupp_props=True,
                                             skip_unsupp_mechanisms=True, group=True)
@@ -109,8 +109,7 @@ def cstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
                 csnames = cmdl["csnames"]
                 if cmdl["csnames"] is None:
                     csnames = "all"
-                printed += pprinter.print_cstates(csnames=csnames, cpus=optar.get_cpus(),
-                                                  mnames=mnames)
+                printed += pprinter.print_cstates(csnames=csnames, cpus=cpus, mnames=mnames)
 
             pnames = _PepcCommon.expand_subprops(cmdl["oargs"], pobj.props)
             if pnames:
@@ -167,6 +166,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
 
         optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
+        cpus = optar.get_cpus()
 
         all_cstates_printed = False
         for optname in list(enable_opts):
@@ -174,7 +174,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
                 # Handle the special case of '--enable' and '--disable' option without arguments. In
                 # this case, print only the C-states enable/disable status.
                 if not all_cstates_printed:
-                    printer.print_cstates(csnames="all", cpus=optar.get_cpus(), mnames=mnames)
+                    printer.print_cstates(csnames="all", cpus=cpus, mnames=mnames)
                     all_cstates_printed = True
                 del enable_opts[optname]
 
@@ -193,8 +193,7 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
                     else:
                         csnames = Trivial.split_csv_line(optval)
                     enable = optname == "enable"
-                    setter.set_cstates(csnames=csnames, cpus=optar.get_cpus(), enable=enable,
-                                       mnames=mnames)
+                    setter.set_cstates(csnames=csnames, cpus=cpus, enable=enable, mnames=mnames)
 
             if spinfo:
                 setter.set_props(spinfo, optar)

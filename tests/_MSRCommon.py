@@ -141,7 +141,8 @@ def get_bad_cpu_nums(params: FeaturedMSRTestParamsTypedDict) -> Generator[int, N
         Invalid CPU identifiers such as out-of-range numbers, negative numbers, and strings.
     """
 
-    for cpu in (params["cpus"][-1] + 1, -1, "ALL", "all "):
+    bad_cpus = (params["cpus"][-1] + 1, -1, "ALL", "all ")
+    for cpu in bad_cpus:
         if typing.TYPE_CHECKING:
             cpu = typing.cast(int, cpu)
         yield cpu

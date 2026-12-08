@@ -202,7 +202,8 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
         pytest.skip("Superuser or passwordless sudo access is required")
 
     # Toggle through all valid state values.
-    for val in ("on", "off", "enable", "disable", "true", "false"):
+    vals = ("on", "off", "enable", "disable", "true", "false")
+    for val in vals:
         _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm {val} --device {device}", pman)
 
     _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm on --device {device}",

@@ -154,7 +154,8 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        ClassHelpers.close(self, close_attrs=("_lsdir_cache", "_sysfs_io", "_cpuinfo", "_pman"))
+        close_attrs = ("_lsdir_cache", "_sysfs_io", "_cpuinfo", "_pman")
+        ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _format_idle_off_msg(self) -> str:
         """

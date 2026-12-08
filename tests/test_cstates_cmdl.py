@@ -136,24 +136,28 @@ def _get_good_config_opts(params: TestParamsTypedDict,
                 yield f"--governor {governor}"
     elif sname == "package":
         if pobj.prop_is_supported_cpu("c1e_autopromote", cpu):
-            yield from ["--c1e-autopromote",
-                        "--c1e-autopromote on",
-                        "--c1e-autopromote OFF"]
+            opts: tuple[str, ...] = ("--c1e-autopromote",
+                                     "--c1e-autopromote on",
+                                     "--c1e-autopromote OFF")
+            yield from opts
 
         if pobj.prop_is_supported_cpu("cstate_prewake", cpu):
-            yield from ["--cstate-prewake",
-                        "--cstate-prewake on",
-                        "--cstate-prewake OFF"]
+            opts = ("--cstate-prewake",
+                    "--cstate-prewake on",
+                    "--cstate-prewake OFF")
+            yield from opts
 
         if pobj.prop_is_supported_cpu("c1_demotion", cpu):
-            yield from ["--c1-demotion",
-                        "--c1-demotion on",
-                        "--c1-demotion OFF"]
+            opts = ("--c1-demotion",
+                    "--c1-demotion on",
+                    "--c1-demotion OFF")
+            yield from opts
 
         if pobj.prop_is_supported_cpu("c1_undemotion", cpu):
-            yield from ["--c1-undemotion",
-                        "--c1-undemotion on",
-                        "--c1-undemotion OFF"]
+            opts = ("--c1-undemotion",
+                    "--c1-undemotion on",
+                    "--c1-undemotion OFF")
+            yield from opts
 
         if pobj.prop_is_supported_cpu("pkg_cstate_limit", cpu):
             yield "--pkg-cstate-limit"
@@ -162,15 +166,17 @@ def _get_good_config_opts(params: TestParamsTypedDict,
                 limit = pobj.get_cpu_prop("pkg_cstate_limit", cpu)["val"]
                 if typing.TYPE_CHECKING:
                     limit = cast(str, limit)
-                yield from [f"--pkg-cstate-limit {limit.upper()}",
-                            f"--pkg-cstate-limit {limit.lower()}"]
+                opts = (f"--pkg-cstate-limit {limit.upper()}",
+                        f"--pkg-cstate-limit {limit.lower()}")
+                yield from opts
     elif sname == "CPU":
         yield from ["--enable all", "--disable all"]
 
         try:
             if pobj.get_cpu_prop("idle_driver", cpu)["val"] != "none":
-                yield from ["--enable all --disable POLL",
-                            "--disable all --enable POLL"]
+                opts = ("--enable all --disable POLL",
+                        "--disable all --enable POLL")
+                yield from opts
         except ErrorNotSupported:
             # If the kernel is booted with 'cpuidle.off=1', there is no idle driver.
             pass
@@ -185,10 +191,11 @@ def _get_bad_config_opts() -> Generator[str, None, None]:
         Invalid command-line option for 'pepc cstates config'.
     """
 
-    yield from ["--enable CC0",
-                "--disable CC0",
-                "--cstate-prewake meh",
-                "--governor reardenmetal"]
+    opts = ("--enable CC0",
+            "--disable CC0",
+            "--cstate-prewake meh",
+            "--governor reardenmetal")
+    yield from opts
 
 def test_cstates_config_good(params: TestParamsTypedDict):
     """
