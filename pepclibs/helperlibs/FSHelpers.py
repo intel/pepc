@@ -97,11 +97,11 @@ def mount_debugfs(mnt: Path | None = None,
             - The mount point path.
             - True if debugfs was mounted by this function, False if it was already mounted.
 
-    Notes:
-        - If debugfs is already mounted at the specified mount point, do not remount it.
-
     Raises:
         ErrorNotFound: The mount point directory does not exist on the host.
+
+    Notes:
+        - If debugfs is already mounted at the specified mount point, do not remount it.
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:

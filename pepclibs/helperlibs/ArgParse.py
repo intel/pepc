@@ -248,7 +248,7 @@ class OrderedArg(argparse.Action):
     This action stores arguments and their values in the 'oargs' attribute, maintaining the order
     in which they are parsed. Use this when argument order matters.
 
-    Example:
+    Examples:
         parser.add_argument("--foo", action=OrderedArg)
         parser.add_argument("--bar", action=OrderedArg)
         args = parser.parse_args()
@@ -297,7 +297,7 @@ def _add_parser(subparsers: SubParsersType, *args: Any, **kwargs: Any) -> argpar
     Returns:
         ArgumentParser instance created by the original 'add_parser()' method.
 
-    Example:
+    Examples:
         subparsers = parser.add_subparsers()
         descr = "Long description\n   With newlines and white-spaces and possibly tabs."
         subparsers.add_parser("subcommand", help="help", description=descr)

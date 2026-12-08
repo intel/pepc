@@ -44,7 +44,7 @@ class WrapExceptions:
     """
     A class to wrap objects, intercept their exceptions and translate them into custom exceptions.
 
-    Exception Translation:
+    Notes:
         - PermissionError -> ErrorPermissionDenied
         - FileNotFoundError -> ErrorNotFound
         - Other exceptions derived from 'Exception' -> Error
@@ -212,7 +212,7 @@ def close(cls_obj: Any,
         unref_attrs: Attribute names referring to objects created outside the class object. These
                      attributes will be set to 'None' to remove references.
 
-    Behavior:
+    Notes:
         1. For attributes in 'close_attrs', check if the attribute exists in the class object. If it
            exists and is not 'None', determine whether to close the object by checking for an
            additional attribute named '_close_{attr}'. If '_close_{attr}' exists and is 'True', call

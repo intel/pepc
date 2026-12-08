@@ -988,7 +988,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             A two-level dictionary mapping instance numbers to register offsets, and register
             offsets to file positions in the 'mem_dump' debugfs file.
 
-        Example:
+        Examples:
             For a TPMI feature with two instances (0 and 1) and four register offsets (0, 4, 8, 12),
             the returned mdmap may look like:
 

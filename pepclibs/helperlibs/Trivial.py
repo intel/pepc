@@ -501,7 +501,7 @@ def split_csv_line_int(csv_line: str,
     Raises:
         ErrorBadFormat: 'csv_line' cannot be converted to a list of integers.
 
-    Example:
+    Examples:
         Input: csv_line = "0,1-3,7"
         Output: [0, 1, 2, 3, 7].
     """

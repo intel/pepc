@@ -260,7 +260,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
             ErrorOutOfRange: The uncore frequency value is outside the allowed range.
             ErrorBadOrder: Max. uncore frequency is less than min. uncore frequency.
 
-        Note:
+        Notes:
             The sysfs implementation has access to correct frequency limits because the kernel
             driver initializes at boot time and reads the BIOS-configured values, treating them
             as the actual hardware limits. In contrast, this TPMI implementation must use

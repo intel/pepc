@@ -508,7 +508,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                 - Dictionary mapping parent numbers to lists of child numbers.
                 - List of all child numbers in topology order (deduplicated).
 
-        Example:
+        Examples:
             _get_scope_nums_cache("CPU", "package", "CPU") might return:
                 ({0: [0, 2, 4, 6], 1: [1, 3, 5, 7]}, [0, 1, 2, 3, 4, 5, 6, 7])
             The dict groups children by parent, the list preserves overall topology order.
@@ -567,11 +567,11 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                   parent scope numbers.
             order: Scope name to sort the result by. Defaults to 'sname'.
 
-        Notes:
-            - This method only returns compute dies (dies with CPUs). Non-compute dies are ignored.
-
         Returns:
             List of scope numbers corresponding to the specified parent scope numbers.
+
+        Notes:
+            - This method only returns compute dies (dies with CPUs). Non-compute dies are ignored.
 
         Examples:
             1. Get CPU numbers in cores 1 and 3.

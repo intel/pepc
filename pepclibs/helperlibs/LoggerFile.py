@@ -124,7 +124,7 @@ class LoggerFile(IO[str]):
         """
         Flush the logger's handlers.
 
-        Note:
+        Notes:
             Partial lines are held in the buffer to avoid the logger appending a premature newline
             if more data arrives later.
         """

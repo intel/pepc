@@ -345,7 +345,7 @@ def _tokenize(hval: str,
     Returns:
         A dictionary where keys are unit symbols and values are the corresponding numeric values.
 
-    Example:
+    Examples:
         >>> hval = "1d 4m 1s"
         >>> specs = {"d": "days", "m": "minutes", "s": "seconds"}
         >>> _tokenize(hval, specs)
@@ -584,10 +584,10 @@ def parse_human_range(rng: str,
     Returns:
         A tuple containing the parsed range.
 
-    Example.
-      * parse_human_range("1m, 2m", unit="s", target_unit="s", integer=True)
+    Examples:
+        >>> parse_human_range("1m, 2m", unit="s", target_unit="s", integer=True)
         (60, 120)
-      * parse_human_range("500us - 1ms", unit="s", target_unit="ms", sep="-", integer=True)
+        >>> parse_human_range("500us - 1ms", unit="s", target_unit="ms", sep="-", integer=True)
         (0.5, 1)
     """
 

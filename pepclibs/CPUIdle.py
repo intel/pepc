@@ -252,12 +252,12 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
             Path objects for C-state directories. The yielded paths structure is:
             /sys/devices/system/cpu/cpu{cpu}/cpuidle/state{index}
 
+        Raises:
+            ErrorPerCPUPath: There is an error listing C-state directories for a specific CPU.
+
         Notes:
             - Yielded paths are guaranteed to be in CPU order and C-state index order (using natural
               sort, so state0, state1, ..., state9, state10, etc.).
-
-        Raises:
-            ErrorPerCPUPath: There is an error listing C-state directories for a specific CPU.
         """
 
         # Separate CPUs into cached and uncached.

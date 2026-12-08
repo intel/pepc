@@ -44,17 +44,17 @@ if typing.TYPE_CHECKING:
         """
         Typed dictionary for MSR feature information.
 
-        Keys:
-            - name: The feature name.
-            - sname: The functional scope name of the feature.
-            - iosname: The I/O scope name for the feature.
-            - help: A short description of the feature.
-            - type: The feature type (e.g., "int", "str", etc.).
-            - writable: Whether the feature can be modified.
-            - cpuflags: A set of CPU flags that must be present for the feature to be supported.
-            - vfms: A list of valid VFM values for the feature.
-            - vals: A dictionary mapping user-friendly names to MSR values.
-            - bits: The MSR bits range for the feature.
+        Attributes:
+            name: The feature name.
+            sname: The functional scope name of the feature.
+            iosname: The I/O scope name for the feature.
+            help: A short description of the feature.
+            type: The feature type (e.g., "int", "str", etc.).
+            writable: Whether the feature can be modified.
+            cpuflags: A set of CPU flags that must be present for the feature to be supported.
+            vfms: A list of valid VFM values for the feature.
+            vals: A dictionary mapping user-friendly names to MSR values.
+            bits: The MSR bits range for the feature.
         """
 
         name: str
@@ -72,17 +72,17 @@ if typing.TYPE_CHECKING:
         """
         Partially initialized MSR feature information. May include 'None' values for some keys.
 
-        Keys:
-            - name: The feature name.
-            - sname: The functional scope name of the feature.
-            - iosname: The I/O scope name for the feature.
-            - help: A short description of the feature.
-            - type: The feature type (e.g., "int", "str", etc.).
-            - writable: Whether the feature can be modified (default is 'True').
-            - cpuflags: A set of CPU flags that must be present for the feature to be supported.
-            - vfms: A list of valid VFM values for the feature.
-            - vals: A dictionary mapping user-friendly names to MSR values.
-            - bits: The MSR bits range for the feature.
+        Attributes:
+            name: The feature name.
+            sname: The functional scope name of the feature.
+            iosname: The I/O scope name for the feature.
+            help: A short description of the feature.
+            type: The feature type (e.g., "int", "str", etc.).
+            writable: Whether the feature can be modified (default is 'True').
+            cpuflags: A set of CPU flags that must be present for the feature to be supported.
+            vfms: A list of valid VFM values for the feature.
+            vals: A dictionary mapping user-friendly names to MSR values.
+            bits: The MSR bits range for the feature.
         """
 
         name: str
@@ -100,11 +100,11 @@ if typing.TYPE_CHECKING:
         """
         Internal version of feature information dictionary.
 
-        Keys:
-            - supported: A dictionary indicating whether the feature is supported on each CPU.
-            - rvals: A dictionary mapping MSR values to user-friendly names.
-            - vals_nocase: A case-insensitive version of 'vals'.
-            - rvals_nocase: A case-insensitive version of 'rvals'.
+        Attributes:
+            supported: A dictionary indicating whether the feature is supported on each CPU.
+            rvals: A dictionary mapping MSR values to user-friendly names.
+            vals_nocase: A case-insensitive version of 'vals'.
+            rvals_nocase: A case-insensitive version of 'rvals'.
         """
 
         supported: dict[int, bool]
@@ -442,7 +442,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             A string in the format "<name> (<address>) bits (<start>:<end>)" or
             "<name> <address> bit <n>".
 
-        Example:
+        Examples:
             "MSR_PLATFORM_INFO (0xce) bits 55:48"
         """
 

@@ -363,9 +363,6 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """
         Load an emulation dataset and initialize the emulation data.
 
-        Args:
-          dspath: Path to the dataset directory to load.
-
         Each dataset directory contains a single 'config.yml' file that describes all emulation
         data for a System Under Test (SUT):
             - dataset1/
@@ -382,6 +379,9 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
         This method eagerly loads all emulation data from the configuration file and prepares the
         emulated filesystem structure in the temporary base directory.
+
+        Args:
+            dspath: Path to the dataset directory to load.
         """
 
         self._dataset_path = dspath

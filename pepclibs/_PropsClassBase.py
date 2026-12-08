@@ -406,13 +406,13 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         """
         Validate that the provided list of CPUs matches the scope of the specified property.
 
-        Args:
-            pname: Name of the property whose scope is being validated.
-            cpus: CPU numbers to validate.
-
         Ensure that the CPUs provided align with the property's scope (e.g., global, package, core,
         die). E.g., if the scope is 'global', all CPUs must be included. For other scopes, verify
         that the CPUs form complete groups according to the scope.
+
+        Args:
+            pname: Name of the property whose scope is being validated.
+            cpus: CPU numbers to validate.
         """
 
         sname = self._props[pname]["sname"]

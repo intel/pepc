@@ -1037,7 +1037,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                     group.
             su: If True, execute the command with superuser privileges.
 
-        Returns
+        Returns:
             A tuple of:
                 - stdout: The standard output of the executed command (either a string or a list of
                           line, depending on 'join').
@@ -1220,13 +1220,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Format a helpful error message and return an exception object. Attempt to resolve the tool
         name to its corresponding OS package name for a more informative suggestion.
 
-        Args
+        Args:
             cmd: The command that could not be executed.
             errmsg: An optional error message describing the failure.
             toolname: An optional name of the tool for which the command was not found. If not
                       provided, it will be extracted from the command.
 
-        Returns
+        Returns:
             An ErrorNotFound exception object with a detailed error message.
         """
 

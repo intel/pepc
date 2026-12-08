@@ -136,6 +136,11 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             module_siblings: Input module sibling indices.
             module_sib_cpus: CPUs selected by module sibling indices.
 
+        Raises:
+            ErrorNoTarget: No operation target is specified or found.
+            ErrorNoCPUTarget: The operation target does not include any CPUs (e.g., only
+                              non-compute dies are specified).
+
         Notes:
           - Terminology:
               * Input CPUs: CPU numbers provided via the 'cpus' input argument.
@@ -145,11 +150,6 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
               * Input packages: package numbers provided via the 'packages' input argument.
           - Target or targeted CPUs/cores/etc - the specific CPUs/cores/etc that are selected for an
             operation based on the input arguments.
-
-        Raises:
-            ErrorNoTarget: No operation target is specified or found.
-            ErrorNoCPUTarget: The operation target does not include any CPUs (e.g., only
-                              non-compute dies are specified).
 
         Examples:
             Consider a hypothetical system with the following topology.
@@ -370,7 +370,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         Returns:
             List of integer numbers, or "all" if all elements are requested ('nums' is "all").
 
-        Example:
+        Examples:
             Parse "0,1,2" as [0, 1, 2].
         """
 
@@ -462,14 +462,14 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         Args:
             exclude: Scope names to exclude from the target selection.
 
+        Returns:
+            List of target CPU numbers.
+
         Raises:
             ErrorNoTarget: No CPUs, cores, modules, dies, or packages were specified,
                            indicating that there is no operation target at all.
             ErrorNoCPUTarget: An operation target exists, but it does not include CPUs
                               (e.g., only non-compute dies were specified).
-
-        Returns:
-            List of target CPU numbers.
         """
 
         cpus: list[int] = []
@@ -538,14 +538,14 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         """
         Retrieve target CPU numbers.
 
+        Returns:
+            List of target CPU numbers.
+
         Raises:
             ErrorNoTarget: No CPUs, cores, modules, dies, or packages were specified,
                            indicating that there is no operation target at all.
             ErrorNoCPUTarget: An operation target exists, but it does not include CPUs
                               (e.g., only non-compute dies were specified).
-
-        Returns:
-            List of target CPU numbers.
         """
 
         if "cpus" not in self._cache:

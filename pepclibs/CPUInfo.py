@@ -142,10 +142,6 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
         """
         Return the CPU topology table sorted in the specified order, including the specified scopes.
 
-        Args:
-            snames: Scope names to include in the topology table. All scopes by default.
-            order: Topology table sorting order. Defaults to "CPU".
-
         The topology table is a list of dictionaries, one dictionary per CPU (plus dictionaries for
         non-compute dies, which do not include CPUs).
 
@@ -158,6 +154,10 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
                    depending on the system.
             - node: Globally unique NUMA node number.
             - package: Globally unique package number.
+
+        Args:
+            snames: Scope names to include in the topology table. All scopes by default.
+            order: Topology table sorting order. Defaults to "CPU".
 
         Returns:
             The topology table.
@@ -968,7 +968,10 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
         Returns:
             List of CPU numbers from 'cpus' that match the specified sibling indexes.
 
-        Example:
+        Notes:
+            - Offline CPUs are ignored.
+
+        Examples:
             If the system has 4 cores with 2 CPUs each:
                 - core 0: CPUs 0, 4
                 - core 1: CPUs 1, 5
@@ -979,9 +982,6 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
                 - indexes = [0] returns [1, 2]
                 - indexes = [1] returns [4, 5]
                 - indexes = [0, 1] returns [1, 2, 4, 5]
-
-        Notes:
-            - Offline CPUs are ignored.
         """
 
         cpus = self.normalize_cpus(cpus, offline_ok=True)
@@ -1068,7 +1068,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
               version.
             - The order of remaining CPUs matches the input order.
 
-        Example:
+        Examples:
             Consider a system with 2 packages, 1 core per package, 2 CPUs per core.
             - package 0 includes core 0 and CPUs 0 and 1
             - package 1 includes core 0 and CPUs 2 and 3
@@ -1123,7 +1123,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
             - Non-compute dies (dies without CPUs) are not included.
             - The order of rem_cpus matches the input order.
 
-        Example:
+        Examples:
             Consider a system with 2 packages, 2 dies per package, 1 core per die, 2 CPUs per core.
                 - package 0 includes dies 0 and 1 and CPUs 0, 1, 2, and 3
                     - die 0 includes CPUs 0 and 1

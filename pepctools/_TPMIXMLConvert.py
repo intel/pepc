@@ -637,7 +637,8 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             include_nonos: Whether to include TPMI features that are not supposed to be used by the
                            OS.
 
-        Note: Think about the registers XML file as "class definitions" for registers, and instance
+        Notes:
+            - Think about the registers XML file as "class definitions" for registers, and instance
               XML files as "instances" of those classes with assigned addresses and names. In many
               cases register name from the registers file will match the name in the instance file,
               but in some cases they may differ.

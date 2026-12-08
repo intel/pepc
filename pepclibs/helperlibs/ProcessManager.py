@@ -75,7 +75,7 @@ def get_pman(hostname: str,
     Returns:
         An instance of the appropriate process manager class.
 
-    Usage examples:
+    Examples:
         1.  with get_pman(hostname) as pman:
                 pman.run_verify(command)
 
@@ -98,18 +98,10 @@ def pman_or_local(pman: ProcessManagerType | None) -> ProcessManagerType:
     """
     Return the provided process manager or a new 'LocalProcessManager' instance.
 
-    Problem:
-        A method accepts a 'pman=None' argument (a process manager object, with default value
-        'None'). By default, the 'LocalProcessManager' should be used. And 'pman' is used with
-        'with' statement, so it should be closed automatically, but only if it was created
-        internally, not when the caller passed it.
-
-    Solution:
-        The 'pman_or_local()' function takes the process manager object as an argument. If the
-        argument is 'None', it creates a new 'LocalProcessManager' instance and returns it.
-        Otherwise, it returns the provided process manager object, but wrapped in a context manager
-        that does not call the '__exit__()' method. This way, the caller is responsible for
-        managing the lifecycle of the provided process manager.
+    Use it in methods that accept a 'pman=None' argument and use 'pman' in a 'with' statement. If
+    'pman' is 'None', create and return a new 'LocalProcessManager' instance, which the 'with'
+    statement closes. Otherwise, return 'pman' wrapped in a context manager that does not call
+    '__exit__()', so the caller remains responsible for closing it.
 
     Args:
         pman: The process manager object to use. If 'None', a new 'LocalProcessManager' instance

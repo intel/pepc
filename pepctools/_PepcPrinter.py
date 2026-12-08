@@ -778,13 +778,14 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             skip_unsupp_props: Whether to skip unsupported properties.
             override_sname: Override the default scope name for the property.
 
+        Returns:
+            The aggregate properties dictionary for the property.
+
         Raises:
             ErrorUsePerCPU: The property value is inconsistent across package or die siblings,
                             indicating that per-CPU access should be used instead.
             ErrorTryAnotherMechanism: The property is not supported by the requested mechanism,
                                       and another mechanism should be used instead.
-        Returns:
-            The aggregate properties dictionary for the property.
         """
 
         prop = self._pobj.props[pname]
