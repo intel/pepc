@@ -30,7 +30,7 @@ from pepclibs.helperlibs.Exceptions import (
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Sequence
     from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
@@ -805,7 +805,7 @@ def _get_fake_ssh_pman(tmp_path: Path,
     pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
     return pman
 
-def _get_proxy_cmd(ssh_args: list[str]) -> list[str]:
+def _get_proxy_cmd(ssh_args: Sequence[str]) -> list[str]:
     """
     Return the 'ProxyCommand' option from 'ssh' arguments, split the way the shell splits it.
 

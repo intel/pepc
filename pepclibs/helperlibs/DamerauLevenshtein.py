@@ -9,9 +9,13 @@
 
 from __future__ import annotations
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Iterable
 
 def closest_match(string: str,
-                  strings: list[str],
+                  strings: Iterable[str],
                   max_distance: int = 2,
                   case_sensitive: bool = False) -> str:
     """

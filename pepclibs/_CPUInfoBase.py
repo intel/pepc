@@ -421,7 +421,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                 with contextlib.suppress(KeyError):
                     cpu_tdict[cpu]["node"] = node
 
-    def _sort_topology(self, tlines: list[dict[ScopeNameType, int]], order: ScopeNameType):
+    def _sort_topology(self, tlines: Iterable[dict[ScopeNameType, int]], order: ScopeNameType):
         """
         Sort and save the topology list by 'order' in sorting map.
 

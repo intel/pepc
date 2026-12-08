@@ -21,7 +21,7 @@ from pepctools import _PepcTopology
 from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Generator, Iterable, Sequence
     from typing import cast
 
     from pepclibs.CPUInfoTypes import ScopeNameType
@@ -607,7 +607,7 @@ def test_limited_target_dies(params: _TestParamsTypedDict, caplog: pytest.LogCap
         _PropsCommonCmdl.run_pepc(cmd, params["pman"])
         _check_limited_target_dies(caplog, target_dies, cmd)
 
-def _check_offline_cpus(caplog: pytest.LogCaptureFixture, offline_cpus: list[int], cmd: str):
+def _check_offline_cpus(caplog: pytest.LogCaptureFixture, offline_cpus: Iterable[int], cmd: str):
     """
     Check that the offline CPUs are present in the output with proper markings.
 

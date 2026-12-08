@@ -96,7 +96,7 @@ def extract_full_lines(text: str, keepends: bool = True) -> tuple[list[str], str
 
     return (full, partial)
 
-def have_enough_lines(output: list[list[str]], lines: tuple[int, int] = (0, 0)) -> bool:
+def have_enough_lines(output: Sequence[Sequence[str]], lines: tuple[int, int] = (0, 0)) -> bool:
     """
     Check if there are enough lines in the output buffer.
 

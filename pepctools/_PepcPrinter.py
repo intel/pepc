@@ -343,7 +343,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
         # pylint: disable=unused-argument
 
-        def _detect_progression(vals: list[int], min_len: int) -> int | None:
+        def _detect_progression(vals: Sequence[int], min_len: int) -> int | None:
             """
             Determine if a list of numbers forms an arithmetic progression.
 

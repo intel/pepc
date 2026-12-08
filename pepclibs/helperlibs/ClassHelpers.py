@@ -15,6 +15,7 @@ from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Iterable
     from typing import Any, Callable
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
@@ -197,9 +198,7 @@ class WrapExceptions:
         method = getattr(self._iterable, name)
         return self._get_wrapper(name, method)()
 
-def close(cls_obj: Any,
-          close_attrs: list[str] | tuple[str, ...] = (),
-          unref_attrs: list[str] | tuple[str, ...] = ()):
+def close(cls_obj: Any, close_attrs: Iterable[str] = (), unref_attrs: Iterable[str] = ()):
     """
     Uninitialize a class object by freeing objects referred to by its attributes.
 

@@ -33,7 +33,7 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterable
+    from collections.abc import Generator, Iterable, Sequence
     from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
@@ -724,7 +724,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
                                  f"{err.indent(2)}") from err
 
     def _read_paths_optimized_helper(self,
-                                     paths: list[Path],
+                                     paths: Sequence[Path],
                                      what: str = "",
                                      val_if_not_found: str | None = None,
                                      su: bool = False) -> Generator[tuple[Path, str], None, None]:
@@ -1104,7 +1104,7 @@ for path in paths:
         self.cache_add(path, val)
 
     def _write_paths_optimized_helper(self,
-                                      paths: list[Path],
+                                      paths: Sequence[Path],
                                       val: str,
                                       what: str = "",
                                       su: bool = False) -> None:

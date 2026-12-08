@@ -30,7 +30,7 @@ from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Sequence
     from typing import Final
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
@@ -48,7 +48,7 @@ _FUTURE_RELEASE_SECTION: Final = """\
 ### Changed
 """
 
-def _drop_empty_sections(lines: list[str]) -> list[str]:
+def _drop_empty_sections(lines: Sequence[str]) -> list[str]:
     """
     Remove empty '### ' sub-sections (those with no bullet items) from 'lines'.
 

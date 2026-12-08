@@ -42,7 +42,7 @@ from pepclibs.msr import MSR, _FeaturedMSR
 if typing.TYPE_CHECKING:
     import argparse
     import types
-    from collections.abc import Generator
+    from collections.abc import Generator, Sequence
     from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
@@ -351,7 +351,7 @@ def _discover_msr_classes() -> Generator[type[_FeaturedMSR.FeaturedMSR], None, N
 
 def _get_msr_data(cpuinfo: CPUInfo.CPUInfo,
                   pman: ProcessManagerType,
-                  cpus: list[int]) -> Generator[tuple[int, dict[int, str]], None, None]:
+                  cpus: Sequence[int]) -> Generator[tuple[int, dict[int, str]], None, None]:
     """
     Collect MSR data from the SUT for all 'FeaturedMSR' subclasses found in the 'pepclibs.msr'
     package.

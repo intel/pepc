@@ -22,7 +22,7 @@ from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
     import argparse
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
     from typing import Final, cast
 
     from pepclibs._DieInfo import DieInfoTypedDict
@@ -165,7 +165,7 @@ def _append_offline_cpus(cpus: set[int],
             topology.append(tline)
 
 def _filter_cpus(cpus: set[int],
-                 topology: list[dict[ScopeNameType, int]]) -> list[dict[ScopeNameType, int]]:
+                 topology: Iterable[dict[ScopeNameType, int]]) -> list[dict[ScopeNameType, int]]:
     """
     Filter topology table to include only specified CPUs.
 
@@ -183,8 +183,8 @@ def _filter_cpus(cpus: set[int],
             new_topology.append(tline)
     return new_topology
 
-def _insert_dies_type(topology: list[dict[str, int | str]],
-                      colnames: list[str]) -> list[dict[str, int | str]]:
+def _insert_dies_type(topology: Iterable[dict[str, int | str]],
+                      colnames: Iterable[str]) -> list[dict[str, int | str]]:
     """
     Insert "dtype" column into topology table.
 
@@ -214,7 +214,7 @@ def _append_noncomp_dies(target_dies: dict[int, list[int]],
                          noncomp_dies: dict[int, list[int]],
                          noncomp_dies_info: dict[int, dict[int, DieInfoTypedDict]],
                          topology: list[dict[str, int | str]],
-                         colnames: list[str]):
+                         colnames: Iterable[str]):
     """
     Append non-compute dies to topology table.
 
@@ -241,8 +241,8 @@ def _append_noncomp_dies(target_dies: dict[int, list[int]],
             topology.append(tline)
 
 def _insert_hybrid(cpuinfo: CPUInfo.CPUInfo,
-                   colnames: list[str],
-                   topology: list[dict[str, int | str]]) -> list[dict[str, int | str]]:
+                   colnames: Iterable[str],
+                   topology: Iterable[dict[str, int | str]]) -> list[dict[str, int | str]]:
     """
     Insert hybrid CPU type information into topology table.
 

@@ -21,7 +21,7 @@ from pepclibs.helperlibs import Trivial
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Iterable
     from typing import Any, Final, TypedDict, cast
 
     from pepclibs import CPUInfo
@@ -117,7 +117,7 @@ def _get_snames_and_nums(cpuinfo: CPUInfo.CPUInfo) -> \
     for sname in CPUInfoVars.SCOPE_NAMES:
         yield (sname, _get_scope_nums(sname, cpuinfo))
 
-def _get_expected_topology(full_tlines: list[dict[ScopeNameType, int ]],
+def _get_expected_topology(full_tlines: Iterable[dict[ScopeNameType, int]],
                            offlined_cpus: set[int]) -> _ExpectedTopology:
     """
     Create and return expected topology after offlining certain CPUs.

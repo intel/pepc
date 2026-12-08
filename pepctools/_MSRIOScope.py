@@ -127,7 +127,7 @@ def _get_existing_snames(cpuinfo: CPUInfo.CPUInfo) -> list[ScopeNameType]:
         raise Error("Could not find any scope on the target system")
     return snames
 
-def _is_sibling(snames: list[ScopeNameType],
+def _is_sibling(snames: Sequence[ScopeNameType],
                 sname: ScopeNameType,
                 tline1: dict[ScopeNameType, int],
                 tline2: dict[ScopeNameType, int]) -> bool:
@@ -152,7 +152,7 @@ def _is_sibling(snames: list[ScopeNameType],
     return True
 
 def _check_ioscope(cpuinfo: CPUInfo.CPUInfo,
-                   snames: list[ScopeNameType],
+                   snames: Sequence[ScopeNameType],
                    sname: ScopeNameType,
                    vals: dict[int, int],
                    cpu: int,
@@ -189,7 +189,7 @@ def _detect_msr_bits_range_ioscope(cpuinfo: CPUInfo.CPUInfo,
                                    msr: MSR.MSR,
                                    addr: int,
                                    bits: list[int],
-                                   values: list[int],
+                                   values: Sequence[int],
                                    cpu: int) -> ScopeNameType:
     """
     Detect the I/O scope of a bit range in an MSR.

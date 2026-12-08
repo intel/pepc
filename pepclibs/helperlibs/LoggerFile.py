@@ -16,7 +16,7 @@ from typing import IO
 from pepclibs.helperlibs import Logging, _ProcessManagerBase
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterable, Iterator
     from types import TracebackType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
@@ -114,7 +114,7 @@ class LoggerFile(IO[str]):
             self._logger.log(self._level, self._prefix + line)
         return len(data)
 
-    def writelines(self, lines: list[str]):  # type: ignore[override]
+    def writelines(self, lines: Iterable[str]):
         """Write a list of lines by calling 'write()' for each one."""
 
         for line in lines:

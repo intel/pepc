@@ -702,7 +702,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                nums_str: str,
                                mnames: Sequence[MechanismNameType],
                                action: str,
-                               exceptions: list[Any] | None = None):
+                               exceptions: Sequence[Any] | None = None):
         """
         Handle an unsupported property access by raising an error or logging a debug message.
 
@@ -743,7 +743,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                  cpus: AbsNumsType,
                                  mnames: Sequence[MechanismNameType],
                                  action: str,
-                                 exceptions: list[Any] | None = None):
+                                 exceptions: Sequence[Any] | None = None):
         """
         Handle an unsupported property access by raising an error or logging a debug message.
 
@@ -771,7 +771,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                  dies: RelNumsType,
                                  mnames: Sequence[MechanismNameType],
                                  action: str,
-                                 exceptions: list[Any] | None = None):
+                                 exceptions: Sequence[Any] | None = None):
         """
         Handle an unsupported property access by raising an error or logging a debug message.
 
@@ -795,7 +795,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                      packages: AbsNumsType,
                                      mnames: Sequence[MechanismNameType],
                                      action: str,
-                                     exceptions: list[Any] | None = None):
+                                     exceptions: Sequence[Any] | None = None):
         """
         Handle an unsupported property access by raising an error or logging a debug message.
 

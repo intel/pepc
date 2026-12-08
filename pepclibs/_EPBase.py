@@ -178,9 +178,9 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
     def _raise_getset_exception(self,
                                 cpus: Sequence[int],
-                                mnames: list[str],
+                                mnames: Sequence[str],
                                 action: str,
-                                errors: list[Error]) -> NoReturn:
+                                errors: Sequence[Error]) -> NoReturn:
         """
         Raise an exception for get or set method when EPP/EPB could not be read or set.
 

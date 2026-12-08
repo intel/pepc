@@ -46,7 +46,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupport
 from pepclibs.msr import UncoreRatioLimit
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Generator, Iterable, Sequence
     from typing import Literal
 
     from pepclibs._UncoreFreqBase import (
@@ -359,7 +359,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
     def _validate_and_add_sysfs_dies(self,
                                      dirname2die_info: dict[str, tuple[int, int, DieInfoTypedDict]],
-                                     sysfs_base_lsdir: list[str]):
+                                     sysfs_base_lsdir: Iterable[str]):
         """
         Validate sysfs directories match the expected TPMI topology and add them to dirmap.
 

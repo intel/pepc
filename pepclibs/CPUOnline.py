@@ -97,7 +97,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
                                         f"{self._pman.hostmsg}")
             raise Error(f"CPU {cpu} does not exist{self._pman.hostmsg}")
 
-    def _validate_hotplugged_cpus(self, cpus: list[int], state: bool):
+    def _validate_hotplugged_cpus(self, cpus: Iterable[int], state: bool):
         """
         Validate that the specified CPUs are in the expected online or offline state.
 

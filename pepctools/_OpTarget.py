@@ -380,7 +380,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         return Trivial.parse_int_list(nums, dedup=True, what=what)
 
     def _build_package_indexed_dict(self,
-                                    nums: list[int] | Literal["all"],
+                                    nums: Sequence[int] | Literal['all'],
                                     sname: Literal["core", "die"]) -> dict[int, list[int]]:
         """
         Build a dictionary mapping package numbers to specified core or die numbers.
@@ -416,7 +416,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         for package, package_nums in pkg2nums.items():
             all_nums.update(package_nums)
 
-        in_nums: list[int]
+        in_nums: Sequence[int]
         if nums != "all":
             in_nums = nums
         else:
