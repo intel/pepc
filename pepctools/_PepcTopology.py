@@ -18,45 +18,33 @@ import typing
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepctools import _OpTarget
+from pepctools import _PepcCommon
 from pepctools._OpTarget import ErrorNoCPUTarget
 
 if typing.TYPE_CHECKING:
     import argparse
     from collections.abc import Sequence
-    from typing import Final, TypedDict, cast
+    from typing import Final, cast
 
     from pepclibs._DieInfo import DieInfoTypedDict
     from pepclibs.CPUInfoTypes import HybridCPUKeyType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepctools._PepcCommon import OpTargetCmdlineArgsTypedDict
 
-    class _CmdlineArgsTypedDict(TypedDict, total=False):
+    class _CmdlineArgsTypedDict(OpTargetCmdlineArgsTypedDict, total=False):
         """
         A typed dictionary for command-line arguments of the 'pepc topology info' command.
 
         Attributes:
+            *: All attributes of 'OpTargetCmdlineArgsTypedDict'.
             order: The scope name to order the topology by.
             online_only: Whether to include only online CPUs.
             columns: Comma-separated list of column names to display.
-            cpus: CPU numbers to operate on.
-            cores: Core numbers to operate on.
-            modules: Module numbers to operate on.
-            dies: Die numbers to operate on.
-            packages: Package numbers to operate on.
-            core_siblings: Core sibling indices to operate on.
-            module_siblings: Module sibling indices to operate on.
         """
 
         order: str
         online_only: bool
         columns: str
-        cpus: str
-        cores: str
-        modules: str
-        dies: str
-        packages: str
-        core_siblings: str
-        module_siblings: str
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -80,18 +68,10 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
         A dictionary containing the parsed command-line arguments.
     """
 
-    cmdl: _CmdlineArgsTypedDict = {}
-
+    cmdl: _CmdlineArgsTypedDict = {**_PepcCommon.get_optar_cmdline_args(args)}
     cmdl["order"] = args.order
     cmdl["online_only"] = args.online_only
     cmdl["columns"] = args.columns
-    cmdl["cpus"] = args.cpus
-    cmdl["cores"] = args.cores
-    cmdl["modules"] = args.modules
-    cmdl["dies"] = args.dies
-    cmdl["packages"] = args.packages
-    cmdl["core_siblings"] = args.core_siblings
-    cmdl["module_siblings"] = args.module_siblings
 
     return cmdl
 
@@ -380,10 +360,7 @@ def topology_info_command(args: argparse.Namespace, pman: ProcessManagerType):
 
         offline_ok = not cmdl["online_only"]
 
-        optar = _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"],
-                                   cores=cmdl["cores"], modules=cmdl["modules"], dies=cmdl["dies"],
-                                   packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
-                                   module_siblings=cmdl["module_siblings"], offline_ok=offline_ok)
+        optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl, offline_ok=offline_ok)
         stack.enter_context(optar)
 
         try:

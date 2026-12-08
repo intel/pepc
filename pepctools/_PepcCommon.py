@@ -16,18 +16,150 @@ import typing
 from pepclibs import CPUInfo, CPUModels
 from pepclibs.helperlibs import Logging, Systemctl, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepctools import _OpTarget
 from pepctools._OpTarget import ErrorNoTarget
 
 if typing.TYPE_CHECKING:
+    import argparse
     from collections.abc import Iterable
-    from typing import Union, cast
+    from typing import TypedDict, Union, cast
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType, PropertyTypedDict, PropsClassType
-    from pepctools import _OpTarget
+    from pepctools._PepcSetter import PropSetInfoTypedDict
+
+    class OpTargetCmdlineArgsTypedDict(TypedDict, total=False):
+        """
+        A typed dictionary for the operation target command-line arguments, such as '--cpus'.
+
+        Attributes:
+            cpus: CPU numbers to operate on.
+            cores: Core numbers to operate on.
+            modules: Module numbers to operate on.
+            dies: Die numbers to operate on.
+            packages: Package numbers to operate on.
+            core_siblings: Core sibling indices to operate on.
+            module_siblings: Module sibling indices to operate on.
+        """
+
+        cpus: str
+        cores: str
+        modules: str
+        dies: str
+        packages: str
+        core_siblings: str
+        module_siblings: str
+
+    class PropsCmdlineArgsTypedDict(OpTargetCmdlineArgsTypedDict, total=False):
+        """
+        A typed dictionary for command-line arguments of property commands, such as
+        'pepc pstates info' and 'pepc pstates config'.
+
+        Attributes:
+            *: All attributes of 'OpTargetCmdlineArgsTypedDict'.
+            yaml: Whether to output results in YAML format.
+            override_cpu_model: Override the CPU model with a custom value.
+            mechanisms: Mechanism names to use for accessing the properties.
+            oargs: Dictionary of command line argument names and values matching the order of
+                   appearance in the command line.
+        """
+
+        yaml: bool
+        override_cpu_model: str
+        mechanisms: str
+        oargs: dict[str, str]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+def get_optar_cmdline_args(args: argparse.Namespace) -> OpTargetCmdlineArgsTypedDict:
+    """
+    Format the operation target command-line arguments into a typed dictionary.
+
+    Args:
+        args: Command-line arguments namespace.
+
+    Returns:
+        A dictionary containing the operation target command-line arguments.
+    """
+
+    cmdl: OpTargetCmdlineArgsTypedDict = {}
+    cmdl["cpus"] = args.cpus
+    cmdl["cores"] = args.cores
+    cmdl["modules"] = args.modules
+    cmdl["dies"] = args.dies
+    cmdl["packages"] = args.packages
+    cmdl["core_siblings"] = args.core_siblings
+    cmdl["module_siblings"] = args.module_siblings
+
+    return cmdl
+
+def get_props_cmdline_args(args: argparse.Namespace) -> PropsCmdlineArgsTypedDict:
+    """
+    Format command-line arguments of a property command into a typed dictionary.
+
+    Args:
+        args: Command-line arguments namespace.
+
+    Returns:
+        A dictionary containing the parsed command-line arguments.
+    """
+
+    cmdl: PropsCmdlineArgsTypedDict = {**get_optar_cmdline_args(args)}
+    cmdl["yaml"] = getattr(args, "yaml", False)
+    cmdl["override_cpu_model"] = getattr(args, "override_cpu_model", "")
+    cmdl["mechanisms"] = args.mechanisms
+    cmdl["oargs"] = getattr(args, "oargs", {})
+
+    return cmdl
+
+def get_optar(pman: ProcessManagerType,
+              cpuinfo: CPUInfo.CPUInfo,
+              cmdl: OpTargetCmdlineArgsTypedDict,
+              offline_ok: bool = False) -> _OpTarget.OpTarget:
+    """
+    Create an operation target object from the operation target command-line arguments.
+
+    Args:
+        pman: Process manager object for the target host.
+        cpuinfo: The 'CPUInfo' object for the target host.
+        cmdl: The operation target command-line arguments.
+        offline_ok: Same as in 'OpTarget.__init__()'.
+
+    Returns:
+        The operation target object.
+    """
+
+    return _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"], cores=cmdl["cores"],
+                              modules=cmdl["modules"], dies=cmdl["dies"],
+                              packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
+                              module_siblings=cmdl["module_siblings"], offline_ok=offline_ok)
+
+def split_config_oargs(oargs: dict[str, str]) -> \
+                                            tuple[dict[str, PropSetInfoTypedDict], list[str]]:
+    """
+    Split the options of a 'config' command into options to set and options to print. Options
+    without a value are to be printed.
+
+    Args:
+        oargs: Dictionary of command line option names and values.
+
+    Returns:
+        A tuple of (spinfo, print_opts), where 'spinfo' is the property set information dictionary
+        for the options to set, and 'print_opts' is a list of option names to print. Mechanism
+        names in 'spinfo' are initialized to an empty tuple.
+    """
+
+    spinfo: dict[str, PropSetInfoTypedDict] = {}
+    print_opts: list[str] = []
+
+    for optname, optval in oargs.items():
+        if optval is None:
+            print_opts.append(optname)
+        else:
+            spinfo[optname] = {"val" : optval, "mnames": ()}
+
+    return spinfo, print_opts
 
 def check_tuned_presence(pman: ProcessManagerType):
     """
@@ -76,6 +208,30 @@ def override_cpu_model(cpuinfo: CPUInfo.CPUInfo, user_vfm: str):
     _LOG.notice("Overriding CPU model with '%s', resulting VFM is '%s:%s:%s",
                 user_vfm, mdict["vendor_name"], mdict["family"], mdict["model"])
 
+def get_cpuinfo(pman: ProcessManagerType, user_vfm: str = "") -> CPUInfo.CPUInfo:
+    """
+    Create a 'CPUInfo' object and optionally override the CPU model.
+
+    Args:
+        pman: Process manager object for the target host.
+        user_vfm: The user-provided CPU model specification (refer to 'override_cpu_model()'). Do
+                  not override the CPU model if empty.
+
+    Returns:
+        The created 'CPUInfo' object.
+    """
+
+    cpuinfo = CPUInfo.CPUInfo(pman=pman)
+
+    if user_vfm:
+        try:
+            override_cpu_model(cpuinfo, user_vfm)
+        except BaseException:
+            cpuinfo.close()
+            raise
+
+    return cpuinfo
+
 def expand_subprops(pnames: Iterable[str], props: dict[str, PropertyTypedDict]) -> list[str]:
     """
     Expand a list of property names to include their sub-properties.
@@ -100,7 +256,7 @@ def expand_subprops(pnames: Iterable[str], props: dict[str, PropertyTypedDict]) 
 
     return expanded
 
-def parse_mechanisms(mechanisms: str, pobj: PropsClassType) -> list[MechanismNameType]:
+def parse_mechanisms(mechanisms: str | None, pobj: PropsClassType) -> list[MechanismNameType]:
     """
     Parse and validate comma-separated mechanism names.
 
@@ -109,11 +265,14 @@ def parse_mechanisms(mechanisms: str, pobj: PropsClassType) -> list[MechanismNam
         pobj: The properties object (e.g., 'PStates', 'CStates') containing valid mechanisms.
 
     Returns:
-        List of validated mechanism names.
+        List of validated mechanism names. An empty list if 'mechanisms' is empty or None.
 
     Raises:
         ErrorNotSupported: If any mechanism name is not supported by 'pobj'.
     """
+
+    if not mechanisms:
+        return []
 
     mnames = Trivial.split_csv_line(mechanisms, dedup=True)
     for mname in mnames:

@@ -14,79 +14,19 @@ from __future__ import annotations
 import contextlib
 import typing
 
-from pepclibs import CPUInfo, PStates, _SysfsIO
+from pepclibs import PStates, _SysfsIO
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
 from pepclibs.msr import MSR
-from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
+from pepctools import _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepctools._PepcPrinter import PrintFormatType
-    from pepctools._PepcSetter import PropSetInfoTypedDict
-
-    class _CmdlineArgsTypedDict(TypedDict, total=False):
-        """
-        A typed dictionary for command-line arguments of the 'pepc pstates info' and
-        'pepc pstates config' commands.
-
-        Attributes:
-            yaml: Whether to output results in YAML format.
-            override_cpu_model: Override the CPU model with a custom value.
-            mechanisms: Mechanism names to use for accessing P-state properties.
-            cpus: CPU numbers to operate on.
-            cores: Core numbers to operate on.
-            modules: Module numbers to operate on.
-            dies: Die numbers to operate on.
-            packages: Package numbers to operate on.
-            core_siblings: Core sibling indices to operate on.
-            module_siblings: Module sibling indices to operate on.
-            oargs: Dictionary of command line argument names and values matching the order of
-                   appearance in the command line.
-        """
-
-        yaml: bool
-        override_cpu_model: str
-        mechanisms: str
-        cpus: str
-        cores: str
-        modules: str
-        dies: str
-        packages: str
-        core_siblings: str
-        module_siblings: str
-        oargs: dict[str, str]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
-
-def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
-    """
-    Format command-line arguments into a typed dictionary.
-
-    Args:
-        args: Command-line arguments namespace.
-
-    Returns:
-        A dictionary containing the parsed command-line arguments.
-    """
-
-    cmdl: _CmdlineArgsTypedDict = {}
-    cmdl["yaml"] = getattr(args, "yaml", False)
-    cmdl["override_cpu_model"] = args.override_cpu_model
-    cmdl["mechanisms"] = args.mechanisms
-    cmdl["cpus"] = args.cpus
-    cmdl["cores"] = args.cores
-    cmdl["modules"] = args.modules
-    cmdl["dies"] = args.dies
-    cmdl["packages"] = args.packages
-    cmdl["core_siblings"] = args.core_siblings
-    cmdl["module_siblings"] = args.module_siblings
-    cmdl["oargs"] = getattr(args, "oargs", {})
-
-    return cmdl
 
 def pstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
     """
@@ -97,17 +37,14 @@ def pstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         pman: Process manager object for the target host.
     """
 
-    cmdl = _get_cmdline_args(args)
+    cmdl = _PepcCommon.get_props_cmdline_args(args)
 
     # The output format to use.
     fmt: PrintFormatType = "yaml" if cmdl["yaml"] else "human"
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = CPUInfo.CPUInfo(pman=pman)
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
-
-        if cmdl["override_cpu_model"]:
-            _PepcCommon.override_cpu_model(cpuinfo, cmdl["override_cpu_model"])
 
         pobj = PStates.PStates(pman=pman, cpuinfo=cpuinfo)
         stack.enter_context(pobj)
@@ -115,24 +52,12 @@ def pstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         pprinter = _PepcPrinter.PStatesPrinter(pobj, cpuinfo, fmt=fmt)
         stack.enter_context(pprinter)
 
-        mnames = []
-        if cmdl["mechanisms"]:
-            mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
 
-        optar = _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"],
-                                   cores=cmdl["cores"], modules=cmdl["modules"], dies=cmdl["dies"],
-                                   packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
-                                   module_siblings=cmdl["module_siblings"])
+        optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
 
-        if not cmdl["oargs"]:
-            # No options, print everything.
-            printed = pprinter.print_props("all", optar, mnames=mnames, skip_unsupp_props=True,
-                                           skip_unsupp_mechanisms=True, group=True)
-        else:
-            pnames = _PepcCommon.expand_subprops(cmdl["oargs"], pobj.props)
-            printed = pprinter.print_props(pnames, optar, mnames=mnames)
-
+        printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
         if not printed:
             _LOG.info("No P-states properties supported%s.", pman.hostmsg)
 
@@ -146,28 +71,16 @@ def pstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         pman: Process manager object for the target host.
     """
 
-    cmdl = _get_cmdline_args(args)
+    cmdl = _PepcCommon.get_props_cmdline_args(args)
 
     if not cmdl["oargs"]:
         raise Error("Please, provide a configuration option")
 
-    # Options to set.
-    spinfo: dict[str, PropSetInfoTypedDict] = {}
-    # Options to print.
-    print_opts: list[str] = []
-
-    for optname, optval in cmdl["oargs"].items():
-        if optval is None:
-            print_opts.append(optname)
-        else:
-            spinfo[optname] = {"val" : optval}
+    spinfo, print_opts = _PepcCommon.split_config_oargs(cmdl["oargs"])
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = CPUInfo.CPUInfo(pman=pman)
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
-
-        if cmdl["override_cpu_model"]:
-            _PepcCommon.override_cpu_model(cpuinfo, cmdl["override_cpu_model"])
 
         msr = MSR.MSR(cpuinfo, pman=pman)
         stack.enter_context(msr)
@@ -178,19 +91,14 @@ def pstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         pobj = PStates.PStates(pman=pman, msr=msr, sysfs_io=sysfs_io, cpuinfo=cpuinfo)
         stack.enter_context(pobj)
 
-        mnames = []
-        if cmdl["mechanisms"]:
-            mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
         for pname_spinfo in spinfo.values():
             pname_spinfo["mnames"] = mnames
 
         printer = _PepcPrinter.PStatesPrinter(pobj, cpuinfo)
         stack.enter_context(printer)
 
-        optar = _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"],
-                                   cores=cmdl["cores"], modules=cmdl["modules"], dies=cmdl["dies"],
-                                   packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
-                                   module_siblings=cmdl["module_siblings"])
+        optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
 
         if print_opts:

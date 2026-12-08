@@ -1021,6 +1021,33 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             return self._print_aggr_pinfo_human(aggr_pinfo, group=group, action=action)
         return self._print_aggr_pinfo_yaml(aggr_pinfo)
 
+    def print_props_info(self,
+                         pnames: Iterable[str],
+                         optar: _OpTarget.OpTarget,
+                         mnames: Sequence[MechanismNameType] = ()) -> int:
+        """
+        Print properties for an 'info' command. If 'pnames' is empty, print all supported
+        properties grouped by mechanism. Otherwise, print properties in 'pnames' and their
+        sub-properties.
+
+        Args:
+            pnames: Property names to print.
+            optar: An '_OpTarget.OpTarget()' object representing the CPUs, cores, modules, etc., for
+                   which to print the properties.
+            mnames: Mechanism names to use for property retrieval. Use all available mechanisms in
+                    case of an empty sequence (default).
+
+        Returns:
+            The number of printed properties.
+        """
+
+        if not pnames:
+            return self.print_props("all", optar, mnames=mnames, skip_unsupp_props=True,
+                                    skip_unsupp_mechanisms=True, group=True)
+
+        pnames = _PepcCommon.expand_subprops(pnames, self._pobj.props)
+        return self.print_props(pnames, optar, mnames=mnames)
+
 class PStatesPrinter(_PropsPrinter):
     """Provide API for printing P-states information."""
 

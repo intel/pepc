@@ -27,42 +27,20 @@ if typing.TYPE_CHECKING:
 
     from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepctools._PepcCommon import PropsCmdlineArgsTypedDict
     from pepctools._PepcPrinter import PrintFormatType
-    from pepctools._PepcSetter import PropSetInfoTypedDict
 
-    class _CmdlineArgsTypedDict(TypedDict, total=False):
+    class _CmdlineArgsTypedDict(PropsCmdlineArgsTypedDict, total=False):
         """
         A type for command-line arguments of the 'pepc uncore info' and
         'pepc uncore config' commands.
 
         Attributes:
-            override_cpu_model: Override the CPU model with a custom value.
-            mechanisms: Mechanism names to use for accessing uncore properties.
-            cpus: CPU numbers to operate on.
-            cores: Core numbers to operate on.
-            modules: Module numbers to operate on.
-            dies: Die numbers to operate on.
-            packages: Package numbers to operate on.
-            core_siblings: Core sibling indices to operate on.
-            module_siblings: Module sibling indices to operate on.
+            *: All attributes of 'PropsCmdlineArgsTypedDict'.
             dies_info: Display detailed non-compute dies information.
-            yaml: Whether to output results in YAML format.
-            oargs: Dictionary of command line argument names and values matching the order of
-                   appearance in the command line.
         """
 
-        override_cpu_model: str
-        mechanisms: str
-        cpus: str
-        cores: str
-        modules: str
-        dies: str
-        packages: str
-        core_siblings: str
-        module_siblings: str
-        oargs: dict[str, str]
         dies_info: bool
-        yaml: bool
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -77,19 +55,8 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
         A dictionary containing the parsed command-line arguments.
     """
 
-    cmdl: _CmdlineArgsTypedDict = {}
-    cmdl["override_cpu_model"] = args.override_cpu_model
-    cmdl["mechanisms"] = args.mechanisms
-    cmdl["cpus"] = args.cpus
-    cmdl["cores"] = args.cores
-    cmdl["modules"] = args.modules
-    cmdl["dies"] = args.dies
-    cmdl["packages"] = args.packages
-    cmdl["core_siblings"] = args.core_siblings
-    cmdl["module_siblings"] = args.module_siblings
+    cmdl: _CmdlineArgsTypedDict = {**_PepcCommon.get_props_cmdline_args(args)}
     cmdl["dies_info"] = getattr(args, "dies_info", False)
-    cmdl["yaml"] = getattr(args, "yaml", False)
-    cmdl["oargs"] = getattr(args, "oargs", {})
 
     return cmdl
 
@@ -179,25 +146,12 @@ def uncore_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         pprinter = _PepcPrinter.UncorePrinter(pobj, cpuinfo, fmt=fmt)
         stack.enter_context(pprinter)
 
-        mnames = []
-        if cmdl["mechanisms"]:
-            mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
 
-        optar = _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"],
-                                   cores=cmdl["cores"], modules=cmdl["modules"],
-                                   dies=cmdl["dies"], packages=cmdl["packages"],
-                                   core_siblings=cmdl["core_siblings"],
-                                   module_siblings=cmdl["module_siblings"])
+        optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
 
-        if not cmdl["oargs"]:
-            # No options, print everything.
-            printed = pprinter.print_props("all", optar, mnames=mnames, skip_unsupp_props=True,
-                                           skip_unsupp_mechanisms=True, group=True)
-        else:
-            pnames = _PepcCommon.expand_subprops(cmdl["oargs"], pobj.props)
-            printed = pprinter.print_props(pnames, optar, mnames=mnames)
-
+        printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
         if not printed:
             _LOG.info("No uncore properties supported%s.", pman.hostmsg)
 
@@ -216,23 +170,11 @@ def uncore_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     if not cmdl["oargs"]:
         raise Error("Please, provide a configuration option")
 
-    # Options to set.
-    spinfo: dict[str, PropSetInfoTypedDict] = {}
-    # Options to print.
-    print_opts: list[str] = []
-
-    for optname, optval in cmdl["oargs"].items():
-        if optval is None:
-            print_opts.append(optname)
-        else:
-            spinfo[optname] = {"val" : optval}
+    spinfo, print_opts = _PepcCommon.split_config_oargs(cmdl["oargs"])
 
     with contextlib.ExitStack() as stack:
-        cpuinfo = CPUInfo.CPUInfo(pman=pman)
+        cpuinfo = _PepcCommon.get_cpuinfo(pman, cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
-
-        if cmdl["override_cpu_model"]:
-            _PepcCommon.override_cpu_model(cpuinfo, cmdl["override_cpu_model"])
 
         msr = MSR.MSR(cpuinfo, pman=pman)
         stack.enter_context(msr)
@@ -243,19 +185,14 @@ def uncore_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         pobj = Uncore.Uncore(pman=pman, msr=msr, sysfs_io=sysfs_io, cpuinfo=cpuinfo)
         stack.enter_context(pobj)
 
-        mnames = []
-        if cmdl["mechanisms"]:
-            mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
         for pname_spinfo in spinfo.values():
             pname_spinfo["mnames"] = mnames
 
         printer = _PepcPrinter.UncorePrinter(pobj, cpuinfo)
         stack.enter_context(printer)
 
-        optar = _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cmdl["cpus"],
-                                   cores=cmdl["cores"], modules=cmdl["modules"], dies=cmdl["dies"],
-                                   packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
-                                   module_siblings=cmdl["module_siblings"])
+        optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
 
         if print_opts:
