@@ -22,7 +22,13 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorExists, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorConnect,
+    ErrorExists,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 from tests import _Common
 
 if typing.TYPE_CHECKING:
@@ -961,6 +967,76 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     args = json.loads(args_path.read_text(encoding="utf-8"))
     assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
     assert pman._scp_has_sftp is False  # pylint: disable=protected-access
+
+def _get_tunnelled_pman(pman: SSHProcessManager.SSHProcessManager,
+                        jump_pman: SSHProcessManager.SSHProcessManager,
+                        port: int = -1) -> SSHProcessManager.SSHProcessManager:
+    """
+    Connect to the SSH server of the 'pman' host through 'jump_pman' and the jump host loopback.
+
+    Args:
+        pman: The process manager to take the connection parameters from.
+        jump_pman: The jump host process manager.
+        port: The port to connect to on the jump host loopback. Defaults to the 'pman' port.
+
+    Returns:
+        The 'SSHProcessManager' object connected through 'jump_pman'.
+    """
+
+    if port < 0:
+        port = pman.port
+
+    return SSHProcessManager.SSHProcessManager(pman.hostname, ipaddr="127.0.0.1", port=port,
+                                               username=pman.username, password=pman.password,
+                                               timeout=_TIMEOUT, jump_pman=jump_pman)
+
+def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
+    """
+    Test 'SSHProcessManager' connecting through a jump host.
+
+    Use the tested host as both the jump host and the target: connect to it, then connect through
+    that connection to the SSH server on the host loopback.
+    """
+
+    pman = params["pman"]
+    if not isinstance(pman, SSHProcessManager.SSHProcessManager):
+        pytest.skip("Connecting through a jump host requires a remote host")
+
+    with _get_tunnelled_pman(pman, pman) as tpman:
+        stdout, _ = tpman.run_verify("echo hello", intsh=False)
+        assert stdout == "hello\n"
+        stdout, _ = tpman.run_verify("echo intsh", intsh=True)
+        assert stdout == "intsh\n"
+        assert tpman.run_async("echo async").wait().stdout == "async\n"
+
+        tmpdir = tpman.mkdtemp()
+        try:
+            src = tmp_path / "src"
+            src.write_text("put and get\n", encoding="utf-8")
+            tpman.put(src, tmpdir / "file")
+            assert tpman.read_file(tmpdir / "file") == "put and get\n"
+            tpman.get(tmpdir / "file", tmp_path / "dst")
+            assert (tmp_path / "dst").read_text(encoding="utf-8") == "put and get\n"
+        finally:
+            tpman.rmtree(tmpdir)
+
+    # Closing the tunnelled process manager must not close the jump host process manager.
+    stdout, _ = pman.run_verify("echo jump")
+    assert stdout == "jump\n"
+
+    # Nothing listens on port 1, the error must name the jump host.
+    with pytest.raises(ErrorConnect, match=f"via {pman.hostname}"):
+        _get_tunnelled_pman(pman, pman, port=1)
+
+    # After the jump host connection is closed, the tunnelled process manager must fail, not hang.
+    jump_pman = SSHProcessManager.SSHProcessManager(pman.hostname, ipaddr=pman.ipaddr,
+                                                    port=pman.port, username=pman.username,
+                                                    password=pman.password, timeout=_TIMEOUT)
+    with jump_pman, _get_tunnelled_pman(pman, jump_pman) as tpman:
+        tpman.run_verify("true")
+        jump_pman.close()
+        with pytest.raises(ErrorConnect):
+            tpman.run_verify("true")
 
 def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path) -> None:
     """Test the 'rsync()' method."""
