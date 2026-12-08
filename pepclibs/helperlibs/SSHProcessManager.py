@@ -598,9 +598,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               'ssh -J' behavior.
             - The caller owns 'jump_pman' and must keep it open while this object is in use.
               'close()' does not close 'jump_pman'.
-            - Host keys are not verified. With 'jump_pman', this also applies to local 'ssh',
-              'scp', and 'rsync' commands, because tunnelled targets, such as VM guests behind
-              forwarded ports, often change host keys behind the same address.
+            - Host keys are not verified, neither for the SSH connection nor for local 'ssh',
+              'scp', and 'rsync' commands.
         """
 
         super().__init__()
@@ -1370,11 +1369,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             # The 'ssh' tool expands '%' tokens in 'ProxyCommand', escape them.
             proxy_cmd = jump_cmd.replace("%", "%%")
 
-            ssh_args += ["-o", f"ProxyCommand={proxy_cmd}", "-o", "StrictHostKeyChecking=no",
-                         "-o", "UserKnownHostsFile=/dev/null"]
+            ssh_args += ["-o", f"ProxyCommand={proxy_cmd}"]
+
+        ssh_args += ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                     "-o", "GlobalKnownHostsFile=/dev/null"]
 
         if self.ipaddr:
-            ssh_args += ["-o", f"HostName={self.ipaddr}", "-o", f"HostKeyAlias={self.hostname}"]
+            ssh_args += ["-o", f"HostName={self.ipaddr}"]
         ssh_args += ["-o", f"Port={self.port}", "-o", f"User={self.username}"]
         for privkeypath in self.privkeypaths:
             ssh_args += ["-i", privkeypath]
@@ -1387,13 +1388,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         The intended usage is to pass the returned options to the 'ssh' command, for example:
             ssh {self.get_ssh_opts()} {self.hostname}
 
-        If 'self.ipaddr' is set, the 'ssh' command must connect to 'self.ipaddr', not to
-        'self.hostname'. To achieve this, use the 'HostName' and 'HostKeyAlias' options: 'ssh'
-        connects to 'HostName=self.ipaddr', while still using 'HostKeyAlias=self.hostname' for the
-        host key verification.
-
-        With a jump host, the options include a 'ProxyCommand' that connects through the jump host,
-        and disable host key verification.
+        If 'self.ipaddr' is set, the options include 'HostName=self.ipaddr', so that 'ssh' connects
+        to 'self.ipaddr', not to 'self.hostname'. With a jump host, the options include a
+        'ProxyCommand' that connects through the jump host.
 
         Returns:
             The 'ssh' options string.
