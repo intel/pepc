@@ -293,7 +293,7 @@ class Logger(logging.Logger):
                   colored: bool | None = None,
                   info_stream: IO[str] = sys.stdout,
                   error_stream: IO[str] = sys.stderr,
-                  argv: Sequence[str] | None = None):
+                  argv: Sequence[str] | None = None) -> Logger:
         """
         Configure the logger.
 
@@ -369,7 +369,7 @@ class Logger(logging.Logger):
 
         return self
 
-    def configure_log_file(self, fpath: Path, contents: str = ""):
+    def configure_log_file(self, fpath: Path, contents: str = "") -> Path:
         """
         Configure the logger to mirror all stdout and stderr messages to the specified log file.
 

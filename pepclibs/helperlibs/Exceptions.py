@@ -89,7 +89,7 @@ class Error(Exception):
             The modified error message.
         """
 
-        def capitalize_mobj(mobj: Match[str]):
+        def capitalize_mobj(mobj: Match[str]) -> str:
             """
             Capitalize the intended/prefixed message.
 
@@ -113,7 +113,7 @@ class Error(Exception):
 
         return msg
 
-    def __str__(self):
+    def __str__(self) -> str:
         """The string representation of the exception."""
         return self.msg
 

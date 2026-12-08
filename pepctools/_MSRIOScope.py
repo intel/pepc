@@ -592,7 +592,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     return cmdl
 
-def main():
+def main() -> int:
     """
     Run the 'msr-ioscope' tool.
 

@@ -136,7 +136,7 @@ def get_uid(username: str = "") -> int:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to get UID for user '{username}':\n{errmsg}") from None
 
-def get_gid(groupname: str = ""):
+def get_gid(groupname: str = "") -> int:
     """
     Return the group ID for a specified group name or for the group of the current process.
 

@@ -499,7 +499,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             _LOG.debug("Built non-compute dies info via TPMI:")
             self._print_dies_info(self._noncomp_dies_info, Logging.DEBUG)
 
-    def _build_compute_dies_info_no_tpmi(self):
+    def _build_compute_dies_info_no_tpmi(self) -> dict[int, dict[int, DieInfoTypedDict]]:
         """
         Build compute die information on a platform that does not support TPMI.
 

@@ -172,7 +172,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         except Error as err:
             self._dbg("SSHProcess._kill(): Failed to kill PID %d: %s", self.pid, err)
 
-    def _fetch_stream_data(self, streamid, size):
+    def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """Fetch up to 'size' bytes from stdout or stderr of the process."""
 
         try:
@@ -1099,7 +1099,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         return proc
 
-    def _acquire_intsh_lock(self, command: str | None = None):
+    def _acquire_intsh_lock(self, command: str | None = None) -> bool:
         """
         Acquire the interactive shell lock.
 
@@ -1442,7 +1442,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode)
         raise Error(msg)
 
-    def _scp(self, src: str, dst: str, remotesrc: bool):
+    def _scp(self, src: str, dst: str, remotesrc: bool) -> None:
         """
         Copy a file or directory from 'src' to 'dst' using 'scp'.
 

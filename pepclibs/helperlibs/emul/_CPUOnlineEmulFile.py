@@ -143,7 +143,7 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
         if path == Path("/proc/cpuinfo"):
             self._init_proc_cpuinfo_blocks(data)
 
-    def _init_proc_cpuinfo_blocks(self, data: str) -> None:
+    def _init_proc_cpuinfo_blocks(self, data: str):
         """
         Parse the contents of the '/proc/cpuinfo' file and store the blocks for online and offline
         CPUs. The end goal is to be able to quickly generate the contents of the emulated

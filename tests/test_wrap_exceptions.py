@@ -74,7 +74,7 @@ class _TestClass:
 
         return self
 
-    def __exit__(self, *_: object) -> None:
+    def __exit__(self, *_: object):
         """Exit the runtime context."""
 
         raise OSError("Test 'OSError' exception.")

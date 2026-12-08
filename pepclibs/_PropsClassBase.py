@@ -2118,7 +2118,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                            val: PropertyValueType,
                            packages: AbsNumsType,
                            mname: MechanismNameType,
-                           mnames: Sequence[MechanismNameType]):
+                           mnames: Sequence[MechanismNameType]) -> MechanismNameType:
         """
         Set a property to a specified value for a specified package using a specified mechanism.
 

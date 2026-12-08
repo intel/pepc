@@ -114,13 +114,13 @@ class LoggerFile(IO[str]):
             self._logger.log(self._level, self._prefix + line)
         return len(data)
 
-    def writelines(self, lines: list[str]) -> None:  # type: ignore[override]
+    def writelines(self, lines: list[str]):  # type: ignore[override]
         """Write a list of lines by calling 'write()' for each one."""
 
         for line in lines:
             self.write(line)
 
-    def flush(self) -> None:
+    def flush(self):
         """
         Flush the logger's handlers.
 
@@ -132,7 +132,7 @@ class LoggerFile(IO[str]):
         for handler in self._logger.handlers:
             handler.flush()
 
-    def close(self) -> None:
+    def close(self):
         """Emit any remaining buffered data to the logger and flush the logger's handlers."""
 
         if self._buf:
@@ -149,7 +149,7 @@ class LoggerFile(IO[str]):
     def __exit__(self,
                  exc_type: type[BaseException] | None,
                  exc_val: BaseException | None,
-                 exc_tb: TracebackType | None) -> None:
+                 exc_tb: TracebackType | None):
         """Exit the runtime context."""
         self.close()
 

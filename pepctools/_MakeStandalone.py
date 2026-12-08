@@ -141,7 +141,7 @@ def _main(lpman: LocalProcessManager.LocalProcessManager,
     # Create the standalone executable from the installed project.
     installer.create_standalone("pepc", cmdl["output"])
 
-def main():
+def main() -> int:
     """
     Run the 'make-standalone' tool.
 

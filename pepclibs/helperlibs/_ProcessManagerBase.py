@@ -668,7 +668,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                             exitcode: int | None,
                             timeout: float | None = None,
                             startmsg: str = "",
-                            failed: bool = True):
+                            failed: bool = True) -> str:
         """
         Return a formatted message describing that the command has exited or failed.
 
@@ -1290,7 +1290,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                             exitcode: int | None,
                             timeout: float | None = None,
                             startmsg: str = "",
-                            failed: bool = True):
+                            failed: bool = True) -> str:
         """
         Return a formatted message describing that the command has exited or failed.
 

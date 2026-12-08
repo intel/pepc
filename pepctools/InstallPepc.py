@@ -245,7 +245,7 @@ def _main(pman: ProcessManagerType, cmdl: _CmdlineArgsTypedDict):
                  no_sudo_alias=cmdl["no_sudo_alias"],
                  sudo_alias_style=cmdl["sudo_alias_style"])
 
-def main():
+def main() -> int:
     """
     Run the 'install-pepc' tool.
 

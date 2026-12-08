@@ -22,7 +22,7 @@ from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Final, TypedDict, cast
+    from typing import Any, Final, TypedDict, cast
 
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
@@ -205,7 +205,7 @@ def _run_method(name: str,
                 args: list | tuple | None = None,
                 kwargs: dict | None = None,
                 exp_res: object = _IGNORE,
-                exp_exc: type[BaseException] | None = None):
+                exp_exc: type[BaseException] | None = None) -> Any:
     """
     Execute a specified method of the 'CPUInfo' object with provided arguments and validate its
     result or exception.

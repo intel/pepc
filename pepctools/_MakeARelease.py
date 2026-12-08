@@ -236,7 +236,7 @@ def _main(cmdl: _CmdlineArgsTypedDict):
     if not cmdl["restore"]:
         ReleaseHelpers.print_push_instructions(upcoming_version)
 
-def main():
+def main() -> int:
     """
     Run the 'make-a-release' tool.
 

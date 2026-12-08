@@ -145,7 +145,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         ClassHelpers.close(self, close_attrs=("_sysfs_io", "_dieinfo", "_pman"))
 
-    def _validate_sname(self, sname: ScopeNameType, name: str = "scope name") -> None:
+    def _validate_sname(self, sname: ScopeNameType, name: str = "scope name"):
         """
         Check that the provided scope name is valid.
 
