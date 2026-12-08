@@ -28,11 +28,11 @@ from pepclibs.helperlibs import ArgParse, Human, Logging, ProjectFiles
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
     from typing import Any, Final, cast
 
     from pepclibs.helperlibs import EmulProcessManager
-    from pepclibs.helperlibs.ArgParse import ArgKwargsTypedDict, ArgTypedDict
+    from pepclibs.helperlibs.ArgParse import ArgKwargsTypedDict, ArgTypedDict, SubParsersType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropertyTypedDict
 
@@ -116,6 +116,10 @@ _COMMON_TPMI_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
         },
     }
 )
+
+_SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*ArgParse.SSH_OPTIONS, _DATASET_OPTION)
+_SSH_AND_MECHANISMS_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*_SSH_OPTIONS,
+                                                                *_MECHANISMS_OPTIONS)
 
 def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: set | None = None):
     """
@@ -284,54 +288,79 @@ class _PrintManPathAction(argparse.Action):
         _LOG.info("%s", manpath)
         parser.exit()
 
-def _build_arguments_parser() -> ArgParse.ArgsParser:
+def _add_command(subparsers: SubParsersType,
+                 name: str,
+                 text: str,
+                 descr: str) -> SubParsersType:
     """
-    Build and return the command-line arguments parser.
+    Add a command parser that has sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the command parser to.
+        name: Name of the command.
+        text: The help text of the command.
+        descr: The description of the command.
 
     Returns:
-        An initialized command-line arguments parser object.
+        The sub-parsers object for adding the sub-commands.
     """
 
-    text = f"{TOOLNAME} - Power, Energy, and Performance Configuration tool for Linux."
-    parser = ArgParse.ArgsParser(description=text, prog=TOOLNAME, ver=_VERSION)
+    subpars = subparsers.add_parser(name, help=text, description=descr)
+    if typing.TYPE_CHECKING:
+        subpars = cast(ArgParse.ArgsParser, subpars)
 
-    subparsers = parser.add_subparsers(title="commands", dest="a command")
-    subparsers.required = True
+    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
+    subparsers2.required = True
+    return subparsers2
 
-    text = f"""Print path to {TOOLNAME} manual pages directory and exit. This path can be added to
-               the 'MANPATH' environment variable to make the manual pages available to the 'man'
-               tool."""
-    parser.add_argument("--print-man-path", action=_PrintManPathAction, nargs=0, help=text)
+def _add_subcommand(subparsers2: SubParsersType,
+                    name: str,
+                    text: str,
+                    descr: str,
+                    man_msg: str,
+                    func: Callable[..., None]) -> ArgParse.ArgsParser:
+    """
+    Add a sub-command parser.
 
-    ssh_options = (*ArgParse.SSH_OPTIONS, _DATASET_OPTION)
-    ssh_and_mechanisms_options = (*ssh_options, *_MECHANISMS_OPTIONS)
-    override_cpu_options = (_OVERRIDE_CPU_OPTION,)
+    Args:
+        subparsers2: The sub-parsers object of the command to add the sub-command parser to.
+        name: Name of the sub-command.
+        text: The help text of the sub-command.
+        descr: The description of the sub-command.
+        man_msg: The text to print after the sub-command options help.
+        func: The function implementing the sub-command.
 
-    #
-    # Create parser for the 'pstates' command.
-    #
+    Returns:
+        The sub-command parser.
+    """
+
+    subpars2 = subparsers2.add_parser(name, help=text, description=descr, epilog=man_msg)
+    if typing.TYPE_CHECKING:
+        subpars2 = cast(ArgParse.ArgsParser, subpars2)
+
+    subpars2.set_defaults(func=func)
+    return subpars2
+
+def _add_pstates_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'pstates' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "CPU P-state commands."
     man_msg = "Refer to 'pepc-pstates' manual page for more information."
     descr = "Various commands related to P-states (CPU performance states). " + man_msg
-    subpars = subparsers.add_parser("pstates", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "pstates", text, descr)
 
-    #
-    # Create parser for the 'pstates info' command.
-    #
     text = "Get CPU P-states information."
     descr = """Get P-states information for specified CPUs. By default, print all information for
                all CPUs. """ + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_pstates_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _pstates_info_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
 
@@ -340,51 +369,40 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Display information in YAML format."""
     subpars2.add_argument("--yaml", action="store_true", help=text)
 
-    #
-    # Create parser for the 'pstates config' command.
-    #
     text = """Configure CPU P-states."""
     descr = """Configure P-states on specified CPUs. All options can be used without a parameter,
                in which case the currently configured value(s) will be printed. """ + man_msg
-    subpars2 = subparsers2.add_parser("config", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_pstates_config_command)
+    subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _pstates_config_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure P-states for.")
 
     _add_prop_config_subcommand_options(PStatesVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'cstates' command.
-    #
+def _add_cstates_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'cstates' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "CPU C-state commands."
     man_msg = "Refer to 'pepc-cstates' manual page for more information."
     descr = "Various commands related to CPU C-states. " + man_msg
-    subpars = subparsers.add_parser("cstates", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "cstates", text, descr)
 
     cst_list_text = """C-states should be specified by name (e.g., 'C1'). Use 'all' to specify all
                        the available Linux C-states (this is the default)."""
 
-    #
-    # Create parser for the 'cstates info' command.
-    #
     text = "Get CPU C-states information."
     descr = "Get information about C-states on specified CPUs. " + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_cstates_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _cstates_info_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
 
@@ -398,19 +416,13 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
 
     _add_prop_info_subcommand_options(CStatesVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'cstates config' command.
-    #
     text = "Configure C-states."
     descr = """Configure C-states on specified CPUs. All options can be used without a parameter,
                in which case the currently configured value(s) will be printed. """ + man_msg
-    subpars2 = subparsers2.add_parser("config", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_cstates_config_command)
+    subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _cstates_config_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure.")
 
@@ -424,31 +436,26 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
 
     _add_prop_config_subcommand_options(CStatesVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'uncore' command.
-    #
+def _add_uncore_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'uncore' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "Uncore commands."
     man_msg = "Refer to 'pepc-uncore' manual page for more information."
     descr = "Various commands related to uncore. " + man_msg
-    subpars = subparsers.add_parser("uncore", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "uncore", text, descr)
 
-    #
-    # Create parser for the 'uncore info' command.
-    #
     text = "Get uncore information."
     descr = """Get uncore information for specified uncore domains (e.g., package). By default,
                print all information for all uncore domains of the processors. """ + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_uncore_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _uncore_info_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
 
@@ -460,103 +467,77 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
 
     _add_prop_info_subcommand_options(UncoreVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'uncore config' command.
-    #
     text = """Configure uncore."""
     descr = """Configure uncore. All options can be used without a parameter, in which case the
                currently configured value(s) will be printed. """ + man_msg
-    subpars2 = subparsers2.add_parser("config", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_uncore_config_command)
+    subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _uncore_config_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
-    ArgParse.add_options(subpars2, override_cpu_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure uncore for.")
 
     _add_prop_config_subcommand_options(UncoreVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'cpu-hotplug' command.
-    #
+def _add_cpu_hotplug_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'cpu-hotplug' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "CPU online/offline commands"
     man_msg = """Refer to 'pepc-cpu-hotplug' manual page for more information."""
     descr = "CPU online/offline commands. " + man_msg
-    subpars = subparsers.add_parser("cpu-hotplug", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "cpu-hotplug", text, descr)
 
-    #
-    # Create parser for the 'cpu-hotplug info' command.
-    #
     text = "Display the list of online and offline CPUs."
     descr = "Display the list of online and offline CPUs. " + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_cpu_hotplug_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _cpu_hotplug_info_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
-    #
-    # Create parser for the 'cpu-hotplug online' command.
-    #
     text = """Bring CPUs online."""
     descr = "Bring specified CPUs online. " + man_msg
-    subpars2 = subparsers2.add_parser("online", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_cpu_hotplug_online_command)
+    subpars2 = _add_subcommand(subparsers2, "online", text, descr, man_msg,
+                               _cpu_hotplug_online_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     text = """List of CPUs to bring online. Specify individual CPU numbers or ranges (e.g.,
               '1-4,7,8,10-12'). Use 'all' to specify all CPUs."""
     subpars2.add_argument("--cpus", help=text)
 
-    #
-    # Create parser for the 'cpu-hotplug offline' command.
-    #
     text = """Bring CPUs offline."""
     descr = "Bring specified CPUs offline. " + man_msg
-    subpars2 = subparsers2.add_parser("offline", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_cpu_hotplug_offline_command)
+    subpars2 = _add_subcommand(subparsers2, "offline", text, descr, man_msg,
+                               _cpu_hotplug_offline_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to bring offline.")
 
-    #
-    # Create parser for the 'topology' command.
-    #
+def _add_topology_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'topology' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "CPU topology commands."
     man_msg = "Refer to 'pepc-topology' manual page for more information."
     descr = "Various commands related to CPU topology. " + man_msg
-    subpars = subparsers.add_parser("topology", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "topology", text, descr)
 
-    #
-    # Create parser for the 'topology info' command.
-    #
     text = "Print CPU topology."
     descr = """Print CPU topology information. Note that topology information for some offline
                CPUs may be unavailable. In these cases the number will be substituted with "?".
                Refer to 'pepc-topology' manual page for more information."""
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_topology_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _topology_info_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to print topology information for.")
 
@@ -573,30 +554,25 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
                Example: --columns Package,Core,CPU."""
     subpars2.add_argument("--columns", help=text)
 
-    #
-    # Create parser for the 'pmqos' command.
-    #
+def _add_pmqos_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'pmqos' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "PM QoS commands."
     man_msg = "Refer to 'pepc-pmqos' manual page for more information."
     descr = "Various commands related to PM QoS (Power Management Quality of Service). " + man_msg
-    subpars = subparsers.add_parser("pmqos", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "pmqos", text, descr)
 
-    #
-    # Create parser for the 'pmqos info' command.
-    #
     text = "Get PM QoS information."
     descr = """Get PM QoS information for specified CPUs. By default, print all information for
                all CPUs. """ + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_pmqos_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _pmqos_info_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
 
@@ -605,48 +581,36 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Display information in YAML format."""
     subpars2.add_argument("--yaml", action="store_true", help=text)
 
-    #
-    # Create parser for the 'pmqos config' command.
-    #
     text = """Configure PM QoS."""
     descr = """Configure PM QoS on specified CPUs. All options can be used without a parameter,
                in which case the currently configured value(s) will be printed. """ + man_msg
-    subpars2 = subparsers2.add_parser("config", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_pmqos_config_command)
+    subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _pmqos_config_command)
 
-    ArgParse.add_options(subpars2, ssh_and_mechanisms_options)
+    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure PM QoS for.")
 
     _add_prop_config_subcommand_options(PMQoSVars.PROPS, subpars2)
 
-    #
-    # Create parser for the 'tpmi' command.
-    #
+def _add_tpmi_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'tpmi' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "TPMI commands."
     man_msg = """Refer to 'pepc-tpmi' manual page for more information."""
     descr = """Read, write, and discover TPMI (Topology Aware Register and PM Capsule Interface)
                registers. """ + man_msg
-    subpars = subparsers.add_parser("tpmi", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
+    subparsers2 = _add_command(subparsers, "tpmi", text, descr)
 
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
-
-    #
-    # Create parser for the 'tpmi ls' command.
-    #
     text = "List available TPMI features."
     descr = """List TPMI features supported by the target system. """ + man_msg
-    subpars2 = subparsers2.add_parser("ls", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_tpmi_ls_command)
+    subpars2 = _add_subcommand(subparsers2, "ls", text, descr, man_msg, _tpmi_ls_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
 
@@ -672,17 +636,11 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Display information in YAML format."""
     subpars2.add_argument("--yaml", action="store_true", help=text)
 
-    #
-    # Create parser for the 'tpmi read' command.
-    #
     text = "Read TPMI registers."
     descr = """Read TPMI registers. """ + man_msg
-    subpars2 = subparsers2.add_parser("read", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_tpmi_read_command)
+    subpars2 = _add_subcommand(subparsers2, "read", text, descr, man_msg, _tpmi_read_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
 
@@ -722,17 +680,11 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Display information in YAML format."""
     subpars2.add_argument("--yaml", action="store_true", help=text)
 
-    #
-    # Create parser for the 'tpmi write' command.
-    #
     text = "Write TPMI registers."
     descr = """Write to a TPMI register. """ + man_msg
-    subpars2 = subparsers2.add_parser("write", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_tpmi_write_command)
+    subpars2 = _add_subcommand(subparsers2, "write", text, descr, man_msg, _tpmi_write_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     ArgParse.add_options(subpars2, _COMMON_TPMI_OPTIONS)
 
@@ -768,29 +720,24 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = "The value to write to the TPMI register or its bit field."
     subpars2.add_argument("-V", "--value", help=text, required=True)
 
-    #
-    # Create parser for the 'aspm' command.
-    #
+def _add_aspm_parsers(subparsers: SubParsersType):
+    """
+    Add parsers for the 'aspm' command and its sub-commands.
+
+    Args:
+        subparsers: The sub-parsers object to add the parsers to.
+    """
+
     text = "PCI ASPM commands."
     man_msg = "Refer to 'pepc-aspm' manual page for more information."
     descr = "Manage Active State Power Management configuration. " + man_msg
-    subpars = subparsers.add_parser("aspm", help=text, description=descr)
-    if typing.TYPE_CHECKING:
-        subpars = cast(ArgParse.ArgsParser, subpars)
-    subparsers2 = subpars.add_subparsers(title="Further sub-commands")
-    subparsers2.required = True
+    subparsers2 = _add_command(subparsers, "aspm", text, descr)
 
-    #
-    # Create parser for the 'aspm info' command.
-    #
     text = "Get PCI ASPM information."
     descr = "Get information about current PCI ASPM configuration. " + man_msg
-    subpars2 = subparsers2.add_parser("info", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_aspm_info_command)
+    subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _aspm_info_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     text = """Retrieve the current global PCI ASPM policy. When set to "default", the system's
               default policy is used."""
@@ -805,17 +752,11 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = "Retrieve the L1 ASPM status (on/off) for the PCI device specified by '--device'."
     subpars2.add_argument("--l1-aspm", action=ArgParse.OrderedArg, nargs=0, help=text)
 
-    #
-    # Create parser for the 'aspm config' command.
-    #
     text = "Change PCI ASPM configuration."
     descr = "Change PCI ASPM configuration. " + man_msg
-    subpars2 = subparsers2.add_parser("config", help=text, description=descr, epilog=man_msg)
-    if typing.TYPE_CHECKING:
-        subpars2 = cast(ArgParse.ArgsParser, subpars2)
-    subpars2.set_defaults(func=_aspm_config_command)
+    subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _aspm_config_command)
 
-    ArgParse.add_options(subpars2, ssh_options)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
 
     text = """Set the global PCI ASPM policy. Use "default" to reset to the system's default."""
     subpars2.add_argument("--policy", action=ArgParse.OrderedArg, nargs="?", help=text)
@@ -826,6 +767,34 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Enable or disable L1 ASPM for the PCI device specified by '--device'."""
     subpars2.add_argument("--l1-aspm", metavar="on/off", action=ArgParse.OrderedArg, nargs="?",
                           help=text)
+
+def _build_arguments_parser() -> ArgParse.ArgsParser:
+    """
+    Build and return the command-line arguments parser.
+
+    Returns:
+        An initialized command-line arguments parser object.
+    """
+
+    text = f"{TOOLNAME} - Power, Energy, and Performance Configuration tool for Linux."
+    parser = ArgParse.ArgsParser(description=text, prog=TOOLNAME, ver=_VERSION)
+
+    subparsers = parser.add_subparsers(title="commands", dest="a command")
+    subparsers.required = True
+
+    text = f"""Print path to {TOOLNAME} manual pages directory and exit. This path can be added to
+               the 'MANPATH' environment variable to make the manual pages available to the 'man'
+               tool."""
+    parser.add_argument("--print-man-path", action=_PrintManPathAction, nargs=0, help=text)
+
+    _add_pstates_parsers(subparsers)
+    _add_cstates_parsers(subparsers)
+    _add_uncore_parsers(subparsers)
+    _add_cpu_hotplug_parsers(subparsers)
+    _add_topology_parsers(subparsers)
+    _add_pmqos_parsers(subparsers)
+    _add_tpmi_parsers(subparsers)
+    _add_aspm_parsers(subparsers)
 
     if argcomplete is not None:
         argcomplete.autocomplete(parser)
