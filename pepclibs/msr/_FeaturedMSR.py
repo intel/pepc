@@ -333,6 +333,21 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         self._init_features_dict_defaults()
         self._init_public_features_dict()
 
+    def _mark_cpuflag_features_unsupported(self, cpuflag: str, cpus: Sequence[int]):
+        """
+        Mark features that require a CPU flag as unsupported on specified CPUs.
+
+        Args:
+            cpuflag: The CPU flag name (e.g., "hwp"). Features with this flag in their 'cpuflags'
+                     are marked as unsupported.
+            cpus: CPU numbers to mark the features as unsupported on.
+        """
+
+        for finfo in self._features.values():
+            if "cpuflags" in finfo and cpuflag in finfo["cpuflags"]:
+                for cpu in cpus:
+                    finfo["supported"][cpu] = False
+
     def validate_feature_supported(self, fname: str, cpus: Sequence[int]):
         """
         Validate that a feature is supported by the specified CPUs.

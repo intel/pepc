@@ -149,29 +149,9 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
 
         super().__init__(cpuinfo, pman=pman, msr=msr)
 
-        proc_percpuinfo = self._cpuinfo.get_proc_percpuinfo()
-        unsupported_cpus = []
-
-        for pkg in self._cpuinfo.get_packages():
-            cpus = self._cpuinfo.package_to_cpus(pkg)
-
-            # Make sure the CPU supports HWP and HWP is enabled.
-            cpuflags = proc_percpuinfo["flags"][cpus[0]]
-            if "hwp" in cpuflags:
-                if typing.TYPE_CHECKING:
-                    assert PMEnable.FEATURES["hwp"]["bits"] is not None
-                if self._msr.read_cpu_bits(PMEnable.MSR_PM_ENABLE, PMEnable.FEATURES["hwp"]["bits"],
-                                           cpus[0]):
-                    continue
-
-            # If HWP is not supported or not enabled for any CPU in the package, all the other CPUs
-            # are expected to be the same.
-            unsupported_cpus += cpus
-
-        for finfo in self._features.values():
-            if "cpuflags" in finfo and "hwp" in finfo["cpuflags"]:
-                for cpu in unsupported_cpus:
-                    finfo["supported"][cpu] = False
+        # Mark HWP features as unsupported on CPUs that do not support HWP or have it disabled.
+        hwp_disabled_cpus = PMEnable.get_hwp_disabled_cpus(self._cpuinfo, self._msr)
+        self._mark_cpuflag_features_unsupported("hwp", hwp_disabled_cpus)
 
     def is_feature_pkg_controlled(self, fname: str, cpus: Sequence[int]) -> \
                                                             Generator[tuple[int, bool], None, None]:

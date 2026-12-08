@@ -44,6 +44,38 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
     },
 }
 
+def get_hwp_disabled_cpus(cpuinfo: CPUInfo.CPUInfo, msr: MSR.MSR) -> list[int]:
+    """
+    Return CPUs that do not support HWP or have HWP disabled. HWP support and the enabled status
+    are checked for the first CPU of each package, and all CPUs of a package are assumed to be the
+    same.
+
+    Args:
+        cpuinfo: The CPU information object.
+        msr: The 'MSR.MSR()' object to use for reading 'MSR_PM_ENABLE'.
+
+    Returns:
+        List of CPU numbers with HWP unsupported or disabled.
+    """
+
+    bits = FEATURES["hwp"]["bits"]
+    if typing.TYPE_CHECKING:
+        assert bits is not None
+
+    proc_percpuinfo = cpuinfo.get_proc_percpuinfo()
+    disabled_cpus: list[int] = []
+
+    for pkg in cpuinfo.get_packages():
+        cpus = cpuinfo.package_to_cpus(pkg)
+
+        if "hwp" in proc_percpuinfo["flags"][cpus[0]] and \
+           msr.read_cpu_bits(MSR_PM_ENABLE, bits, cpus[0]):
+            continue
+
+        disabled_cpus += cpus
+
+    return disabled_cpus
+
 class PMEnable(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for accessing MSR 0x770 (MSR_PM_ENABLE), an architectural MSR present on many
