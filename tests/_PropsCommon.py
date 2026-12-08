@@ -46,7 +46,7 @@ def get_enable_cache_param() -> Generator[bool, None, None]:
     'Uncore' modules.
 
     Yields:
-        bool: The next value for the 'enable_cache' parameter (True or False).
+        The next value for the 'enable_cache' parameter (True or False).
     """
 
     yield True

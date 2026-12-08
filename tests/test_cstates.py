@@ -61,7 +61,7 @@ def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
         cpu: CPU to test property with.
 
     Yields:
-        tuple: A pair containing the property name and the value to run a test with.
+        A pair containing the property name and the value to run a test with.
     """
 
     pobj = params["pobj"]

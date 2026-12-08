@@ -860,7 +860,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                         same as 'mnames' if not provided.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for each CPU in 'cpus'.
+            A property value dictionary for each CPU in 'cpus'.
 
         Raises:
             ErrorNotSupported: None of the mechanisms support the property.
@@ -1007,7 +1007,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for every CPU in 'cpus'.
+            A property value dictionary for every CPU in 'cpus'.
 
         Raises:
             ErrorNotSupported: None of the specified mechanisms are supported.
@@ -1084,7 +1084,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Returns:
-            PVInfoTypedDict: Dictionary containing the property value for the specified CPU.
+            Dictionary containing the property value for the specified CPU.
 
         Raises:
             ErrorNotSupported: None of the mechanisms support the property.
@@ -1202,7 +1202,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                         same as 'mnames' if not provided.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for each die in 'dies'.
+            A property value dictionary for each die in 'dies'.
 
         Raises:
             ErrorNotSupported: None of the mechanisms support the property.
@@ -1317,7 +1317,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for every die in 'dies'.
+            A property value dictionary for every die in 'dies'.
 
         Raises:
             ErrorNotSupported: None of the specified mechanisms support the property.
@@ -1443,7 +1443,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                         same as 'mnames' if not provided.
 
         Yields:
-            PVInfoTypedDict: Property value dictionary for each package in 'packages'.
+            Property value dictionary for each package in 'packages'.
 
         Raises:
             ErrorNotSupported: None of the specified mechanisms support the property.
@@ -1554,7 +1554,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for every package in 'packages'.
+            A property value dictionary for every package in 'packages'.
 
         Raises:
             ErrorNotSupported: None of the specified mechanisms support the property.
@@ -1598,7 +1598,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Returns:
-            PVInfoTypedDict: Dictionary containing the property value for the specified package.
+            Dictionary containing the property value for the specified package.
 
         Raises:
             ErrorNotSupported: None of the mechanisms support the property.
@@ -1640,7 +1640,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     property will be tried.
 
         Yields:
-            PVInfoTypedDict: A property value dictionary for every CPU in 'cpus'.
+            A property value dictionary for every CPU in 'cpus'.
 
         Raises:
             ErrorNotSupported: None of the specified mechanisms are supported.

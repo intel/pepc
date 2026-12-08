@@ -445,7 +445,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             limit: If True, read the frequency limit value instead of the frequency.
 
         Yields:
-            tuple: A tuple (cpu, frequency) for each CPU, where frequency is in Hz.
+            A tuple (cpu, frequency) for each CPU, where frequency is in Hz.
         """
 
         freq_cache: dict[int, dict[int, int]] = {}
@@ -1043,7 +1043,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             cpus: A collection of integer CPU numbers to read the ELC threshold for.
 
         Yields:
-            tuple: A tuple (cpu, threshold) for each CPU in 'cpus'.
+            A tuple (cpu, threshold) for each CPU in 'cpus'.
         """
 
         threshold_cache: dict[int, dict[int, int]] = {}
@@ -1114,7 +1114,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
             cpus: A collection of integer CPU numbers to read the ELC threshold status for.
 
         Yields:
-            tuple: A tuple (cpu, status) for each CPU in 'cpus'.
+            A tuple (cpu, status) for each CPU in 'cpus'.
         """
 
         threshold_cache: dict[int, dict[int, bool]] = {}

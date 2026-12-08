@@ -115,7 +115,7 @@ def _lt_rc(rc1: int, rc2: int) -> bool:
         rc2: Second RC number (0 for final release, positive integer for RC).
 
     Returns:
-        bool: True if 'rc1' is older than 'rc2'.
+        True if 'rc1' is older than 'rc2'.
 
     Examples:
         >>> _lt_rc(1, 2)
@@ -145,7 +145,7 @@ def kver_lt(kver1: str, kver2: str) -> bool:
         kver2: Second kernel version string to compare (e.g., "5.10.2").
 
     Returns:
-        bool: True if kver1 is older than kver2, False otherwise.
+        True if kver1 is older than kver2, False otherwise.
 
     Examples:
         >>> kver_lt("5.10.1", "5.10.2")
@@ -180,7 +180,7 @@ def kver_ge(kver1: str, kver2: str) -> bool:
         kver2: Second kernel version string to compare (e.g., "5.10.2").
 
     Returns:
-        bool: True if kver1 is newer than or equal to kver2, False otherwise.
+        True if kver1 is newer than or equal to kver2, False otherwise.
 
     Examples:
         >>> kver_ge("5.10.2", "5.10.1")
@@ -207,7 +207,7 @@ def get_kver(pman: ProcessManagerType | None = None) -> str:
               will be used.
 
     Returns:
-        str: Kernel version string (e.g., "5.10.1-build0", "6.1.0-rc2").
+        Kernel version string (e.g., "5.10.1-build0", "6.1.0-rc2").
 
     Examples:
         >>> get_kver()  # Local host
@@ -250,7 +250,7 @@ def get_kver_ktree(ktree: Path,
         makecmd: Custom make command prefix to use instead of 'make -C <ktree>'.
 
     Returns:
-        str: Kernel version string (e.g., '5.10.1-custom', '6.1.0-rc2').
+        Kernel version string (e.g., '5.10.1-custom', '6.1.0-rc2').
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
@@ -276,7 +276,7 @@ def get_kver_bin(path: Path, pman: ProcessManagerType | None = None) -> str:
         pman: Process manager for the target host. If None, uses the local host.
 
     Returns:
-        str: Kernel version string extracted from the binary (e.g., '5.10.1', '6.1.0-rc2').
+        Kernel version string extracted from the binary (e.g., '5.10.1', '6.1.0-rc2').
     """
 
     cmd = f"file -- {shlex.quote(str(path))}"

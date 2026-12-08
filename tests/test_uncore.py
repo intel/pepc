@@ -53,7 +53,7 @@ def _get_set_and_verify_data() -> Generator[tuple[str, str | int], None, None]:
     Yield property name and value pairs running various tests for the property and the value.
 
     Yields:
-        tuple: A pair containing the property name and the value to run a test with.
+        A pair containing the property name and the value to run a test with.
     """
 
     yield "min_freq", "min"

@@ -364,7 +364,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
             raw_threshold: Raw TPMI ELC threshold value (0-127).
 
         Returns:
-            int: Percentage representation of the threshold (0-100).
+            Percentage representation of the threshold (0-100).
         """
 
         # TPMI represents the ELC threshold as an integer between 0 and 127, where 0 corresponds to
@@ -379,7 +379,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
             threshold: TPMI ELC threshold value in percent (0-100).
 
         Returns:
-            int: Raw TPMI ELC threshold value (0-127).
+            Raw TPMI ELC threshold value (0-127).
         """
 
         # TPMI represents the ELC threshold as an integer between 0 and 127, where 0 corresponds to

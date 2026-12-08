@@ -64,7 +64,7 @@ def bytesize(size: float,
         strip_zeroes: if True, strip trailing zeroes after the decimal point.
 
     Returns:
-        str: The human-readable string representation of the size.
+        The human-readable string representation of the size.
 
     Examples:
         >>> bytesize(1025, decp=1, sep=None, strip_zeroes=True)
@@ -174,7 +174,7 @@ def num2si(value: float,
         strip_zeroes: if True, strip trailing zeroes after the decimal point.
 
     Returns:
-        str: The human-readable string representation of the number with its unit.
+        The human-readable string representation of the number with its unit.
 
     Examples:
         >>> num2si(0.1, unit="W", decp=0)
@@ -257,7 +257,7 @@ def scale_si_val(val: float, unit: str) -> int | float:
         unit: The unit of the value, which may include a SI prefix (e.g., "kHz", "ms").
 
     Returns:
-        float: The scaled value with the SI prefix removed from the unit.
+        The scaled value with the SI prefix removed from the unit.
 
     Examples:
         >>> scale_si_val(5, unit="kHz")
@@ -286,7 +286,7 @@ def duration(seconds: float, s: bool = True) -> str:
         s: Whether to include seconds in the output for durations greater than 1 minute.
 
     Returns:
-        str: The human-readable duration string.
+        The human-readable duration string.
 
     Examples:
         >>> duration(3661)

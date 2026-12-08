@@ -249,7 +249,7 @@ def _find_spec_dirs() -> list[Path]:
     Find and return a list of paths to TPMI spec directories.
 
     Returns:
-        list[Path]: A list of Path objects pointing to TPMI spec directories.
+        A list of Path objects pointing to TPMI spec directories.
     """
 
     specdirs: list[Path] = []
@@ -795,7 +795,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         Scan the debugfs root directory for TPMI-related sub-directories.
 
         Returns:
-            list[Path]: The found TPMI-related sub-directories.
+            The found TPMI-related sub-directories.
 
         Raises:
             ErrorNotSupported: No TPMI-related sub-directories are found, indicating TPMI is not
@@ -847,7 +847,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             fname: Name of the TPMI feature.
 
         Returns:
-            Path: The path to the debugfs directory representing the specified feature.
+            The path to the debugfs directory representing the specified feature.
         """
 
         path = self._debugfs_mnt / f"tpmi-{addr}"
@@ -1334,7 +1334,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             fname: The name of the feature to retrieve the sdict for.
 
         Returns:
-            _SDictTypedDict: The sdict associated with the given feature name.
+            The sdict associated with the given feature name.
         """
 
         if fname not in self.sdicts:
@@ -1376,7 +1376,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             regname: Name of the register to retrieve.
 
         Returns:
-            _RegDictTypedDict: Dictionary containing register information.
+            Dictionary containing register information.
         """
 
         fdict = self._get_fdict(fname)

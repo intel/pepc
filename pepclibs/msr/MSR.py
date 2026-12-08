@@ -588,7 +588,7 @@ for cpu, cpus_info in transaction_buffer.items():
                      the read operation by skipping unnecessary reads of sibling CPUs.
 
         Yields:
-            tuple: A tuple (cpu, val), where:
+            A tuple (cpu, val), where:
                 cpu: The CPU number the MSR was read from.
                 val: The value of the specified bits from the MSR.
 

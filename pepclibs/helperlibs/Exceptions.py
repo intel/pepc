@@ -86,7 +86,7 @@ class Error(Exception):
             capitalize: If True, ensures the message starts with a capital letter.
 
         Returns:
-            str: The modified error message.
+            The modified error message.
         """
 
         def capitalize_mobj(mobj: Match[str]):
@@ -97,7 +97,7 @@ class Error(Exception):
                 mobj: The match object from a regex search.
 
             Returns:
-                str: The capitalized version of the message.
+                The capitalized version of the message.
             """
 
             return mobj.group(1) + mobj.group(2).capitalize()

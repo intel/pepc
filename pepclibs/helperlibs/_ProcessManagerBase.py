@@ -437,8 +437,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Check if the process is still running.
 
         Returns:
-            None: If the process is still running.
-            int: The exit status of the process if it has terminated.
+            The exit status of the process, or 'None' if the process is still running.
         """
 
         raise NotImplementedError("ProcessBase.poll()")
@@ -1468,7 +1467,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Locate and return the path to the Python interpreter.
 
         Returns:
-            Path: The path to the Python interpreter.
+            The path to the Python interpreter.
 
         Raises:
             ErrorNotFound: No valid Python interpreter is found in the predefined paths.

@@ -160,7 +160,7 @@ def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     Generate invalid frequency command-line options for testing 'pepc uncore config'.
 
     Yields:
-        str: A string representing an invalid frequency option for command-line testing.
+        A string representing an invalid frequency option for command-line testing.
     """
 
     yield from ["--min-freq 1000ghz",

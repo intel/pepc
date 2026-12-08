@@ -1232,7 +1232,7 @@ def main() -> int:
     The entry point of the tool.
 
     Returns:
-        int: The program exit code.
+        The program exit code.
     """
 
     try:

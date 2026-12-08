@@ -391,7 +391,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             cpus: CPU numbers to check (the caller must validate CPU numbers).
 
         Returns:
-            bool: True if the feature is supported for all specified CPUs, False otherwise.
+            True if the feature is supported for all specified CPUs, False otherwise.
         """
 
         result: bool = True
@@ -414,7 +414,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             cpu: CPU number to check (the caller must validate CPU number).
 
         Returns:
-            bool: True if the specified CPU supports the feature, False otherwise.
+            True if the specified CPU supports the feature, False otherwise.
         """
 
         return self.is_feature_supported(fname, cpus=(cpu,))

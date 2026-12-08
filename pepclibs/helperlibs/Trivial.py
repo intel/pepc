@@ -26,7 +26,7 @@ def is_root() -> bool:
     Check if the current process has superuser (root) privileges.
 
     Returns:
-        bool: True if the current process has superuser privileges, False otherwise.
+        True if the current process has superuser privileges, False otherwise.
     """
 
     try:
@@ -40,7 +40,7 @@ def get_pid() -> int:
     Return the current process ID.
 
     Returns:
-        int: The current process ID.
+        The current process ID.
     """
 
     try:
@@ -57,7 +57,7 @@ def get_pgid(pid: int) -> int:
         pid: The process ID to return the process group ID for.
 
     Returns:
-        int: The group ID of the specified process.
+        The group ID of the specified process.
     """
 
     try:
@@ -74,7 +74,7 @@ def get_username(uid: int | None = None) -> str:
         uid: The user ID to return the username for. Defaults to the UID of the current process.
 
     Returns:
-        str: The username of the specified UID.
+        The username of the specified UID.
     """
 
     try:
@@ -99,7 +99,7 @@ def get_groupname(gid: int | None = None) -> str:
              used.
 
     Returns:
-        str: The name of the group associated with the specified GID or the current process's GID.
+        The name of the group associated with the specified GID or the current process's GID.
     """
 
     try:
@@ -124,7 +124,7 @@ def get_uid(username: str = "") -> int:
                   returned.
 
     Returns:
-        int: The UID associated with the specified username or the current process.
+        The UID associated with the specified username or the current process.
     """
 
     if not username:
@@ -145,7 +145,7 @@ def get_gid(groupname: str = ""):
                    group is used.
 
     Returns:
-        int: The GID corresponding to the specified or current group.
+        The GID corresponding to the specified or current group.
     """
 
     if not groupname:
@@ -167,7 +167,7 @@ def str_to_int(snum: str | int, base: int = 0, what: str = "") -> int:
         what: A string describing the value to convert, for the possible error message.
 
     Returns:
-        int: The converted integer value.
+        The converted integer value.
 
     Raises:
         ErrorBadFormat: 'snum' cannot be converted to an integer.
@@ -206,7 +206,7 @@ def str_to_float(snum: str | float, what: str = "") -> float:
         what: A string describing the value to convert, for the possible error message.
 
     Returns:
-        float: The converted floating point value.
+        The converted floating point value.
 
     Raises:
         ErrorBadFormat: 'snum' cannot be converted to a floating point value.
@@ -255,7 +255,7 @@ def is_int(value: str | float, base: int = 0) -> bool:
         base: Base of the value. Defaults to auto-detect based on the prefix.
 
     Returns:
-        bool: True if 'value' can be converted to 'int' type, False otherwise.
+        True if 'value' can be converted to 'int' type, False otherwise.
     """
 
     try:
@@ -275,7 +275,7 @@ def is_float(value: str | float) -> bool:
         value: The value to check.
 
     Returns:
-        bool: True if 'value' can be converted to 'float' type, False otherwise.
+        True if 'value' can be converted to 'float' type, False otherwise.
     """
 
     try:
@@ -292,7 +292,7 @@ def is_num(value: str | float) -> bool:
         value: The value to check.
 
     Returns:
-        bool: True if 'value' can be converted to 'int' or 'float' types, False otherwise.
+        True if 'value' can be converted to 'int' or 'float' types, False otherwise.
     """
 
     try:
@@ -430,7 +430,7 @@ def is_iterable(value: str | Iterable) -> bool:
         value: The value to check.
 
     Returns:
-        bool: True if 'value' is an iterable collection, False otherwise.
+        True if 'value' is an iterable collection, False otherwise.
     """
 
     try:
@@ -447,7 +447,7 @@ def list_dedup(elts: Iterable) -> list:
         elts: The list of elements.
 
     Returns:
-        list: A list of unique elements.
+        A list of unique elements.
     """
 
     return list(dict.fromkeys(elts))
@@ -466,7 +466,7 @@ def split_csv_line(csv_line: str,
         keep_empty: If True, keep empty and whitespace-only values as empty strings.
 
     Returns:
-        list: A list of values.
+        A list of values.
     """
 
     result = []
@@ -496,7 +496,7 @@ def split_csv_line_int(csv_line: str,
         what: A string describing the values in 'csv_line', for the possible error message.
 
     Returns:
-        list: A list of integer values.
+        A list of integer values.
 
     Raises:
         ErrorBadFormat: 'csv_line' cannot be converted to a list of integers.
@@ -546,7 +546,7 @@ def parse_int_list(nums: str | int | Iterable[str | int],
         what: A string describing the values in 'nums', for the possible error message.
 
     Returns:
-        list: A list of integer values.
+        A list of integer values.
 
     Examples:
         Input: nums = "0,1-3,7"

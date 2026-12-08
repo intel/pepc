@@ -127,7 +127,7 @@ class _MyFormatter(logging.Formatter):
                 level: The log level for which to get the "start color" code.
 
             Returns:
-                str: The "start color output" code as a string.
+                The "start color output" code as a string.
             """
 
             return str(self._colors.get(level, ""))
@@ -140,7 +140,7 @@ class _MyFormatter(logging.Formatter):
                 level: The log level for which to get the "end color" code.
 
             Returns:
-                str: The "end color output" code as a string.
+                The "end color output" code as a string.
             """
 
             if colorama and level in self._colors:
@@ -185,7 +185,7 @@ class _MyFormatter(logging.Formatter):
             record: The log record to format.
 
         Returns:
-            str: The formatted log record.
+            The formatted log record.
         """
 
         # pylint: disable=protected-access
@@ -218,8 +218,8 @@ class _MyFilter(logging.Filter):
             record: The log record to filter.
 
         Returns:
-            bool: True if the log record should be allowed through the filter, False if it should be
-                  blocked.
+            True if the log record should be allowed through the filter, False if it should be
+            blocked.
         """
 
         if record.levelno in self._let_go:
