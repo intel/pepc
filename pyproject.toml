@@ -68,6 +68,9 @@ check-return-types = false
 skip-checking-raises = true
 # Do not require yield types in the "Yields:" section, the signature already gives them.
 check-yield-types = false
+# Do not require declaring the docstring 'Attributes:' in the class body, instance
+# attributes are set in '__init__()'.
+check-class-attributes = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
