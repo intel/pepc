@@ -598,7 +598,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         path = Path(path)
 
-        # Sometimes shutil.rmtree() fails to remove non empty directory, in such case, retry few
+        # Sometimes 'shutil.rmtree()' fails to remove non empty directory, in such case, retry few
         # times.
         retry = 3
         while True:

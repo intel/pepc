@@ -230,7 +230,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
             readonly = mode == "ro"
 
-            # Note about lstrip(): 'path' is an absolute path starting with '/'. If not stripped,
+            # Note about 'lstrip()': 'path' is an absolute path starting with '/'. If not stripped,
             # joining it with the base path would ignore the base path.
             dirpath = (self._basepath / path.lstrip("/")).parent
             try:

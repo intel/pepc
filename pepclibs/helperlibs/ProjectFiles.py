@@ -70,13 +70,13 @@ def get_project_helpers_envar(prjname: str) -> str:
 
 def _get_project_data_package_name(prjname: str) -> str:
     """
-    Return the standard python package name for the data package of the given project.
+    Return the standard Python package name for the data package of the given project.
 
     Args:
         prjname: Python project name.
 
     Returns:
-        Standard python package name for the project data package.
+        Standard Python package name for the project data package.
     """
 
     return prjname.replace("-", "") + "data"
@@ -130,7 +130,7 @@ def _extract_zipapp_package(pkgname: str, zipapp_path: Path) -> Path:
 
 def _get_python_data_package_path(pkgname: str) -> Path | None:
     """
-    Return the full path to a python package in the standard Python "site-packages" directory of
+    Return the full path to a Python package in the standard Python "site-packages" directory of
     the running program.
 
     Args:
@@ -199,8 +199,8 @@ def search_project_data(tpath: str | Path,
            environment variable from 'envars' is set to '/foo/bar/':
            - Check '/foo/bar/<tpath>', if it exists, yield the path.
            - Check '/foo/bar/<pkgname>/<tpath>', if it exists, yield the path.
-        3. Local host only: the standard python "site-packages" directory of the running program.
-           For example, if the python "site-packages" directory is
+        3. Local host only: the standard Python "site-packages" directory of the running program.
+           For example, if the Python "site-packages" directory is
            '/base_dir/lib/python3.12/site-packages', and, check
            '/base_dir/lib/python3.12/site-packages/<pkgname>', if it exists, yield the path.
         4. '$VIRTUAL_ENV/share/<prjname>/<tpath>', if 'VIRTUAL_ENV' is set.
@@ -212,7 +212,7 @@ def search_project_data(tpath: str | Path,
         tpath: The sub-path (last part of the full path) to the project data to search for.
         prjname: Name of the project whose data directory is being searched. If not given, paths
                  including "<prjname>" will not be searched.
-        pkgname: The python package name for the project data. If not given, generated from
+        pkgname: The Python package name for the project data. If not given, generated from
                  'prjname'.
         pman: Process manager object for the host to search on (defaults to local host).
         what: Human-readable description of what is being searched for, used in error messages.
@@ -272,7 +272,7 @@ def search_project_data(tpath: str | Path,
                         yield candidate
 
         if pkgname and not wpman.is_remote:
-            # Check the standard python "site-packages" directory of the running program.
+            # Check the standard Python "site-packages" directory of the running program.
             pkgpath = _get_python_data_package_path(pkgname)
             if pkgpath:
                 candidate = pkgpath / tpath

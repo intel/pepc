@@ -114,10 +114,10 @@ def dump(data: Mapping[Any, Any],
         data: The dictionary to dump.
         path: The file path or file object to write the YAML data to.
         float_format: The floating-point output format. For example, if set to '%.2f', only two
-                      decimal places will be used for floating-point numbers. Use python 'yaml'
+                      decimal places will be used for floating-point numbers. Use Python 'yaml'
                       module default format if an empty string.
         int_format: The integer output format. For example, if set to '%#x', integers will be
-                    written in hexadecimal. Use python 'yaml' module default format if an empty
+                    written in hexadecimal. Use Python 'yaml' module default format if an empty
                     string.
         skip_none: If True, exclude keys with 'None' values from the output.
     """

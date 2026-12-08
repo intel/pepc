@@ -108,7 +108,7 @@ print("2: world-x", file=sys.stderr)"""
 _HELLO_WORLD_CMD: Final = _HELLO_WORLD_START + "'"
 _HELLO_WORLD_CMD_EXIT_7: Final = _HELLO_WORLD_START + "\nraise SystemExit(7)'"
 
-# The timeout for run* and wait() operations in seconds.
+# The timeout for run* and 'wait()' operations in seconds.
 _TIMEOUT: Final = 16
 
 # The SSH options disabling host key verification.

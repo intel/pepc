@@ -47,7 +47,7 @@ class CStates(_PropsClassBase.PropsClassBase):
     2. Enable or disable multiple C-states for multiple CPUs via Linux sysfs interfaces:
        'enable_cstates()', 'disable_cstates()'.
     3. Get C-state(s) information.
-       * For multiple CPUs and multiple C-states: get_cstates_info().
+       * For multiple CPUs and multiple C-states: 'get_cstates_info()'.
        * For single CPU and multiple C-states: 'get_cpu_cstates_info()'.
     """
 

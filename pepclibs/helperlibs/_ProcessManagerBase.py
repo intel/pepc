@@ -767,7 +767,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # The message referring to the host to add to error messages.
         self.hostmsg = ""
 
-        # Path to python interpreter.
+        # Path to Python interpreter.
         self._python_path: Path | None = None
 
         # If True, the process manager has root access to the host.

@@ -135,33 +135,33 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     Public Methods Overview:
 
     Per-CPU Methods:
-        - get_prop_cpus(): Yield property values for multiple CPUs.
-        - get_prop_cpus_int(): Yield property integer values for multiple CPUs.
-        - get_prop_cpus_float(): Yield property float values for multiple CPUs.
-        - get_cpu_prop(): Return property value for a single CPU.
-        - get_cpu_prop_int(): Return property integer value for a single CPU.
-        - get_cpu_prop_float(): Return property float value for a single CPU.
-        - set_prop_cpus(): Set property value for multiple CPUs.
-        - set_cpu_prop(): Set property value for a single CPU.
-        - prop_is_supported_cpu(): Check if a property is supported for a single CPU.
+        - 'get_prop_cpus()': Yield property values for multiple CPUs.
+        - 'get_prop_cpus_int()': Yield property integer values for multiple CPUs.
+        - 'get_prop_cpus_float()': Yield property float values for multiple CPUs.
+        - 'get_cpu_prop()': Return property value for a single CPU.
+        - 'get_cpu_prop_int()': Return property integer value for a single CPU.
+        - 'get_cpu_prop_float()': Return property float value for a single CPU.
+        - 'set_prop_cpus()': Set property value for multiple CPUs.
+        - 'set_cpu_prop()': Set property value for a single CPU.
+        - 'prop_is_supported_cpu()': Check if a property is supported for a single CPU.
 
     Per-die Methods:
-        - get_prop_dies(): Yield property values for multiple dies.
-        - get_die_prop(): Return property value for a single die.
-        - set_prop_dies(): Set property value for multiple dies.
-        - set_die_prop(): Set property value for a single die.
-        - prop_is_supported_die(): Check if a property is supported for a single die.
+        - 'get_prop_dies()': Yield property values for multiple dies.
+        - 'get_die_prop()': Return property value for a single die.
+        - 'set_prop_dies()': Set property value for multiple dies.
+        - 'set_die_prop()': Set property value for a single die.
+        - 'prop_is_supported_die()': Check if a property is supported for a single die.
 
     Per-package Methods:
-        - get_prop_packages(): Yield property values for multiple packages.
-        - get_package_prop(): Return property value for a single package.
-        - set_prop_packages(): Set property value for multiple packages.
-        - set_package_prop(): Set property value for a single package.
-        - prop_is_supported_package(): Check if a property is supported for a single package.
+        - 'get_prop_packages()': Yield property values for multiple packages.
+        - 'get_package_prop()': Return property value for a single package.
+        - 'set_prop_packages()': Set property value for multiple packages.
+        - 'set_package_prop()': Set property value for a single package.
+        - 'prop_is_supported_package()': Check if a property is supported for a single package.
 
     Miscellaneous Methods:
-        - get_sname(): Return the scope name for a property.
-        - get_mechanism_descr(): Return a description string for a mechanism.
+        - 'get_sname()': Return the scope name for a property.
+        - 'get_mechanism_descr()': Return a description string for a mechanism.
     """
 
     def __init__(self,

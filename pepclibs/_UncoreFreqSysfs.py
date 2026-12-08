@@ -16,7 +16,7 @@ managed via an MSR. The Linux kernel 'intel_uncore_frequency' driver exposes a s
 programs the MSR behind the scenes. This sysfs interface operates on a per-die basis. For example,
 the uncore frequency for package 0, die 1 is controlled through sysfs files located in the
 "package_01_die_00" sub-directory. This sysfs interface is referred to as the legacy interface in
-this python module.
+this Python module.
 
 On newer Intel server platforms, such as Granite Rapids Xeon, uncore frequency is managed via TPMI,
 and the Linux kernel provides the 'intel_uncore_frequency_tpmi' driver. The TPMI driver exposes both

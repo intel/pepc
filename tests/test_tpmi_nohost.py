@@ -38,7 +38,7 @@ def _get_tpmi_instance() -> TPMI.TPMI:
     return tpmi
 
 def test_get_unknown_features():
-    """Test the TPMI.get_unknown_features() method."""
+    """Test the 'TPMI.get_unknown_features()' method."""
 
     tpmi = _get_tpmi_instance()
 
@@ -46,7 +46,7 @@ def test_get_unknown_features():
     assert unknown_fids == [0xFE], f"Unexpected unknown feature IDs: {unknown_fids}"
 
 def test_get_known_features():
-    """Test the TPMI.get_known_features() method."""
+    """Test the 'TPMI.get_known_features()' method."""
 
     tpmi = _get_tpmi_instance()
 
@@ -56,7 +56,7 @@ def test_get_known_features():
            f"Unexpected known feature names: {list(sdicts)}"
 
 def test_get_fdict():
-    """Test the TPMI.get_fdict() method."""
+    """Test the 'TPMI.get_fdict()' method."""
 
     tpmi = _get_tpmi_instance()
 
@@ -73,7 +73,7 @@ def test_get_fdict():
                f"Bitfield '{bfname}' not found in the UFS_STATUS register"
 
 def test_iter_feature():
-    """Test the TPMI.iter_feature() method."""
+    """Test the 'TPMI.iter_feature()' method."""
 
     tpmi = _get_tpmi_instance()
 
@@ -92,7 +92,7 @@ def test_iter_feature():
         assert result == expected_list, f"Unexpected iter_feature('{fname}') result: {result}"
 
 def test_iter_feature_clustered():
-    """Test the TPMI.iter_feature() method with clustered features."""
+    """Test the 'TPMI.iter_feature()' method with clustered features."""
 
     tpmi = _get_tpmi_instance()
 
@@ -155,7 +155,7 @@ def test_iter_feature_clustered():
            f"Unexpected iter_feature_cluster('ufs', clusters=[1]) result: {result}"
 
 def test_read_register():
-    """Test the TPMI.read_register() method."""
+    """Test the 'TPMI.read_register()' method."""
 
     tpmi = _get_tpmi_instance()
 
@@ -170,7 +170,7 @@ def test_read_register():
            f"Unexpected SOCKET_RAPL_ENERGY_STATUS register value: {value:#x}"
 
 def test_read_bitfield():
-    """Test the TPMI.read_bitfield() method."""
+    """Test the 'TPMI.read_bitfield()' method."""
 
     tpmi = _get_tpmi_instance()
 

@@ -384,10 +384,10 @@ def _test_convert_good(cpuinfo: CPUInfo.CPUInfo):
 def test_cpuinfo_convert(params: CommonTestParamsTypedDict):
     """
     Test various conversion methods of the 'CPUInfo' class, for example:
-        - packages_to_cpus()
-        - package_to_cpus()
-        - dies_to_cpus()
-        - cores_to_cpus()
+        - 'packages_to_cpus()'
+        - 'package_to_cpus()'
+        - 'dies_to_cpus()'
+        - 'cores_to_cpus()'
 
     Args:
         params: The test parameters.
@@ -405,9 +405,9 @@ def _test_normalize_good(cpuinfo: CPUInfo.CPUInfo):
     """
 
     # There are two types of normalize methods:
-    #   1. Methods for a single value (e.g., normalize_package()), which accept a single integer
+    #   1. Methods for a single value (e.g., 'normalize_package()'), which accept a single integer
     #      as input and return an integer.
-    #   2. Methods for multiple values (e.g., normalize_packages()), which accept a list or a
+    #   2. Methods for multiple values (e.g., 'normalize_packages()'), which accept a list or a
     #      dictionary and return a list of integers.
     multiple: list[tuple[AbsNumsType | RelNumsType, AbsNumsType | RelNumsType]]
     for sname, nums in _get_snames_and_nums(cpuinfo):
@@ -451,10 +451,10 @@ def _test_normalize_good(cpuinfo: CPUInfo.CPUInfo):
 def test_cpuinfo_normalize(params: CommonTestParamsTypedDict):
     """
     Test normalization methods of the 'CPUInfo' class, for example:
-        - normalize_packages()
-        - normalize_package()
-        - normalize_cpus()
-        - normalize_cpu()
+        - 'normalize_packages()'
+        - 'normalize_package()'
+        - 'normalize_cpus()'
+        - 'normalize_cpu()'
 
     Args:
         params: The test parameters.
@@ -707,7 +707,7 @@ def test_delayed_init(params: CommonTestParamsTypedDict):
 
 def test_cpuinfo_order(params: CommonTestParamsTypedDict):
     """
-    Test that conversion methods like cores_to_cpus() preserve the correct topology order.
+    Test that conversion methods like 'cores_to_cpus()' preserve the correct topology order.
 
     This test ensures that when getting CPUs for all cores with a specific order parameter,
     the results preserve the requested topology order and don't incorrectly group CPUs by parent.
@@ -726,11 +726,11 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
         cpus_cpu_order = cpuinfo.get_cpus(order="CPU")
         cpus_pkg_order = cpuinfo.get_cpus(order="package")
 
-        # Test cores_to_cpus() with "all" cores and different orders.
+        # Test 'cores_to_cpus()' with "all" cores and different orders.
         cores_to_cpus_cpu = cpuinfo.cores_to_cpus(cores="all", packages="all", order="CPU")
         cores_to_cpus_pkg = cpuinfo.cores_to_cpus(cores="all", packages="all", order="package")
 
-        # Results should match get_cpus() with the same order.
+        # Results should match 'get_cpus()' with the same order.
         assert cores_to_cpus_cpu == cpus_cpu_order, \
                f"cores_to_cpus(order='CPU') returned {cores_to_cpus_cpu}, " \
                f"expected {cpus_cpu_order}"
@@ -741,7 +741,7 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
         # The critical test: order="package" should NOT group CPUs by core.
         # If CPUs are [0, 1, 2, 3, 4, 5, 6, 7] in package order, they should NOT be
         # rearranged into core order like [0, 4, 1, 5, 2, 6, 3, 7].
-        # We verify this by checking that the package order matches the direct get_cpus().
+        # We verify this by checking that the package order matches the direct 'get_cpus()'.
         assert cores_to_cpus_pkg == cpus_pkg_order, \
                "cores_to_cpus with order='package' did not preserve package order"
 
@@ -768,12 +768,12 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
 
 def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
     """
-    Test that dies_to_cpus() handles non-compute (I/O) dies correctly.
+    Test that 'dies_to_cpus()' handles non-compute (I/O) dies correctly.
 
-    This test verifies that when dies_to_cpus() is called with I/O dies (which have no CPUs),
+    This test verifies that when 'dies_to_cpus()' is called with I/O dies (which have no CPUs),
     it doesn't raise an error and correctly returns only CPUs from compute dies.
 
-    The bug this test catches: _get_scope_nums() used to reject non-compute die numbers with
+    The bug this test catches: '_get_scope_nums()' used to reject non-compute die numbers with
     an error like "die 2,3 do not exist", even though they are valid I/O dies. The fix adds
     non-compute dies to the valid set during validation, allowing them to pass through, while
     they contribute zero CPUs to the result (correct behavior).
@@ -797,7 +797,7 @@ def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
             pkg_compute_dies = compute_dies.get(package, [])
             pkg_noncomp_dies = noncomp_dies.get(package, [])
 
-            # Test 1: dies_to_cpus() with all dies (compute + non-compute) should not raise error.
+            # Test 1: 'dies_to_cpus()' with all dies (compute + non-compute) should not raise error.
             cpus_all_dies = cpuinfo.dies_to_cpus(dies=pkg_all_dies, packages=(package,))
 
             # Test 2: Result should match CPUs from compute dies only.
@@ -806,7 +806,7 @@ def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
                    f"dies_to_cpus() with all dies returned {cpus_all_dies}, " \
                    f"but with compute dies only returned {cpus_compute_dies}"
 
-            # Test 3: dies_to_cpus() with only non-compute dies should return empty list.
+            # Test 3: 'dies_to_cpus()' with only non-compute dies should return empty list.
             if pkg_noncomp_dies:
                 cpus_noncomp_dies = cpuinfo.dies_to_cpus(dies=pkg_noncomp_dies,
                                                           packages=(package,))

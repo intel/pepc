@@ -9,8 +9,8 @@
 """
 Base class for emulated file objects.
 
-Emulated file classes provide a single public method: open(). This method returns a file-like object
-for the emulated file, allowing users to perform standard I/O operations.
+Emulated file classes provide a single public method: 'open()'. This method returns a file-like
+object for the emulated file, allowing users to perform standard I/O operations.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class EmulFileBase:
         self.basepath = basepath
         self.readonly = readonly
 
-        # Note about lstrip(): 'self.path' is usually an absolute path starting with '/', and
+        # Note about 'lstrip()': 'self.path' is usually an absolute path starting with '/', and
         # joining it directly with 'self.basepath' would ignore the base path. For example,
         # Path("/tmp") / "/sys" results in "/sys" instead of "/tmp/sys". Removing the leading '/'
         # ensures the file is placed under the base path.

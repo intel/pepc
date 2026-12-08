@@ -64,12 +64,12 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
     ambiguity, validates input, and supports targeting "all" elements or specific subsets.
 
     Public Methods:
-        - get_cpus() - return the target CPU numbers.
-        - get_compute_dies() - return the target compute die numbers.
-        - get_noncomp_dies() - return the target non-compute die numbers.
-        - get_all_dies() - return all target die numbers (compute and non-compute).
-        - get_packages() - return the target package numbers.
-        - close() - uninitialize the class object.
+        - 'get_cpus()' - return the target CPU numbers.
+        - 'get_compute_dies()' - return the target compute die numbers.
+        - 'get_noncomp_dies()' - return the target non-compute die numbers.
+        - 'get_all_dies()' - return all target die numbers (compute and non-compute).
+        - 'get_packages()' - return the target package numbers.
+        - 'close()' - uninitialize the class object.
     """
 
     def __init__(self,

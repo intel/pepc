@@ -1249,7 +1249,7 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
         _cpus: list[int] = Trivial.list_dedup(cpus)
         for cpu in _cpus:
-            # The reason for not using isinstance() here is to avoid bool to be treated as int.
+            # The reason for not using 'isinstance()' here is to avoid bool to be treated as int.
             # Indeed, isinstance(True, int) is True.
             # pylint: disable-next=unidiomatic-typecheck
             if type(cpu) is not int:

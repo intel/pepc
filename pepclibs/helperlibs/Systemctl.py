@@ -5,7 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide python API to the systemctl tool."""
+"""Provide Python API to the systemctl tool."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class Systemctl(ClassHelpers.SimpleCloseContext):
-    """Provide python API to the systemctl tool."""
+    """Provide Python API to the systemctl tool."""
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """

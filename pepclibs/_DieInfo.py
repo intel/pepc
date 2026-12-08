@@ -77,15 +77,15 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
     TPMI. This class provides unified access to both types of dies.
 
     Public methods overview:
-        - get_tpmi() - return or create an instance of the TPMI object.
-        - get_compute_dies_cpus() - return compute dies with their CPU lists.
-        - get_compute_dies() - return compute dies indexed by package number.
-        - get_compute_dies_info() - return detailed information about compute dies.
-        - get_noncomp_dies() - return non-compute dies indexed by package number.
-        - get_noncomp_dies_info() - return detailed information about non-compute dies.
-        - get_all_dies() - return all dies (compute and non-compute).
-        - get_all_dies_info() - return detailed information about all dies.
-        - cpus_hotplugged() - handle CPU hotplug events.
+        - 'get_tpmi()' - return or create an instance of the TPMI object.
+        - 'get_compute_dies_cpus()' - return compute dies with their CPU lists.
+        - 'get_compute_dies()' - return compute dies indexed by package number.
+        - 'get_compute_dies_info()' - return detailed information about compute dies.
+        - 'get_noncomp_dies()' - return non-compute dies indexed by package number.
+        - 'get_noncomp_dies_info()' - return detailed information about non-compute dies.
+        - 'get_all_dies()' - return all dies (compute and non-compute).
+        - 'get_all_dies_info()' - return detailed information about all dies.
+        - 'cpus_hotplugged()' - handle CPU hotplug events.
     """
 
     def __init__(self,

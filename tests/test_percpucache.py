@@ -122,7 +122,7 @@ def test_percpucache_disabled(params: _TestParamsTypedDict):
     val = object()
     key = ("test", "disabled")
 
-    # add() should return the value but not cache it.
+    # 'add()' should return the value but not cache it.
     result = pcache.add(key, test_cpu, val, sname="package")
     assert result is val, "add() should return the value even when caching is disabled"
 
@@ -130,7 +130,7 @@ def test_percpucache_disabled(params: _TestParamsTypedDict):
     assert not pcache.is_cached(key, test_cpu), \
         "Value should not be cached when caching is disabled"
 
-    # get() should raise ErrorNotFound.
+    # 'get()' should raise ErrorNotFound.
     with pytest.raises(ErrorNotFound, match="Caching is disabled"):
         pcache.get(key, test_cpu)
 
