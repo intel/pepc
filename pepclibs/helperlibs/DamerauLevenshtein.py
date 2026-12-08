@@ -11,9 +11,9 @@ from __future__ import annotations
 
 
 def closest_match(string: str,
-                   strings: list[str],
-                   max_distance: int = 2,
-                   case_sensitive: bool = False) -> str:
+                  strings: list[str],
+                  max_distance: int = 2,
+                  case_sensitive: bool = False) -> str:
     """
     Return the closest match to 'string' in 'strings' using optimal string alignment.
 

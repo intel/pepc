@@ -44,8 +44,8 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 # The debugfs mount point path.
 DEBUGFS_MOUNT_POINT: Final = Path("/sys/kernel/debug")
 
-def get_mount_points(pman: ProcessManagerType | None = None) -> Generator[MountInfoTypedDict,
-                                                                          None, None]:
+def get_mount_points(pman: ProcessManagerType | None = None) -> \
+                                                        Generator[MountInfoTypedDict, None, None]:
     """
     Parse and yield mount points information from '/proc/mounts' on a local or remote host.
 

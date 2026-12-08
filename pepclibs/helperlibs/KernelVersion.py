@@ -234,9 +234,7 @@ def get_kver(pman: ProcessManagerType | None = None) -> str:
 
         return parts[2]
 
-def get_kver_ktree(ktree: Path,
-                   pman: ProcessManagerType | None = None,
-                   makecmd: str = "") -> str:
+def get_kver_ktree(ktree: Path, pman: ProcessManagerType | None = None, makecmd: str = "") -> str:
     """
     Retrieve the kernel version from a configured kernel source tree or build directory. The kernel
     sources must be already configured (e.g., '.config' file must exist). Supports both in-tree and

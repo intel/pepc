@@ -383,9 +383,9 @@ def _get_featured_msrs(pman: ProcessManagerType,
             yield fmsr, fname
 
 def _print_ioscope_all(pman: ProcessManagerType,
-                        cpuinfo: CPUInfo.CPUInfo,
-                        msr: MSR.MSR,
-                        cmdl: _CmdlineArgsTypedDict) -> None:
+                       cpuinfo: CPUInfo.CPUInfo,
+                       msr: MSR.MSR,
+                       cmdl: _CmdlineArgsTypedDict) -> None:
     """
     Detect I/O scope of all "featured MSRs" supported by the 'pepc' project and the target host.
     Only the writable and harmless MSR bits ranges are tested.

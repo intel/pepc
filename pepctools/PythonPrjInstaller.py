@@ -453,10 +453,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
             elif item.suffix != ".pyc":
                 zipobj.write(item, arcname=item.relative_to(site_packages_path))
 
-    def create_standalone(self,
-                          toolname: str,
-                          output_path: Path,
-                          exclude_pkgs: Sequence[str] = ()):
+    def create_standalone(self, toolname: str, output_path: Path, exclude_pkgs: Sequence[str] = ()):
         """
         Create a standalone zipapp executable of a tool from the Python virtual environment where
         the project is installed. A zipapp is a self-contained executable Python zip archive: a

@@ -358,7 +358,8 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         close_attrs = ("_cpuinfo", "_pman")
         ClassHelpers.close(self, close_attrs=close_attrs)
 
-    def _parse_input_nums(self, nums: AbsNumsType | str,
+    def _parse_input_nums(self,
+                          nums: AbsNumsType | str,
                           what: str = "") -> list[int] | Literal["all"]:
         """
         Parse an input topology argument (e.g., input CPUs).

@@ -326,9 +326,7 @@ def test_invalid_order(params: _TestParamsTypedDict):
     option = "--order hybrid"
     _PropsCommonCmdl.run_pepc(f"topology info {option}", params["pman"], exp_exc=Error)
 
-def _check_limited_target_cpus(caplog: pytest.LogCaptureFixture,
-                               target_cpus: list[int],
-                               cmd: str):
+def _check_limited_target_cpus(caplog: pytest.LogCaptureFixture, target_cpus: list[int], cmd: str):
     """
     Check that only the target CPUs are present in the output.
 
@@ -609,9 +607,7 @@ def test_limited_target_dies(params: _TestParamsTypedDict, caplog: pytest.LogCap
         _PropsCommonCmdl.run_pepc(cmd, params["pman"])
         _check_limited_target_dies(caplog, target_dies, cmd)
 
-def _check_offline_cpus(caplog: pytest.LogCaptureFixture,
-                        offline_cpus: list[int],
-                        cmd: str):
+def _check_offline_cpus(caplog: pytest.LogCaptureFixture, offline_cpus: list[int], cmd: str):
     """
     Check that the offline CPUs are present in the output with proper markings.
 

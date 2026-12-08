@@ -376,10 +376,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
         self._raise_getset_exception(cpus, mnames, "get", errors)
 
-    def _set_epp_or_epb(self,
-                        val: str | int,
-                        cpus: Sequence[int],
-                        mnames: Sequence[str]) -> str:
+    def _set_epp_or_epb(self, val: str | int, cpus: Sequence[int], mnames: Sequence[str]) -> str:
         """
         Set EPB or EPP for CPUs in 'cpus' using the mechanisms in 'mnames'.
 
@@ -461,10 +458,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             return val, mname
         raise Error(f"BUG: No EPP/EPB value yielded for CPU {cpu}")
 
-    def set_vals(self,
-                 val: str | int,
-                 cpus: Sequence[int],
-                 mnames: Sequence[str] = ()) -> str:
+    def set_vals(self, val: str | int, cpus: Sequence[int], mnames: Sequence[str] = ()) -> str:
         """
         Set EPP or EPB for CPUs in 'cpus' using the mechanisms in 'mnames'.
 
@@ -485,10 +479,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
         return self._set_epp_or_epb(val, cpus=cpus, mnames=mnames)
 
-    def set_cpu_val(self,
-                    val: str | int,
-                    cpu: int,
-                    mnames: Sequence[str] = ()) -> str:
+    def set_cpu_val(self, val: str | int, cpu: int, mnames: Sequence[str] = ()) -> str:
         """
         Set EPP or EPB for CPU 'cpu' using the mechanisms in 'mnames'.
 

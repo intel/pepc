@@ -38,8 +38,8 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
 
     yield from _Common.get_cpuinfo_params(hostspec, username)
 
-def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> Generator[_UncoreFreqObjType,
-                                                                         None, None]:
+def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> \
+                                                        Generator[_UncoreFreqObjType, None, None]:
     """
     Yield uncore frequency objects to test.
 

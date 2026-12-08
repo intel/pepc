@@ -457,10 +457,7 @@ for cpu in cpus:
         set_mask = val << bits[1]
         return (regval & ~clear_mask) | set_mask
 
-    def _cpus_write_local(self,
-                          regaddr: int,
-                          regval: int,
-                          cpus: Iterable[int]):
+    def _cpus_write_local(self, regaddr: int, regval: int, cpus: Iterable[int]):
         """
         Write a value to an MSR on specified CPUs on a local host.
 

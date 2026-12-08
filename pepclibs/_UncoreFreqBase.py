@@ -118,7 +118,9 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         - 'get_dies_info()'
     """
 
-    def __init__(self, cpuinfo: CPUInfo.CPUInfo, pman: ProcessManagerType | None = None,
+    def __init__(self,
+                 cpuinfo: CPUInfo.CPUInfo,
+                 pman: ProcessManagerType | None = None,
                  enable_cache: bool = True):
         """
         Initialize a class instance.
@@ -296,8 +298,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_elc_low_zone_min_freq_dies(self,
-                                       dies: RelNumsType) -> Generator[tuple[int, int, int],
-                                                                       None, None]:
+                                       dies: RelNumsType) -> \
+                                                        Generator[tuple[int, int, int], None, None]:
         """
         Retrieve and yield the ELC low zone minimum frequency for each die in the provided
         packages->dies mapping.
@@ -317,8 +319,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         yield from self._get_elc_zone_freq_dies("low", "min", dies)
 
     def get_elc_mid_zone_min_freq_dies(self,
-                                       dies: RelNumsType) -> Generator[tuple[int, int, int],
-                                                                       None, None]:
+                                       dies: RelNumsType) -> \
+                                                        Generator[tuple[int, int, int], None, None]:
         """
         Retrieve and yield the ELC middle zone minimum frequency for each die in the provided
         packages->dies mapping.
@@ -828,8 +830,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("BUG: The subclass must implement this method")
 
-    def get_elc_low_threshold_dies(self, dies: RelNumsType) -> Generator[tuple[int, int, int],
-                                                                               None, None]:
+    def get_elc_low_threshold_dies(self, dies: RelNumsType) -> \
+                                                        Generator[tuple[int, int, int], None, None]:
         """
         Retrieve and yield the ELC low threshold for each die in the provided packages->dies
         mapping.
@@ -848,8 +850,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_elc_threshold_dies("low", dies)
 
-    def get_elc_high_threshold_dies(self, dies: RelNumsType) -> Generator[tuple[int, int, int],
-                                                                                None, None]:
+    def get_elc_high_threshold_dies(self, dies: RelNumsType) -> \
+                                                        Generator[tuple[int, int, int], None, None]:
         """
         Retrieve and yield the ELC high threshold for each die in the provided packages->dies
         mapping.
@@ -870,8 +872,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
     def _get_elc_threshold_status_dies(self,
                                        thrtype: ELCThresholdType,
-                                       dies: RelNumsType) -> Generator[tuple[int, int, bool],
-                                                                       None, None]:
+                                       dies: RelNumsType) -> \
+                                                    Generator[tuple[int, int, bool], None, None]:
         """
         Retrieve and yield ELC threshold enabled/disabled statuses for each die in the provided
         packages->dies mapping.
@@ -892,8 +894,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: The subclass must implement this method")
 
     def get_elc_high_threshold_status_dies(self,
-                                           dies: RelNumsType) -> Generator[tuple[int, int, bool],
-                                                                           None, None]:
+                                           dies: RelNumsType) -> \
+                                                    Generator[tuple[int, int, bool], None, None]:
         """
         Retrieve and yield the ELC high threshold enabled/disabled status for each die in the
         provided packages->dies mapping.
@@ -952,10 +954,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         else:
             raise Error(f"BUG: Bad ELC threshold type '{thrtype}'")
 
-    def _set_elc_threshold_dies(self,
-                                threshold: int,
-                                thrtype: ELCThresholdType,
-                                dies: RelNumsType):
+    def _set_elc_threshold_dies(self, threshold: int, thrtype: ELCThresholdType, dies: RelNumsType):
         """
         Set the ELC threshold for each die in the provided packages->dies mapping.
 
@@ -1065,8 +1064,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
                 yield cpu, threshold
                 break
 
-    def get_elc_low_threshold_cpus(self, cpus: AbsNumsType) -> Generator[tuple[int, int],
-                                                                         None, None]:
+    def get_elc_low_threshold_cpus(self, cpus: AbsNumsType) -> \
+                                                            Generator[tuple[int, int], None, None]:
         """
         Retrieve and yield the ELC low threshold for each CPU in 'cpus'.
 
@@ -1083,8 +1082,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_elc_threshold_cpus("low", cpus)
 
-    def get_elc_high_threshold_cpus(self, cpus: AbsNumsType) -> Generator[tuple[int, int],
-                                                                         None, None]:
+    def get_elc_high_threshold_cpus(self, cpus: AbsNumsType) -> \
+                                                            Generator[tuple[int, int], None, None]:
         """
         Retrieve and yield the ELC high threshold for each CPU in 'cpus'.
 
@@ -1103,8 +1102,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
     def _get_elc_threshold_status_cpus(self,
                                        thrtype: ELCThresholdType,
-                                       cpus: AbsNumsType) -> Generator[tuple[int, bool],
-                                                                       None, None]:
+                                       cpus: AbsNumsType) -> \
+                                                            Generator[tuple[int, bool], None, None]:
         """
         Yield an ELC threshold enabled/disabled status value for each CPU in the provided collection
         of CPU numbers.
@@ -1136,8 +1135,8 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
                 yield cpu, threshold
                 break
 
-    def get_elc_high_threshold_status_cpus(self, cpus: AbsNumsType) -> Generator[tuple[int, bool],
-                                                                                 None, None]:
+    def get_elc_high_threshold_status_cpus(self, cpus: AbsNumsType) -> \
+                                                            Generator[tuple[int, bool], None, None]:
         """
         Retrieve and yield the ELC high threshold enabled/disabled status for each CPU in 'cpus'.
 
@@ -1154,10 +1153,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_elc_threshold_status_cpus("high", cpus)
 
-    def _set_elc_threshold_cpus(self,
-                                threshold: int,
-                                thrtype: ELCThresholdType,
-                                cpus: AbsNumsType):
+    def _set_elc_threshold_cpus(self, threshold: int, thrtype: ELCThresholdType, cpus: AbsNumsType):
         """
         Set the ELC threshold for each die corresponding to the specified CPUs.
 

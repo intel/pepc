@@ -102,9 +102,9 @@ def _handle_policy_option(cmdl: _CmdlineArgsTypedDict,
         _LOG.info("ASPM policy: '%s'%s", cur_policy, pman.hostmsg)
 
 def _handle_l1_aspm_option(cmdl: _CmdlineArgsTypedDict,
-                            aspm: ASPM.ASPM,
-                            pman: ProcessManagerType,
-                            state: str | None) -> None:
+                           aspm: ASPM.ASPM,
+                           pman: ProcessManagerType,
+                           state: str | None) -> None:
     """
     Handle the '--l1-aspm' option of the 'pepc aspm config' command.
 

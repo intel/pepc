@@ -184,8 +184,8 @@ class CStates(_PropsClassBase.PropsClassBase):
 
     def _get_prop_from_msr(self,
                            pname: str,
-                           cpus: AbsNumsType) -> Generator[tuple[int, PropertyValueType],
-                                                           None, None]:
+                           cpus: AbsNumsType) -> \
+                                            Generator[tuple[int, PropertyValueType], None, None]:
         """
         Retrieve and yield property 'pname' value for CPUs in 'cpus'.
 
@@ -207,8 +207,8 @@ class CStates(_PropsClassBase.PropsClassBase):
 
     def _get_pkg_cstate_limit(self,
                               pname: str,
-                              cpus: AbsNumsType) -> Generator[tuple[int, PropertyValueType],
-                                                              None, None]:
+                              cpus: AbsNumsType) -> \
+                                            Generator[tuple[int, PropertyValueType], None, None]:
         """
         Retrieve and yield package C-state property 'pname' value for CPUs in 'cpus'.
 
@@ -241,8 +241,8 @@ class CStates(_PropsClassBase.PropsClassBase):
 
     def _get_cpuidle_prop(self,
                           pname: str,
-                          cpus: AbsNumsType) -> Generator[tuple[int, PropertyValueType],
-                                                          None, None]:
+                          cpus: AbsNumsType) -> \
+                                            Generator[tuple[int, PropertyValueType], None, None]:
         """
         Retrieve and yield CPU idle property 'pname' value for CPUs in 'cpus'.
 

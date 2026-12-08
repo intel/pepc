@@ -49,10 +49,7 @@ _BYTESIZE_SCALERS: Final = MappingProxyType({
     "Ki": 1024,
 })
 
-def bytesize(size: float,
-             decp: int = 1,
-             sep: str | None = None,
-             strip_zeroes: bool = False) -> str:
+def bytesize(size: float, decp: int = 1, sep: str | None = None, strip_zeroes: bool = False) -> str:
     """
     Convert a size in bytes into a human-friendly string.
 
@@ -548,9 +545,9 @@ def parse_human_int(hval: str | float,
     return int(result)
 
 def parse_human_float(hval: str | float,
-                    unit: str,
-                    target_unit: str | None = None,
-                    what: str | None = None) -> float:
+                      unit: str,
+                      target_unit: str | None = None,
+                      what: str | None = None) -> float:
     """Same as 'parse_human()', but returns the result as a float."""
 
     result = parse_human(hval, unit, target_unit, integer=False, what=what)

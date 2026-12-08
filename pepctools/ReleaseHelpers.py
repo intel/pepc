@@ -452,9 +452,7 @@ def update_tool_version(tool_path: Path, upcoming_version: tuple[int, int, int])
         if tmp_path.exists():
             tmp_path.unlink()
 
-def commit_release(src_path: Path,
-                   upcoming_version: tuple[int, int, int],
-                   paths: Iterable[Path]):
+def commit_release(src_path: Path, upcoming_version: tuple[int, int, int], paths: Iterable[Path]):
     """
     Stage and commit all release files with a signed-off release commit message.
 

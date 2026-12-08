@@ -398,8 +398,7 @@ except Exception as err:
             for state_name in state_names:
                 yield cpuidle_path / state_name
 
-    def _get_cstates(self,
-                     cpus: Sequence[int]) -> Generator[tuple[int, int, str, str], None, None]:
+    def _get_cstates(self, cpus: Sequence[int]) -> Generator[tuple[int, int, str, str], None, None]:
         """
         Yield C-state attribute information for the specified CPUs.
 

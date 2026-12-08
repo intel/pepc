@@ -906,8 +906,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
     def _get_elc_threshold_status_dies(self,
                                        thrtype: _ELCThresholdType,
-                                       dies: RelNumsType) -> Generator[tuple[int, int, bool],
-                                                                       None, None]:
+                                       dies: RelNumsType) -> \
+                                                    Generator[tuple[int, int, bool], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_threshold_status_dies()'."""
 
         if not self._check_elc_is_supported():

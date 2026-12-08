@@ -600,8 +600,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         self._set_freq_sysfs(freq, "max", cpus)
 
     def __get_available_frequencies(self,
-                                    cpus: Sequence[int]) -> Generator[tuple[int, list[int]],
-                                                                      None, None]:
+                                    cpus: Sequence[int]) -> \
+                                                    Generator[tuple[int, list[int]], None, None]:
         """Implement 'get_available_frequencies()'. Arguments are the same."""
 
         fname = "scaling_available_frequencies"
@@ -623,8 +623,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             yield cpu, sorted(freqs)
 
     def get_available_frequencies(self,
-                                  cpus: Sequence[int]) -> Generator[tuple[int, list[int]],
-                                                                    None, None]:
+                                  cpus: Sequence[int]) -> \
+                                                    Generator[tuple[int, list[int]], None, None]:
         """
         Yield available CPU frequencies for specified CPUs. Frequencies are read from the
         'scaling_available_frequencies' sysfs file, which is typically provided by the
@@ -819,8 +819,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             cpu = int(policy_dir.replace("policy", ""))
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
-    def get_intel_pstate_mode(self,
-                              cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
+    def get_intel_pstate_mode(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
         """
         Retrieve and yield the 'intel_pstate' driver mode for specified CPUs.
 

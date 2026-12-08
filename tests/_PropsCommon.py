@@ -76,9 +76,7 @@ def extend_params(params: CommonTestParamsTypedDict,
 
     return params
 
-def _resolve_min_max(pobj: PropsClassType,
-                     cpu: int,
-                     val: PropertyValueType) -> PropertyValueType:
+def _resolve_min_max(pobj: PropsClassType, cpu: int, val: PropertyValueType) -> PropertyValueType:
     """
     Resolve "min" and "max" property values to the actual minimum and maximum values.
 

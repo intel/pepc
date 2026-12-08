@@ -332,10 +332,7 @@ def natural_sort_key(name: str) -> list[int | str]:
         parts.append(int(part) if part.isdigit() else part)
     return parts
 
-def validate_value_in_range(value: float,
-                            minval: float,
-                            maxval: float,
-                            what: str = ""):
+def validate_value_in_range(value: float, minval: float, maxval: float, what: str = ""):
     """
     Validate that 'value' is in the ['minval', 'maxval'] range.
 

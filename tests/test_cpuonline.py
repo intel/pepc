@@ -40,8 +40,7 @@ if typing.TYPE_CHECKING:
         cpuinfo: CPUInfo.CPUInfo
 
 @pytest.fixture(name="params", scope="module")
-def get_params(hostspec: str,
-               username: str) -> Generator[_TestParamsTypedDict, None, None]:
+def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
     """
     Yield a dictionary containing parameters required 'CPUInfo' tests.
 

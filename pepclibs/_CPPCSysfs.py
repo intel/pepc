@@ -140,9 +140,9 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
         return self._sysfs_base / f"cpu{cpu}/acpi_cppc" / fname
 
     def __read_cppc_sysfs_file(self,
-                                cpus: Sequence[int],
-                                fname: str,
-                                what: str) -> Generator[tuple[int, int], None, None]:
+                               cpus: Sequence[int],
+                               fname: str,
+                               what: str) -> Generator[tuple[int, int], None, None]:
         """Implement '_read_cppc_sysfs_file()'. Arguments are the same."""
 
         # Build paths for all CPUs.

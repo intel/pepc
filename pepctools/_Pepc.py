@@ -288,10 +288,7 @@ class _PrintManPathAction(argparse.Action):
         _LOG.info("%s", manpath)
         parser.exit()
 
-def _add_command(subparsers: SubParsersType,
-                 name: str,
-                 text: str,
-                 descr: str) -> SubParsersType:
+def _add_command(subparsers: SubParsersType, name: str, text: str, descr: str) -> SubParsersType:
     """
     Add a command parser that has subcommands.
 

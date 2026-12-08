@@ -165,8 +165,8 @@ class Uncore(_PropsClassBase.PropsClassBase):
     def _get_elc_threshold_cpus(self,
                                 pname: str,
                                 cpus: AbsNumsType,
-                                mname: MechanismNameType) -> Generator[tuple[int, int | bool],
-                                                                       None, None]:
+                                mname: MechanismNameType) -> \
+                                                    Generator[tuple[int, int | bool], None, None]:
         """
         Retrieve and yield ELC threshold values for the specified CPUs (either a percentage or a
         boolean indicating enabled/disabled status).
@@ -266,8 +266,8 @@ class Uncore(_PropsClassBase.PropsClassBase):
     def _get_elc_threshold_dies(self,
                                 pname: str,
                                 dies: RelNumsType,
-                                mname: MechanismNameType) -> Generator[tuple[int, int, int | bool],
-                                                                       None, None]:
+                                mname: MechanismNameType) -> \
+                                                Generator[tuple[int, int, int | bool], None, None]:
         """
         Retrieve and yield ELC threshold values for the specified dies (either a percentage or a
         boolean indicating enabled/disabled status).

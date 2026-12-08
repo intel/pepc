@@ -218,14 +218,14 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         return Trivial.is_root()
 
     def _run_async(self,
-                  command: str | Path,
-                  cwd: str | Path | None = None,
-                  stdin: IO | int = subprocess.PIPE,
-                  stdout: IO | int = subprocess.PIPE,
-                  stderr: IO | int = subprocess.PIPE,
-                  env: dict[str, str] | None = None,
-                  newgrp: bool = False,
-                  su: bool = False) -> LocalProcess:
+                   command: str | Path,
+                   cwd: str | Path | None = None,
+                   stdin: IO | int = subprocess.PIPE,
+                   stdout: IO | int = subprocess.PIPE,
+                   stderr: IO | int = subprocess.PIPE,
+                   env: dict[str, str] | None = None,
+                   newgrp: bool = False,
+                   su: bool = False) -> LocalProcess:
         """
         Run a command asynchronously. Implement 'run_async()' using 'subprocess.Popen()'.
 

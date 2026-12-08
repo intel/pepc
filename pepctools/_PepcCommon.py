@@ -132,8 +132,7 @@ def get_optar(pman: ProcessManagerType,
                               packages=cmdl["packages"], core_siblings=cmdl["core_siblings"],
                               module_siblings=cmdl["module_siblings"], offline_ok=offline_ok)
 
-def split_config_oargs(oargs: dict[str, str]) -> \
-                                            tuple[dict[str, PropSetInfoTypedDict], list[str]]:
+def split_config_oargs(oargs: dict[str, str]) -> tuple[dict[str, PropSetInfoTypedDict], list[str]]:
     """
     Split the options of a 'config' command into options to set and options to print. Options
     without a value are to be printed.

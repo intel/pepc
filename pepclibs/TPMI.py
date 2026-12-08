@@ -2020,8 +2020,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                       fname: str,
                       packages: Iterable[int] = (),
                       addrs: Iterable[str] = (),
-                      instances: Iterable[int] = ()) -> Generator[tuple[int, str, int, bool],
-                                                                  None, None]:
+                      instances: Iterable[int] = ()) -> \
+                                                Generator[tuple[int, str, int, bool], None, None]:
         """
         Iterate over a TPMI feature and yield tuples of '(package, addr, instance, unimplemented)'.
 
@@ -2167,8 +2167,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                          addrs: Iterable[str] = (),
                          instances: Iterable[int] = (),
                          clusters: Iterable[int] = (),
-                         unimplemented: bool = False) -> Generator[tuple[int, str, int, int],
-                                                                   None, None]:
+                         unimplemented: bool = False) -> \
+                                                Generator[tuple[int, str, int, int], None, None]:
         """
         Iterate over TPMI UFS feature and yield tuples of '(package, addr, instance, cluster)'.
         Similar to 'TPMI.TPMI.iter_feature()', but with added support for UFS clusters.
@@ -2218,8 +2218,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                              addrs: Iterable[str] = (),
                              instances: Iterable[int] = (),
                              clusters: Iterable[int] = (),
-                             unimplemented: bool = False) -> Generator[tuple[int, str, int, int],
-                                                                       None, None]:
+                             unimplemented: bool = False) -> \
+                                                Generator[tuple[int, str, int, int], None, None]:
         """
         Iterate over a TPMI feature and yield tuples of '(package, addr, instance, cluster)'.
 

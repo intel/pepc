@@ -30,11 +30,7 @@ class EmulFileBase:
     base directory.
     """
 
-    def __init__(self,
-                 path: Path,
-                 basepath: Path,
-                 readonly: bool = False,
-                 data: str = ""):
+    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
         """
         Initialize a class instance.
 

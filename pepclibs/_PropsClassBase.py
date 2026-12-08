@@ -994,8 +994,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def get_prop_cpus(self,
                       pname: str,
                       cpus: AbsNumsType | Literal["all"] = "all",
-                      mnames: Sequence[MechanismNameType] = ()) -> Generator[PVInfoTypedDict,
-                                                                             None, None]:
+                      mnames: Sequence[MechanismNameType] = ()) -> \
+                                                            Generator[PVInfoTypedDict, None, None]:
         """
         Read property 'pname' for CPUs in 'cpus', and for every CPU yield the property value
         dictionary.
@@ -1034,8 +1034,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def get_prop_cpus_int(self,
                           pname: str,
                           cpus: AbsNumsType | Literal["all"] = "all",
-                          mnames: Sequence[MechanismNameType] = ()) -> Generator[PVInfoTypedDictInt,
-                                                                                 None, None]:
+                          mnames: Sequence[MechanismNameType] = ()) -> \
+                                                        Generator[PVInfoTypedDictInt, None, None]:
         """
         Same as 'get_prop_cpus()', but for properties with integer values, yields integer property
         value dictionaries.
@@ -1305,8 +1305,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def get_prop_dies(self,
                       pname: str,
                       dies: RelNumsType | Literal["all"] = "all",
-                      mnames: Sequence[MechanismNameType] = ()) -> Generator[PVInfoTypedDict,
-                                                                             None, None]:
+                      mnames: Sequence[MechanismNameType] = ()) -> \
+                                                            Generator[PVInfoTypedDict, None, None]:
         """
         Read property 'pname' for dies in 'dies', and for every die yield the property value
         dictionary.
@@ -1544,8 +1544,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def get_prop_packages(self,
                           pname: str,
                           packages: AbsNumsType | Literal["all"] = "all",
-                          mnames: Sequence[MechanismNameType] = ()) -> Generator[PVInfoTypedDict,
-                                                                                 None, None]:
+                          mnames: Sequence[MechanismNameType] = ()) -> \
+                                                            Generator[PVInfoTypedDict, None, None]:
         """
         Read property 'pname' for packages in 'packages', and for every package yield the property
         value dictionary.
@@ -1632,8 +1632,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def get_prop_global(self,
                         pname: str,
                         cpus: AbsNumsType | Literal["all"] = "all",
-                        mnames: Sequence[MechanismNameType] = ()) -> Generator[PVInfoTypedDict,
-                                                                               None, None]:
+                        mnames: Sequence[MechanismNameType] = ()) -> \
+                                                            Generator[PVInfoTypedDict, None, None]:
         """
         Read a global property 'pname' and for every CPU yield the property value dictionary.
 

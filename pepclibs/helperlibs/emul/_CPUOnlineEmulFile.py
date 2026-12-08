@@ -122,11 +122,7 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
     online or offline, the contents of these files change.
     """
 
-    def __init__(self,
-                 path: Path,
-                 basepath: Path,
-                 readonly: bool = False,
-                 data: str = ""):
+    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
         """
         Initialize a class instance.
 

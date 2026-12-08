@@ -82,11 +82,7 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
         /sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_write
     """
 
-    def __init__(self,
-                 path: Path,
-                 basepath: Path,
-                 readonly: bool = False,
-                 data: str = ""):
+    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
         """
         Initialize a class instance.
 

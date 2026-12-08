@@ -184,9 +184,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             else:
                 raise Error(f"BUG: Unsupported scope name '{sname}' for property '{pname}'")
 
-    def set_props(self,
-                  spinfo: dict[str, PropSetInfoTypedDict],
-                  optar: _OpTarget.OpTarget):
+    def set_props(self, spinfo: dict[str, PropSetInfoTypedDict], optar: _OpTarget.OpTarget):
         """
         Set properties for specified CPUs, cores, modules, or other targets.
 

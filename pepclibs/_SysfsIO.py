@@ -112,7 +112,9 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
           cache.
     """
 
-    def __init__(self, pman: ProcessManagerType | None = None, enable_cache: bool = True,
+    def __init__(self,
+                 pman: ProcessManagerType | None = None,
+                 enable_cache: bool = True,
                  read_only: bool = False):
         """
         Initialize a class instance.
@@ -372,9 +374,9 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                                     f"'{new_val}' back", expected=val, actual=new_val, path=path)
 
     def _write_paths_vals_optimized_helper(self,
-                                            batch_info: dict[Path, _TransactionItemTypedDict],
-                                            winfo: str,
-                                            su: bool = False) -> None:
+                                           batch_info: dict[Path, _TransactionItemTypedDict],
+                                           winfo: str,
+                                           su: bool = False) -> None:
         """
         Write multiple paths and values using optimized I/O.
 
@@ -1179,7 +1181,10 @@ for path in paths:
         raise ErrorPath(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                         f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
-    def _write_paths_optimized(self, paths: Iterable[Path], val: str, what: str = "",
+    def _write_paths_optimized(self,
+                               paths: Iterable[Path],
+                               val: str,
+                               what: str = "",
                                su: bool = False):
         """
         Implement 'write_paths()' with optimized I/O. The arguments are the same as for
@@ -1254,7 +1259,10 @@ for path in paths:
         for path in paths_list:
             self.cache_add(path, val)
 
-    def write_paths_int(self, paths: Iterable[Path], val: str | int, what: str = "",
+    def write_paths_int(self,
+                        paths: Iterable[Path],
+                        val: str | int,
+                        what: str = "",
                         su: bool = False):
         """
         Write an integer value to multiple sysfs files.
