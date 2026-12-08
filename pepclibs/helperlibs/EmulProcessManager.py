@@ -42,10 +42,10 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
     from pepclibs.helperlibs.emul.EmulCommon import (
-        _EDConfMSRTypedDict,
-        _EDConfProcfsTypedDict,
-        _EDConfSysfsTypedDict,
-        _EDConfTypedDict,
+        EDConfMSRTypedDict,
+        EDConfProcfsTypedDict,
+        EDConfSysfsTypedDict,
+        EDConfTypedDict,
     )
 
     class _EMDTypedDict(TypedDict, total=False):
@@ -175,7 +175,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to traverse directory '{dirpath}':\n{errmsg}") from err
 
-    def _process_procfs(self, yinfo: _EDConfProcfsTypedDict):
+    def _process_procfs(self, yinfo: EDConfProcfsTypedDict):
         """
         Create emulated procfs files from procfs emulation data.
 
@@ -206,7 +206,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                                                 readonly=readonly)
             self._emd["files"][proc_path] = emul_file
 
-    def _process_sysfs_inlinefiles(self, yinfo: _EDConfSysfsTypedDict):
+    def _process_sysfs_inlinefiles(self, yinfo: EDConfSysfsTypedDict):
         """
         Create emulated sysfs files from inline sysfs emulation data.
 
@@ -242,7 +242,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             emul_file = _EmulFile.get_emul_file(path, self._basepath, data=data, readonly=readonly)
             self._emd["files"][path] = emul_file
 
-    def _process_sysfs_rcopy(self, yinfo: _EDConfSysfsTypedDict):
+    def _process_sysfs_rcopy(self, yinfo: EDConfSysfsTypedDict):
         """
         Create emulated sysfs files from recursively copied sysfs directories.
 
@@ -286,7 +286,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                                                readonly=readonly)
                 self._emd["files"][sysfs_path] = emul_file
 
-    def _process_sysfs(self, yinfo: _EDConfSysfsTypedDict):
+    def _process_sysfs(self, yinfo: EDConfSysfsTypedDict):
         """
         Create emulated sysfs files from sysfs emulation data.
 
@@ -297,7 +297,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         self._process_sysfs_inlinefiles(yinfo)
         self._process_sysfs_rcopy(yinfo)
 
-    def _process_msrs(self, yinfo: _EDConfMSRTypedDict):
+    def _process_msrs(self, yinfo: EDConfMSRTypedDict):
         """
         Create emulated MSR device files from the dataset.
 
@@ -341,7 +341,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             emul_file = _EmulFile.get_emul_file(path, self._basepath, data=addr2val)
             self._emd["files"][path] = emul_file
 
-    def _init_emul_data(self, ydict: _EDConfTypedDict):
+    def _init_emul_data(self, ydict: EDConfTypedDict):
         """
         Initialize the emulation data from the configuration dictionary.
 
@@ -388,7 +388,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
         _yml = YAML.load(self._dataset_path / EMUL_CONFIG_FNAME)
         if typing.TYPE_CHECKING:
-            ydict = cast(_EDConfTypedDict, _yml)
+            ydict = cast(EDConfTypedDict, _yml)
         else:
             ydict = _yml
 

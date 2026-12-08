@@ -20,7 +20,7 @@ from pathlib import Path
 if typing.TYPE_CHECKING:
     from typing import Final, TypedDict
 
-    class _EDConfMSRTypedDict(TypedDict, total=False):
+    class EDConfMSRTypedDict(TypedDict, total=False):
         """
         Typed dictionary for the 'msr' section of the emulation data configuration file.
 
@@ -46,7 +46,7 @@ if typing.TYPE_CHECKING:
         paths: list[Path]
         rw_patterns: list[str]
 
-    class _EDConfSysfsTypedDict(TypedDict, total=False):
+    class EDConfSysfsTypedDict(TypedDict, total=False):
         """
         Typed dictionary for the 'sysfs' section of the emulation data configuration file.
 
@@ -60,7 +60,7 @@ if typing.TYPE_CHECKING:
         inlinefiles: str
         rcopy: _EDConfSysfsRcopyTypedDict
 
-    class _EDConfProcfsTypedDict(TypedDict, total=False):
+    class EDConfProcfsTypedDict(TypedDict, total=False):
         """
         Typed dictionary for the 'procfs' section of the emulation data configuration file.
 
@@ -98,7 +98,7 @@ if typing.TYPE_CHECKING:
 
         generated_by: _EDConfMetadataGeneratedByTypedDict
 
-    class _EDConfTypedDict(TypedDict, total=False):
+    class EDConfTypedDict(TypedDict, total=False):
         """
         Typed dictionary describing the complete YAML emulation data configuration file.
 
@@ -110,9 +110,9 @@ if typing.TYPE_CHECKING:
         """
 
         metadata: _EDConfMetadataTypedDict
-        msr: _EDConfMSRTypedDict
-        sysfs: _EDConfSysfsTypedDict
-        procfs: _EDConfProcfsTypedDict
+        msr: EDConfMSRTypedDict
+        sysfs: EDConfSysfsTypedDict
+        procfs: EDConfProcfsTypedDict
 
 # The name of the main configuration file in each emulation dataset directory.
 EMUL_CONFIG_FNAME: Final[str] = "config.yml"

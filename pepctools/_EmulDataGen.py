@@ -46,7 +46,7 @@ if typing.TYPE_CHECKING:
     from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
-    from pepclibs.helperlibs.emul.EmulCommon import _EDConfTypedDict
+    from pepclibs.helperlibs.emul.EmulCommon import EDConfTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class _SysfsInlineCmdTypedDict(TypedDict):
@@ -295,7 +295,7 @@ def _copy_file(pman: ProcessManagerType, src: Path, outdir: Path):
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to write to file '{dst}':\n{errmsg}") from err
 
-def _generate_config_file(outpath: Path, config_yml: _EDConfTypedDict):
+def _generate_config_file(outpath: Path, config_yml: EDConfTypedDict):
     """
     Generate the emulation data YAML configuration file.
 
@@ -448,7 +448,7 @@ def _collect_sysfs_rcopy(pman: ProcessManagerType, basedir: Path) -> Generator[P
 
         yield entry["path"].relative_to(f"/{_SYSFS_SUBDIR}")
 
-def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: _EDConfTypedDict):
+def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTypedDict):
     """
     Collect sysfs emulation data from the SUT and populate the emulation data configuration
     dictionary with sysfs information.
@@ -507,7 +507,7 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: _EDConfT
             "rw_patterns": _SYSFS_TPMI_RW_PATTERNS,
         }
 
-def _collect_procfs(pman: ProcessManagerType, basedir: Path, config_yml: _EDConfTypedDict):
+def _collect_procfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTypedDict):
     """
     Collect procfs emulation data from the SUT and populate the emulation data configuration
     dictionary with procfs information.
@@ -529,7 +529,7 @@ def _collect_procfs(pman: ProcessManagerType, basedir: Path, config_yml: _EDConf
 def _collect_msrs(cpuinfo: CPUInfo.CPUInfo,
                   pman: ProcessManagerType,
                   basedir: Path,
-                  config_yml: _EDConfTypedDict):
+                  config_yml: EDConfTypedDict):
     """
     Collect MSR emulation data from the SUT and populate the emulation data configuration dictionary
     with MSR information.
@@ -628,7 +628,7 @@ def _do_main(pman: ProcessManagerType, outdir: Path, cpuinfo: CPUInfo.CPUInfo):
 
     # The contents of the main configuration file (EMUL_CONFIG_FNAME), which will be
     # created in the emulation data root directory and describe the collected emulation data.
-    config_yml: _EDConfTypedDict = {}
+    config_yml: EDConfTypedDict = {}
     config_yml["metadata"] = {}
 
     _collect_msrs(cpuinfo, pman, outdir, config_yml)

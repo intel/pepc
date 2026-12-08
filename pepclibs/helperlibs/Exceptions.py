@@ -46,7 +46,7 @@ from pathlib import Path
 
 if typing.TYPE_CHECKING:
     from re import Match
-    from typing import Any, Union
+    from typing import Any
 
 # Just a unique object to distinguish "no value provided".
 _DEFAULT_VALUE = object()
@@ -235,10 +235,4 @@ class ErrorBadFormat(Error):
     """Bad format of something, e.g., file contents."""
 
 if typing.TYPE_CHECKING:
-    ExceptionTypeType = Union[type[Error], type[ErrorTimeOut], type[ErrorExists],
-                              type[ErrorNotFound], type[ErrorNotSupported],
-                              type[ErrorPermissionDenied], type[ErrorBadFormat],
-                              type[ErrorPath], type[ErrorPerCPU], type[ErrorPerCPUPath],
-                              type[ErrorVerifyFailed], type[ErrorVerifyFailedPath],
-                              type[ErrorVerifyFailedPerCPUPath], type[ErrorConnect],
-                              type[ErrorOutOfRange], type[ErrorBadOrder]]
+    ExceptionTypeType = type[Error]
