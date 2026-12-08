@@ -64,13 +64,12 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> Generator[MountI
 
     mounts_file = Path("/proc/mounts")
 
-    with ProcessManager.pman_or_local(pman) as wpman:
-        with wpman.open(mounts_file, "r") as fobj:
-            try:
-                contents: str = fobj.read()
-            except Error as err:
-                raise type(err)(f"Failed to read '{mounts_file}'{wpman.hostmsg}:\n"
-                                f"{err.indent(2)}") from err
+    with ProcessManager.pman_or_local(pman) as wpman, wpman.open(mounts_file, "r") as fobj:
+        try:
+            contents: str = fobj.read()
+        except Error as err:
+            raise type(err)(f"Failed to read '{mounts_file}'{wpman.hostmsg}:\n"
+                            f"{err.indent(2)}") from err
 
     for line in contents.splitlines():
         if not line:

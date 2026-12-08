@@ -551,8 +551,7 @@ class PStates(_PropsClassBase.PropsClassBase):
 
         if mname == "sysfs":
             cpufreq_obj = self._get_cpufreq_sysfs_obj()
-            for cpu, freq in cpufreq_obj.get_available_frequencies(cpus):
-                yield cpu, freq
+            yield from cpufreq_obj.get_available_frequencies(cpus)
             return
 
         if mname == "doc":

@@ -604,10 +604,10 @@ def _get_cross_mechanisms_uncore_freq_objects(params: _TestParamsTypedDict) -> \
 
     try:
         with _UncoreFreqSysfs.UncoreFreqSysfs(pman=params["pman"], cpuinfo=params["cpuinfo"],
-                                              enable_cache=False) as uncfreq_obj0:
-            with _UncoreFreqTPMI.UncoreFreqTpmi(pman=params["pman"],
-                                                cpuinfo=params["cpuinfo"]) as uncfreq_obj1:
-                yield uncfreq_obj0, uncfreq_obj1
+                                              enable_cache=False) as uncfreq_obj0, \
+             _UncoreFreqTPMI.UncoreFreqTpmi(pman=params["pman"],
+                                            cpuinfo=params["cpuinfo"]) as uncfreq_obj1:
+            yield uncfreq_obj0, uncfreq_obj1
     except ErrorNotSupported:
         pytest.skip("Less than two uncore frequency mechanisms are supported, skipping the "
                     "cross-mechanism test")

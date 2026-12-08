@@ -181,22 +181,21 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         osinfo: dict[str, str] = {}
 
         for path in paths:
-            with contextlib.suppress(Error):
-                with self._pman.open(path, "r") as fobj:
-                    for line in fobj:
-                        line = line.strip()
-                        if not line:
-                            continue
-                        if line.startswith("#"):
-                            continue
+            with contextlib.suppress(Error), self._pman.open(path, "r") as fobj:
+                for line in fobj:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    if line.startswith("#"):
+                        continue
 
-                        split_line = line.split("=", 1)
-                        if len(split_line) != 2:
-                            _LOG.warning("Unexpected line in '%s'%s:\n%s\nExpected lines have "
-                                         "'key=value' format.", path, self._pman.hostmsg, line)
-                            continue
+                    split_line = line.split("=", 1)
+                    if len(split_line) != 2:
+                        _LOG.warning("Unexpected line in '%s'%s:\n%s\nExpected lines have "
+                                     "'key=value' format.", path, self._pman.hostmsg, line)
+                        continue
 
-                        osinfo[split_line[0]] = split_line[1].strip("\"")
+                    osinfo[split_line[0]] = split_line[1].strip("\"")
             if osinfo:
                 break
 

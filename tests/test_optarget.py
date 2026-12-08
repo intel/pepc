@@ -194,9 +194,9 @@ def test_module_siblings(params: _TestParamsTypedDict):
 
                 # Now specify target CPUs directly and check that an exception is raised when one of
                 # them is offline.
-                with pytest.raises(Error):
-                    with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, modules=(module,),
-                                            module_siblings=module_indices,
-                                            cpus=module_sibling_cpus, offline_ok=False) as optar:
-                        pass
+                with pytest.raises(Error), \
+                     _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, modules=(module,),
+                                        module_siblings=module_indices, cpus=module_sibling_cpus,
+                                        offline_ok=False):
+                    pass
                 onl.online((module_cpus[-1],))

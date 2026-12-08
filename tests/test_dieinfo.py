@@ -116,9 +116,7 @@ def test_get_noncomp_dies_info(params: _TestParamsTypedDict):
            "do not match"
 
     for package, dies_info in noncomp_dies_info.items():
-        dies: list[int] = []
-        for die in dies_info:
-            dies.append(die)
+        dies = list(dies_info)
 
         assert list(noncomp_dies[package]) == dies, \
                f"The die numbers for package {package} returned by 'get_noncomp_dies()' and " \

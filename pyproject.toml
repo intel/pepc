@@ -56,7 +56,8 @@ line-length = 100
 # Remove when the minimum Python version is 3.10.
 # SIM115 = open-file-with-context-handler, pylint checks for this too ('consider-using-with'),
 # same reason as F401.
-ignore = ["F401", "N999", "BLE001", "UP007", "SIM115"]
+# PIE808 = unnecessary-range-start, an explicit 'range(0, N)' start is more readable.
+ignore = ["F401", "N999", "BLE001", "UP007", "SIM115", "PIE808"]
 
 [tool.pydoclint]
 style = 'google'

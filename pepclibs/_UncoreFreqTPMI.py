@@ -72,8 +72,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         # Find the first die to do the checks on it. Assume all dies have the same values
         # (optimization).
         dies_info = self._cpuinfo.get_all_dies_info()
-        for _, pkg_dies in dies_info.items():
-            for _, die_info in pkg_dies.items():
+        for pkg_dies in dies_info.values():
+            for die_info in pkg_dies.values():
                 addr = die_info["addr"]
                 instance = die_info["instance"]
                 cluster = die_info["cluster"]

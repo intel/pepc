@@ -203,8 +203,8 @@ class WrapExceptions:
         return self._get_wrapper(name, method)()
 
 def close(cls_obj: Any,
-          close_attrs: list[str] | tuple[str, ...] = tuple(),
-          unref_attrs: list[str] | tuple[str, ...] = tuple()):
+          close_attrs: list[str] | tuple[str, ...] = (),
+          unref_attrs: list[str] | tuple[str, ...] = ()):
     """
     Uninitialize a class object by freeing objects referred to by its attributes.
 
