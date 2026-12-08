@@ -116,7 +116,6 @@ def _get_good_config_freq_opts(sname: ScopeNameType = "CPU") -> Generator[str, N
     Yield valid frequency configuration options for testing the 'pepc pstates config' command.
 
     Args:
-        params: The test parameters dictionary.
         sname: Scope name indicating the topology level for which to generate options.
 
     Yields:
@@ -158,11 +157,8 @@ def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     """
     Generate invalid frequency command-line options for testing 'pepc pstates config'.
 
-    Args:
-        params: The test parameters dictionary.
-
     Yields:
-        str: A string representing an invalid frequency option for command-line testing.
+        Invalid frequency command-line option strings.
     """
 
     yield from ["--min-freq 1000ghz",
@@ -263,7 +259,6 @@ def _get_bad_config_non_freq_opts(sname: ScopeNameType = "package") -> Generator
     Generate invalid non-frequency configuration options for 'pepc pstates config' command.
 
     Args:
-        params: The test parameters dictionary.
         sname: Scope name indicating the topology level for which to generate options.
 
     Yields:

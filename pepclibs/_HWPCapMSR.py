@@ -64,9 +64,8 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
             cpuinfo: The CPU information object for the target system. Will be created if not
                      provided.
             msr: An 'MSR.MSR' object for MSR access. Will be created if not provided.
-            sysfs_io: A '_SysfsIO.SysfsIO' object for sysfs access. Will be created if not provided.
-            enable_cache: Enable or disable caching for sysfs access, used only when 'sysfs_io' is
-                          not provided. If 'sysfs_io' is provided, this argument is ignored.
+            enable_cache: Enable or disable caching of MSR values, used only when 'msr' is not
+                          provided.
         """
 
         self._pman: ProcessManagerType

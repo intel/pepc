@@ -281,7 +281,7 @@ def duration(seconds: float, s: bool = True) -> str:
     1, return the result of 'num2si()' with the unit "s".
 
     Args:
-        second: The duration in seconds.
+        seconds: The duration in seconds.
         s: Whether to include seconds in the output for durations greater than 1 minute.
 
     Returns:

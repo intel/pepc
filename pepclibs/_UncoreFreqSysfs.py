@@ -711,9 +711,9 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
         Args:
             freq: The uncore frequency value to validate, in Hz.
-            ftype: The uncore frequency value type (e.g., "min" for the minimum frequency).
             package: Package number to validate the frequency for.
             die: Die number to validate the frequency for.
+            ftype: The uncore frequency value type (e.g., "min" for the minimum frequency).
             ztype: The uncore frequency ELC zone type (e.g., "low" for the low zone). The default
                    None value means that this is not an ELC zone frequency.
 

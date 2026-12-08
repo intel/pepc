@@ -1522,7 +1522,6 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         Args:
             pname: Name of the property to retrieve.
             package: Package number.
-            package: Die number within the package.
             mnames: Mechanism names to use for property retrieval.
             all_mnames: All mechanism names that were requested for the operation. Assumed to be the
                         same as 'mnames' if not provided.
@@ -1616,15 +1615,14 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
     def prop_is_supported_package(self, pname: str, package: int) -> bool:
         """
-        Check if a property is supported by a specific package on a given package.
+        Check if a property is supported by a specific package.
 
         Args:
             pname: Name of the property to check.
             package: Package number to check the property for.
-            package: Package number containing the package.
 
         Returns:
-            True if the property is supported by the specified package and package, False otherwise.
+            True if the property is supported by the specified package, False otherwise.
         """
 
         return self.get_package_prop(pname, package)["val"] is not None
@@ -1803,6 +1801,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             val: Value to set the property to.
             cpus: CPU numbers to set the property for.
             mnames: Mechanism names to use for setting the property.
+            all_mnames: All mechanism names that were requested for the operation. Assumed to be the
+                        same as 'mnames' if not provided.
 
         Returns:
             Name of the mechanism used to set the property.
@@ -1951,7 +1951,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         Args:
             pname: Name of the property to set.
             val: Value to set the property to.
-            die: Die numbers to set the property for.
+            dies: Die numbers to set the property for.
             mname: Name of the mechanism to use for setting the property.
             mnames: All mechanism names that were requested for the operation.
 
@@ -1985,7 +1985,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                               mnames: Sequence[MechanismNameType],
                               all_mnames: Sequence[MechanismNameType] = ()) -> MechanismNameType:
         """
-        Set a property for specified CPUs using specified mechanisms.
+        Set a property for specified dies using specified mechanisms.
 
         For boolean properties, use True/"on"/"enable" to enable and False/"off"/"disable" to
         disable.
@@ -1993,7 +1993,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         Args:
             pname: Name of the property to set.
             val: Value to set the property to.
-            cpus: CPU numbers to set the property for.
+            dies: Die numbers to set the property for.
             mnames: Mechanism names to use for setting the property.
             all_mnames: All mechanism names that were requested for the operation. Assumed to be the
                         same as 'mnames' if not provided.
@@ -2124,7 +2124,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         Args:
             pname: Name of the property to set.
             val: Value to set the property to.
-            package: Package numbers to set the property for.
+            packages: Package numbers to set the property for.
             mname: Name of the mechanism to use for setting the property.
             mnames: All mechanism names that were requested for the operation.
 
