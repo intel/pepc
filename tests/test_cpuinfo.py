@@ -21,7 +21,7 @@ from pepclibs.helperlibs import Trivial
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterable
+    from collections.abc import Generator, Iterable, Sequence
     from typing import Any, Final, TypedDict, cast
 
     from pepclibs import CPUInfo
@@ -202,7 +202,7 @@ def _validate_topo(cpuinfo: CPUInfo.CPUInfo, exp_topo: _ExpectedTopology):
 
 def _run_method(name: str,
                 cpuinfo: CPUInfo.CPUInfo,
-                args: list | tuple | None = None,
+                args: Sequence[Any] = (),
                 kwargs: dict | None = None,
                 exp_res: object = _IGNORE,
                 exp_exc: type[BaseException] | None = None) -> Any:
@@ -213,7 +213,7 @@ def _run_method(name: str,
     Args:
         name: Name of the method to invoke on the cpuinfo object.
         cpuinfo: The 'CPUInfo' object whose method will be called.
-        args: List of positional arguments to pass to the method. Defaults to an empty list.
+        args: Positional arguments to pass to the method.
         kwargs: Dictionary of keyword arguments to pass to the method. Defaults to an empty
                 dictionary.
         exp_res: Expected result from the method call. If not provided, the result is not checked.
@@ -227,9 +227,6 @@ def _run_method(name: str,
 
     # The 'exp_res' and 'exp_exc' arguments are mutually exclusive.
     assert exp_res is _IGNORE or exp_exc in (None, _IGNORE)
-
-    if args is None:
-        args = []
 
     if kwargs is None:
         kwargs = {}
