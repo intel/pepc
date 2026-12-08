@@ -449,8 +449,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                           sname: ScopeNameType,
                           val: _AggrPropertyValueType,
                           nums: AbsNumsType | RelNumsType,
-                          action: str | None = None,
-                          prefix: str | None = None) -> None:
+                          action: str = "",
+                          prefix: str = "") -> None:
         """
         Format and print a message about a property in the human-readable format.
 
@@ -482,8 +482,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
         msg = f"{prop['name']}: "
 
-        if prefix is not None:
-            msg = prefix + msg
+        msg = prefix + msg
 
         if not is_unsupp_or_perm:
             val = self._format_value_human(pname, prop, val)
@@ -493,7 +492,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             if sfx and prop["type"] not in ("int", "float"):
                 val = f"'{val}'"
 
-        if action is not None:
+        if action:
             msg += f"{action} "
 
         msg += f"{val}{sfx}"
@@ -501,8 +500,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
     def _do_print_aggr_pinfo_human(self,
                                    apinfo: dict[str, _AggrSubPinfoTypedDict],
-                                   action: str | None = None,
-                                   prefix: str | None = None) -> int:
+                                   action: str = "",
+                                   prefix: str = "") -> int:
         """
         Print a property sub-dictionary of the aggregated property dictionary in a human-readable
         format.
@@ -532,7 +531,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
     def _print_aggr_pinfo_human(self,
                                 aggr_pinfo: _AggrPinfoType,
                                 group: bool = False,
-                                action: str | None = None) -> int:
+                                action: str = "") -> int:
         """
         Print an aggregate property dictionary in a human-readable format.
 
@@ -551,7 +550,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         if group:
             prefix = " - "
         else:
-            prefix = None
+            prefix = ""
 
         printed = 0
         for mname, pinfo in aggr_pinfo.items():
@@ -982,7 +981,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                     skip_unsupp_props: bool = False,
                     skip_unsupp_mechanisms: bool = False,
                     group: bool = False,
-                    action: str | None = None) -> int:
+                    action: str = "") -> int:
         """
         Read and print properties for specified CPUs, cores, modules, etc.
 
@@ -1199,7 +1198,7 @@ class CStatesPrinter(_PropsPrinter):
                     skip_unsupp_props: bool = False,
                     skip_unsupp_mechanisms: bool = False,
                     group: bool = False,
-                    action: str | None = None) -> int:
+                    action: str = "") -> int:
         """
         Read and print properties for specified CPUs, cores, modules, etc.
 
@@ -1245,17 +1244,17 @@ class CStatesPrinter(_PropsPrinter):
 
     def _print_val_msg(self,
                        val: ReqCStateInfoValuesType,
-                       name: str | None = None,
+                       name: str = "",
                        cpus: AbsNumsType | None = None,
-                       prefix: str | None = None,
-                       suffix: str | None = None,
-                       action: str | None = None):
+                       prefix: str = "",
+                       suffix: str = "",
+                       action: str = ""):
         """
         Format and print a message describing a value of a requestable C-state property.
 
         Args:
             val: The value to print.
-            name: Property name. If None, no name will be included in the message.
+            name: Property name. If empty, no name will be included in the message.
             cpus: CPU numbers that have this value. If None, no CPU information will be included.
             prefix: An optional string to prepend to the message.
             suffix: An optional string to append to the message.
@@ -1270,10 +1269,9 @@ class CStatesPrinter(_PropsPrinter):
             cpus_str = self._fmt_cpus(cpus)
             sfx = f" for {cpus_str}"
 
-        if suffix is not None:
-            sfx = sfx + suffix
+        sfx += suffix
 
-        if name is not None:
+        if name:
             pfx = f"{name}: "
         else:
             pfx = ""
@@ -1282,8 +1280,7 @@ class CStatesPrinter(_PropsPrinter):
             pfx += f"{action} "
 
         msg = pfx
-        if prefix is not None:
-            msg = prefix + msg
+        msg = prefix + msg
 
         if cpus is not None and val is not _UNSUPPORTED_PROP and val is not _PERMISSION_DENIED:
             val = f"'{val}'"
@@ -1294,7 +1291,7 @@ class CStatesPrinter(_PropsPrinter):
     def _print_aggr_rcsinfo_human(self,
                                   aggr_rcsinfo: _RCAggrPinfoType,
                                   group: bool = False,
-                                  action: str | None = None) -> int:
+                                  action: str = "") -> int:
         """
         Print a requestable C-states aggregate dictionary in a human-readable format.
 
@@ -1315,7 +1312,7 @@ class CStatesPrinter(_PropsPrinter):
             return 1
 
         if not group:
-            prefix = None
+            prefix = ""
             sub_prefix = " - "
         else:
             prefix = " - "
@@ -1342,7 +1339,7 @@ class CStatesPrinter(_PropsPrinter):
                     suffix = " us"
                 elif key == "desc":
                     name = "description"
-                    suffix = None
+                    suffix = ""
                 else:
                     continue
 
@@ -1427,7 +1424,7 @@ class CStatesPrinter(_PropsPrinter):
                       mnames: Sequence[MechanismNameType] = (),
                       skip_ro_props: bool = False,
                       group: bool = False,
-                      action: str | None = None) -> int:
+                      action: str = "") -> int:
         """
         Print information about requestable C-states for specified CPUs.
 
