@@ -92,7 +92,7 @@ jobs:
           # TODO: add --strict flag and remove --follow-imports=silent once the code is fully typed.
           # Pass all .py files together in one invocation (efficient, no name conflicts).
           # Run extensionless scripts one-by-one to avoid "duplicate module" errors: mypy maps
-          # them all to '__main__', conflicting with each other and with '__main__.py'.
+          # them all to '__main__', conflicting with each other.
           grep '\.py$' .tmp/modified-files | \
             xargs -r mypy --follow-imports=silent -- >> .tmp/mypy.results || retcode=1
           for f in $(grep -v '\.py$' .tmp/modified-files); do
