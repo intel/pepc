@@ -262,7 +262,7 @@ def close(cls_obj: Any,
     for attr in unref_attrs:
         if not hasattr(cls_obj, attr):
             _LOG.warning("close(unref_attrs=<list>): non-existing attribute '%s' in '%s'",
-                         name, cls_obj)
+                         attr, cls_obj)
 
         obj = getattr(cls_obj, attr, None)
         if obj:

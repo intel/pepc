@@ -787,7 +787,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         if self._unmount_debugfs:
             with contextlib.suppress(Error):
-                self._pman.run(f"unmount {self._debugfs_mnt}")
+                self._pman.run(f"umount {self._debugfs_mnt}")
 
         ClassHelpers.close(self, close_attrs=("_pman",))
 
@@ -1085,7 +1085,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         # In case of GNR/SRF, there is one PCI address per package. In case of DMR, there are 2 PCI
         # addresses per package.
 
-        if self.vfm == CPUModels.MODELS["DIAMONDRAPIDS_X"]:
+        if self.vfm == CPUModels.MODELS["DIAMONDRAPIDS_X"]["vfm"]:
             # DMR case.
             sorted_addrs = sorted(addrs)
             addr_index = sorted_addrs.index(addr)

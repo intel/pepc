@@ -196,7 +196,7 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
         if pair[0] == "include":
             pairs[idx] = (f"__include_{includes}", pair[1])
             includes += 1
-        elif str(pair[0]).startswith("include_"):
+        elif str(pair[0]).startswith("__include_"):
             raise Error(f"illegal key '{pair[0]}', keys beginning with '__include_' are reserved "
                         f"for internal functions")
     return dict(pairs)
