@@ -665,12 +665,28 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             if mode & (stat.S_IROTH | stat.S_IWOTH | stat.S_IXOTH):
                 raise Error(f"Private SSH key at '{path}' permissions are too wide: "
                             f"Make sure 'others' cannot read/write/execute it")
+
+        self._connect(connhost, keepalive)
+
+    def _connect(self, connhost: str, keepalive: int):
+        """
+        Establish the SSH connection and configure keepalive messages.
+
+        Args:
+            connhost: The host name or IP address to open the connection to. Unlike
+                      'self.hostname', 'connhost' is never an SSH config alias.
+            keepalive: Same as in '__init__()'.
+
+        Raises:
+            ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
+        """
+
         look_for_keys = not self.privkeypaths
 
         _LOG.debug("Establishing SSH connection to %s, port %d, username '%s', timeout '%s', "
                    "password '%s', priv. keys '%s', look_for_keys '%s'",
-                   self._vhostname, port, self.username, self.connection_timeout, self.password,
-                   self.privkeypaths, look_for_keys)
+                   self._vhostname, self.port, self.username, self.connection_timeout,
+                   self.password, self.privkeypaths, look_for_keys)
 
         try:
             self.ssh = paramiko.SSHClient()
@@ -691,7 +707,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             # If password is None, paramiko will not try "none" auth and will fail on servers
             # that use it (e.g., some lab systems with passwordless root).
             password = self.password if self.password is not None else ''
-            self.ssh.connect(username=self.username, hostname=connhost, port=port,
+            self.ssh.connect(username=self.username, hostname=connhost, port=self.port,
                              key_filename=key_filename, timeout=self.connection_timeout,
                              password=password, allow_agent=True, look_for_keys=look_for_keys)
         except paramiko.AuthenticationException as err:
@@ -701,11 +717,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException as err:
             msg = Error(str(err)).indent(2)
             raise ErrorConnect(f"Cannot establish TCP connection to {self._vhostname} with "
-                               f"{timeout} secs time-out:\n{msg}") from err
+                               f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
 
         if keepalive < 0:
             keepalive = 0
-            cfg_keepalive = self._get_ssh_cfg_host_opt(hostname, "ServerAliveInterval")
+            cfg_keepalive = self._get_ssh_cfg_host_opt(self.hostname, "ServerAliveInterval")
             if Trivial.is_int(cfg_keepalive):
                 keepalive = Trivial.str_to_int(cfg_keepalive)
 
