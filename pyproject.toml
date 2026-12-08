@@ -66,6 +66,8 @@ allow-init-docstring = true
 arg-type-hints-in-docstring = false
 check-return-types = false
 skip-checking-raises = true
+# Do not require yield types in the "Yields:" section, the signature already gives them.
+check-yield-types = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
