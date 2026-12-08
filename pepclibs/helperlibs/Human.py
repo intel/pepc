@@ -579,7 +579,7 @@ def parse_human_range(rng: str,
         integer: Whether to round the parsed values to integers.
         sep: The separator used in the range string.
         what: An optional name associated with the values in 'rng', used only in case of an error
-        for formatting a nicer message.
+              for formatting a nicer message.
         allow_equal: Whether to allow equal range bounds.
 
     Returns:

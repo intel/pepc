@@ -174,7 +174,7 @@ def _get_good_config_opts(params: TestParamsTypedDict,
     else:
         assert False, f"BUG: Bad scope name {sname}"
 
-def _get_bad_config_opts():
+def _get_bad_config_opts() -> Generator[str, None, None]:
     """
     Generate invalid configuration options for 'pepc cstates config' command.
 

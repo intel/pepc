@@ -64,7 +64,7 @@ def extend_params(params: CommonTestParamsTypedDict,
         pobj: The properties object for the host under test.
         cpuinfo: The 'CPUInfo.CPUInfo' object for the host under test.
 
-    Yields:
+    Returns:
         A dictionary with test parameters.
     """
 

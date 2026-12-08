@@ -1661,6 +1661,13 @@ print(json.dumps(result))"""
             reverse: If True, reverse the sort order. Ignored when sort_by is "none".
             su: If True, list the directory with superuser privileges.
 
+        Yields:
+            'LsdirTypedDict' dictionaries for the directory entries.
+
+        Raises:
+            ErrorNotFound: The path does not exist or is not a directory.
+            ErrorPermissionDenied: Permission denied to access the directory.
+
         Examples:
             Example 1: Sorting C-state directories (single numeric suffix).
                 Input: state10, state2, state1, state20, state0, state3
@@ -1678,10 +1685,6 @@ print(json.dumps(result))"""
                     row, row52col7, row5col0, row5col10, row5col7, z
                 Natural ascending (reverse=False):
                     row, row5col0, row5col7, row5col10, row52col7, z
-
-        Raises:
-            ErrorNotFound: The path does not exist or is not a directory.
-            ErrorPermissionDenied: Permission denied to access the directory.
         """
 
         path = Path(path)
