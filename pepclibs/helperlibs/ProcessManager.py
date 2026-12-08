@@ -18,16 +18,17 @@ import contextlib
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Logging, SSHProcessManager
-
-# pylint: disable-next=unused-import
-from pepclibs.helperlibs._ProcessManagerBase import DEFAULT_RSYNC_OPTS
-
-# pylint: disable-next=unused-import
-from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType
+from pepclibs.helperlibs import (
+    EmulProcessManager,
+    LocalProcessManager,
+    Logging,
+    SSHProcessManager,
+    _ProcessManagerBase,
+    _ProcessManagerTypes,
+)
 
 if typing.TYPE_CHECKING:
-    from typing import cast
+    from typing import Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -40,6 +41,10 @@ if typing.TYPE_CHECKING:
     ProcessType = ProcessProtocol
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# Re-exported for users of this module.
+DEFAULT_RSYNC_OPTS: Final = _ProcessManagerBase.DEFAULT_RSYNC_OPTS
+ProcWaitResultType = _ProcessManagerTypes.ProcWaitResultType
 
 def get_pman(hostname: str,
              username: str = "",

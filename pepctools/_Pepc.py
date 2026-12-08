@@ -22,8 +22,15 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-from pepclibs import CPUInfoVars, CStatesVars, PMQoSVars, PStatesVars, TPMIVars, UncoreVars
-from pepclibs._PropsClassBase import MECHANISMS
+from pepclibs import (
+    CPUInfoVars,
+    CStatesVars,
+    PMQoSVars,
+    PStatesVars,
+    TPMIVars,
+    UncoreVars,
+    _PropsClassBase,
+)
 from pepclibs.helperlibs import ArgParse, Human, Logging, ProjectFiles
 from pepclibs.helperlibs.Exceptions import Error
 
@@ -1131,7 +1138,7 @@ def _list_mechanisms(args: argparse.Namespace):
             mnames.add(mname)
 
     info = []
-    for mname, minfo in MECHANISMS.items():
+    for mname, minfo in _PropsClassBase.MECHANISMS.items():
         if mname in mnames:
             info.append(f"{mname} - {minfo['long']}")
             mnames.remove(mname)

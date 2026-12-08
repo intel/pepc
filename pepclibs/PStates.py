@@ -14,7 +14,7 @@ from __future__ import annotations
 import contextlib
 import typing
 
-from pepclibs import _PropsClassBase
+from pepclibs import PStatesVars, _PropsClassBase
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
 from pepclibs.helperlibs import ClassHelpers, Human, Logging
 from pepclibs.helperlibs.Exceptions import (
@@ -23,11 +23,10 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPerCPU,
     ErrorVerifyFailedPerCPUPath,
 )
-from pepclibs.PStatesVars import PROPS
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
-    from typing import NoReturn, Union, cast
+    from typing import Final, NoReturn, Union, cast
 
     from pepclibs import (
         EPB,
@@ -45,6 +44,9 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR, FSBFreq, PlatformInfo
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# Re-exported for users of this module.
+PROPS: Final = PStatesVars.PROPS
 
 class PStates(_PropsClassBase.PropsClassBase):
     """

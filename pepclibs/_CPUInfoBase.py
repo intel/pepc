@@ -14,8 +14,7 @@ import contextlib
 import typing
 from pathlib import Path
 
-from pepclibs import CPUModels, ProcCpuinfo
-from pepclibs.CPUInfoVars import SCOPE_NAMES
+from pepclibs import CPUInfoVars, CPUModels, ProcCpuinfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
@@ -102,7 +101,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         # Scope name to its index number.
         self._sname2idx: dict[ScopeNameType, int]
-        self._sname2idx = {sname: idx for idx, sname in enumerate(SCOPE_NAMES)}
+        self._sname2idx = {sname: idx for idx, sname in enumerate(CPUInfoVars.SCOPE_NAMES)}
 
         # A cache for '_get_scope_nums()' results. Stores parent-to-children mappings and ordered
         # child lists to avoid repeated topology walks.
@@ -156,7 +155,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         """
 
         if sname not in self._sname2idx:
-            snames = ", ".join(SCOPE_NAMES)
+            snames = ", ".join(CPUInfoVars.SCOPE_NAMES)
             raise Error(f"Bad {name} name '{sname}', use: {snames}")
 
     def _get_sysfs_io(self) -> _SysfsIO.SysfsIO:

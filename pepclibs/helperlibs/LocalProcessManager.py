@@ -26,7 +26,6 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial, _ProcessManagerBase
-from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultType
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorExists,
@@ -39,7 +38,11 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
     from typing import IO, cast
 
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
+    from pepclibs.helperlibs._ProcessManagerTypes import (
+        LsdirSortbyType,
+        LsdirTypedDict,
+        ProcWaitResultType,
+    )
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 

@@ -36,7 +36,7 @@ except ImportError:
 import pepclibs.msr
 from pepclibs import CPUInfo, CPUModels, CPUOnline, CStates, PStates, Uncore
 from pepclibs.helperlibs import YAML, ArgParse, Logging, ProcessManager
-from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
+from pepclibs.helperlibs.emul import EmulCommon
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR, _FeaturedMSR
 
@@ -638,7 +638,7 @@ def _do_main(pman: ProcessManagerType, outdir: Path, cpuinfo: CPUInfo.CPUInfo):
     _collect_sysfs(pman, outdir, config_yml)
     _collect_procfs(pman, outdir, config_yml)
 
-    _generate_config_file(outdir / EMUL_CONFIG_FNAME, config_yml)
+    _generate_config_file(outdir / EmulCommon.EMUL_CONFIG_FNAME, config_yml)
 
 def main() -> int:
     """

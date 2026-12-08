@@ -28,7 +28,6 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorVerifyFailedPerCPUPath,
 )
 from pepclibs.msr import _SimpleMSR
-from pepclibs.msr._SimpleMSR import _CPU_BYTEORDER
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -252,7 +251,8 @@ class MSR(_SimpleMSR.SimpleMSR):
                         _LOG.debug("Transaction: Local: Write: CPU%d: MSR 0x%x: 0x%x to '%s'%s",
                                    cpu, regaddr, regval, path, self._pman.hostmsg)
                         try:
-                            regval_bytes = regval.to_bytes(self.regbytes, byteorder=_CPU_BYTEORDER)
+                            regval_bytes = regval.to_bytes(self.regbytes,
+                                                           byteorder=_SimpleMSR.CPU_BYTEORDER)
                             os.pwrite(fobj.fileno(), regval_bytes, regaddr)
                         except PermissionError as err:
                             errmsg = Error(str(err)).indent(2)
@@ -308,7 +308,8 @@ for cpu, cpus_info in transaction_buffer.items():
         with open(path, "r+b") as fobj:
             for regaddr, regval_info in cpus_info.items():
                 regval = regval_info["regval"]
-                regval_bytes = regval.to_bytes({self.regbytes}, byteorder="{_CPU_BYTEORDER}")
+                regval_bytes = regval.to_bytes({self.regbytes},
+                                               byteorder="{_SimpleMSR.CPU_BYTEORDER}")
                 os.pwrite(fobj.fileno(), regval_bytes, regaddr)
     except PermissionError as err:
         print("ERROR: Permission: CPU: %d: Path: %s: Error: %s" % (cpu, path, err))
@@ -355,7 +356,8 @@ for cpu, cpus_info in transaction_buffer.items():
                                cpu, regaddr, regval, path, self._pman.hostmsg)
                     try:
                         fobj.seek(regaddr)
-                        regval_bytes = regval.to_bytes(self.regbytes, byteorder=_CPU_BYTEORDER)
+                        regval_bytes = regval.to_bytes(self.regbytes,
+                                                       byteorder=_SimpleMSR.CPU_BYTEORDER)
                         fobj.write(regval_bytes)
                         fobj.flush()
                     except ErrorPermissionDenied as err:

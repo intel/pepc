@@ -45,7 +45,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-_CPU_BYTEORDER: Final = "little"
+CPU_BYTEORDER: Final = "little"
 
 class SimpleMSR(ClassHelpers.SimpleCloseContext):
     """Provide a capability to read and write CPU Model Specific Registers."""
@@ -241,7 +241,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
             except OSError as err:
                 raise ErrorPerCPUPath(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
                                       f"{self._pman.hostmsg}: {err}", cpu=cpu, path=path) from err
-            regval = int.from_bytes(regval_bytes, byteorder=_CPU_BYTEORDER)
+            regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
     def _cpus_read_optimized(self,
@@ -281,7 +281,7 @@ for cpu in cpus:
     try:
         with open(path, "rb") as fobj:
             regval = os.pread(fobj.fileno(), {self.regbytes}, {regaddr:#x})
-            regval = int.from_bytes(regval, byteorder="{_CPU_BYTEORDER}")
+            regval = int.from_bytes(regval, byteorder="{CPU_BYTEORDER}")
             print("%d,%d" % (cpu, regval))
     except PermissionError as err:
         print("ERROR: Permission: CPU: %d: Path: %s: Error: %s" % (cpu, path, err))
@@ -371,7 +371,7 @@ for cpu in cpus:
             except Error as err:
                 raise type(err)(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
                                 f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
-            regval = int.from_bytes(regval_bytes, byteorder=_CPU_BYTEORDER)
+            regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
     def cpus_read(self,
@@ -467,7 +467,7 @@ for cpu in cpus:
             cpus: CPU numbers to write the MSR on.
         """
 
-        regval_bytes = regval.to_bytes(self.regbytes, byteorder=_CPU_BYTEORDER)
+        regval_bytes = regval.to_bytes(self.regbytes, byteorder=CPU_BYTEORDER)
 
         for cpu in cpus:
             path = self.format_msr_device_path(cpu)
@@ -512,7 +512,7 @@ for cpu in cpus:
 import os
 cpus = [{cpus_str}]
 regval = {regval:#x}
-regval_bytes = regval.to_bytes({self.regbytes}, byteorder="{_CPU_BYTEORDER}")
+regval_bytes = regval.to_bytes({self.regbytes}, byteorder="{CPU_BYTEORDER}")
 for cpu in cpus:
     path = "/dev/cpu/%d/msr" % cpu
     try:
@@ -583,7 +583,7 @@ for cpu in cpus:
             cpus: CPU numbers to write the MSR on.
         """
 
-        regval_bytes = regval.to_bytes(self.regbytes, byteorder=_CPU_BYTEORDER)
+        regval_bytes = regval.to_bytes(self.regbytes, byteorder=CPU_BYTEORDER)
 
         for cpu in cpus:
             path = self.format_msr_device_path(cpu)

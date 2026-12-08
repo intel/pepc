@@ -12,21 +12,14 @@ from __future__ import annotations
 
 import typing
 
-from pepclibs import _CPUInfoBase
-
-# pylint: disable-next=unused-import
-from pepclibs._DieInfo import AGENT_TYPES
-
-# pylint: disable-next=unused-import
-from pepclibs.CPUInfoVars import HYBRID_TYPE_INFO, SCOPE_NAMES
+from pepclibs import CPUInfoVars, _CPUInfoBase, _DieInfo
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
-    from typing import Literal
+    from typing import Final, Literal
 
-    from pepclibs import _DieInfo
     from pepclibs.CPUInfoTypes import (
         AbsNumsType,
         AgentTypes,
@@ -38,6 +31,11 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# Re-exported for users of this module.
+AGENT_TYPES: Final = _DieInfo.AGENT_TYPES
+HYBRID_TYPE_INFO: Final = CPUInfoVars.HYBRID_TYPE_INFO
+SCOPE_NAMES: Final = CPUInfoVars.SCOPE_NAMES
 
 class CPUInfo(_CPUInfoBase.CPUInfoBase):
     """

@@ -66,7 +66,7 @@ from types import MappingProxyType
 import pytest
 
 from pepclibs.helperlibs import Logging
-from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
+from pepclibs.helperlibs.emul import EmulCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -155,7 +155,7 @@ def _get_all_datasets() -> Generator[str, None, None]:
 
     basepath = Path(__file__).parent.resolve() / "emul-data"
     for datapath in basepath.iterdir():
-        if datapath.is_dir() and (datapath / EMUL_CONFIG_FNAME).exists():
+        if datapath.is_dir() and (datapath / EmulCommon.EMUL_CONFIG_FNAME).exists():
             yield datapath.name
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:

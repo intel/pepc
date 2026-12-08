@@ -13,17 +13,16 @@ from __future__ import annotations
 import statistics
 import typing
 
-from pepclibs import _PropsClassBase
+from pepclibs import UncoreVars, _PropsClassBase
 
 # pylint: disable-next=unused-import
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.UncoreVars import PROPS
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
-    from typing import Union, cast
+    from typing import Final, Union, cast
 
     from pepclibs import _SysfsIO, _UncoreFreqSysfs, _UncoreFreqTPMI
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
@@ -33,6 +32,9 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# Re-exported for users of this module.
+PROPS: Final = UncoreVars.PROPS
 
 class Uncore(_PropsClassBase.PropsClassBase):
     """

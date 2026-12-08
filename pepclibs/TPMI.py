@@ -88,7 +88,7 @@ from pathlib import Path
 
 import yaml
 
-from pepclibs import CPUModels
+from pepclibs import CPUModels, TPMIVars
 from pepclibs.helperlibs import YAML, ClassHelpers, FSHelpers, Human, Logging, ProjectFiles, Trivial
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -96,7 +96,6 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorNotSupported,
     ErrorPermissionDenied,
 )
-from pepclibs.TPMIVars import DEFAULT_PLATFORM_NAME, DEFAULT_VFM, UFS_HEADER_REGNAMES
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
@@ -247,6 +246,11 @@ _MAX_FORMATTED_ADDRS: Final = 8
 _SDICT_KEYS: Final[tuple[_SDictKeysType, ...]] = ("name", "desc", "feature_id")
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# Re-exported for users of this module.
+DEFAULT_PLATFORM_NAME: Final = TPMIVars.DEFAULT_PLATFORM_NAME
+DEFAULT_VFM: Final = TPMIVars.DEFAULT_VFM
+UFS_HEADER_REGNAMES: Final = TPMIVars.UFS_HEADER_REGNAMES
 
 def _find_spec_dirs() -> list[Path]:
     """

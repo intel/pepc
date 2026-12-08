@@ -11,20 +11,22 @@ from __future__ import annotations
 
 import typing
 
-from pepclibs import _PropsClassBase
+from pepclibs import PMQoSVars, _PropsClassBase
 from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.PMQoSVars import PROPS
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
-    from typing import cast
+    from typing import Final, cast
 
     from pepclibs import CPUInfo, _LinuxPMQoS, _SysfsIO
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
     from pepclibs.CPUInfoTypes import AbsNumsType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
+
+# Re-exported for users of this module.
+PROPS: Final = PMQoSVars.PROPS
 
 class PMQoS(_PropsClassBase.PropsClassBase):
     """

@@ -32,8 +32,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
-from pepclibs.helperlibs.emul import _EmulFile
-from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
+from pepclibs.helperlibs.emul import EmulCommon, _EmulFile
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
@@ -263,7 +262,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             #   rcopy_base:     "/dataset_path/sys/kernel/debug/tpmi-0000:80:03.1"
             rcopy_base = sysfs_dir_path / relpath
             if not rcopy_base.exists():
-                cfgfile_path = self._dataset_path / EMUL_CONFIG_FNAME
+                cfgfile_path = self._dataset_path / EmulCommon.EMUL_CONFIG_FNAME
                 raise Error(f"Path '{relpath}' specified in '{cfgfile_path}' does not exist")
 
             # Note: Directories are automatically created by 'EmulFileBase', so iterate only files.
@@ -386,7 +385,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
         self._dataset_path = dspath
 
-        _yml = YAML.load(self._dataset_path / EMUL_CONFIG_FNAME)
+        _yml = YAML.load(self._dataset_path / EmulCommon.EMUL_CONFIG_FNAME)
         if typing.TYPE_CHECKING:
             ydict = cast(EDConfTypedDict, _yml)
         else:

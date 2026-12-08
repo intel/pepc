@@ -13,16 +13,15 @@ from __future__ import annotations
 
 import typing
 
-from pepclibs import CPUIdle, _PropsClassBase
+from pepclibs import CPUIdle, CStatesVars, _PropsClassBase
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
-from pepclibs.CStatesVars import PROPS
 from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 from pepclibs.msr import PCStateConfigCtl, PowerCtl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import Literal, Union, cast
+    from typing import Final, Literal, Union, cast
 
     from pepclibs import CPUInfo
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
@@ -36,6 +35,9 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR
     from pepclibs.msr._FeaturedMSR import FeatureValueType
+
+# Re-exported for users of this module.
+PROPS: Final = CStatesVars.PROPS
 
 class CStates(_PropsClassBase.PropsClassBase):
     """

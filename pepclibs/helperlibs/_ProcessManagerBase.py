@@ -23,11 +23,14 @@ import typing
 from operator import itemgetter
 from pathlib import Path
 
-from pepclibs.helperlibs import ClassHelpers, Human, Logging, ToolChecker, Trivial, _SudoIO
-from pepclibs.helperlibs._ProcessManagerTypes import (
-    ProcWaitResultJoinType,
-    ProcWaitResultNoJoinType,
-    ProcWaitResultType,
+from pepclibs.helperlibs import (
+    ClassHelpers,
+    Human,
+    Logging,
+    ToolChecker,
+    Trivial,
+    _ProcessManagerTypes,
+    _SudoIO,
 )
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
@@ -35,7 +38,13 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
     from typing import IO, Any, Final, cast
 
-    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
+    from pepclibs.helperlibs._ProcessManagerTypes import (
+        LsdirSortbyType,
+        LsdirTypedDict,
+        ProcWaitResultJoinType,
+        ProcWaitResultNoJoinType,
+        ProcWaitResultType,
+    )
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -546,7 +555,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             stdout = stderr = []
 
         if self._process_is_done():
-            return ProcWaitResultType(stdout=stdout, stderr=stderr, exitcode=self.exitcode)
+            return _ProcessManagerTypes.ProcWaitResultType(stdout=stdout, stderr=stderr,
+                                                           exitcode=self.exitcode)
 
         if not self._queue:
             self._queue = queue.Queue()
@@ -605,7 +615,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             self._dbg("ProcessBase.wait(): Returning: exitcode %s, stdout:\n%s\nstderr:\n%s",
                       str(exitcode), repr(sout), repr(serr))
 
-        return ProcWaitResultType(stdout=stdout, stderr=stderr, exitcode=exitcode)
+        return _ProcessManagerTypes.ProcWaitResultType(stdout=stdout, stderr=stderr,
+                                                       exitcode=exitcode)
 
     def wait_join(self,
                   timeout: float | None = None,
@@ -626,7 +637,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             stdout = res.stdout
             stderr = res.stderr
 
-        return ProcWaitResultJoinType(stdout=stdout, stderr=stderr, exitcode=res.exitcode)
+        return _ProcessManagerTypes.ProcWaitResultJoinType(stdout=stdout, stderr=stderr,
+                                                           exitcode=res.exitcode)
 
     def wait_nojoin(self,
                     timeout: float | None = None,
@@ -647,7 +659,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             stdout = res.stdout
             stderr = res.stderr
 
-        return ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr, exitcode=res.exitcode)
+        return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr,
+                                                             exitcode=res.exitcode)
 
     def get_cmd_failure_msg(self,
                             stdout: str | list[str],
@@ -981,7 +994,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdout = res.stdout
             stderr = res.stderr
 
-        return ProcWaitResultJoinType(stdout=stdout, stderr=stderr, exitcode=res.exitcode)
+        return _ProcessManagerTypes.ProcWaitResultJoinType(stdout=stdout, stderr=stderr,
+                                                           exitcode=res.exitcode)
 
     def run_nojoin(self,
                    cmd: str | Path,
@@ -1013,7 +1027,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdout = res.stdout
             stderr = res.stderr
 
-        return ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr, exitcode=res.exitcode)
+        return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr,
+                                                             exitcode=res.exitcode)
 
     def run_verify(self,
                    cmd: str | Path,

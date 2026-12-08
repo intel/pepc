@@ -16,8 +16,7 @@ import typing
 import pytest
 
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.msr.TurboRatioLimit import MSR_TURBO_RATIO_LIMIT
-from pepclibs.msr.TurboRatioLimit1 import MSR_TURBO_RATIO_LIMIT1
+from pepclibs.msr import TurboRatioLimit, TurboRatioLimit1
 from tests import _MSRCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
@@ -147,10 +146,12 @@ def test_msr_write_bad(params: FeaturedMSRTestParamsTypedDict) -> None:
     if params["pman"].is_emulated:
         return
 
+    turbo_addrs = (TurboRatioLimit.MSR_TURBO_RATIO_LIMIT, TurboRatioLimit1.MSR_TURBO_RATIO_LIMIT1)
+
     for msr in _MSRCommon.get_msr_objs(params):
         for tp in _get_msr_test_params(params, include_rw=False):
             # Writes to Turbo MSRs go through, even though they are R/O, skip them.
-            if tp["addr"] in (MSR_TURBO_RATIO_LIMIT, MSR_TURBO_RATIO_LIMIT1):
+            if tp["addr"] in turbo_addrs:
                 continue
 
             val = msr.read_cpu(tp["addr"], params["testcpus"][0], iosname=tp["sname"])
