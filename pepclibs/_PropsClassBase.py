@@ -2309,11 +2309,10 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                    from.
         """
 
+        self.props = copy.deepcopy(props)
         if typing.TYPE_CHECKING:
-            self.props = cast(dict[str, PropertyTypedDict], copy.deepcopy(props))
             self._props = cast(dict[str, _PropertyTypedDict], copy.deepcopy(props))
         else:
-            self.props = copy.deepcopy(props)
             self._props = copy.deepcopy(props)
 
         # Initialize the 'ioscope' to the same value as 'scope'. I/O scope may be different to the

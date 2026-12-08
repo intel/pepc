@@ -72,7 +72,7 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
             else:
                 tpmi_debugfs = _TPMI_DEBUGFS_DUMP
 
-            params: _TestParamsTypedDict = {**_Common.build_params(pman),  # type: ignore[misc]
+            params: _TestParamsTypedDict = {**_Common.build_params(pman),
                                             "installer": inst,
                                             "tpmi_debugfs": tpmi_debugfs}
             yield params

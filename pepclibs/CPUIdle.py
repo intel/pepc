@@ -539,9 +539,9 @@ except Exception as err:
                     if fname == "disable":
                         cstate[fname] = bool(int(val))
                     else:
-                        cstate[fname] = int(val) # type: ignore
+                        cstate[fname] = int(val) # pyright: ignore[reportGeneralTypeIssues]
                 else:
-                    cstate[fname] = val # type: ignore
+                    cstate[fname] = val # pyright: ignore[reportGeneralTypeIssues]
 
             # Add the last C-state and yield the last CPU.
             if prev_cpu != -1:

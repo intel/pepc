@@ -600,11 +600,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
                                                iosname=self._features[fname]["iosname"]):
             val: FeatureValueType = intval
             if "rvals" in self._features[fname]:
-                if typing.TYPE_CHECKING:
-                    _val = cast(int, intval)
-                else:
-                    _val = intval
-                val = self._features[fname]["rvals"][_val]
+                val = self._features[fname]["rvals"][intval]
             yield cpu, val
 
     def read_feature_int(self,

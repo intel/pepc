@@ -25,7 +25,7 @@ from tests import _Common, _PropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Final, cast
+    from typing import Final
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType

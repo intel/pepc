@@ -490,17 +490,9 @@ class Uncore(_PropsClassBase.PropsClassBase):
             raise Error(f"BUG: Unexpected mechanism '{mname}'")
 
         if pname == "elc_low_threshold":
-            if typing.TYPE_CHECKING:
-                _val_int = cast(int, val)
-            else:
-                _val_int = val
-            uncfreq_obj.set_elc_low_threshold_dies(_val_int, dies)
+            uncfreq_obj.set_elc_low_threshold_dies(val, dies)
         elif pname == "elc_high_threshold":
-            if typing.TYPE_CHECKING:
-                _val_int = cast(int, val)
-            else:
-                _val_int = val
-            uncfreq_obj.set_elc_high_threshold_dies(_val_int, dies)
+            uncfreq_obj.set_elc_high_threshold_dies(val, dies)
         elif pname == "elc_high_threshold_status":
             if typing.TYPE_CHECKING:
                 _val_bool = cast(bool, val)

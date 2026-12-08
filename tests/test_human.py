@@ -293,7 +293,7 @@ def test_duration():
         s = entry["s"]
         expected = entry["result"]
 
-        result = Human.duration(value, s=s) # type: ignore
+        result = Human.duration(value, s=s)
 
         assert result == expected, \
                f"Bad result of duration({value}, s={s}):\nexpected '{expected}', got '{result}'"
@@ -356,7 +356,7 @@ def test_parse_human():
         integer = entry["integer"]
         expected = entry["result"]
 
-        result = Human.parse_human(hval, unit, target_unit, integer) # type: ignore
+        result = Human.parse_human(hval, unit, target_unit, integer)
 
         assert result == expected, \
                f"Bad result of parse_human('{hval}', '{unit}', target_unit='{target_unit}', " \

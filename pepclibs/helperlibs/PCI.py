@@ -20,7 +20,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Literal, TypedDict
 
-    from pepclibs.helperlibs.ProcessManager import LsdirTypedDict, ProcessManagerType
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     class PCIInfoTypedDict(TypedDict, total=False):
         """
@@ -108,6 +108,4 @@ class LsPCI(ClassHelpers.SimpleCloseContext):
         """
 
         for entry in self._pman.lsdir(self._sysfs_base):
-            if typing.TYPE_CHECKING:
-                entry = typing.cast(LsdirTypedDict, entry)
             yield get_basic_info(entry["name"], pman=self._pman)
