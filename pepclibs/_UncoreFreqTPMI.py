@@ -23,10 +23,12 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
     from pepclibs import CPUInfo
-    from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType
-    from pepclibs._UncoreFreqBase import ELCZoneType as _ELCZoneType
-    from pepclibs._UncoreFreqBase import FreqValueType as _FreqValueType
-    from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
+    from pepclibs._UncoreFreqBase import (
+        ELCThresholdType,
+        ELCZoneType,
+        FreqValueType,
+        UncoreDieInfoTypedDict,
+    )
     from pepclibs.CPUInfoTypes import RelNumsType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType
@@ -151,7 +153,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                                     f"register")
 
     @staticmethod
-    def _get_freq_regname(ftype: _FreqValueType) -> tuple[str, str]:
+    def _get_freq_regname(ftype: FreqValueType) -> tuple[str, str]:
         """
         Return the TPMI register name and bit field name corresponding to the frequency value type.
 
@@ -177,7 +179,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         return regname, bfname
 
     def _get_freq_dies(self,
-                       ftype: _FreqValueType,
+                       ftype: FreqValueType,
                        dies: RelNumsType,
                        limit: bool = False) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_freq_dies()'."""
@@ -195,7 +197,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                 yield (package, die, ratio * RATIO_MULTIPLIER)
 
     @staticmethod
-    def _get_elc_zone_freq_regname(ztype: _ELCZoneType, ftype: _FreqValueType) -> tuple[str, str]:
+    def _get_elc_zone_freq_regname(ztype: ELCZoneType, ftype: FreqValueType) -> tuple[str, str]:
         """
         Return the TPMI register name and bit field name for the ELC zone frequency.
 
@@ -224,8 +226,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         return regname, bfname
 
     def _get_elc_zone_freq_dies(self,
-                                ztype: _ELCZoneType,
-                                ftype: _FreqValueType,
+                                ztype: ELCZoneType,
+                                ftype: FreqValueType,
                                 dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_zone_freq_dies()'."""
 
@@ -242,8 +244,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                        freq: int,
                        package: int,
                        die: int,
-                       ftype: _FreqValueType,
-                       ztype: _ELCZoneType | None = None):
+                       ftype: FreqValueType,
+                       ztype: ELCZoneType | None = None):
         """
         Validate that a frequency value is within the acceptable range.
 
@@ -289,7 +291,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         self._validate_frequency(freq, ftype, package, die, MIN_FREQ_LIMIT, MAX_FREQ_LIMIT,
                                  min_freq=min_freq, max_freq=max_freq, zname=zname)
 
-    def _set_freq_dies(self, freq: int, ftype: _FreqValueType, dies: RelNumsType):
+    def _set_freq_dies(self, freq: int, ftype: FreqValueType, dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_freq_dies()'."""
 
         ratio = int(freq / RATIO_MULTIPLIER)
@@ -304,8 +306,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
 
     def _set_elc_zone_freq_dies(self,
                                 freq: int,
-                                ztype: _ELCZoneType,
-                                ftype: _FreqValueType,
+                                ztype: ELCZoneType,
+                                ftype: FreqValueType,
                                 dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_zone_freq_dies()'."""
 
@@ -322,7 +324,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                                               bfname=bfname)
 
     @staticmethod
-    def _get_elc_threshold_regname(thrtype: _ELCThresholdType,
+    def _get_elc_threshold_regname(thrtype: ELCThresholdType,
                                    status: bool = False) -> tuple[str, str]:
         """
         Return the TPMI register name and bit field name corresponding to the ELC threshold type.
@@ -386,7 +388,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         return (threshold * 127) // 100
 
     def _get_elc_threshold_dies(self,
-                                thrtype: _ELCThresholdType,
+                                thrtype: ELCThresholdType,
                                 dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_threshold_dies()'."""
 
@@ -400,7 +402,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                 yield (package, die, self._elc_threshold_raw2percent(threshold))
 
     def _get_elc_threshold_status_dies(self,
-                                       thrtype: _ELCThresholdType,
+                                       thrtype: ELCThresholdType,
                                        dies: RelNumsType) -> \
                                                     Generator[tuple[int, int, bool], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_threshold_status_dies()'."""
@@ -414,10 +416,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
                                                       bfname=bfname)
                 yield (package, die, bool(status))
 
-    def _set_elc_threshold_dies(self,
-                                threshold: int,
-                                thrtype: _ELCThresholdType,
-                                dies: RelNumsType):
+    def _set_elc_threshold_dies(self, threshold: int, thrtype: ELCThresholdType, dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_threshold_dies()'."""
 
         self._check_elc_enabled()
@@ -434,7 +433,7 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
 
     def _set_elc_threshold_status_dies(self,
                                        status: bool,
-                                       thrtype: _ELCThresholdType,
+                                       thrtype: ELCThresholdType,
                                        dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_threshold_status_dies()'."""
 

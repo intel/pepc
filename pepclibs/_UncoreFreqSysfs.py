@@ -49,17 +49,19 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
     from typing import Literal
 
-    from pepclibs._UncoreFreqBase import ELCThresholdType as _ELCThresholdType
-    from pepclibs._UncoreFreqBase import ELCZoneType as _ELCZoneType
-    from pepclibs._UncoreFreqBase import FreqValueType as _FreqValueType
-    from pepclibs._UncoreFreqBase import UncoreDieInfoTypedDict
+    from pepclibs._UncoreFreqBase import (
+        ELCThresholdType,
+        ELCZoneType,
+        FreqValueType,
+        UncoreDieInfoTypedDict,
+    )
     from pepclibs.CPUInfoTypes import DieInfoTypedDict, RelNumsType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import MechanismNameType
 
     # Type for the uncore frequency driver sysfs paths cache. The indexing goes as follows.
     #
-    #   ftype[_FreqValueType]: Whether the sysfs path is for a minimum, maximum or current uncore
+    #   ftype[FreqValueType]: Whether the sysfs path is for a minimum, maximum or current uncore
     #                          frequency file.
     #   package[int] - The package number the sysfs path belongs to.
     #   die[int] - The die number the sysfs path belongs to.
@@ -86,7 +88,7 @@ if typing.TYPE_CHECKING:
     #      True:  '/sys/devices/system/cpu/intel_uncore_frequency/uncore00/initial_min_freq_khz'
     #                 },
     #               ... and so on for all packages and dies ...
-    _SysfsPathCacheType = dict[_FreqValueType, dict[int, dict[int, dict[bool, Path]]]]
+    _SysfsPathCacheType = dict[FreqValueType, dict[int, dict[int, dict[bool, Path]]]]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -466,7 +468,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return self._dirmap
 
     def _construct_new_freq_path(self,
-                                 ftype: _FreqValueType,
+                                 ftype: FreqValueType,
                                  package: int,
                                  die: int,
                                  limit: bool = False) -> Path:
@@ -489,7 +491,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return self._sysfs_base / self._get_dirmap()[package][die] / fname
 
     def _construct_legacy_freq_path(self,
-                                    ftype: _FreqValueType,
+                                    ftype: FreqValueType,
                                     package: int,
                                     die: int,
                                     limit: bool = False) -> Path:
@@ -512,7 +514,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return self._sysfs_base / f"package_{package:02d}_die_{die:02d}" / fname
 
     def _construct_freq_path_die(self,
-                                 ftype: _FreqValueType,
+                                 ftype: FreqValueType,
                                  package: int,
                                  die: int,
                                  limit: bool = False) -> Path:
@@ -550,7 +552,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return path
 
     def _get_freq_dies(self,
-                       ftype: _FreqValueType,
+                       ftype: FreqValueType,
                        dies: RelNumsType,
                        limit: bool = False) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_freq_dies()'."""
@@ -570,8 +572,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 yield package, die, freq * 1000
 
     def _construct_elc_zone_freq_path_die(self,
-                                          ztype: _ELCZoneType,
-                                          ftype: _FreqValueType,
+                                          ztype: ELCZoneType,
+                                          ftype: FreqValueType,
                                           package: int,
                                           die: int) -> Path:
         """
@@ -619,8 +621,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return self._elc_supported
 
     def _get_elc_zone_freq_dies(self,
-                                ztype: _ELCZoneType,
-                                ftype: _FreqValueType,
+                                ztype: ELCZoneType,
+                                ftype: FreqValueType,
                                 dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_zone_freq_dies()'."""
 
@@ -705,8 +707,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                        freq: int,
                        package: int,
                        die: int,
-                       ftype: _FreqValueType,
-                       ztype: _ELCZoneType | None = None):
+                       ftype: FreqValueType,
+                       ztype: ELCZoneType | None = None):
         """
         Validate that a frequency value is within the acceptable range.
 
@@ -751,7 +753,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         self._validate_frequency(freq, ftype, package, die, min_freq_limit, max_freq_limit,
                                  min_freq=min_freq, max_freq=max_freq, zname=zname)
 
-    def _set_freq_dies(self, freq: int, ftype: _FreqValueType, dies: RelNumsType):
+    def _set_freq_dies(self, freq: int, ftype: FreqValueType, dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_freq_dies()'."""
 
         if self._use_new_sysfs_api():
@@ -769,8 +771,8 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
     def _set_elc_zone_freq_dies(self,
                                 freq: int,
-                                ztype: _ELCZoneType,
-                                ftype: _FreqValueType,
+                                ztype: ELCZoneType,
+                                ftype: FreqValueType,
                                 dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_zone_freq_dies()'."""
 
@@ -865,7 +867,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             raise ErrorNotSupported(errmsg)
 
     def _construct_elc_threshold_path_die(self,
-                                          thrtype: _ELCThresholdType,
+                                          thrtype: ELCThresholdType,
                                           package: int,
                                           die: int,
                                           suffix: Literal["percent", "enable"] = "percent") -> Path:
@@ -887,7 +889,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return self._sysfs_base / self._get_dirmap()[package][die] / fname
 
     def _get_elc_threshold_dies(self,
-                                thrtype: _ELCThresholdType,
+                                thrtype: ELCThresholdType,
                                 dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_threshold_dies()'."""
 
@@ -905,7 +907,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 yield package, die, threshold
 
     def _get_elc_threshold_status_dies(self,
-                                       thrtype: _ELCThresholdType,
+                                       thrtype: ELCThresholdType,
                                        dies: RelNumsType) -> \
                                                     Generator[tuple[int, int, bool], None, None]:
         """Refer to '_UncoreFreqBase._get_elc_threshold_status_dies()'."""
@@ -924,10 +926,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                            package, die, what, status, path)
                 yield package, die, bool(status)
 
-    def _set_elc_threshold_dies(self,
-                                threshold: int,
-                                thrtype: _ELCThresholdType,
-                                dies: RelNumsType):
+    def _set_elc_threshold_dies(self, threshold: int, thrtype: ELCThresholdType, dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_threshold_dies()'."""
 
         if not self._check_elc_is_supported():
@@ -947,7 +946,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
 
     def _set_elc_threshold_status_dies(self,
                                        status: bool,
-                                       thrtype: _ELCThresholdType,
+                                       thrtype: ELCThresholdType,
                                        dies: RelNumsType):
         """Refer to '_UncoreFreqBase._set_elc_threshold_status_dies()'."""
 

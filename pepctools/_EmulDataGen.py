@@ -33,7 +33,7 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
-import pepclibs.msr as _msr_pkg
+import pepclibs.msr
 from pepclibs import CPUInfo, CPUModels, CPUOnline, CStates, PStates, Uncore
 from pepclibs.helperlibs import YAML, ArgParse, Logging, ProcessManager
 from pepclibs.helperlibs.emul.EmulCommon import EMUL_CONFIG_FNAME
@@ -334,7 +334,7 @@ def _discover_msr_classes() -> Generator[type[_FeaturedMSR.FeaturedMSR], None, N
 
     yielded: set[type[_FeaturedMSR.FeaturedMSR]] = set()
 
-    for _, modname, ispkg in pkgutil.iter_modules(_msr_pkg.__path__):
+    for _, modname, ispkg in pkgutil.iter_modules(pepclibs.msr.__path__):
         if modname.startswith("_") or ispkg:
             continue
         module = importlib.import_module(f"pepclibs.msr.{modname}")

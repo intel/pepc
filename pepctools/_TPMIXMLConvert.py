@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import textwrap
 import typing
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import MappingProxyType
+from xml.etree import ElementTree
 
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
@@ -290,7 +290,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         xml_paths["instances"] = dict(sorted(xml_paths["instances"].items()))
         return xml_paths
 
-    def _parse_fields(self, xmlfields: ET.Element, reg: _TPMIRegisterTypedDict):
+    def _parse_fields(self, xmlfields: ElementTree.Element, reg: _TPMIRegisterTypedDict):
         """
         Parse TPMI register bit fields and populate the corresponding register typed dictionary.
 
@@ -311,7 +311,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             for attrname in attrnames:
                 if attrname not in xmlfield.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
-                               attrname, ET.tostring(xmlfield, encoding='unicode'))
+                               attrname, ElementTree.tostring(xmlfield, encoding='unicode'))
 
                     raise Error(f"Missing '{attrname}' attribute in a bit field of TPMI register "
                                 f"'{regname}' in XML file '{self._xml_paths['regs']}'")
@@ -359,9 +359,9 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         """Parse the TPMI registers XML file."""
 
         try:
-            tree = ET.parse(self._xml_paths["regs"])
+            tree = ElementTree.parse(self._xml_paths["regs"])
             root = tree.getroot()
-        except (TypeError, ValueError, ET.ParseError) as err:
+        except (TypeError, ValueError, ElementTree.ParseError) as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to parse the TPMI registers XML file "
                         f"'{self._xml_paths['regs']}':\n{errmsg}") from err
@@ -376,7 +376,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             for attrname in ("Name", "BitWidth"):
                 if attrname not in xmlreg.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
-                               attrname, ET.tostring(xmlreg, encoding='unicode'))
+                               attrname, ElementTree.tostring(xmlreg, encoding='unicode'))
 
                     raise Error(f"Missing '{attrname}' attribute in a 2nd-level 'RootBase' XML "
                                 f"element in XML file '{self._xml_paths['regs']}'")
@@ -420,10 +420,10 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             _LOG.debug("Processed TPMI register '%s'", name)
 
     def _get_extension_data(self,
-                             xmldata: ET.Element,
-                             keyname: str,
-                             regname: str,
-                             instpath: Path) -> int | None:
+                            xmldata: ElementTree.Element,
+                            keyname: str,
+                            regname: str,
+                            instpath: Path) -> int | None:
         """
         Get and validate the 'Data' attribute of an 'Extension' XML element with a specific 'Key'.
 
@@ -455,7 +455,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         return data
 
     def __parse_instance(self,
-                         xmlreg: ET.Element,
+                         xmlreg: ElementTree.Element,
                          instpath: Path,
                          feature_names_set: set[str],
                          include_intelrsvd: bool = False,
@@ -475,7 +475,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         for attrname in ("Name", "AddressOffset", "ValueDataType"):
             if attrname not in xmlreg.attrib:
                 _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
-                           attrname, ET.tostring(xmlreg, encoding='unicode'))
+                           attrname, ElementTree.tostring(xmlreg, encoding='unicode'))
 
                 raise Error(f"Missing '{attrname}' attribute in a 3rd-level 'RegisterInstance' XML "
                             f"element in XML file '{instpath}'")
@@ -601,9 +601,9 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
         feature_names_set = set(feature_names)
         try:
-            tree = ET.parse(instpath)
+            tree = ElementTree.parse(instpath)
             root = tree.getroot()
-        except (TypeError, ValueError, ET.ParseError) as err:
+        except (TypeError, ValueError, ElementTree.ParseError) as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to parse the TPMI instance XML file "
                         f"'{instpath}':\n{errmsg}") from err
