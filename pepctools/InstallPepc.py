@@ -39,8 +39,7 @@ if typing.TYPE_CHECKING:
 
     class _CmdlineArgsTypedDict(SSHArgsTypedDict, total=False):
         """
-        A typed dictionary for command-line arguments of this tool. Includes all attributes from
-        'SSHArgsTypedDict', plus the following:
+        A typed dictionary for command-line arguments of this tool.
 
         Attributes:
             install_path: The path to install 'pepc' to.
@@ -230,7 +229,7 @@ def install_pepc(pman: ProcessManagerType,
 
 def _main(pman: ProcessManagerType, cmdl: _CmdlineArgsTypedDict):
     """
-    The main body of the tool.
+    Install 'pepc' as specified by the command-line arguments.
 
     Args:
         pman: The process manager object that defines the target host.
@@ -245,7 +244,7 @@ def _main(pman: ProcessManagerType, cmdl: _CmdlineArgsTypedDict):
 
 def main():
     """
-    The 'install-pepc' tool entry point. Parse command-line arguments and install 'pepc'.
+    Run the 'install-pepc' tool.
 
     Returns:
         The program exit code.

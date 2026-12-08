@@ -423,10 +423,12 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
     def get_noncomp_dies(self) -> dict[int, list[int]]:
         """
-        Similar to 'get_compute_dies()', but returns only non-compute dies.
+        Return a dictionary mapping package numbers to lists of non-compute die numbers.
 
         Returns:
-            The non-compute dies dictionary.
+            A dictionary where keys are package numbers and values are lists of non-compute die
+            numbers present in the corresponding package. Packages without non-compute dies are not
+            included.
         """
 
         result: dict[int, list[int]] = {}
@@ -439,10 +441,12 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
     def get_all_dies(self) -> dict[int, list[int]]:
         """
-        Similar to 'get_compute_dies()', but returns all dies (both compute and non-compute).
+        Return a dictionary mapping package numbers to lists of all die numbers, both compute and
+        non-compute.
 
         Returns:
-            The all dies dictionary.
+            A dictionary where keys are package numbers and values are lists of die numbers present
+            in the corresponding package.
         """
 
         dies = self.get_compute_dies()

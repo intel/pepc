@@ -239,9 +239,9 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
 
     def disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]) -> None:
         """
-        An implementation of 'disable_feature_pkg_control()' optimized for a remote host,
-        where it is more optimal to read the package control state for all CPUs in a single bulk
-        operation and then update the necessary CPUs in a single bulk write operation.
+        Disable the 'MSR_HWP_REQUEST_PKG' control for the specified HWP feature using bulk MSR
+        accesses. Read the package control state of all CPUs in one bulk read operation, then set
+        the valid bit on CPUs with package control enabled in one bulk write operation.
 
         Args:
             fname: The feature name to disable package control for.

@@ -1814,6 +1814,9 @@ print(json.dumps(result))"""
         Args:
             path: The path to resolve into an absolute real path.
 
+        Returns:
+            The absolute real path.
+
         Raises:
             ErrorNotFound: The path does not exist.
         """

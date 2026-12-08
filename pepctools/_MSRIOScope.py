@@ -594,7 +594,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
 def main():
     """
-    The entry point of the tool.
+    Run the 'msr-ioscope' tool.
 
     Returns:
         The program exit code.

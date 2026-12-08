@@ -182,6 +182,9 @@ def _get_prop_info_subcommand_help_text(prop: PropertyTypedDict) -> str:
 
     Args:
         prop: The description dictionary of the property to format the help text for.
+
+    Returns:
+        The help text.
     """
 
     if prop["type"] == "bool":
@@ -228,6 +231,9 @@ def _get_prop_config_subcommand_help_text(prop: PropertyTypedDict) -> str:
 
     Args:
         prop: The description dictionary of the property to format the help text for.
+
+    Returns:
+        The help text.
     """
 
     if prop["type"] == "bool":
@@ -1229,7 +1235,7 @@ def do_main(pman: ProcessManagerType | None = None) -> None:
 
 def main() -> int:
     """
-    The entry point of the tool.
+    Run the 'pepc' tool.
 
     Returns:
         The program exit code.

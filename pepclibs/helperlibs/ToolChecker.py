@@ -216,8 +216,11 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
     def get_os_name(self) -> str:
         """
-        Return name of the OS running on the target system. The name is read from the
-        '/etc/os-release' file. Examples: 'Fedora Linux', 'Ubuntu', 'Debian GNU/Linux'.
+        Return name of the OS running on the target system. Read the name from the
+        '/etc/os-release' file.
+
+        Returns:
+            The OS name, for example 'Fedora Linux', 'Ubuntu', or 'Debian GNU/Linux'.
 
         Raises:
             ErrorNotFound: The OS name could not be determined.
@@ -234,8 +237,11 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
     def get_osid(self) -> str:
         """
-        Return ID of the OS running on the target system. The ID is read from the
-        '/etc/os-release' file. Examples: 'fedora', 'ubuntu', 'debian'.
+        Return ID of the OS running on the target system. Read the ID from the '/etc/os-release'
+        file.
+
+        Returns:
+            The OS ID, for example 'fedora', 'ubuntu', or 'debian'.
 
         Raises:
             ErrorNotFound: The OS ID could not be determined.

@@ -188,7 +188,7 @@ def _regenerate_man_pages(src_path: Path) -> list[Path]:
 
 def _main(cmdl: _CmdlineArgsTypedDict):
     """
-    The main body of the tool.
+    Prepare, commit, and tag a new project release.
 
     Args:
         cmdl: The command-line arguments description dictionary.
@@ -238,7 +238,7 @@ def _main(cmdl: _CmdlineArgsTypedDict):
 
 def main():
     """
-    The entry point of the tool.
+    Run the 'make-a-release' tool.
 
     Returns:
         The program exit code.

@@ -1381,10 +1381,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def get_ssh_opts(self) -> str:
         """
-        Return the options for the 'ssh' command-line tool, quoted for use in a shell command.
-
-        The intended usage is to pass the returned options to the 'ssh' command, for example:
-            ssh {self.get_ssh_opts()} {self.hostname}
+        Return the options for the 'ssh' command-line tool, quoted for use in a shell command, for
+        example 'ssh {self.get_ssh_opts()} {self.hostname}'.
 
         If 'self.ipaddr' is set, the options include 'HostName=self.ipaddr', so that 'ssh' connects
         to 'self.ipaddr', not to 'self.hostname'. With a jump host, the options include a

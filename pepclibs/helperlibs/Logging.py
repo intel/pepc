@@ -372,6 +372,9 @@ class Logger(logging.Logger):
         Args:
             fpath: The file path to mirror the output to.
             contents: The initial contents to write to the log file.
+
+        Returns:
+            The log file path, same as 'fpath'.
         """
 
         if contents:

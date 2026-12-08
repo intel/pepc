@@ -454,7 +454,17 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                          feature_names_set: set[str],
                          include_intelrsvd: bool = False,
                          include_nonos: bool = False) -> None:
-        """Implement '_parse_instance()' method, helps avoiding too many nested levels."""
+        """
+        Parse a 'RegisterInstance' XML element of a TPMI instance XML file.
+
+        Args:
+            xmlreg: The 'RegisterInstance' XML element to parse.
+            instpath: Path to the TPMI instance XML file containing 'xmlreg'.
+            feature_names_set: TPMI feature names to include.
+            include_intelrsvd: Whether to include TPMI registers marked as "IntelRsvd".
+            include_nonos: Whether to include TPMI features that are not supposed to be used by the
+                           OS.
+        """
 
         for attrname in ("Name", "AddressOffset", "ValueDataType"):
             if attrname not in xmlreg.attrib:

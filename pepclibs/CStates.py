@@ -167,7 +167,10 @@ class CStates(_PropsClassBase.PropsClassBase):
                         cpus: Iterable[int] | Literal["all"] = "all",
                         csnames: Iterable[str] | Literal["all"] = "all",
                         mnames: Sequence[MechanismNameType] = ()) -> dict:
-        """Same as 'enable_cstates()', but disable specified C-states."""
+        """
+        Disable specified C-states on selected CPUs using the specified mechanisms. Arguments,
+        return value, and exceptions are the same as in 'enable_cstates()'.
+        """
 
         mnames = self._normalize_mnames(mnames, allow_readonly=False)
         if "sysfs" not in mnames:

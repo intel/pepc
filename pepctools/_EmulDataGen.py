@@ -63,8 +63,7 @@ if typing.TYPE_CHECKING:
 
     class _CmdlineArgsTypedDict(SSHArgsTypedDict, total=False):
         """
-        A typed dictionary for command-line arguments of this tool. Includes all attributes from
-        'SSHArgsTypedDict', plus the following:
+        A typed dictionary for command-line arguments of this tool.
 
         Attributes:
             outdir: Path to the output directory.
@@ -616,7 +615,7 @@ def _prepare(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo):
 
 def _do_main(pman: ProcessManagerType, outdir: Path, cpuinfo: CPUInfo.CPUInfo):
     """
-    The main body of the tool.
+    Collect emulation data from the SUT and store it in 'outdir'.
 
     Args:
         pman: The process manager object that defines the SUT to collect data from.
@@ -639,7 +638,7 @@ def _do_main(pman: ProcessManagerType, outdir: Path, cpuinfo: CPUInfo.CPUInfo):
 
 def main() -> int:
     """
-    The entry point of the tool.
+    Run the 'emulation-data-generator' tool.
 
     Returns:
         The program exit code.

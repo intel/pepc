@@ -383,7 +383,7 @@ def _test_convert_good(cpuinfo: CPUInfo.CPUInfo):
 
 def test_cpuinfo_convert(params: CommonTestParamsTypedDict):
     """
-    Tests various conversion methods of the 'CPUInfo' class, for example:
+    Test various conversion methods of the 'CPUInfo' class, for example:
         - packages_to_cpus()
         - package_to_cpus()
         - dies_to_cpus()

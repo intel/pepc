@@ -235,6 +235,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("BUG: '_fetch_from_msr()' method is not implemented in the child "
                                   "class")
+
     def _write_to_msr(self, val: str | int, cpus: Sequence[int]):
         """
         Write EPB or EPP for CPUs in 'cpus' to MSR.
@@ -380,11 +381,11 @@ class EPBase(ClassHelpers.SimpleCloseContext):
                         cpus: Sequence[int],
                         mnames: Sequence[str]) -> str:
         """
-        Set EPB or EPP for CPUs in 'cpus' using the 'mname' mechanism.
+        Set EPB or EPP for CPUs in 'cpus' using the mechanisms in 'mnames'.
 
         Args:
             val: The EPB or EPP value to set. Can be an integer, a string representing an integer.
-                 If 'mname' is "sysfs", 'val' can also be EPB or EPP policy name (e.g.,
+                 With the "sysfs" mechanism, 'val' can also be EPB or EPP policy name (e.g.,
                  "performance").
             cpus: CPU numbers to set EPP/EPB for (the caller must validate CPU numbers).
             mnames: List of mechanisms to use for setting EPB or EPP. The mechanisms will be tried
@@ -465,11 +466,11 @@ class EPBase(ClassHelpers.SimpleCloseContext):
                  cpus: Sequence[int],
                  mnames: Sequence[str] = ()) -> str:
         """
-        Set EPP or EPB for CPUs in 'cpus' using the 'mname' mechanism.
+        Set EPP or EPB for CPUs in 'cpus' using the mechanisms in 'mnames'.
 
         Args:
             val: The EPP/EPB value to set. Can be an integer or a string representing an integer.
-                 If 'mname' is "sysfs", 'val' can also be EPP/EPB policy name (e.g.,
+                 With the "sysfs" mechanism, 'val' can also be EPP/EPB policy name (e.g.,
                  "performance").
             cpus: CPU numbers to set EPP or EPB for (the caller must validate CPU numbers).
             mnames: List of mechanisms to use for setting EPP/EPB. The mechanisms will be tried in
@@ -489,11 +490,11 @@ class EPBase(ClassHelpers.SimpleCloseContext):
                     cpu: int,
                     mnames: Sequence[str] = ()) -> str:
         """
-        Set EPP or EPB for CPU 'cpu' using the 'mname' mechanism.
+        Set EPP or EPB for CPU 'cpu' using the mechanisms in 'mnames'.
 
         Args:
             val: The EPP/EPB value to set. Can be an integer or a string representing an integer.
-                 If 'mname' is "sysfs", 'val' can also be EPP/EPB policy name (e.g.,
+                 With the "sysfs" mechanism, 'val' can also be EPP/EPB policy name (e.g.,
                  "performance").
             cpu: CPU number to set EPP or EPB for.
             mnames: List of mechanisms to use for setting EPP/EPB. The mechanisms will be tried in

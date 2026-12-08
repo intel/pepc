@@ -33,8 +33,7 @@ if typing.TYPE_CHECKING:
 
     class _CmdlineArgsTypedDict(SSHArgsTypedDict, total=False):
         """
-        A typed dictionary for command-line arguments of this tool. Includes all attributes from
-        'SSHArgsTypedDict', plus the following:
+        A typed dictionary for command-line arguments of this tool.
 
         Attributes:
             output: The path to the output standalone version of 'pepc'.
@@ -122,7 +121,7 @@ def _main(lpman: LocalProcessManager.LocalProcessManager,
           cmdl: _CmdlineArgsTypedDict,
           tmpdir: Path):
     """
-    The main body of the tool.
+    Create a standalone 'pepc' executable.
 
     Args:
         lpman: A local process manager object to use for running commands on the local host.
@@ -144,7 +143,7 @@ def _main(lpman: LocalProcessManager.LocalProcessManager,
 
 def main():
     """
-    The entry point of the tool.
+    Run the 'make-standalone' tool.
 
     Returns:
         The program exit code.

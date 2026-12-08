@@ -147,7 +147,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
 def main() -> int:
     """
-    The entry point of the tool.
+    Run the 'tpmi-spec-files-generator' tool.
 
     Returns:
         The program exit code.
