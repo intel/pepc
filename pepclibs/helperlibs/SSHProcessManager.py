@@ -42,7 +42,6 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
-    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -599,6 +598,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               'ssh -J' behavior.
             - The caller owns 'jump_pman' and must keep it open while this object is in use.
               'close()' does not close 'jump_pman'.
+            - Host keys are not verified. With 'jump_pman', this also applies to local 'ssh',
+              'scp', and 'rsync' commands, because tunnelled targets, such as VM guests behind
+              forwarded ports, often change host keys behind the same address.
         """
 
         super().__init__()
@@ -683,6 +685,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise Error(f"Private SSH key at '{path}' permissions are too wide: "
                             f"Make sure 'others' cannot read/write/execute it")
 
+        # The host name or IP address the connection is opened to, see '_connect()'.
+        self._connhost = connhost
         self._connect(connhost, keepalive)
 
     def _open_jump_chan(self, connhost: str) -> paramiko.Channel:
@@ -1355,12 +1359,20 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _get_ssh_args(self) -> list[str]:
         """Same as 'get_ssh_opts()', but return the options as a list of individual arguments."""
 
-        if self._jump_pman:
-            raise ErrorNotSupported(f"Local 'ssh', 'scp', and 'rsync' commands are not supported "
-                                    f"for {self._vhostname}: Connecting through a jump host is "
-                                    f"supported only for paramiko-based operations")
+        ssh_args: list[str] = []
 
-        ssh_args = []
+        jump_pman = self._jump_pman
+        if jump_pman:
+            jump_opts = jump_pman.get_ssh_opts()
+            dest = shlex.quote(f"[{self._connhost}]:{self.port}")
+            jump_cmd = f"ssh {jump_opts} -W {dest} {shlex.quote(jump_pman.hostname)}"
+
+            # The 'ssh' tool expands '%' tokens in 'ProxyCommand', escape them.
+            proxy_cmd = jump_cmd.replace("%", "%%")
+
+            ssh_args += ["-o", f"ProxyCommand={proxy_cmd}", "-o", "StrictHostKeyChecking=no",
+                         "-o", "UserKnownHostsFile=/dev/null"]
+
         if self.ipaddr:
             ssh_args += ["-o", f"HostName={self.ipaddr}", "-o", f"HostKeyAlias={self.hostname}"]
         ssh_args += ["-o", f"Port={self.port}", "-o", f"User={self.username}"]
@@ -1380,11 +1392,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         connects to 'HostName=self.ipaddr', while still using 'HostKeyAlias=self.hostname' for the
         host key verification.
 
+        With a jump host, the options include a 'ProxyCommand' that connects through the jump host,
+        and disable host key verification.
+
         Returns:
             The 'ssh' options string.
-
-        Raises:
-            ErrorNotSupported: The connection goes through a jump host.
         """
 
         return shlex.join(self._get_ssh_args())

@@ -766,18 +766,74 @@ def test_rsync_quoted_paths(tmp_path: Path):
     assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
     assert not (dst / "exclude ' file").exists()
 
-def _get_fake_ssh_pman(tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
-    """Return an unconnected 'SSHProcessManager' object, suitable only for building commands."""
+def _get_fake_ssh_pman(tmp_path: Path,
+                       hostname: str = "testhost",
+                       jump_pman: SSHProcessManager.SSHProcessManager | None = None) -> \
+                                                            SSHProcessManager.SSHProcessManager:
+    """
+    Return an unconnected 'SSHProcessManager' object, suitable only for building commands.
+
+    Args:
+        tmp_path: The temporary directory for the private key path.
+        hostname: The host name.
+        jump_pman: The jump host process manager. If provided, the object connects to
+                   '127.0.0.1:7000' through 'jump_pman'.
+
+    Returns:
+        The 'SSHProcessManager' object.
+    """
 
     pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
-    pman.hostname = "testhost"
+    pman.hostname = hostname
     pman.ipaddr = ""
     # pylint: disable-next=protected-access
-    pman._jump_pman = None
+    pman._jump_pman = jump_pman
     pman.port = 22
+    if jump_pman:
+        # pylint: disable-next=protected-access
+        pman._connhost = "127.0.0.1"
+        pman.port = 7000
     pman.username = "testuser"
     pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
     return pman
+
+def _get_proxy_cmd(ssh_args: list[str]) -> list[str]:
+    """
+    Return the 'ProxyCommand' option from 'ssh' arguments, split the way the shell splits it.
+
+    Args:
+        ssh_args: The 'ssh' arguments.
+
+    Returns:
+        The 'ProxyCommand' arguments.
+    """
+
+    assert ssh_args[0] == "-o" and ssh_args[1].startswith("ProxyCommand=")
+    return shlex.split(ssh_args[1].removeprefix("ProxyCommand="))
+
+@pytest.mark.usefixtures("params")
+def test_ssh_jump_opts(tmp_path: Path):
+    """Test 'SSHProcessManager' SSH options for connecting through a jump host."""
+
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    jump.ipaddr = "10.0.0.1"
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+
+    args = shlex.split(guest.get_ssh_opts())
+    jump_args = shlex.split(jump.get_ssh_opts())
+    assert _get_proxy_cmd(args) == ["ssh", *jump_args, "-W", "[127.0.0.1]:7000", "jumphost"]
+    assert args[2:6] == ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"]
+    assert args[6:10] == ["-o", "Port=7000", "-o", "User=testuser"]
+
+    # A chain of two jump hosts: the inner 'ProxyCommand' is nested in the outer one.
+    guest2 = _get_fake_ssh_pman(tmp_path, hostname="guest2", jump_pman=guest)
+    proxy_cmd = _get_proxy_cmd(shlex.split(guest2.get_ssh_opts()))
+    assert proxy_cmd == ["ssh", *args, "-W", "[127.0.0.1]:7000", "guest1"]
+
+    # The 'ssh' tool expands '%' tokens in 'ProxyCommand', so they must be escaped.
+    jump.privkeypaths = ["/key %h"]
+    proxy_cmd = _get_proxy_cmd(shlex.split(guest.get_ssh_opts()))
+    assert "/key %%h" in proxy_cmd
 
 @pytest.mark.usefixtures("params")
 def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -821,6 +877,14 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     assert args[:6] == ["-o", "HostName=127.0.0.1", "-o", "HostKeyAlias=testhost", "-o",
                         "Port=22"]
     pman.ipaddr = ""
+
+    # Through a jump host, the 'ProxyCommand' option must survive the 'rsync -e' quoting.
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+    guest.rsync(str(src) + "/", dst, remotedst=True)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    opts = shlex.split(guest.get_ssh_opts())
+    assert args[:len(opts) + 1] == [*opts, "guest1"]
 
     remote_src = tmp_path / "remote ' source"
     pman.rsync(str(dst) + "/", remote_src, remotesrc=True)
@@ -875,6 +939,14 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert args[2:8] == ["-o", "HostName=127.0.0.1", "-o", "HostKeyAlias=testhost", "-o",
                          "Port=22"]
     pman.ipaddr = ""
+
+    # Through a jump host, 'scp' gets the jump host options and the target host name.
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+    guest._scp_has_sftp = None  # pylint: disable=protected-access
+    guest.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args == ["-r", "-s", *shlex.split(guest.get_ssh_opts()), "--", src, f"guest1:{dst}"]
 
     # Older 'scp' without '-s': remote paths are quoted for the remote shell.
     monkeypatch.setenv("SCP_NO_SFTP", "1")
