@@ -25,7 +25,6 @@ if TYPE_CHECKING:
 
 _SPECIAL_NAME: Final = "x ' \" $HOME `id`"
 
-
 def test_split_kver():
     """Test the 'split_kver()' function."""
 

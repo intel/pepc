@@ -118,6 +118,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
               internally as needed ('alias pepc="sudo -v && pepc"'). 'wrap' runs the entire
               'pepc' process under 'sudo' ('alias pepc="sudo ... pepc"'). This requires virtual
               environment configuration to be preserved across 'sudo'. Default: 'refresh'."""
+
     parser.add_argument("--sudo-alias-style", choices=["refresh", "wrap"], default="",
                         help=text)
 
@@ -210,6 +211,7 @@ def install_pepc(pman: ProcessManagerType,
         what = "pepc version component"
         installed_ver = tuple(Trivial.str_to_int(num, what=what)
                               for num in Trivial.split_csv_line(installed_version, sep="."))
+
         min_ver = tuple(Trivial.str_to_int(num, what=what)
                         for num in Trivial.split_csv_line(min_version, sep="."))
         if installed_ver < min_ver:

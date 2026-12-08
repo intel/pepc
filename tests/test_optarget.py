@@ -50,38 +50,49 @@ def test_all(params: _TestParamsTypedDict):
     with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus="all") as optar:
         assert optar.cpus == cpuinfo.get_cpus(), \
                "cpus='all' did not select all CPUs"
+
         assert optar.get_cpus() == cpuinfo.get_cpus(), \
                "cpus='all' did not select all CPUs"
+
         assert optar.get_all_dies() == cpuinfo.get_compute_dies(), \
                "cpus='all' did not select all dies"
+
         assert optar.get_packages() == cpuinfo.get_packages(), \
                "cpus='all' did not select all packages"
 
     with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cores="all") as optar:
         assert optar.cores == cpuinfo.get_cores(), \
                "cores='all' did not select all cores"
+
         assert optar.get_cpus() == cpuinfo.get_cpus(order="package"), \
                "cores='all' did not select all CPUs"
+
         assert optar.get_all_dies() == cpuinfo.get_compute_dies(), \
                "cores='all' did not select all dies"
+
         assert optar.get_packages() == cpuinfo.get_packages(), \
                "cores='all' did not select all packages"
 
     with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, dies="all") as optar:
         assert optar.get_cpus() == cpuinfo.get_cpus(order="package"), \
                "dies='all' did not select all CPUs"
+
         assert optar.get_all_dies() == cpuinfo.get_all_dies(), \
                "dies='all' did not select all dies"
+
         assert optar.get_packages() == cpuinfo.get_packages(), \
                "dies='all' did not select all packages"
 
     with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, packages="all") as optar:
         assert optar.packages == cpuinfo.get_packages(), \
                "packages='all' did not select all packages"
+
         assert optar.get_cpus() == cpuinfo.get_cpus(), \
                "packages='all' did not select all CPUs"
+
         assert optar.get_all_dies() == cpuinfo.get_all_dies(), \
                "packages='all' did not select all dies"
+
         assert optar.get_packages() == cpuinfo.get_packages(), \
                "packages='all' did not select all packages"
 
@@ -89,16 +100,22 @@ def test_all(params: _TestParamsTypedDict):
                             packages="all") as optar:
         assert optar.cpus == cpuinfo.get_cpus(), \
                "*='all' did not select all CPUs"
+
         assert optar.cores == cpuinfo.get_cores(), \
                "*='all' did not select all cores"
+
         assert optar.dies == cpuinfo.get_all_dies(), \
                "*='all' did not select all dies"
+
         assert optar.packages == cpuinfo.get_packages(), \
                "*='all' did not select all packages"
+
         assert optar.get_cpus() == cpuinfo.get_cpus(), \
                "*='all' did not select all CPUs"
+
         assert optar.get_all_dies() == cpuinfo.get_all_dies(), \
                "*='all' did not select all dies"
+
         assert optar.get_packages() == cpuinfo.get_packages(), \
                "*='all' did not select all packages"
 
@@ -129,10 +146,13 @@ def test_core_siblings(params: _TestParamsTypedDict):
                 sib_cpus = [cpus[i] for i in indices]
                 assert optar.cores == {package: [core]}, \
                        f"core_siblings={indices} did not select the specified core"
+
                 assert optar.packages == [package], \
                        f"core_siblings={indices} did not select the specified package"
+
                 assert optar.core_sib_cpus == sib_cpus, \
                        f"core_siblings={indices} did not select the specified CPU"
+
                 assert optar.get_cpus() == sib_cpus, \
                        f"core_siblings={indices} did not select the specified CPU"
 
@@ -163,8 +183,10 @@ def test_module_siblings(params: _TestParamsTypedDict):
                 module_sibling_cpus = [module_cpus[i] for i in module_indices]
                 assert optar.modules == [module], \
                        f"module_siblings={module_indices} did not select the specified module"
+
                 assert optar.module_sib_cpus == module_sibling_cpus, \
                        f"module_siblings={module_indices} did not select the specified CPU"
+
                 assert optar.get_cpus() == module_sibling_cpus, \
                        f"module_siblings={module_indices} did not select the specified CPU"
 

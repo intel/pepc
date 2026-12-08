@@ -279,6 +279,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         # Generate paths for module IDs and shared CPU lists.
         id_paths = (self._cpu_sysfs_base / f"cpu{cpu}" / "cache/index2/id"
                     for cpu in cpus_to_read)
+
         shared_paths = (self._cpu_sysfs_base / f"cpu{cpu}" / "cache/index2/shared_cpu_list"
                         for cpu in cpus_to_read)
 

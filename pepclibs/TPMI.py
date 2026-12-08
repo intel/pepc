@@ -830,20 +830,19 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                         "(e.g., 'tpmi-0000:00:03.1'), but found none.")
 
         if self.base:
-            raise ErrorNotSupported(
-                f"No TPMI-related sub-directories found in the debugfs dump at "
-                f"'{self._debugfs_mnt}'.\n{expected_msg} The dump does not appear to contain "
-                f"TPMI data.")
+            raise ErrorNotSupported(f"No TPMI-related sub-directories found in the debugfs dump at "
+                                    f"'{self._debugfs_mnt}'.\n{expected_msg} The dump does not "
+                                    f"appear to contain TPMI data.")
 
-        raise ErrorNotSupported(
-            f"No TPMI-related sub-directories found in '{self._debugfs_mnt}'.\n"
-            f"{expected_msg} TPMI does not appear to be supported{self._pman.hostmsg}. "
-            f"Possible reasons:\n"
-            f"   1. Hardware does not support TPMI.\n"
-            f"   2. The kernel is old and doesn't have the TPMI driver. TPMI support was added "
-            f"in kernel version 6.6.\n"
-            f"   3. The TPMI driver is not enabled. Try to compile the kernel with "
-            f"'CONFIG_INTEL_TPMI' enabled.")
+        errmsg = (f"No TPMI-related sub-directories found in '{self._debugfs_mnt}'.\n"
+                  f"{expected_msg} TPMI does not appear to be supported{self._pman.hostmsg}. "
+                  f"Possible reasons:\n"
+                  f"   1. Hardware does not support TPMI.\n"
+                  f"   2. The kernel is old and doesn't have the TPMI driver. TPMI support was "
+                  f"added in kernel version 6.6.\n"
+                  f"   3. The TPMI driver is not enabled. Try to compile the kernel with "
+                  f"'CONFIG_INTEL_TPMI' enabled.")
+        raise ErrorNotSupported(errmsg)
 
     def _get_debugfs_feature_path(self, addr: str, fname: str) -> Path:
         """
@@ -947,7 +946,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     # implemented.
                     _LOG.debug("TPMI feature '%s', address %s, instance %d%s is not "
                                "implemented (version %#x): Dropping it",
-                                fname, addr, instance, self._pman.hostmsg, version)
+                               fname, addr, instance, self._pman.hostmsg, version)
                     mdmap[instance] = {}
                     continue
 
@@ -1106,7 +1105,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         _LOG.warning("The 'tpmi_info' feature was not found in the debugfs dump")
         _LOG.notice("Using a dummy 'tpmi_info', assigning package number %d to TPMI device %s",
-                     package, addr)
+                    package, addr)
         return mdmap, package
 
     def _build_fmaps(self):
@@ -1149,13 +1148,11 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         if not fname2addrs:
             paths = "\n * ".join([str(path) for path in self._tpmi_pci_paths])
             if self.base:
-                raise ErrorNotSupported(
-                    f"No TPMI features found in the debugfs dump, checked the following "
-                    f"paths:\n * {paths}")
+                raise ErrorNotSupported(f"No TPMI features found in the debugfs dump, checked the "
+                                        f"following paths:\n * {paths}")
 
-            raise ErrorNotSupported(
-                f"No TPMI features found{self._pman.hostmsg}, checked the following "
-                f"paths:\n * {paths}")
+            raise ErrorNotSupported(f"No TPMI features found{self._pman.hostmsg}, checked the "
+                                    f"following paths:\n * {paths}")
 
         if "tpmi_info" not in fname2addrs and not self.base:
             # The 'tpmi_info' feature is mandatory, because it provides package information for all
@@ -1184,7 +1181,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     else:
                         mdmap = self._build_mdmap(addr, "tpmi_info")
                         package = self._read_register("tpmi_info", addr, 0, "TPMI_BUS_INFO",
-                                                    bfname="PACKAGE_ID", mdmap=mdmap)
+                                                      bfname="PACKAGE_ID", mdmap=mdmap)
                     fmaps["tpmi_info"][addr] = {"package": package, "mdmap": mdmap}
 
                     if package not in self._pkg2addrs:

@@ -47,6 +47,7 @@ class AutoAddPolicy(MissingHostKeyPolicy):
     def __init__(self):
         """A dummy version of 'paramiko.AutoAddPolicy.__init__()'."""
         raise NotImplementedError("paramiko is not available")
+
 class SSHConfig:
     """A dummy version of 'paramiko.SSHConfig'."""
 

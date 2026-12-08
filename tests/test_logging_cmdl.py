@@ -101,6 +101,7 @@ def test_debug_modules():
 
     assert len(modules_all) > 1, \
            "Expected debug messages from multiple modules with '-d' and no '--debug-modules'"
+
     assert modules_filtered == {"TPMI"}, \
            f"Expected only 'TPMI' debug messages with '--debug-modules TPMI', but got: " \
            f"{modules_filtered}"

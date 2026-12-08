@@ -579,7 +579,7 @@ def _test_cpuinfo_div(cpuinfo: CPUInfo.CPUInfo):
 
         # Resolving first package CPUs but for the second package.
         args = (num0_cpus,)
-        kwargs = {"packages" : [nums_list[1]]}
+        kwargs = {"packages": [nums_list[1]]}
         exp_res = _test_div_create_exp_res(sname, [], num0_cpus)
         _run_method(method_name, cpuinfo, args=args, kwargs=kwargs, exp_res=exp_res)
 
@@ -590,7 +590,7 @@ def _test_cpuinfo_div(cpuinfo: CPUInfo.CPUInfo):
 
         # Resolving all CPUs but only for the first package.
         args = (allcpus,)
-        kwargs = {"packages" : [nums_list[0]]}
+        kwargs = {"packages": [nums_list[0]]}
         exp_res = _test_div_create_exp_res(sname, nums_list[0:1], exp_cpus)
         _run_method(method_name, cpuinfo, args=args, kwargs=kwargs, exp_res=exp_res)
 
@@ -734,6 +734,7 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
         assert cores_to_cpus_cpu == cpus_cpu_order, \
                f"cores_to_cpus(order='CPU') returned {cores_to_cpus_cpu}, " \
                f"expected {cpus_cpu_order}"
+
         assert cores_to_cpus_pkg == cpus_pkg_order, \
                f"cores_to_cpus(order='package') returned {cores_to_cpus_pkg}, " \
                f"expected {cpus_pkg_order}"
@@ -752,6 +753,7 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
             assert modules_to_cpus_cpu == cpus_cpu_order, \
                    f"modules_to_cpus(order='CPU') returned {modules_to_cpus_cpu}, " \
                    f"expected {cpus_cpu_order}"
+
             assert modules_to_cpus_pkg == cpus_pkg_order, \
                    f"modules_to_cpus(order='package') returned {modules_to_cpus_pkg}, " \
                    f"expected {cpus_pkg_order}"
@@ -762,6 +764,7 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
             assert packages_to_cpus_cpu == cpus_cpu_order, \
                    f"packages_to_cpus(order='CPU') returned {packages_to_cpus_cpu}, " \
                    f"expected {cpus_cpu_order}"
+
             assert packages_to_cpus_pkg == cpus_pkg_order, \
                    f"packages_to_cpus(order='package') returned {packages_to_cpus_pkg}, " \
                    f"expected {cpus_pkg_order}"
@@ -809,7 +812,8 @@ def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
             # Test 3: 'dies_to_cpus()' with only non-compute dies should return empty list.
             if pkg_noncomp_dies:
                 cpus_noncomp_dies = cpuinfo.dies_to_cpus(dies=pkg_noncomp_dies,
-                                                          packages=(package,))
+                                                         packages=(package,))
+
                 assert cpus_noncomp_dies == [], \
                        f"dies_to_cpus() with non-compute dies returned {cpus_noncomp_dies}, " \
                        f"expected empty list"

@@ -109,7 +109,7 @@ _MODULE_SCOPE_VFMS: Final = CPUModels.CPU_GROUPS["SILVERMONT"] + CPUModels.CPU_G
 
 # Description of CPU features controlled by 'MSR_FSB_FREQ'.
 FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
-    "fsb" : {
+    "fsb": {
         "name": "Bus clock speed (megahertz)",
         "sname": None,
         "iosname": None,

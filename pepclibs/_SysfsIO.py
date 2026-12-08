@@ -230,19 +230,25 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("Adding for transaction: path='%s', val='%s', what='%s', verify='%s', "
                    "retries='%d', sleep='%s'", path, str(val), what, verify, retries, sleep)
+
         tinfo = self._transaction_buffer[path]
+
         if "what" in tinfo and tinfo["what"] != what:
             raise Error(f"BUG: Inconsistent description for file '{path}':\n"
                         f"  old: {tinfo['what']}, new: {what}.")
+
         if "verify" in tinfo and tinfo["verify"] != verify:
             raise Error(f"BUG: Inconsistent verification flag value for file '{path}':\n"
                         f"  old: {tinfo['verify']}, new: {verify}.")
+
         if "retries" in tinfo and tinfo["retries"] != retries:
             raise Error(f"BUG: Inconsistent verification re-tries count for file '{path}':\n"
                         f"  old: {tinfo['retries']}, new: {retries}.")
+
         if "sleep" in tinfo and tinfo["sleep"] != sleep:
             raise Error(f"BUG: Inconsistent verification sleep value for file '{path}':\n"
                         f"  old: {tinfo['sleep']}, new: {sleep}.")
+
         if "su" in tinfo and tinfo["su"] != su:
             raise Error(f"BUG: Inconsistent 'su' flag value for file '{path}':\n"
                         f"  old: {tinfo['su']}, new: {su}.")

@@ -374,7 +374,6 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                 prop: The property description dictionary for the property whose value is being
                       formatted.
 
-
             Returns:
                 Formatted string representing the value with its unit.
             """

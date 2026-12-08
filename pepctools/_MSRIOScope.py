@@ -368,7 +368,7 @@ def _get_featured_msrs(pman: ProcessManagerType,
             bits_str = ":".join([str(bit) for bit in finfo["bits"]])
             if not finfo["writable"]:
                 _LOG.debug("Skipping read-only feature '%s' (bits %s) in MSR '%s' (%#x)",
-                          fname, bits_str, fmsr_cls.regname, fmsr_cls.regaddr)
+                           fname, bits_str, fmsr_cls.regname, fmsr_cls.regaddr)
                 continue
 
             if not fmsr.is_feature_supported(fname, cpus=allcpus):

@@ -47,9 +47,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 COLNAMES: Final = tuple(list(CPUInfo.SCOPE_NAMES) + ["hybrid", "dtype"])
-HEADERS: Final = tuple(
-    [nm[0].upper() + nm[1:] for nm in COLNAMES if nm != "dtype"] + ["DieType"]
-)
+HEADERS: Final = (*(nm[0].upper() + nm[1:] for nm in COLNAMES if nm != "dtype"), "DieType")
 COLNAMES_HEADERS: Final = MappingProxyType(dict(zip(COLNAMES, HEADERS)))
 
 OFFLINE_MARKER: Final = "?"

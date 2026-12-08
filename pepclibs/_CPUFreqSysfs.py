@@ -521,7 +521,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             self._sysfs_io.write_paths_int(paths_iter, freq // 1000, what=what, su=True)
         else:
             self._sysfs_io.write_paths_verify_int(paths_iter, freq // 1000, what=what,
-                                                   retries=retries, sleep=sleep, su=True)
+                                                  retries=retries, sleep=sleep, su=True)
 
     def _set_freq_sysfs(self, freq: int, ftype: _SysfsFileType, cpus: Sequence[int]):
         """

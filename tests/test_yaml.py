@@ -145,6 +145,7 @@ def test_yaml_load_include(tmp_path: Path):
 include: "file2.yaml"
 include: "{tmp_path}/file3.yaml"
 """
+
     yaml_str2 = """cm:
     sut1:
         type: container

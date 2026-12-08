@@ -77,7 +77,7 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
             params = _params
 
         allcpus = params["cpus"]
-        medidx = int(len(allcpus)/2)
+        medidx = int(len(allcpus) / 2)
         testcpus = [allcpus[0], allcpus[medidx], allcpus[-1]]
         params["cstates"] = []
 

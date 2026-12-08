@@ -338,7 +338,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
                 if not die_info["addr"]:
                     continue
                 _LOG.log(loglevel, "    Agent type(s): %s",
-                        ", ".join(die_info["agent_types"]))
+                         ", ".join(die_info["agent_types"]))
                 _LOG.log(loglevel, "    Address: %s", die_info["addr"])
                 _LOG.log(loglevel, "    Instance: %d", die_info["instance"])
                 _LOG.log(loglevel, "    Cluster: %d", die_info["cluster"])

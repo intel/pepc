@@ -153,7 +153,7 @@ def split_config_oargs(oargs: dict[str, str]) -> tuple[dict[str, PropSetInfoType
         if optval is None:
             print_opts.append(optname)
         else:
-            spinfo[optname] = {"val" : optval, "mnames": ()}
+            spinfo[optname] = {"val": optval, "mnames": ()}
 
     return spinfo, print_opts
 
@@ -199,7 +199,7 @@ def override_cpu_model(cpuinfo: CPUInfo.CPUInfo, user_vfm: str):
     proc_cpuinfo["family"] = mdict["family"]
     proc_cpuinfo["model"] = mdict["model"]
     proc_cpuinfo["vfm"] = CPUModels.make_vfm(mdict["vendor"], mdict["family"],
-                                                     mdict["model"])
+                                             mdict["model"])
 
     _LOG.notice("Overriding CPU model with '%s', resulting VFM is '%s:%s:%s'",
                 user_vfm, mdict["vendor_name"], mdict["family"], mdict["model"])

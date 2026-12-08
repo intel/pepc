@@ -174,6 +174,7 @@ def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Pa
 
         _stdout, _stderr = pman.run_verify_nojoin(cmd, timeout=_TIMEOUT, mix_output=True,
                                                   output_fobjs=(stdout_fobj, stderr_fobj))
+
         assert sorted(_stdout) == ["1: hello\n", "1: hello-x\n",
                                    "2: world\n", "2: world-x\n"]
         assert _stderr == []
@@ -847,15 +848,15 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     bindir = tmp_path / "bin"
     bindir.mkdir()
     ssh = bindir / "ssh"
-    ssh.write_text(
-        '#!/usr/bin/env python3\n'
-        'import json, os, sys\n'
-        'args = sys.argv[1:]\n'
-        'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
-        '    json.dump(args, fobj)\n'
-        'while args[0] in ("-o", "-i"):\n'
-        '    del args[:2]\n'
-        'os.execv("/bin/sh", ["sh", "-c", " ".join(args[1:])])\n', encoding="utf-8")
+    script = ('#!/usr/bin/env python3\n'
+              'import json, os, sys\n'
+              'args = sys.argv[1:]\n'
+              'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+              '    json.dump(args, fobj)\n'
+              'while args[0] in ("-o", "-i"):\n'
+              '    del args[:2]\n'
+              'os.execv("/bin/sh", ["sh", "-c", " ".join(args[1:])])\n')
+    ssh.write_text(script, encoding="utf-8")
     ssh.chmod(0o755)
     args_path = tmp_path / "args.json"
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
@@ -910,13 +911,13 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     bindir = tmp_path / "bin"
     bindir.mkdir()
     scp = bindir / "scp"
-    scp.write_text(
-        '#!/usr/bin/env python3\n'
-        'import json, os, sys\n'
-        'if "SCP_NO_SFTP" in os.environ and "-s" in sys.argv:\n'
-        '    sys.exit("unknown option -- s")\n'
-        'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
-        '    json.dump(sys.argv[1:], fobj)\n', encoding="utf-8")
+    script = ('#!/usr/bin/env python3\n'
+              'import json, os, sys\n'
+              'if "SCP_NO_SFTP" in os.environ and "-s" in sys.argv:\n'
+              '    sys.exit("unknown option -- s")\n'
+              'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+              '    json.dump(sys.argv[1:], fobj)\n')
+    scp.write_text(script, encoding="utf-8")
     scp.chmod(0o755)
     args_path = tmp_path / "args.json"
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
@@ -1200,6 +1201,7 @@ def test_lsdir(params: CommonTestParamsTypedDict):
     names_none = [info["name"] for info in pman.lsdir(test_dir, sort_by="none")]
     names_none_reverse = [info["name"] for info in pman.lsdir(test_dir, sort_by="none",
                                                                reverse=True)]
+
     assert set(names_none) == set(names_none_reverse) == {"subdir", "test.fifo", "test.socket"}, \
            "sort_by='none' should ignore reverse parameter"
 
@@ -1258,6 +1260,7 @@ def test_lsdir(params: CommonTestParamsTypedDict):
     # Test reverse natural sort.
     names = [info["name"] for info in pman.lsdir(test_natural_dir, sort_by="natural",
                                                   reverse=True)]
+
     assert names == ["z", "row52col7", "row5col10", "row5col7", "row5col0", "row"], \
            f"sort_by='natural', reverse=True failed: {names}"
 
@@ -1338,6 +1341,7 @@ def test_no_trailing_newline(params: CommonTestParamsTypedDict):
 
             stdout, _ = pman.run_verify_nojoin(f"cat {test_file}", timeout=_TIMEOUT,
                                                intsh=intsh, su=su)
+
             assert stdout == ["line1\n", "line2\n", "no newline here"], \
                    f"Last line without newline was lost or mangled (intsh={intsh}, su={su})"
 
@@ -1363,9 +1367,8 @@ def test_compound_command(params: CommonTestParamsTypedDict):
             assert stderr == "", f"intsh={intsh}, su={su}"
 
             # Mix of stdout and stderr across subcommands, separated by ';'.
-            stdout, stderr = pman.run_verify(
-                "printf 'out1\\n' ; printf 'err1\\n' >&2 ; printf 'out2\\n'",
-                timeout=_TIMEOUT, intsh=intsh, su=su)
+            cmd = "printf 'out1\\n' ; printf 'err1\\n' >&2 ; printf 'out2\\n'"
+            stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, intsh=intsh, su=su)
             assert stdout == "out1\nout2\n", f"intsh={intsh}, su={su}"
             assert stderr == "err1\n", f"intsh={intsh}, su={su}"
 

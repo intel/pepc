@@ -236,7 +236,6 @@ def test_num2si():
                f"strip_zeroes={strip_zeroes}):\n" \
                f"expected '{expected}', got '{result}'"
 
-
 if typing.TYPE_CHECKING:
     class _ScaleSiValTestDataType(TypedDict, total=False):
         """Type for the '_SCALE_SI_VAL_TEST_DATA' list."""

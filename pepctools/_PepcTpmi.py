@@ -284,7 +284,7 @@ def _get_read_cmdline_args(args: argparse.Namespace) -> _ReadCmdlineArgsTypedDic
 
     if args.clusters:
         clusters = Trivial.split_csv_line_int(args.clusters, dedup=True,
-                                               what="TPMI cluster numbers")
+                                              what="TPMI cluster numbers")
     else:
         clusters = []
 
@@ -346,7 +346,7 @@ def _get_write_cmdline_args(args: argparse.Namespace) -> _WriteCmdlineArgsTypedD
 
     if args.clusters:
         clusters = Trivial.split_csv_line_int(args.clusters, dedup=True,
-                                               what="TPMI cluster numbers")
+                                              what="TPMI cluster numbers")
     else:
         clusters = []
 
@@ -649,7 +649,7 @@ def _print_registers(reginfos: dict[str, _ReadInfoRegTypedDict],
         for bfname, bfval in reginfo["fields"].items():
             bfinfo = fdict[regname]["fields"][bfname]
             _LOG.info("%s%s[%d:%d]: %d", _pfx_blanks(level + 1), bfname,
-                    bfinfo["bits"][0], bfinfo["bits"][1], bfval)
+                      bfinfo["bits"][0], bfinfo["bits"][1], bfval)
 
 def _print_tpmi_info(tpmi: TPMI.TPMI, info: _ReadInfoType):
     """

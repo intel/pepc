@@ -88,10 +88,9 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
         # version 0.2 or later.
         major, minor = self._tpmi.get_version("ufs", addr, instance)
         if major < 0 or (major == 0 and minor < 2):
-            raise ErrorNotSupported(
-                f"Uncore frequency control via TPMI is not supported{self._pman.hostmsg}: "
-                f"TPMI interface version is {major}.{minor}, but version 0.2 or later is "
-                f"required")
+            raise ErrorNotSupported(f"Uncore frequency control via TPMI is not "
+                                    f"supported{self._pman.hostmsg}: TPMI interface version is "
+                                    f"{major}.{minor}, but version 0.2 or later is required")
 
         # Check if ELC is enabled. ELC is disabled if the AUTONOMOUS_UFS_DISABLED bit is
         # set (it may be disabled in BIOS or not supported at all).
@@ -102,11 +101,11 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
 
         # Verify that RATIO_UNIT is 0 (100MHz). Other values are reserved/unsupported.
         ratio_unit = self._tpmi.read_ufs_register(addr, instance, cluster, "UFS_HEADER",
-                                                   bfname="RATIO_UNIT")
+                                                  bfname="RATIO_UNIT")
         if ratio_unit != 0:
-            raise ErrorNotSupported(
-                f"Unsupported RATIO_UNIT value {ratio_unit}{self._pman.hostmsg}: "
-                f"Only value 0 (100MHz) is supported")
+            raise ErrorNotSupported(f"Unsupported RATIO_UNIT value "
+                                    f"{ratio_unit}{self._pman.hostmsg}: Only value 0 (100MHz) is "
+                                    f"supported")
 
     def close(self):
         """Uninitialize the class instance."""

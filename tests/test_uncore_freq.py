@@ -445,9 +445,11 @@ def _test_elc_threshold_methods_dies(uncfreq_obj: _UncoreFreqObjType, all_dies: 
         assert lo_thresh == expected_lo_thresh, \
                f"Expected ELC low threshold {expected_lo_thresh}%, but got {lo_thresh}%\n" \
                f"{errmsg_suffix1}"
+
         assert hi_thresh == expected_hi_thresh, \
                f"Expected ELC high threshold {expected_hi_thresh}%, but got {hi_thresh}%\n" \
                f"{errmsg_suffix1}"
+
         assert status == expected_status, \
                f"Expected ELC high threshold status {expected_status}, but got {status}\n" \
                f"{errmsg_suffix1}"
@@ -470,6 +472,7 @@ def _test_elc_threshold_methods_dies(uncfreq_obj: _UncoreFreqObjType, all_dies: 
 
                 read_pkg, read_die, read_hi_thresh = \
                     next(uncfreq_obj.get_elc_high_threshold_dies({package: [die]}))
+
                 assert read_pkg == package and read_die == die and read_hi_thresh == hi_thresh, \
                     f"Expected ({package}, {die}, {hi_thresh}), " \
                     f"but got ({read_pkg}, {read_die}, {read_hi_thresh})\n{errmsg_suffix1}"
@@ -673,6 +676,7 @@ def test_freq_cross_mechanisms(params: _TestParamsTypedDict):
                     assert rd_pkg == package and rd_die == die, \
                            f"Expected package {package} and die {die}, but got package {rd_pkg} " \
                            f"and die {rd_die}"
+
                     assert rd_freq == mid_freq, \
                            f"Set min. uncore frequency to {mid_freq} for ({package}, {die}) via " \
                            f"{uncfreq_obj1.mname} but got {rd_freq} via {uncfreq_obj0.mname}"

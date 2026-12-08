@@ -58,8 +58,8 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         tpmi_base: Path | None = None
         try:
             inst = PythonPrjInstaller.PythonPrjInstaller("pepc", str(_Common.get_prj_src_path()),
-                                                          pman=pman, install_path=install_path,
-                                                          logging=True)
+                                                         pman=pman, install_path=install_path,
+                                                         logging=True)
             inst.install(exclude=InstallPepc.PEPC_COPY_EXCLUDE)
             inst.create_rc_file()
 
@@ -185,6 +185,7 @@ def test_standalone_data_files(params: _TestParamsTypedDict, tmp_path: Path):
 
     result = subprocess.run([str(output_path), "tpmi", "ls", "--base", str(_TPMI_DEBUGFS_DUMP)],
                             capture_output=True, check=False)
+
     assert result.returncode == 0, \
            f"Standalone 'pepc tpmi ls' failed with exit code {result.returncode}:\n" \
            f"{result.stderr.decode()}"

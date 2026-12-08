@@ -193,6 +193,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             self._cppc_sysfs_obj = _CPPCSysfs.CPPCSysfs(cpuinfo=self._cpuinfo, pman=self._pman,
                                                         sysfs_io=sysfs_io,
                                                         enable_cache=self._enable_cache)
+
         return self._cppc_sysfs_obj
 
     def _get_hwp_msr_obj(self) -> _HWPCapMSR.HWPCapMSR:
@@ -209,8 +210,8 @@ class PStates(_PropsClassBase.PropsClassBase):
 
             msr = self._get_msr()
             self._hwp_msr_obj = _HWPCapMSR.HWPCapMSR(cpuinfo=self._cpuinfo, pman=self._pman,
-                                                     msr=msr,
-                                                     enable_cache=self._enable_cache)
+                                                     msr=msr, enable_cache=self._enable_cache)
+
         return self._hwp_msr_obj
 
     def _get_hwp_perf_obj(self) -> _HWPPerf.HWPPerf:
@@ -227,7 +228,8 @@ class PStates(_PropsClassBase.PropsClassBase):
 
             msr = self._get_msr()
             self._hwp_perf_obj = _HWPPerf.HWPPerf(cpuinfo=self._cpuinfo, pman=self._pman,
-                                                   msr=msr, enable_cache=self._enable_cache)
+                                                  msr=msr, enable_cache=self._enable_cache)
+
         return self._hwp_perf_obj
 
     def _get_bclks_cpus(self, cpus: AbsNumsType) -> Generator[tuple[int, int], None, None]:
@@ -508,6 +510,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         driver_iter = self._get_prop_cpus_mnames("driver", cpus, self._props["driver"]["mnames"])
         min_freq_iter = self._get_prop_cpus_mnames("min_freq", cpus,
                                                    self._props["min_freq"]["mnames"])
+
         max_freq_iter = self._get_prop_cpus_mnames("max_freq", cpus,
                                                    self._props["max_freq"]["mnames"])
         bclks_iter = self._get_bclks_cpus(cpus)

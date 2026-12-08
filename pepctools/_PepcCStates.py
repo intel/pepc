@@ -101,6 +101,7 @@ def cstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
             # they add clutter.
             printed += pprinter.print_cstates(csnames="all", cpus=optar.get_cpus(), mnames=mnames,
                                               group=True)
+
             printed += pprinter.print_props("all", optar, mnames=mnames, skip_unsupp_props=True,
                                             skip_unsupp_mechanisms=True, group=True)
         else:

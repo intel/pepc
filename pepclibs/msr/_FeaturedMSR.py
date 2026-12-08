@@ -660,7 +660,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         return int(self.read_cpu_feature(fname, cpu))
 
-
     def is_feature_enabled(self, fname: str, cpus: Sequence[int]) -> \
                                                             Generator[tuple[int, bool], None, None]:
         """
@@ -687,7 +686,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             enabled = vals[fname] in {"on", "enabled"}
             yield cpu, enabled
 
-
     def is_cpu_feature_enabled(self, fname: str, cpu: int) -> bool:
         """
         Check if a CPU feature is enabled for a CPU.
@@ -704,7 +702,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             return enabled
 
         raise Error(f"Failed to check if feature '{fname}' is enabled on CPU {cpu}")
-
 
     def write_feature(self, fname: str, val: FeatureValueType, cpus: Sequence[int]):
         """
@@ -730,7 +727,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         self._msr.write_bits(self.regaddr, finfo["bits"], val, cpus, iosname=finfo["iosname"])
 
-
     def write_cpu_feature(self, fname: str, val: FeatureValueType, cpu: int):
         """
         Write a feature value for a specified CPU.
@@ -742,7 +738,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         """
 
         self.write_feature(fname, val, cpus=(cpu,))
-
 
     def enable_feature(self, fname: str, enable: bool | str, cpus: Sequence[int]):
         """
@@ -772,7 +767,6 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             raise Error(f"Bad value '{enable}' for a boolean feature '{name}', use: {good_vals}")
 
         self.write_feature(fname, val, cpus=cpus)
-
 
     def enable_cpu_feature(self, fname: str, enable: bool | str, cpu: int):
         """

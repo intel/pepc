@@ -67,7 +67,7 @@ def test_aspm_info(params: CommonTestParamsTypedDict):
     # Error: bad device address.
     _PropsCommonCmdl.run_pepc("aspm info --device bad:dev:addr.0", pman, exp_exc=Error)
     _PropsCommonCmdl.run_pepc("aspm info --policy --policies --device bad:dev:addr.0", pman,
-                             exp_exc=Error)
+                              exp_exc=Error)
 
     device = _get_l1_device(pman)
     _PropsCommonCmdl.run_pepc(f"aspm info --device {device}", pman)
@@ -183,11 +183,14 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
 
     # Error paths that need a device address but not superuser or passwordless sudo.
     _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm badval --device {device}", pman,
-                             exp_exc=Error)
+                              exp_exc=Error)
+
     _PropsCommonCmdl.run_pepc("aspm config --l1-aspm on --device bad:dev:addr.0", pman,
-                             exp_exc=Error)
+                              exp_exc=Error)
+
     _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --device {device}", pman,
-                             exp_exc=Error)
+                              exp_exc=Error)
+
     _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm badval --device "
                              f"{device}", pman, exp_exc=Error)
 
@@ -203,4 +206,4 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
         _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm {val} --device {device}", pman)
 
     _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm on --device {device}",
-                             pman)
+                              pman)

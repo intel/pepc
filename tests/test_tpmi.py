@@ -330,12 +330,14 @@ def test_write_register(params: _TestParamsTypedDict):
 
         tpmi.write_register_cluster(new_bfval, fname, addr, instance, cluster, regname,
                                     bfname=bfname)
+
         resulting_bfval = tpmi.read_register_cluster(fname, addr, instance, cluster, regname,
                                                      bfname=bfname)
         assert resulting_bfval == new_bfval
 
         tpmi.write_register_cluster(bfval, fname, addr, instance, cluster, regname,
                                     bfname=bfname)
+
         resulting_bfval = tpmi.read_register_cluster(fname, addr, instance, cluster, regname,
                                                      bfname=bfname)
         assert resulting_bfval == bfval

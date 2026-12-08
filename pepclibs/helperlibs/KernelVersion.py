@@ -104,7 +104,6 @@ def split_kver(kver: str) -> SplitKernelVersionTypedDict:
             "rc": rc,
             "localver": localver}
 
-
 def _lt_rc(rc1: int, rc2: int) -> bool:
     """
     Compares two RC numbers. RC value 0 indicates a final release (no RC), which is considered newer

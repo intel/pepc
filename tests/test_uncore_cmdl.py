@@ -149,11 +149,11 @@ def test_uncore_config_good(params: PropsCmdlTestParamsTypedDict):
 
             for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
                 _PropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
-                                           exp_exc=Error)
+                                          exp_exc=Error)
 
             for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
                 _PropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
-                                           exp_exc=Error)
+                                          exp_exc=Error)
 
 def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     """
@@ -193,7 +193,7 @@ def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict) -> None:
 
     if min_limit != max_limit:
         _PropsCommonCmdl.run_pepc("uncore config --min-freq max --max-freq min",
-                                   pman, exp_exc=ErrorBadOrder)
+                                  pman, exp_exc=ErrorBadOrder)
 
     for opt in _get_bad_config_freq_opts():
         _PropsCommonCmdl.run_pepc(f"uncore config {opt}", pman, exp_exc=Error)
@@ -257,7 +257,6 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict,
     """
 
     pman = params["pman"]
-
 
     min_opt = f"--{min_pname.replace('_', '-')}"
     max_opt = f"--{max_pname.replace('_', '-')}"

@@ -108,39 +108,39 @@ if typing.TYPE_CHECKING:
 
 SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     {
-        "short" : "-H",
-        "long" : "--host",
-        "argcomplete" : None,
-        "kwargs" : {
-            "dest" : "hostname",
-            "default" : "localhost",
-            "help" : "Host name or IP address of the remote host to run the command on over SSH. "
-                     "Defaults to local host."
+        "short": "-H",
+        "long": "--host",
+        "argcomplete": None,
+        "kwargs": {
+            "dest": "hostname",
+            "default": "localhost",
+            "help": "Host name or IP address of the remote host to run the command on over SSH. "
+                    "Defaults to local host."
         },
     },
     {
-        "short" : "-U",
-        "long" : "--username",
-        "argcomplete" : None,
-        "kwargs" : {
-            "dest" : "username",
-            "default" : "",
-            "help" : "User name for logging into the remote host over SSH. By default, look "
+        "short": "-U",
+        "long": "--username",
+        "argcomplete": None,
+        "kwargs": {
+            "dest": "username",
+            "default": "",
+            "help": "User name for logging into the remote host over SSH. By default, look "
                       "up the user name in SSH configuration files. If not found, use the "
                       "current user name."
         },
     },
     {
-        "short" : "-K",
-        "long" : "--priv-key",
-        "argcomplete" : "FilesCompleter",
-        "kwargs" : {
-            "dest" : "privkey",
-            "default" : "",
-            "help" : "Path to the private SSH key for logging into the remote host. If not "
-                     "specified, keys configured for the host in SSH configuration files "
-                     "(e.g. '~/.ssh/config') are used. If no keys are configured there, "
-                     "standard key files (e.g. '~/.ssh/id_rsa') and the SSH agent are tried."
+        "short": "-K",
+        "long": "--priv-key",
+        "argcomplete": "FilesCompleter",
+        "kwargs": {
+            "dest": "privkey",
+            "default": "",
+            "help": "Path to the private SSH key for logging into the remote host. If not "
+                    "specified, keys configured for the host in SSH configuration files "
+                    "(e.g. '~/.ssh/config') are used. If no keys are configured there, "
+                    "standard key files (e.g. '~/.ssh/id_rsa') and the SSH agent are tried."
         },
     },
 )

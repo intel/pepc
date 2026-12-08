@@ -406,4 +406,4 @@ class CStatesSetter(_PropsSetter):
             self._pobj.disable_cstates(csnames=csnames, cpus=cpus)
 
         self._pprinter.print_cstates(csnames=csnames, cpus=cpus, mnames=mnames, skip_ro_props=True,
-                               action="set to")
+                                     action="set to")

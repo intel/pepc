@@ -66,6 +66,7 @@ def test_percpucache_scope(params: _TestParamsTypedDict):
                 # CPUs in the same scope should have the cached value.
                 assert pcache.is_cached(key, cpu), \
                     f"CPU {cpu} should be cached in scope '{sname}' for test CPU {test_cpu}"
+
                 assert pcache.get(key, cpu) is val, \
                     f"CPU {cpu} should have same value in scope '{sname}'"
             else:

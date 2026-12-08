@@ -564,7 +564,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 path = self._construct_freq_path_die(ftype, package, die, limit=limit)
                 freq = self._sysfs_io.read_int(path, what=what)
                 _LOG.debug("Package %d die %d %s is %d Hz, read file '%s'",
-                            package, die, what, freq * 1000, path)
+                           package, die, what, freq * 1000, path)
 
                 # The frequency value is in kHz in sysfs.
                 yield package, die, freq * 1000
@@ -688,7 +688,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 freqs_new = {}
                 for die in dies:
                     paths_new[die] = self._construct_new_freq_path(ftype, package, die,
-                                                                    limit=False)
+                                                                   limit=False)
                     freqs_new[die] = self._sysfs_io.read_int(paths_new[die], what=what)
 
                 # Set min. or max. frequency limit via the legacy interface. This should "unlock"
@@ -960,6 +960,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             for die in pkg_dies:
                 path = self._construct_elc_threshold_path_die(thrtype, package, die,
                                                               suffix="enable")
+
                 _LOG.debug("Setting package %d die %d %s to %s via file '%s'",
                            package, die, what, status, path)
                 self._sysfs_io.write_int(path, int(status), what=what, su=True)

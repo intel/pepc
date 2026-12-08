@@ -283,7 +283,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
                 readonly = not any(re.search(regex, sysfs_path) for regex in rw_patterns)
                 emul_file = _EmulFile.get_emul_file(sysfs_path, self._basepath, data=data,
-                                               readonly=readonly)
+                                                    readonly=readonly)
                 self._emd["files"][sysfs_path] = emul_file
 
     def _process_sysfs(self, yinfo: EDConfSysfsTypedDict):

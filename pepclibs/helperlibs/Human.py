@@ -25,10 +25,10 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # The units this module supports.
 SUPPORTED_UNITS: Final = MappingProxyType({
-    "B"  : "byte",
-    "Hz" : "hertz",
-    "s"  : "second",
-    "W"  : "watt",
+    "B": "byte",
+    "Hz": "hertz",
+    "s": "second",
+    "W": "watt",
 })
 
 _BYTESIZE_PREFIXES: Final = ("KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
@@ -40,12 +40,13 @@ _BYTESIZE_FULLNAMES: Final = MappingProxyType({
     "Mi": "mebi",
     "Ki": "kibi",
 })
+
 _BYTESIZE_SCALERS: Final = MappingProxyType({
-    "Ei": 1024*1024*1024*1024*1024*1024,
-    "Pi": 1024*1024*1024*1024*1024,
-    "Ti": 1024*1024*1024*1024,
-    "Gi": 1024*1024*1024,
-    "Mi": 1024*1024,
+    "Ei": 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
+    "Pi": 1024 * 1024 * 1024 * 1024 * 1024,
+    "Ti": 1024 * 1024 * 1024 * 1024,
+    "Gi": 1024 * 1024 * 1024,
+    "Mi": 1024 * 1024,
     "Ki": 1024,
 })
 
@@ -110,6 +111,7 @@ _SIPFX_SCALERS: Final = MappingProxyType({
     "u": 0.000001,
     "n": 0.000000001,
 })
+
 _SIPFX_FULLNAMES: Final = MappingProxyType({
     "E": "exa",
     "P": "peta",

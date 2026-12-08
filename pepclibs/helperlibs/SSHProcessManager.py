@@ -1844,7 +1844,6 @@ except OSError as err:
             # See commentaries in '_shell_test()', this is a similar case.
             stdout, _ = self.run_verify_join(f"sh -c -l \"echo ${envar}\"")
 
-
         result = stdout.strip()
         if result:
             return result

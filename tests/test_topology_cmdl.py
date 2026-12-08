@@ -736,6 +736,7 @@ def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
                f"Non-compute die line has non-integer Package value\n" \
                f"Command: pepc {cmd}\n" \
                f"Output:\n{caplog.text}"
+
         assert isinstance(die, int), \
                f"Non-compute die line has non-integer Die value\n" \
                f"Command: pepc {cmd}\n" \
@@ -755,6 +756,7 @@ def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
                f"Found unexpected non-compute die {die} in package {package}\n" \
                f"Command: pepc {cmd}\n" \
                f"Output:\n{caplog.text}"
+
         assert die in noncomp_dies_sets[package], \
                f"Found unexpected non-compute die {die} in package {package}\n" \
                f"Command: pepc {cmd}\n" \

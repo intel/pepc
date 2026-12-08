@@ -311,6 +311,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                 if attrname not in xmlfield.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                                attrname, ET.tostring(xmlfield, encoding='unicode'))
+
                     raise Error(f"Missing '{attrname}' attribute in a bit field of TPMI register "
                                 f"'{regname}' in XML file '{self._xml_paths['regs']}'")
 
@@ -318,6 +319,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             field["name"] = name = xmlfield.attrib["Name"]
             field["lsb"] = Trivial.str_to_int(xmlfield.attrib["BitOffset"],
                                               what=f"LSB of TPMI register {regname} field '{name}'")
+
             width = Trivial.str_to_int(xmlfield.attrib["BitWidth"],
                                        what=f"Width of TPMI register {regname} field '{name}'")
             field["msb"] = field["lsb"] + width - 1
@@ -374,6 +376,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                 if attrname not in xmlreg.attrib:
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                                attrname, ET.tostring(xmlreg, encoding='unicode'))
+
                     raise Error(f"Missing '{attrname}' attribute in a 2nd-level 'RootBase' XML "
                                 f"element in XML file '{self._xml_paths['regs']}'")
 
@@ -415,7 +418,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             self._regs[name] = reg
             _LOG.debug("Processed TPMI register '%s'", name)
 
-    def  _get_extension_data(self,
+    def _get_extension_data(self,
                              xmldata: ET.Element,
                              keyname: str,
                              regname: str,
@@ -472,6 +475,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             if attrname not in xmlreg.attrib:
                 _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                            attrname, ET.tostring(xmlreg, encoding='unicode'))
+
                 raise Error(f"Missing '{attrname}' attribute in a 3rd-level 'RegisterInstance' XML "
                             f"element in XML file '{instpath}'")
 
@@ -486,7 +490,6 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
             desc = desc.removesuffix('.')
         else:
             desc = ""
-
 
         feature_id: int = -1
         is_intel_reserved: bool = False

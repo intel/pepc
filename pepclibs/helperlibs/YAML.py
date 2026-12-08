@@ -25,7 +25,6 @@ if typing.TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import IO, Any, TypedDict, cast
 
-
     class RenderTypedDict(TypedDict):
         """
         A dictionary type for the 'render' argument in the 'load()' function.

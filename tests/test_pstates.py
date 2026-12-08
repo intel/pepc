@@ -270,6 +270,7 @@ def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
 
     assert hwp_min_perf == expected_perf, \
            f"'hwp_min_perf' ({hwp_min_perf}) != min_freq / bus_clock ({expected_perf}) on CPU {cpu}"
+
     assert hwp_max_perf == expected_perf, \
            f"'hwp_max_perf' ({hwp_max_perf}) != min_freq / bus_clock ({expected_perf}) on CPU {cpu}"
 
@@ -285,5 +286,6 @@ def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
 
     assert hwp_min_perf == expected_perf, \
            f"'hwp_min_perf' ({hwp_min_perf}) != max_freq / bus_clock ({expected_perf}) on CPU {cpu}"
+
     assert hwp_max_perf == expected_perf, \
            f"'hwp_max_perf' ({hwp_max_perf}) != max_freq / bus_clock ({expected_perf}) on CPU {cpu}"

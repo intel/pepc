@@ -469,6 +469,7 @@ def commit_release(src_path: Path, upcoming_version: tuple[int, int, int], paths
     try:
         subprocess.run(["git", "add", "--"] + [str(p) for p in paths],
                        cwd=src_path, capture_output=True, text=True, check=True)
+
         subprocess.run(["git", "commit", "-s", "-m", msg],
                        cwd=src_path, capture_output=True, text=True, check=True)
     except subprocess.SubprocessError as err:
