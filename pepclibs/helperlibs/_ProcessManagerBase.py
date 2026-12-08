@@ -1335,6 +1335,28 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase._open()")
 
+    @staticmethod
+    def _get_open_error(err: BaseException, errmsg: str) -> Error:
+        """
+        Create an exception object for a failure to open a file in '_open()'.
+
+        Args:
+            err: The exception raised when opening the file.
+            errmsg: The error message to prepend to the message of 'err'.
+
+        Returns:
+            An 'ErrorPermissionDenied' object if 'err' is a 'PermissionError', an 'ErrorNotFound'
+            object if 'err' is a 'FileNotFoundError', and an 'Error' object otherwise.
+        """
+
+        msg = f"{errmsg}\n{Error(str(err)).indent(2)}"
+
+        if isinstance(err, PermissionError):
+            return ErrorPermissionDenied(msg)
+        if isinstance(err, FileNotFoundError):
+            return ErrorNotFound(msg)
+        return Error(msg)
+
     def _check_su(self, path: str | Path, su: bool):
         """
         Check if the file can be opened with superuser privileges.

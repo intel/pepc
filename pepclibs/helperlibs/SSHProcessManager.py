@@ -1516,15 +1516,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         errmsg = f"Failed to open file '{path}' with mode '{mode}' on {self.hostname} via SFTP: "
         try:
             fobj = sftp.file(path, mode)
-        except PermissionError as err:
-            msg = Error(str(err)).indent(2)
-            raise ErrorPermissionDenied(f"{errmsg}\n{msg}") from err
-        except FileNotFoundError as err:
-            msg = Error(str(err)).indent(2)
-            raise ErrorNotFound(f"{errmsg}\n{msg}") from err
         except BaseException as err:
-            msg = Error(str(err)).indent(2)
-            raise Error(f"{errmsg}\n{msg}") from err
+            raise self._get_open_error(err, errmsg) from err
 
         # Save the path and the mode in the file object.
         setattr(fobj, "_orig_fpath_", path)  # noqa: B010

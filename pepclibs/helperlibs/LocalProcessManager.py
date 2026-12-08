@@ -418,22 +418,15 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         # pylint: disable=consider-using-with,unspecified-encoding
 
-        errmsg = f"failed to open file '{path}' with mode '{mode}': "
+        errmsg = f"Failed to open file '{path}' with mode '{mode}': "
         try:
             # Binary mode doesn't take an encoding argument.
             if "b" in mode:
                 fobj = open(path, mode)
             else:
                 fobj = open(path, mode, encoding="utf-8")
-        except PermissionError as err:
-            msg = Error(str(err)).indent(2)
-            raise ErrorPermissionDenied(f"{errmsg}\n{msg}") from err
-        except FileNotFoundError as err:
-            msg = Error(str(err)).indent(2)
-            raise ErrorNotFound(f"{errmsg}\n{msg}") from err
         except BaseException as err:
-            msg = Error(str(err)).indent(2)
-            raise Error(f"{errmsg}\n{msg}") from err
+            raise self._get_open_error(err, errmsg) from err
 
         # Make sure all file methods raise only exceptions derived from 'Error'.
         wfobj = ClassHelpers.WrapExceptions(fobj, get_err_prefix=_ProcessManagerBase.get_err_prefix)
