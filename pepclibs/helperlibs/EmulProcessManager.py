@@ -105,6 +105,8 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     def __del__(self) -> None:
         """The class destructor."""
 
+        # A safety net for users that do not call 'close()'. Without this destructor, the temporary
+        # directory with the emulation data is left behind.
         if getattr(self, "_basepath_removed", True):
             return
 
