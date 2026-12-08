@@ -23,6 +23,11 @@ if typing.TYPE_CHECKING:
 class AuthenticationException(Exception):
     """"A dummy version of 'paramiko.ConfigParseError'."""
 
+class ChannelException(Exception):
+    """A dummy version of 'paramiko.ChannelException'."""
+
+    text = ""
+
 class ConfigParseError(Exception):
     """"A dummy version of 'paramiko.ConfigParseError'."""
 

@@ -42,6 +42,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
+    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -562,7 +563,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  password: str | None = None,
                  privkeypath: str | Path = "",
                  timeout: float = -1,
-                 keepalive: int = -1):
+                 keepalive: int = -1,
+                 jump_pman: SSHProcessManager | None = None):
         """
         Initialize a class instance and establish SSH connection to a remote host.
 
@@ -585,9 +587,18 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             keepalive: Interval in seconds between SSH keepalive messages, 0 disables them. By
                        default, use 'ServerAliveInterval' from SSH configuration files if it is
                        defined for 'hostname', otherwise do not send keepalive messages.
+            jump_pman: An SSH process manager for the jump host to connect through. If provided,
+                       the connection to the host is established from the jump host.
 
         Raises:
             ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
+
+        Notes:
+            - With 'jump_pman', SSH config files are looked up the same way as without it, but the
+              jump host resolves the resulting host name, not the local host. This matches the
+              'ssh -J' behavior.
+            - The caller owns 'jump_pman' and must keep it open while this object is in use.
+              'close()' does not close 'jump_pman'.
         """
 
         super().__init__()
@@ -596,6 +607,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self.hostname = hostname
         self.ipaddr = ipaddr
         self.hostmsg = f" on host '{hostname}'"
+
+        self._jump_pman = jump_pman
+        self._jump_chan: paramiko.Channel | None = None
 
         if timeout <= 0:
             timeout = 60
@@ -634,7 +648,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         if ipaddr:
             connhost = ipaddr
-            self._vhostname = f"{hostname} ({ipaddr})"
+            self._vhostname: str = f"{hostname} ({ipaddr})"
         else:
             name = self._get_ssh_cfg_host_opt(hostname, "HostName")
             if name:
@@ -642,6 +656,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 self._vhostname = f"{hostname} ({connhost})"
             else:
                 self._vhostname = connhost = hostname
+
+        if jump_pman:
+            self._vhostname = f"{hostname} ({connhost}:{self.port} via {jump_pman._vhostname})"
 
         if not self.privkeypaths:
             try:
@@ -668,6 +685,50 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         self._connect(connhost, keepalive)
 
+    def _open_jump_chan(self, connhost: str) -> paramiko.Channel:
+        """
+        Open a jump host channel tunnelling a TCP connection to the target.
+
+        Args:
+            connhost: Same as in '_connect()'.
+
+        Returns:
+            The opened channel.
+
+        Raises:
+            ErrorConnect: The jump host connection is closed, or the channel cannot be opened (e.g.,
+                          nothing listens on the target port).
+        """
+
+        assert self._jump_pman is not None
+
+        transport = self._jump_pman.ssh.get_transport()
+        if not transport or not transport.is_active():
+            raise ErrorConnect(f"Cannot connect to {self._vhostname}: The jump host connection is "
+                               f"closed")
+
+        dest_addr = (connhost, self.port)
+        src_addr = ("127.0.0.1", 0)
+
+        try:
+            return transport.open_channel("direct-tcpip", dest_addr=dest_addr, src_addr=src_addr,
+                                          timeout=self.connection_timeout)
+        except paramiko.ChannelException as err:
+            raise ErrorConnect(f"Cannot open a tunnel to {self._vhostname}: The jump host "
+                               f"reported: {err.text}") from err
+        except BaseException as err:
+            msg = Error(str(err)).indent(2)
+            raise ErrorConnect(f"Cannot open a tunnel to {self._vhostname} with "
+                               f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
+
+    def _close_jump_chan(self):
+        """Close the jump host channel, if any. The jump host process manager stays open."""
+
+        if self._jump_chan:
+            with contextlib.suppress(BaseException):
+                self._jump_chan.close()
+            self._jump_chan = None
+
     def _connect(self, connhost: str, keepalive: int):
         """
         Establish the SSH connection and configure keepalive messages.
@@ -687,6 +748,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                    "password '%s', priv. keys '%s', look_for_keys '%s'",
                    self._vhostname, self.port, self.username, self.connection_timeout,
                    self.password, self.privkeypaths, look_for_keys)
+
+        if self._jump_pman:
+            self._jump_chan = self._open_jump_chan(connhost)
 
         try:
             self.ssh = paramiko.SSHClient()
@@ -709,14 +773,18 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             password = self.password if self.password is not None else ''
             self.ssh.connect(username=self.username, hostname=connhost, port=self.port,
                              key_filename=key_filename, timeout=self.connection_timeout,
-                             password=password, allow_agent=True, look_for_keys=look_for_keys)
+                             password=password, allow_agent=True, look_for_keys=look_for_keys,
+                             sock=self._jump_chan)
         except paramiko.AuthenticationException as err:
+            self._close_jump_chan()
             msg = Error(str(err)).indent(2)
             raise ErrorConnect(f"SSH authentication failed when connecting to {self._vhostname} as "
                                f"'{self.username}':\n{msg}") from err
         except BaseException as err:
+            self._close_jump_chan()
             msg = Error(str(err)).indent(2)
-            raise ErrorConnect(f"Cannot establish TCP connection to {self._vhostname} with "
+            conntype = "SSH" if self._jump_pman else "TCP"
+            raise ErrorConnect(f"Cannot establish {conntype} connection to {self._vhostname} with "
                                f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
 
         if keepalive < 0:
@@ -740,7 +808,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             with contextlib.suppress(BaseException):
                 self._intsh.pobj.send(b"exit\n")
 
-        ClassHelpers.close(self, close_attrs=("_sftp", "_intsh", "ssh",))
+        close_attrs = ("_sftp", "_intsh", "ssh")
+        ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_jump_pman",))
+        self._close_jump_chan()
 
         super().close()
 
@@ -1285,6 +1355,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _get_ssh_args(self) -> list[str]:
         """Same as 'get_ssh_opts()', but return the options as a list of individual arguments."""
 
+        if self._jump_pman:
+            raise ErrorNotSupported(f"Local 'ssh', 'scp', and 'rsync' commands are not supported "
+                                    f"for {self._vhostname}: Connecting through a jump host is "
+                                    f"supported only for paramiko-based operations")
+
         ssh_args = []
         if self.ipaddr:
             ssh_args += ["-o", f"HostName={self.ipaddr}", "-o", f"HostKeyAlias={self.hostname}"]
@@ -1307,6 +1382,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Returns:
             The 'ssh' options string.
+
+        Raises:
+            ErrorNotSupported: The connection goes through a jump host.
         """
 
         return shlex.join(self._get_ssh_args())

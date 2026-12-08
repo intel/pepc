@@ -772,6 +772,8 @@ def _get_fake_ssh_pman(tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
     pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
     pman.hostname = "testhost"
     pman.ipaddr = ""
+    # pylint: disable-next=protected-access
+    pman._jump_pman = None
     pman.port = 22
     pman.username = "testuser"
     pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
