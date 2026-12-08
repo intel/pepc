@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide types related to the 'CPUInfo' module.
-"""
+"""Provide types related to the 'CPUInfo' module."""
 
 from __future__ import annotations
 

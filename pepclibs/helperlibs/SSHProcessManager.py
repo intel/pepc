@@ -915,9 +915,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                               hostalias: str,
                               optname: str,
                               cfgfiles: Sequence[str] = ()) -> str:
-        """
-        Return the first value yielded by '_get_ssh_cfg_host_opts()', or an empty string.
-        """
+        """Return the first value yielded by '_get_ssh_cfg_host_opts()', or an empty string."""
 
         for val in self._get_ssh_cfg_host_opts(hostalias, optname, cfgfiles=cfgfiles):
             return val

@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide the base class for the 'CPUInfo.CPUInfo' class.
-"""
+"""Provide the base class for the 'CPUInfo.CPUInfo' class."""
 
 from __future__ import annotations
 

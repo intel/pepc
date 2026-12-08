@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'ClassHelpers.WrapExceptions' class.
-"""
+"""Tests for the 'ClassHelpers.WrapExceptions' class."""
 
 from __future__ import annotations
 
@@ -24,9 +22,7 @@ if typing.TYPE_CHECKING:
 _TEST_VALUE: Final[int] = 42
 
 class _TestClass:
-    """
-    A test class for testing the functionality of the 'WrapExceptions' class.
-    """
+    """A test class for testing the functionality of the 'WrapExceptions' class."""
 
     def __init__(self, raise_iter: bool = False):
         """Initialize the test class."""

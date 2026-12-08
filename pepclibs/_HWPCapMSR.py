@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide a capability for reading HWP performance levels from 'MSR_HWP_CAPABILITIES'.
-"""
+"""Provide a capability for reading HWP performance levels from 'MSR_HWP_CAPABILITIES'."""
 
 from __future__ import annotations
 

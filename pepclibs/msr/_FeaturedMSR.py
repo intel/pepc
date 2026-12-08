@@ -303,9 +303,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
                         finfo["rvals_nocase"][code] = name_str
 
     def _init_public_features_dict(self):
-        """
-        Create and initialize the public version of the features dictionary.
-        """
+        """Create and initialize the public version of the features dictionary."""
 
         features_copy = copy.deepcopy(self._features)
 

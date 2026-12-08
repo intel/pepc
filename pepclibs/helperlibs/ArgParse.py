@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Helpful classes extending 'argparse.ArgumentParser' class functionality.
-"""
+"""Helpful classes extending 'argparse.ArgumentParser' class functionality."""
 
 from __future__ import annotations
 

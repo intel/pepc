@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Tero Kristo <tero.kristo@linux.intel.com>
 
-"""
-Implement the 'pepc tpmi' command.
-"""
+"""Implement the 'pepc tpmi' command."""
 
 from __future__ import annotations
 
@@ -445,6 +443,7 @@ def _get_ls_supported(cmdl: _LsCmdlineArgsTypedDict,
         A dictionary where keys are TPMI feature names and values are feature information
         dictionaries.
     """
+
     info: dict[str, _LsInfoFeatureTypedDict] = {}
 
     fnames = cmdl["fnames"] or sdicts

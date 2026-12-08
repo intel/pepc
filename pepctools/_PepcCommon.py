@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Common functions for pepc command-line tools.
-"""
+"""Common functions for pepc command-line tools."""
 
 from __future__ import annotations
 

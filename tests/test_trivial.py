@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'Trivial' module.
-"""
+"""Tests for the 'Trivial' module."""
 
 from __future__ import annotations
 

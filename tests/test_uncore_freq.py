@@ -593,13 +593,13 @@ def _get_cross_mechanisms_uncore_freq_objects(params: _TestParamsTypedDict) -> \
                             Generator[tuple[_UncoreFreqObjType, _UncoreFreqObjType], None, None]:
     """
     Yield two uncore frequency objects with different mechanisms or configurations to test the
-    cross- mechanism functionality.
+    cross-mechanism functionality.
 
     Args:
         params: The test parameters.
 
     Yields:
-
+        A tuple of a sysfs and a TPMI uncore frequency object.
     """
 
     try:

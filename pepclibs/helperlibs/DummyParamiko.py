@@ -21,7 +21,7 @@ if typing.TYPE_CHECKING:
     from typing import IO, Any
 
 class AuthenticationException(Exception):
-    """"A dummy version of 'paramiko.ConfigParseError'."""
+    """A dummy version of 'paramiko.AuthenticationException'."""
 
 class ChannelException(Exception):
     """A dummy version of 'paramiko.ChannelException'."""
@@ -29,7 +29,7 @@ class ChannelException(Exception):
     text = ""
 
 class ConfigParseError(Exception):
-    """"A dummy version of 'paramiko.ConfigParseError'."""
+    """A dummy version of 'paramiko.ConfigParseError'."""
 
 class SFTPClient:
     """A dummy version of 'paramiko.SFTPClient'."""

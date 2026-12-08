@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-pepc - Power, Energy, and Performance Configuration tool for Linux.
-"""
+"""pepc - Power, Energy, and Performance Configuration tool for Linux."""
 
 from __future__ import annotations
 
@@ -267,9 +265,7 @@ def _add_prop_config_subcommand_options(props: dict[str, PropertyTypedDict],
         subpars.add_argument(option, **kwargs)
 
 class _PrintManPathAction(argparse.Action):
-    """
-    Custom argparse action class to print the path to the manual pages directory and exit.
-    """
+    """Custom argparse action class to print the path to the manual pages directory and exit."""
 
     def __call__(self,
                  parser: argparse.ArgumentParser,

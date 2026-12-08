@@ -91,9 +91,7 @@ def _get_msr_feature_test_params(fmsr: _FeaturedMSR.FeaturedMSR,
         yield name, finfo
 
 def _get_bad_feature_names() -> Generator[str, None, None]:
-    """
-    Yield invalid feature names for testing purposes.
-    """
+    """Yield invalid feature names for testing purposes."""
 
     yield from ("C1_demotion", " c1_demotion", "c1_demotion ", "", "all", "0")
 

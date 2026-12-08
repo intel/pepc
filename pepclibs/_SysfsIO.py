@@ -187,9 +187,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             del self._cache[path]
 
     def cache_flush(self) -> None:
-        """
-        Flush the entire cache, removing all cached values.
-        """
+        """Flush the entire cache, removing all cached values."""
 
         if not self._enable_cache:
             return
@@ -572,9 +570,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             self._write_paths_vals_optimized_helper(batch_info, winfo, su=current_su)
 
     def flush_transaction(self) -> None:
-        """
-        Flush the transaction buffer and write all buffered data to sysfs files.
-        """
+        """Flush the transaction buffer and write all buffered data to sysfs files."""
 
         if not self._enable_cache:
             return

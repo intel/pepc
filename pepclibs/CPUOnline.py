@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide API for onlining and offlining CPUs.
-"""
+"""Provide API for onlining and offlining CPUs."""
 
 from __future__ import annotations
 
@@ -27,9 +25,7 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class CPUOnline(ClassHelpers.SimpleCloseContext):
-    """
-    Provides API for onlining and offlining CPUs.
-    """
+    """Provides API for onlining and offlining CPUs."""
 
     def __init__(self,
                  loglevel: int | None = None,

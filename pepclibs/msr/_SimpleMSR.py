@@ -48,9 +48,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 _CPU_BYTEORDER: Final[Literal["little", "big"]] = "little"
 
 class SimpleMSR(ClassHelpers.SimpleCloseContext):
-    """
-    Provide a capability to read and write CPU Model Specific Registers.
-    """
+    """Provide a capability to read and write CPU Model Specific Registers."""
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """

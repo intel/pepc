@@ -54,9 +54,7 @@ def _run(options: str = "",
                                capture_output=capture_output)
 
 def test_quiet():
-    """
-    Test that '-q' suppresses all output.
-    """
+    """Test that '-q' suppresses all output."""
 
     stdout, stderr = _run("-q", capture_output=True)
 
@@ -77,9 +75,7 @@ def _get_debug_modules(text: str) -> set[str]:
     return set(_DEBUG_LINE_REGEX.findall(text))
 
 def test_debug():
-    """
-    Test that '-d' produces debug messages in stderr.
-    """
+    """Test that '-d' produces debug messages in stderr."""
 
     _, stderr = _run("-d", capture_output=True)
 
@@ -107,16 +103,12 @@ def test_debug_modules():
            f"{modules_filtered}"
 
 def test_quiet_debug_conflict():
-    """
-    Test that combining '-q' and '-d' raises an error.
-    """
+    """Test that combining '-q' and '-d' raises an error."""
 
     _run("-q -d", exp_exc=Error)
 
 def test_debug_modules_requires_debug():
-    """
-    Test that '--debug-modules' without '-d' raises an error.
-    """
+    """Test that '--debug-modules' without '-d' raises an error."""
 
     _run("--debug-modules TPMI", exp_exc=Error)
 

@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide information about CPU models and their identification.
-"""
+"""Provide information about CPU models and their identification."""
 
 from __future__ import annotations
 

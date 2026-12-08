@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Implement the 'pepc cpu-hotplug' command.
-"""
+"""Implement the 'pepc cpu-hotplug' command."""
 
 from __future__ import annotations
 

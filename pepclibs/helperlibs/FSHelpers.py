@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-This module contains misc. helper functions related to file-system operations.
-"""
+"""This module contains misc. helper functions related to file-system operations."""
 
 from __future__ import annotations
 

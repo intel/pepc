@@ -8,9 +8,7 @@
 #          Niklas Neronin <niklas.neronin@intel.com>
 #          Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Test for the 'CPUOnline' module.
-"""
+"""Test for the 'CPUOnline' module."""
 
 from __future__ import annotations
 

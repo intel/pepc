@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Implement the 'pepc aspm' command.
-"""
+"""Implement the 'pepc aspm' command."""
 
 from __future__ import annotations
 

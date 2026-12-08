@@ -7,9 +7,7 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide a capability of reading and changing EPP (Energy Performance Preference).
-"""
+"""Provide a capability of reading and changing EPP (Energy Performance Preference)."""
 
 from __future__ import annotations
 

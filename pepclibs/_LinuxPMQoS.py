@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide a capability of reading and changing Linux PM QoS latency limits.
-"""
+"""Provide a capability of reading and changing Linux PM QoS latency limits."""
 
 from __future__ import annotations
 

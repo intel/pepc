@@ -7,9 +7,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-pepc - Power, Energy, and Performance Configuration tool for Linux.
-"""
+"""pepc - Power, Energy, and Performance Configuration tool for Linux."""
 
 import sys
 from pathlib import Path

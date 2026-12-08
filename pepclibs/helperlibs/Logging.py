@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Logging support.
-"""
+"""Logging support."""
 
 from __future__ import annotations
 
@@ -131,6 +129,7 @@ class _MyFormatter(logging.Formatter):
             Returns:
                 str: The "start color output" code as a string.
             """
+
             return str(self._colors.get(level, ""))
 
         def _end(level: int) -> str:
@@ -273,9 +272,7 @@ class Logger(logging.Logger):
         super().__init__(name)
 
     def _init_colors(self) -> None:
-        """
-        Initialize the colorama colors for different log levels.
-        """
+        """Initialize the colorama colors for different log levels."""
 
         if not colorama:
             return

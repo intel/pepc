@@ -7,9 +7,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Test for the 'CStates' module.
-"""
+"""Test for the 'CStates' module."""
 
 from __future__ import annotations
 

@@ -42,9 +42,7 @@ def _generic_sysfs_emul_file_write(self: IO[str], data: str) -> int:
     return orig_write(data)
 
 class GeneralRWSysfsEmulFile(_EmulFileBase.EmulFileBase):
-    """
-    Emulate a general sysfs read-write file.
-    """
+    """Emulate a general sysfs read-write file."""
 
     def open(self, mode: str) -> IO[str]:
         """

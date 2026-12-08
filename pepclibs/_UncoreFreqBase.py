@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide the base class for uncore frequency management classes.
-"""
+"""Provide the base class for uncore frequency management classes."""
 
 from __future__ import annotations
 

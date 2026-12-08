@@ -549,9 +549,7 @@ def parse_human_float(hval: str | float,
                     unit: str,
                     target_unit: str | None = None,
                     what: str | None = None) -> float:
-    """
-    Same as 'parse_human()', but returns the result as a float.
-    """
+    """Same as 'parse_human()', but returns the result as a float."""
 
     result = parse_human(hval, unit, target_unit, integer=False, what=what)
 
@@ -640,9 +638,7 @@ def parse_human_range_float(rng: str,
                             sep: str = ",",
                             what: str | None = None,
                             allow_equal: bool = False) -> tuple[float, float]:
-    """
-    Same as 'parse_human_range()', but returns the resulting tuple as floats.
-    """
+    """Same as 'parse_human_range()', but returns the resulting tuple as floats."""
 
     result = parse_human_range(rng, unit=unit, target_unit=target_unit, integer=False, sep=sep,
                                what=what, allow_equal=allow_equal)

@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'EmulProcessManager', 'LocalProcessManager', and 'SSHProcessManager' modules.
-"""
+"""Tests for the 'EmulProcessManager', 'LocalProcessManager', and 'SSHProcessManager' modules."""
 
 from __future__ import annotations
 

@@ -7,9 +7,7 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide API for Linux "cpuidle" subsystem sysfs knobs.
-"""
+"""Provide API for Linux "cpuidle" subsystem sysfs knobs."""
 
 from __future__ import annotations
 

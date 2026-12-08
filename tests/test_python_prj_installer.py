@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'PythonPrjInstaller' module.
-"""
+"""Tests for the 'PythonPrjInstaller' module."""
 
 from __future__ import annotations
 

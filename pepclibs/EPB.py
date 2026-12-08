@@ -9,9 +9,7 @@
 #
 # Parts of the code was contributed by Len Brown <len.brown@intel.com>.
 
-"""
-Provide a capability of reading and changing EPB (Energy Performance Bias) on Intel CPUs.
-"""
+"""Provide a capability of reading and changing EPB (Energy Performance Bias) on Intel CPUs."""
 
 from __future__ import annotations
 

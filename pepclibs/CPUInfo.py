@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide information about CPU topology and other CPU details.
-"""
+"""Provide information about CPU topology and other CPU details."""
 
 from __future__ import annotations
 
@@ -600,7 +598,6 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
         Returns:
             List of CPU numbers that are siblings of the specified CPU within the given scope.
-
         """
 
         if sname == "CPU":
@@ -734,7 +731,6 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
         Notes:
             - Core numbers may not be globally unique. Depending on the kernel version, they may
               be relative to the package (e.g., core 0 may exist in both package 0 and package 1).
-
         """
 
         by_core = self._get_scope_nums("CPU", "core", cores, order=order)

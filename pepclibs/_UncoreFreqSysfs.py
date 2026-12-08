@@ -829,9 +829,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         return drvname, msg
 
     def _probe_driver(self):
-        """
-        Attempt to determine and load the required kernel module for uncore frequency support.
-        """
+        """Attempt to determine and load the required kernel module for uncore frequency support."""
 
         proc_cpuinfo = self._cpuinfo.get_proc_cpuinfo()
         vfm = proc_cpuinfo["vfm"]

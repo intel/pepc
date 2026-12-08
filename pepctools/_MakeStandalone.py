@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-make-standalone - create a standalone 'pepc' zipapp that can be run without installation.
-"""
+"""make-standalone - create a standalone 'pepc' zipapp that can be run without installation."""
 
 from __future__ import annotations
 

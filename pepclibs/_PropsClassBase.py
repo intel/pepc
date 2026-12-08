@@ -379,7 +379,6 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                                is not supported on the current platform. Therefore, the caller
                                should check if the property is supported before or after calling
                                this method.
-
         """
 
         try:

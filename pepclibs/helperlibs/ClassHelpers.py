@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Miscellaneous common helpers for class objects.
-"""
+"""Miscellaneous common helpers for class objects."""
 
 from __future__ import annotations
 

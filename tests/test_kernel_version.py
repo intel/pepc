@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'KernelVersion' module.
-"""
+"""Tests for the 'KernelVersion' module."""
 
 from __future__ import annotations
 

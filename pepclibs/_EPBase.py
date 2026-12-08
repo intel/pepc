@@ -7,9 +7,7 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide the base class for 'EPP' and 'EPB' modules.
-"""
+"""Provide the base class for 'EPP' and 'EPB' modules."""
 
 from __future__ import annotations
 

@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Implement the 'pepc pstates' command.
-"""
+"""Implement the 'pepc pstates' command."""
 
 from __future__ import annotations
 

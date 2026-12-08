@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Implement the 'pepc pmqos' command.
-"""
+"""Implement the 'pepc pmqos' command."""
 
 from __future__ import annotations
 

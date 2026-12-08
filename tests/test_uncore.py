@@ -6,9 +6,7 @@
 #
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Test for the 'Uncore' module.
-"""
+"""Test for the 'Uncore' module."""
 
 from __future__ import annotations
 

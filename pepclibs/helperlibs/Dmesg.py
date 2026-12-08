@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide API to the Linux 'dmesg' tool.
-"""
+"""Provide API to the Linux 'dmesg' tool."""
 
 from __future__ import annotations
 

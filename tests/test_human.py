@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Tests for the 'Human' module.
-"""
+"""Tests for the 'Human' module."""
 
 from __future__ import annotations
 

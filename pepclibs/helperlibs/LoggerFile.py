@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide 'LoggerFile', a write-only file-like object that routes written data to the logger.
-"""
+"""Provide 'LoggerFile', a write-only file-like object that routes written data to the logger."""
 
 from __future__ import annotations
 

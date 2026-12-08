@@ -7,9 +7,7 @@
 #          Antti Laakso <antti.laakso@intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Provide API for printing properties.
-"""
+"""Provide API for printing properties."""
 
 from __future__ import annotations
 
@@ -142,9 +140,7 @@ _PERMISSION_DENIED: Final[str] = "permission denied"
 SUPPORTED_PRINT_FORMATS: Final[frozenset[str]] = frozenset({"human", "yaml"})
 
 class _PropsPrinter(ClassHelpers.SimpleCloseContext):
-    """
-    Provide API for printing properties.
-    """
+    """Provide API for printing properties."""
 
     def __init__(self,
                  pobj: PropsClassType,

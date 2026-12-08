@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide a capability for reading ACPI CPPC properties via Linux sysfs.
-"""
+"""Provide a capability for reading ACPI CPPC properties via Linux sysfs."""
 
 from __future__ import annotations
 
@@ -111,7 +109,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _extract_cpu_from_path(self, path: Path) -> int:
-        """Extract CPU number from an ACPI CPPC sysfs path.
+        """
+        Extract CPU number from an ACPI CPPC sysfs path.
 
         Args:
             path: The sysfs path (e.g., /sys/.../cpu42/acpi_cppc/...).

@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Antti Laakso <antti.laakso@intel.com>
 
-"""
-Provide API for changing properties.
-"""
+"""Provide API for changing properties."""
 
 from __future__ import annotations
 

@@ -354,9 +354,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
                 _LOG.log(loglevel, "    CPUs: %s", Trivial.rangify(cpus))
 
     def _verify_compute_dies_match(self):
-        """
-        Verify that compute dies discovered via MSR match those discovered via TPMI.
-        """
+        """Verify that compute dies discovered via MSR match those discovered via TPMI."""
 
         # The compute dies info was already built via TPMI, verify that die IDs match.
         for package, dies_info in self._compute_dies_info.items():

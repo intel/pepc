@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide a capability of retrieving and setting Linux PM QoS properties.
-"""
+"""Provide a capability of retrieving and setting Linux PM QoS properties."""
 
 from __future__ import annotations
 

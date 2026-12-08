@@ -59,9 +59,7 @@ def _aspm_policy_emul_file_write(self: IO[str], data: str) -> int:
     return orig_write(policies)
 
 class ASPMPolicyEmulFile(_EmulFileBase.EmulFileBase):
-    """
-    Emulate the global PCI ASPM policy file ('/sys/module/pcie_aspm/parameters/policy').
-    """
+    """Emulate the global PCI ASPM policy file ('/sys/module/pcie_aspm/parameters/policy')."""
 
     def open(self, mode: str) -> IO[str]:
         """

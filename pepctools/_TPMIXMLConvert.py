@@ -6,9 +6,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
-"""
+"""Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files."""
 
 from __future__ import annotations
 
@@ -230,9 +228,7 @@ _BITFIELDS_RENAME_TABLE: Final[dict[str, dict[str, dict[str, str]]]] = {
 }
 
 class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
-    """
-    Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
-    """
+    """Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files."""
 
     def __init__(self, indir: Path):
         """
@@ -355,9 +351,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         reg["fields"] = dict(sorted(reg["fields"].items(), key=lambda item: item[1]["msb"]))
 
     def _parse_regs(self):
-        """
-        Parse the TPMI registers XML file.
-        """
+        """Parse the TPMI registers XML file."""
 
         try:
             tree = ET.parse(self._xml_paths["regs"])
@@ -459,9 +453,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                          feature_names_set: set[str],
                          include_intelrsvd: bool = False,
                          include_nonos: bool = False) -> None:
-        """
-        Implement '_parse_instance()' method, helps avoiding too many nested levels.
-        """
+        """Implement '_parse_instance()' method, helps avoiding too many nested levels."""
 
         for attrname in ("Name", "AddressOffset", "ValueDataType"):
             if attrname not in xmlreg.attrib:

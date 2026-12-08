@@ -7,9 +7,7 @@
 # Authors: Niklas Neronin <niklas.neronin@intel.com>
 #          Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Test for the 'PStates' module.
-"""
+"""Test for the 'PStates' module."""
 
 from __future__ import annotations
 

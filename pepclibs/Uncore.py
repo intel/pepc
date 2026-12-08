@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
-"""
-Provide a capability of retrieving and setting uncore-related properties.
-"""
+"""Provide a capability of retrieving and setting uncore-related properties."""
 
 from __future__ import annotations
 

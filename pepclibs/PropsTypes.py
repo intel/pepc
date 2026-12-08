@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Types for users of property modules (e.g., 'PStates') for property module users.
-"""
+"""Types for users of property modules (e.g., 'PStates') for property module users."""
 
 from __future__ import annotations
 

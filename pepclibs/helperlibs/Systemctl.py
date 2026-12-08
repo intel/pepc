@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide python API to the systemctl tool.
-"""
+"""Provide python API to the systemctl tool."""
 
 from __future__ import annotations
 
@@ -148,9 +146,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
         self._run_action(units, "restart", save=False)
 
     def restore(self) -> None:
-        """
-        Restore the previously saved state of systemd units.
-        """
+        """Restore the previously saved state of systemd units."""
 
         if not self._saved_units:
             _LOG.debug("Nothing to restore")

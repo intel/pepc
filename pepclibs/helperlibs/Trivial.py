@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Common trivial helpers.
-"""
+"""Common trivial helpers."""
 
 from __future__ import annotations
 

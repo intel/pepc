@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Test the YAML module.
-"""
+"""Test the YAML module."""
 
 from __future__ import annotations
 

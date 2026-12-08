@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Implement the 'pepc uncore' command.
-"""
+"""Implement the 'pepc uncore' command."""
 
 from __future__ import annotations
 

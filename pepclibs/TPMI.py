@@ -1912,7 +1912,6 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             The returned dictionaries should be treated as read-only and must not be modified.
             For performance reasons, references to internal dictionaries are returned rather than
             deep copies.
-
         """
 
         sdicts: dict[str, SDictTypedDict] = {}

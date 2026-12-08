@@ -6,9 +6,7 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""
-Implement the 'pepc topology' command.
-"""
+"""Implement the 'pepc topology' command."""
 
 from __future__ import annotations
 

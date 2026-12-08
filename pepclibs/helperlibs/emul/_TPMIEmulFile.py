@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files.
-"""
+"""Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files."""
 
 from __future__ import annotations
 
@@ -158,9 +156,7 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
         self._mdmap = mdmap
 
     def _build_mdmap(self):
-        """
-        Build the 'mem_dump' file map (mdmap) from the 'mem_dump' file contents.
-        """
+        """Build the 'mem_dump' file map (mdmap) from the 'mem_dump' file contents."""
 
         try:
             with open(self._md_fullpath, "r", encoding="utf-8") as fobj:

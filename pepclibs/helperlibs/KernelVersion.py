@@ -5,9 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Provide functions for obtaining, splitting and comparing Linux kernel version numbers.
-"""
+"""Provide functions for obtaining, splitting and comparing Linux kernel version numbers."""
 
 from __future__ import annotations
 
@@ -36,6 +34,7 @@ if typing.TYPE_CHECKING:
             localver: Local version string (e.g., "-build0" in "4.18.1-build0"). An empty string if
                       not present.
         """
+
         major: int
         minor: int
         stable: int

@@ -7,9 +7,7 @@
 # Authors: Antti Laakso <antti.laakso@linux.intel.com>
 #          Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""
-Common functions to support MSR-related tests.
-"""
+"""Common functions to support MSR-related tests."""
 
 from __future__ import annotations
 
