@@ -29,7 +29,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 def pmqos_info_command(args: argparse.Namespace, pman: ProcessManagerType):
     """
-    Implement the 'pstates pmqos' command which displays PM QoS properties.
+    Implement the 'pmqos info' command which displays PM QoS properties.
 
     Args:
         args: Parsed command-line arguments.

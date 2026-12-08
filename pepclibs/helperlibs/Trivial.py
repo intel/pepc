@@ -189,7 +189,7 @@ def str_to_int(snum: str | int, base: int = 0, what: str = "") -> int:
 
         if base != 0 and base < 2:
             raise Error(f"BUG: Bad base value {base} when converting bad {what} '{snum}': Must be "
-                        f"greater than 2 or 0") from None
+                        f"at least 2, or 0") from None
 
         if base:
             errmsg = f"a base {base} integer"

@@ -132,7 +132,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
             return
 
         drvname = "msr"
-        msg = f"File '{dev_path}' is not available{self._pman.hostmsg}\nMake sure your kernel" \
+        msg = f"File '{dev_path}' is not available{self._pman.hostmsg}\nMake sure your kernel " \
               f"has the '{drvname}' driver enabled (CONFIG_X86_MSR)."
         try:
             self._msr_drv = KernelModule.KernelModule(drvname, pman=self._pman)

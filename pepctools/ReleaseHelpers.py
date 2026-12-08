@@ -228,7 +228,7 @@ def prepare_changelog(src_path: Path,
     else:
         raise Error(f"No changelog entries found in the upcoming release section of "
                     f"'{changelog_path}'.\nAdd at least one bullet item under a section header "
-                    f"(e.g., '### Added').'")
+                    f"(e.g., '### Added').")
 
     for line in upcoming_lines:
         if len(line) > 80:

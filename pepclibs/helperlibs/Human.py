@@ -189,7 +189,7 @@ def num2si(value: float,
     """
 
     if not Trivial.is_num(value):
-        raise Error("Bad input '{value}: Not a number")
+        raise Error(f"Bad input '{value}': Not a number")
 
     if unit is None:
         unit = ""
@@ -505,7 +505,7 @@ def parse_human(hval: str | float,
     if target_unit:
         target_sipfx, target_base_unit = separate_si_prefix(target_unit)
         if target_base_unit != base_unit:
-            raise Error(f"The target base unit has to be '{base_unit}', not '{target_base_unit}")
+            raise Error(f"The target base unit has to be '{base_unit}', not '{target_base_unit}'")
 
     hval = str(hval)
     if Trivial.is_num(hval):

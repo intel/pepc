@@ -316,7 +316,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         # Place the end of stream indicator to the queue.
         self._queue.put((streamid, None))
-        self._dbg("ProcessBase._stream_fetcher(): streamid %d: Thread exists", streamid)
+        self._dbg("ProcessBase._stream_fetcher(): streamid %d: Thread exits", streamid)
 
     def _get_next_queue_item(self, timeout: float = 0) -> tuple[int, str | None]:
         """

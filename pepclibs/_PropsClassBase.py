@@ -818,7 +818,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         if len(packages) > 1:
             packages_str = f"the following packages: {Trivial.rangify(packages)}"
         else:
-            packages_str = f"CPU {packages[0]}"
+            packages_str = f"package {packages[0]}"
 
         self._do_prop_not_supported(pname, packages_str, mnames, action, exceptions=exceptions)
 
@@ -898,7 +898,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 if cpu is not None:
                     name = self._props[pname]["name"]
                     raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for for some CPUs"
+                                f"{err.indent(2)}\nSucceeded getting it for some CPUs "
                                 f"(e.g., CPU {cpu}), but not for all the requested "
                                 f"CPUs") from err
 
@@ -1967,7 +1967,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             for die in pkg_dies:
                 die_cpus = self._cpuinfo.dies_to_cpus(dies=(die,), packages=(package,))
                 if not die_cpus:
-                    raise Error(f"Cannot get property '{pname}': no CPUs in package {package}, "
+                    raise Error(f"Cannot set property '{pname}': no CPUs in package {package}, "
                                 f"die {die}")
                 cpus += die_cpus
 

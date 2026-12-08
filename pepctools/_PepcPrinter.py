@@ -442,7 +442,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                 if has_tar:
                     result += f", {tar}"
         else:
-            raise Error(f"BUG: Property {prop['name']} as unsupported type '{prop['type']}")
+            raise Error(f"BUG: Property {prop['name']} has unsupported type '{prop['type']}'")
 
         return result
 
@@ -654,7 +654,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
             return "package", pvinfo["package"]
 
         raise Error("BUG: Bad property value dictionary, no 'cpu', 'die', or 'package' key found\n"
-                    "The dictionary: {pvinfo}")
+                    f"The dictionary: {pvinfo}")
 
     def _get_prop_sname_dummy(self,
                               sname: ScopeNameType,

@@ -155,7 +155,6 @@ _PKG_CST_LIMITS: Final[dict[int, _LimitsTypedDict]] = {
     CPUModels.MODELS["ARROWLAKE_U"]["vfm"]:      _CLIENT_PC8_CST_LIMITS,
     CPUModels.MODELS["METEORLAKE_L"]["vfm"]:     _CLIENT_PC8_CST_LIMITS,
     CPUModels.MODELS["METEORLAKE"]["vfm"]:       _CLIENT_PC8_CST_LIMITS,
-    CPUModels.MODELS["METEORLAKE_L"]["vfm"]:     _CLIENT_PC8_CST_LIMITS,
     CPUModels.MODELS["RAPTORLAKE"]["vfm"]:       _CLIENT_PC8_CST_LIMITS,
     CPUModels.MODELS["RAPTORLAKE_S"]["vfm"]:     _CLIENT_PC8_CST_LIMITS,
     CPUModels.MODELS["RAPTORLAKE_P"]["vfm"]:     _CLIENT_PC8_CST_LIMITS,
@@ -196,7 +195,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
         "name": "Package C-state limit",
         "sname": None,
         "iosname": None,
-        "help": """The deepest package C-state the platform is allowed to enter. The package
+        "help": f"""The deepest package C-state the platform is allowed to enter. The package
                    C-state limit is configured via MSR {MSR_PKG_CST_CONFIG_CONTROL:#x}
                    (MSR_PKG_CST_CONFIG_CONTROL). This model-specific register can be locked by the
                    BIOS, in which case the package C-state limit can only be read, but cannot be
@@ -211,7 +210,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
         "name": "MSR lock",
         "sname": None,
         "iosname": None,
-        "help": """Lock/unlock bits 15:0 of MSR {MSR_PKG_CST_CONFIG_CONTROL:#x}
+        "help": f"""Lock/unlock bits 15:0 of MSR {MSR_PKG_CST_CONFIG_CONTROL:#x}
                    (MSR_PKG_CST_CONFIG_CONTROL), which include the Package C-state limit. This bit
                    is typically set by BIOS, and sometimes there is a BIOS menu to lock/unlock the
                    MSR.""",

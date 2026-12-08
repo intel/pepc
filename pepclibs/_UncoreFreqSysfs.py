@@ -811,7 +811,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                   f" 1. the '{drvname}' driver is not enabled. Try to compile the kernel " \
                   f"with the '{kopt}' option.\n" \
                   f" 2. the kernel is old and does not have the '{drvname}' driver.\n" \
-                  f"Address these issues or contact project maintainers and request" \
+                  f"Address these issues or contact project maintainers and request " \
                   f"implementing uncore frequency support via MSR {msr_addr:#x}."
         else:
             drvname = "intel_uncore_frequency_tpmi"

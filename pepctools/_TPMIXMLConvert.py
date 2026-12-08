@@ -315,7 +315,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                     _LOG.debug("Missing '%s' attribute in the following XML element:\n%s",
                                attrname, ET.tostring(xmlfield, encoding='unicode'))
                     raise Error(f"Missing '{attrname}' attribute in a bit-field of TPMI register "
-                                "'{regname}' in XML file '{self._xml_paths['regs']}'")
+                                f"'{regname}' in XML file '{self._xml_paths['regs']}'")
 
             field: _TPMIRegisterFieldTypedDict = {}
             field["name"] = name = xmlfield.attrib["Name"]
@@ -655,7 +655,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         else:
             for feature_name in feature_names:
                 if feature_name not in self._all_feature_names_set:
-                    raise Error(f"Unknown TPMI feature_name '{feature_name}''. Supported features "
+                    raise Error(f"Unknown TPMI feature_name '{feature_name}'. Supported features "
                                 f"are:\n  {', '.join(self._all_feature_names)}")
 
         self._parse_regs()

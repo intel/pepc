@@ -804,7 +804,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def close(self):
         """Close the SSH connection."""
 
-        _LOG.debug("Closing SSH connection to %s (port %d, username '%s', priv. keys '%s'",
+        _LOG.debug("Closing SSH connection to %s (port %d, username '%s', priv. keys '%s')",
                    self._vhostname, self.port, self.username, self.privkeypaths)
 
         if self._intsh:

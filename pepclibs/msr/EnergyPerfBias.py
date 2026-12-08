@@ -6,7 +6,7 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide API to MSR 0x1B1 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found on many Intel
+Provide API to MSR 0x1B0 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found on many Intel
 platforms.
 """
 
@@ -52,7 +52,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
 
 class EnergyPerfBias(_FeaturedMSR.FeaturedMSR):
     """
-    This class provides API to MSR 0x1B1 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found
+    This class provides API to MSR 0x1B0 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found
     on many Intel platforms.
     """
 

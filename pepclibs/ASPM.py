@@ -199,7 +199,7 @@ class ASPM(ClassHelpers.SimpleCloseContext):
             raise type(err)(f"Sysfs file read operation failed{self._pman.hostmsg}:\n"
                             f"{err.indent(2)}") from err
 
-        return bool(Trivial.str_to_int(val, what="L1 ASPM state value from '{path}"))
+        return bool(Trivial.str_to_int(val, what=f"L1 ASPM state value from '{path}'"))
 
     def toggle_l1_state(self, addr: str, enable: bool):
         """

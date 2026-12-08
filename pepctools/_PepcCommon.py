@@ -204,7 +204,7 @@ def override_cpu_model(cpuinfo: CPUInfo.CPUInfo, user_vfm: str):
     proc_cpuinfo["vfm"] = CPUModels.make_vfm(mdict["vendor"], mdict["family"],
                                                      mdict["model"])
 
-    _LOG.notice("Overriding CPU model with '%s', resulting VFM is '%s:%s:%s",
+    _LOG.notice("Overriding CPU model with '%s', resulting VFM is '%s:%s:%s'",
                 user_vfm, mdict["vendor_name"], mdict["family"], mdict["model"])
 
 def get_cpuinfo(pman: ProcessManagerType, user_vfm: str = "") -> CPUInfo.CPUInfo:
