@@ -268,7 +268,7 @@ def test_msr_write_bits_bad(params: FeaturedMSRTestParamsTypedDict):
 
     for tp in _get_msr_test_params(params):
         for msr in _MSRCommon.get_msr_objs(params):
-            for cpu, val in msr.read(tp["addr"], [cpu], iosname=tp["sname"]):
+            for _, val in msr.read(tp["addr"], [cpu], iosname=tp["sname"]):
                 break
             else:
                 continue

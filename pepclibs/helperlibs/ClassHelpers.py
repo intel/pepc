@@ -166,7 +166,7 @@ class WrapExceptions:
 
         attr = getattr(self._obj, name)
 
-        if name.startswith("_") or not hasattr(attr, "__call__"):
+        if name.startswith("_") or not callable(attr):
             # A private method or not a method, do not wrap exceptions.
             return attr
 

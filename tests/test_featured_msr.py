@@ -292,7 +292,7 @@ def test_msr_write_feature_bad(params: FeaturedMSRTestParamsTypedDict):
                 val = fmsr.read_cpu_feature(name, params["testcpus"][0])
                 if "vals" in finfo:
                     for bad_val in _get_bad_feature_values(finfo):
-                        with pytest.raises(Exception):
+                        with pytest.raises(Error):
                             fmsr.write_feature(name, bad_val, cpus=params["testcpus"])
                 else:
                     bad_bits = (finfo["bits"][0] + 1, finfo["bits"][1])
