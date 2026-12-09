@@ -34,12 +34,12 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
     - [Write to Specific UFS Clusters](#write-to-specific-ufs-clusters)
     - [YAML Output](#yaml-output)
     - [Simplified Register Output](#simplified-register-output)
-- [TPMI debugfs Dump Decoding](#tpmi-debugfs-dump-decoding)
+- [TPMI Debugfs Dump Decoding](#tpmi-debugfs-dump-decoding)
   - [Examples](#examples-1)
     - [Check TPMI Spec Files](#check-tpmi-spec-files)
     - [Read a TPMI Register from the Dump](#read-a-tpmi-register-from-the-dump)
-    - [Decode a single 'mem_dump' File](#decode-a-single-mem_dump-file)
-    - [How To Construct VFM](#how-to-construct-vfm)
+    - [Decode a Single mem_dump File](#decode-a-single-mem_dump-file)
+    - [How to Construct VFM](#how-to-construct-vfm)
 
 ## Introduction
 
@@ -58,11 +58,10 @@ any CPU can read and write TPMI registers of any uncore domain. In contrast, MSR
 `RDMSR` or `WRMSR` instructions on a CPU belonging to the target uncore domain, which is impossible
 for non-compute dies that have no CPUs.
 
-**Note:** For managing uncore frequency scaling (the UFS feature), use the `pepc uncore` command
+**Note**: For managing uncore frequency scaling (the UFS feature), use the `pepc uncore` command
 rather than `pepc tpmi`. The `pepc uncore` command provides a higher-level interface specifically
-designed for uncore frequency management. See [Pepc User Guide: Uncore](guide-uncore.md)
-for details.
-The `pepc tpmi` command is useful for low-level TPMI register access and debugging.
+designed for uncore frequency management. See [Pepc User Guide: Uncore](guide-uncore.md) for
+details. The `pepc tpmi` command is useful for low-level TPMI register access and debugging.
 
 TPMI uses PCIe MMIO: Intel processors expose one or more TPMI PCIe devices that are enumerable by
 Linux. These devices expose hardware registers using the standard PCIe VSEC (Vendor Specific
@@ -70,10 +69,10 @@ Extended Capability) mechanism, which provides a standard way to include vendor-
 PCIe configuration space.
 
 TPMI registers are grouped into features. For example, the UFS (Uncore Frequency Scaling) feature
-(feature ID 2) includes registers for managing uncore frequency scaling. A TPMI device typically
-contains multiple features.
+(feature ID 2) includes registers for managing uncore frequency scaling. A TPMI device may contain
+multiple features.
 
-Multiple copies of the same feature may exist in a TPMI device, these copies are called instances.
+Multiple copies of the same feature may exist in a TPMI device. These copies are called instances.
 
 For example, a Granite Rapids system may have up to 5 dies, each with its own UFS instance. This
 results in 5 copies of UFS registers in the TPMI device (one per die), allowing software to manage
@@ -110,11 +109,11 @@ TPMI devices
 
 ### TPMI Drivers
 
-Different Linux kernel drivers manage different TPMI features. For example, the `intel_uncore_freq_tpmi`
-driver handles UFS, and the `intel_speed_select_tpmi` driver handles SST.
+Different Linux kernel drivers manage different TPMI features. For example, the
+`intel_uncore_freq_tpmi` driver handles UFS, and the `intel_speed_select_tpmi` driver handles SST.
 
 The generic `intel_tpmi` driver enumerates TPMI devices and features, and exposes the entire TPMI
-device register space via debugfs (typically mounted at `/sys/kernel/debug`), allowing user-space
+device register space via debugfs (mounted at `/sys/kernel/debug` by default), allowing user-space
 tools to discover, read, and write TPMI registers.
 
 ### Debugfs Interface
@@ -122,7 +121,7 @@ tools to discover, read, and write TPMI registers.
 The `pepc` TPMI implementation uses the TPMI debugfs interface to read and write registers. Here is
 an example of the TPMI debugfs layout on a Granite Rapids system:
 
-```bash
+```text
 $ ls /sys/kernel/debug/ | grep tpmi
 tpmi-0000:00:03.1
 tpmi-0000:80:03.1
@@ -131,7 +130,7 @@ tpmi-0000:80:03.1
 These are 2 TPMI devices. Each TPMI device directory contains multiple subdirectories, one per
 feature. For example (snipped for brevity):
 
-```bash
+```text
 $ ls -1 /sys/kernel/debug/tpmi-0000\:00\:03.1/
 pfs_dump
 plr
@@ -141,19 +140,19 @@ tpmi-id-02
 ... snip ...
 ```
 
-The 'tpmi-id-02' directory corresponds to the UFS feature (feature ID 2). It contains two files for
+The `tpmi-id-02` directory corresponds to the UFS feature (feature ID 2). It contains two files for
 reading and writing registers:
 
-```bash
+```text
 $ ls -1 /sys/kernel/debug/tpmi-0000\:00\:03.1/tpmi-id-02/
 mem_dump
 mem_write
 ```
 
-The 'mem_dump' file contains all instances of the UFS feature. Here is an example, snipped for
+The `mem_dump` file contains all instances of the UFS feature. Here is an example, snipped for
 brevity:
 
-```bash
+```text
 $ cat /sys/kernel/debug/tpmi-0000\:00\:03.1/tpmi-id-02/mem_dump
 TPMI Instance:0 offset:0x90004000
  00000000: 00000102 00000002 00000002 00000000 038ac50c 00014365 03041601 0000788d
@@ -164,8 +163,8 @@ TPMI Instance:4 offset:0x900040c0
  00000020: 00000504 00000000 ffff0504 00000000
 ```
 
-The 'mem_write' file can be used to write to UFS registers. The writes are in the
-'instance,offset,value' format.
+The `mem_write` file can be used to write to UFS registers. The writes are in the
+`instance,offset,value` format.
 
 ## TPMI Spec Files
 
@@ -174,22 +173,22 @@ needs the register layout: which register is at which offset, what each register
 This information is provided by TPMI spec files.
 
 TPMI spec files are YAML files describing TPMI features and their registers. They are available in
-the `pepc` git repository under the [`pepcdata/tpmi/`](../pepcdata/tpmi/) subdirectory.
+the `pepc` git repository under the [pepcdata/tpmi/](../pepcdata/tpmi/) subdirectory.
 
 Spec files are grouped by platform family, as newer platforms may introduce new TPMI features or
 extend existing ones. Currently, only Granite Rapids Xeon family spec files are available in
-[`pepcdata/tpmi/gnr`](../pepcdata/tpmi/gnr). The ['index.yml'](../pepcdata/tpmi/index.yml) file
+[pepcdata/tpmi/gnr](../pepcdata/tpmi/gnr). The [index.yml](../pepcdata/tpmi/index.yml) file
 maps platform families to their spec subdirectories.
 
 Here is the spec file for the UFS feature:
-[`pepcdata/tpmi/gnr/ufs.yml`](../pepcdata/tpmi/gnr/ufs.yml). It includes definitions for UFS
+[pepcdata/tpmi/gnr/ufs.yml](../pepcdata/tpmi/gnr/ufs.yml). It includes definitions for UFS
 registers and register bit fields, including a description for each field.
 
 The TPMI spec file format is specific to `pepc` and was created by the `pepc` developers. It is not
 an official Intel format. These files are generated from Intel internal TPMI XML descriptions using
 the `tools/tpmi-spec-files-generator` tool available in the `pepc` git repository.
 
-**Note:** The `pepc` git repository provides TPMI spec files only for selected features (e.g., UFS
+**Note**: The `pepc` git repository provides TPMI spec files only for selected features (e.g., UFS
 and SST). While the most important features are covered, not all TPMI features are supported.
 
 ### Custom Spec Files
@@ -198,16 +197,16 @@ When running `pepc tpmi` commands, `pepc` searches for TPMI spec files in standa
 locations where they are installed along with `pepc`.
 
 You can override the default spec file search path using the `PEPC_TPMI_DATA_PATH` environment
-variable. For example, if you have a custom or non-public version of 'ufs.yml', place it in a
-custom directory (e.g., `/home/user/tpmi-data/gnr/ufs.yml`), copy the standard 'index.yml' file to
+variable. For example, if you have a custom or non-public version of `ufs.yml`, place it in a
+custom directory (e.g., `/home/user/tpmi-data/gnr/ufs.yml`), copy the standard `index.yml` file to
 `/home/user/tpmi-data/index.yml`, and set the environment variable:
 
-```bash
+```shell
 export PEPC_TPMI_DATA_PATH=/home/user/tpmi-data
 ```
 
-This overrides only the standard 'ufs.yml' file with your custom version. Other spec
-files are not overridden, and `pepc` will use the standard spec files for other features.
+This overrides only the standard `ufs.yml` file with your custom version. Other spec files are not
+overridden, and `pepc` will use the standard spec files for other features.
 
 ## Usage Scenarios
 
@@ -229,7 +228,7 @@ using the `--vfm` option.
 When working with a live system, `pepc tpmi` interacts with the TPMI debugfs interface mounted at
 `/sys/kernel/debug`.
 
-The typical workflow for `pepc tpmi` is:
+A `pepc tpmi` workflow consists of the following steps.
 
 - Discover available TPMI features using `pepc tpmi ls`.
   - Use `--topology` to see how TPMI devices and instances are organized.
@@ -246,7 +245,7 @@ The typical workflow for `pepc tpmi` is:
 
 Here is how to list all available TPMI features on a Granite Rapids system.
 
-```bash
+```text
 $ pepc tpmi ls
  Supported TPMI features
 - rapl (0x00): Running Average Power Limit (RAPL) reporting and control
@@ -261,7 +260,7 @@ The output shows all discovered TPMI features along with their IDs and descripti
 
 To see the topology of TPMI devices, packages, and instances, use the `--topology` option:
 
-```bash
+```text
 $ pepc tpmi ls --topology
 Supported TPMI features
 - rapl (0x00): Running Average Power Limit (RAPL) reporting and control
@@ -288,7 +287,7 @@ You can also add the `--yaml` option for machine-readable output.
 
 To focus on a specific feature, use the `-F` option. For example, to see only UFS topology:
 
-```bash
+```text
 $ pepc tpmi ls --topology -F ufs
 - ufs: Processor uncore (fabric) monitoring and control
   - PCI address: 0000:00:03.1
@@ -304,7 +303,7 @@ $ pepc tpmi ls --topology -F ufs
 To see which TPMI spec files are available for the target system, along with their paths, use the
 `--list-specs` option:
 
-```bash
+```text
 $ pepc tpmi ls --list-specs
 TPMI spec directories information:
 - /home/dedekind/git/pepc/pepcdata/tpmi
@@ -328,7 +327,7 @@ TPMI spec files:
 This example reads the `UFS_STATUS` register of the UFS feature for package 0, instance 4 on a
 Granite Rapids system:
 
-```bash
+```text
 $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 4
 - TPMI feature: ufs
   - PCI address: 0000:00:03.1
@@ -354,7 +353,7 @@ multiple clusters, this command will display all clusters for the specified inst
 This example reads the `TIME_WINDOW` and `PWR_LIM_EN` bit fields of the
 `SOCKET_RAPL_PL1_CONTROL` register:
 
-```bash
+```text
 $ pepc tpmi read -F rapl --registers SOCKET_RAPL_PL1_CONTROL --bitfields TIME_WINDOW,PWR_LIM_EN
 - TPMI feature: rapl
   - PCI address: 0000:00:03.1
@@ -386,7 +385,7 @@ To limit the output, use one of the filtering options: `--features`, `--addresse
 This example changes the maximum uncore frequency ratio for package 0, instance 2 (die 2) on a
 Granite Rapids system:
 
-```bash
+```text
 $ pepc tpmi write -F ufs --packages 0 --instances 2 --register UFS_CONTROL --bitfield MAX_RATIO -V 20
 Wrote '20' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs', device '0000:00:03.1', package 0, instance 2, cluster 0)
 ```
@@ -394,13 +393,13 @@ Wrote '20' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs',
 The write command output includes cluster information. For UFS, when no cluster is specified, the
 command defaults to cluster 0.
 
-**Note:** The value 20 corresponds to a 2.0GHz maximum uncore frequency (ratio × 100MHz bus clock).
+**Note**: The value 20 corresponds to a 2.0GHz maximum uncore frequency (ratio × 100MHz bus clock).
 
 #### Write to Multiple Instances
 
 You can write to all instances of a package by omitting the `--instances` option:
 
-```bash
+```text
 $ pepc tpmi write -F ufs --packages 0 --register UFS_CONTROL --bitfield MAX_RATIO -V 20
 Wrote '20' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs', device '0000:00:03.1', package 0, instance 0, cluster 0)
 Wrote '20' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs', device '0000:00:03.1', package 0, instance 1, cluster 0)
@@ -413,7 +412,7 @@ On Granite Rapids, there is only one cluster per UFS instance. However, future p
 support multiple clusters per instance. On such platforms, you can write to specific clusters using
 the `--clusters` option:
 
-```bash
+```text
 # This would only work on platforms with multiple clusters per instance.
 $ pepc tpmi write -F ufs --packages 0 --instances 2 --clusters 1 --register UFS_CONTROL --bitfield MAX_RATIO -V 18
 Wrote '18' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs', device '0000:00:03.1', package 0, instance 2, cluster 1)
@@ -424,7 +423,7 @@ Wrote '18' to TPMI register 'UFS_CONTROL', bit field 'MAX_RATIO' (feature 'ufs',
 For programmatic consumption or integration with other tools, TPMI information can be output in YAML
 format using the `--yaml` option:
 
-```bash
+```text
 $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 4 --yaml
 ufs:
   '0000:00:03.1':
@@ -450,7 +449,7 @@ ufs:
 When you only need register values without decoding bit fields, use the `--no-bitfields` option to
 simplify the output:
 
-```bash
+```text
 $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 4 --no-bitfields
 - TPMI feature: ufs
   - PCI address: 0000:00:03.1
@@ -460,21 +459,19 @@ $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 4 --no-b
         - UFS_STATUS: 0x279ff040ada88
 ```
 
-## TPMI debugfs Dump Decoding
+## TPMI Debugfs Dump Decoding
 
 `pepc tpmi` can decode TPMI debugfs dumps captured from other systems. Usage is similar to live
 systems, with two key differences:
 
 1. Use `--base` to specify the debugfs dump directory path instead of the default
-
    `/sys/kernel/debug`.
 
 2. Use `--vfm` to specify the VFM (Vendor, Family, Model) of the source system. This ensures `pepc`
-
    uses the correct TPMI spec files. If `--vfm` is not provided, `pepc` assumes Granite Rapids Xeon
    (VFM 0x6AD).
 
-**Note:** Currently, only Granite Rapids TPMI spec files are available in the `pepc` git
+**Note**: Currently, only Granite Rapids TPMI spec files are available in the `pepc` git
 repository. These files also cover Sierra Forest Xeon, as both platforms share identical TPMI
 features and registers. Therefore, specifying `--vfm` is unnecessary unless you have custom spec
 files for a different platform.
@@ -487,7 +484,7 @@ All filtering options available for live systems (`--features`, `--packages`, `-
 
 ### Examples
 
-Suppose you have a partial TPMI debugfs dump, that includes only few features:
+Suppose you have a partial TPMI debugfs dump that includes only a few features:
 
 ```text
 $ tree /home/dedekind/tmp/debugfs-dump/
@@ -518,7 +515,7 @@ It is always handy to first verify that you have the correct TPMI spec files for
 Use the `--list-specs` option along with `--base`. Optionally, use `--vfm` to specify the target
 system VFM, but in this example, Granite Rapids Xeon TPMI spec files are OK for decoding.
 
-```bash
+```text
 $ pepc tpmi ls --list-specs --base /home/dedekind/tmp/debugfs-dump/
 pepc: notice: No VFM provided, assuming VFM 0x6AD (Granite Rapids Xeon) for decoding TPMI debugfs dump
 TPMI spec directories information:
@@ -540,10 +537,10 @@ TPMI spec files:
 
 #### Read a TPMI Register from the Dump
 
-To read the 'UFS_STATUS' register of the UFS feature for package 0, instance 0 from the debugfs
+To read the `UFS_STATUS` register of the UFS feature for package 0, instance 0 from the debugfs
 dump:
 
-```bash
+```text
 $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 0 --base /home/dedekind/tmp/debugfs-dump/
 pepc: notice: No VFM provided, assuming VFM 0x6AD (Granite Rapids Xeon) for decoding TPMI debugfs dump
 - TPMI feature: ufs
@@ -562,13 +559,13 @@ pepc: notice: No VFM provided, assuming VFM 0x6AD (Granite Rapids Xeon) for deco
           THROTTLE_COUNTER[63:32]: 25984788
 ```
 
-#### Decode a single 'mem_dump' File
+#### Decode a Single mem_dump File
 
-If you only have the 'mem_dump' file of a specific TPMI feature (e.g., someone sent it to you), you
+If you only have the `mem_dump` file of a specific TPMI feature (e.g., someone sent it to you), you
 can decode it too, but you have to create a dummy debugfs dump directory structure first. For
 example, if you have only the UFS feature dump file:
 
-```bash
+```text
 $ mkdir -p ~/tmp/debugfs-dump/tpmi-0000:00:00.1/tpmi-id-02
 $ cp mem_dump ~/tmp/debugfs-dump/tpmi-0000:00:00.1/tpmi-id-02/
 $ pepc tpmi ls --base ~/tmp/debugfs-dump/
@@ -580,12 +577,12 @@ Supported TPMI features
 - tpmi_info (0x81): TPMI Info Registers
 ```
 
-**Note:** Since the 'tpmi_info' feature is missing in this case, `pepc` creates a dummy 'tpmi_info'
+**Note**: Since the `tpmi_info` feature is missing in this case, `pepc` creates a dummy `tpmi_info`
 to assign package number 0 to the TPMI device.
 
 And to read all UFS registers from this dump:
 
-```bash
+```text
 $ pepc tpmi read --base ~/tmp/debugfs-dump/
 pepc: notice: No VFM provided, assuming VFM 0x6ad (Granite Rapids Xeon) for decoding TPMI debugfs dump
 pepc: warning: The 'tpmi_info' feature was not found in the debugfs dump
@@ -603,7 +600,7 @@ pepc: notice: Using a dummy 'tpmi_info', assigning package number 0 to TPMI devi
 ... snip ...
 ```
 
-#### How To Construct VFM
+#### How to Construct VFM
 
 VFM (Vendor, Family, Model) is a 32-bit value uniquely identifying a CPU model. The encoding is:
 
@@ -620,12 +617,12 @@ Where:
 
 - Intel CPU with family 6, model 0xAD (173 decimal):
 
-   ```text
-   VFM = (0 << 16) | (6 << 8) | 0xAD = 0x600 | 0xAD = 0x6AD
-   ```
+  ```text
+  VFM = (0 << 16) | (6 << 8) | 0xAD = 0x600 | 0xAD = 0x6AD
+  ```
 
 - AMD CPU with family 19, model 0x1:
 
-   ```text
-   VFM = (1 << 16) | (19 << 8) | 0x1 = 0x10000 | 0x1300 | 0x1 = 0x11301
-   ```
+  ```text
+  VFM = (1 << 16) | (19 << 8) | 0x1 = 0x10000 | 0x1300 | 0x1 = 0x11301
+  ```
