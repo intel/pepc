@@ -30,12 +30,12 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 ## Overview
 
-`Pepc` tests are organized into three categories based on what execution targets they support:
+The `pepc` tests are organized into three categories based on what execution targets they support:
 emulated hosts, the local host, or a remote host over SSH. The default target is emulation.
 
-Emulation is based on pre-recorded data from real systems. The `pepc` repository includes emulation
-datasets in the `tests/emul-data/` subdirectory, one per recorded system. For general information
-about emulation and the `-D` option, refer to the
+Emulation uses data recorded on real systems. The `pepc` repository includes emulation datasets in
+the `tests/emul-data/` subdirectory, one per recorded system. For general information about
+emulation and the `-D` option, refer to the
 [Pepc User Guide: Emulation Data](guide-main.md#emulation-data) section.
 
 The execution policy is centralized in `tests/conftest.py`, which documents the full set of rules
@@ -59,7 +59,7 @@ default and are skipped when an emulation dataset is requested without a real ho
 
 ## Running Tests
 
-**Warning:** tests that run against a real host (local or remote) change power management settings,
+**Warning**: Tests that run against a real host (local or remote) change power management settings,
 take CPUs offline, and otherwise actively modify system state. Only run them on a dedicated lab
 machine, never on a production system.
 
@@ -72,7 +72,7 @@ representative set when broader coverage adds little value. See `_DEFAULT_DATASE
 
 Running all datasets takes a long time, so parallel execution with `pytest-xdist` is recommended:
 
-```bash
+```shell
 pytest -n 8
 ```
 
@@ -85,7 +85,7 @@ reasonable default. Do not exceed the number of CPUs on the machine.
 To force all emulation-capable tests to run on every available dataset regardless of any per-test
 default, use `-D all`:
 
-```bash
+```shell
 pytest -D all
 pytest -n 8 -D all
 ```
@@ -94,7 +94,7 @@ pytest -n 8 -D all
 
 To run against a single named dataset:
 
-```bash
+```shell
 pytest -D spr0
 ```
 
@@ -104,7 +104,7 @@ To list available datasets, look in the `tests/emul-data/` directory.
 
 To run tests on the local host instead of emulation, pass `localhost` as the hostname:
 
-```bash
+```shell
 pytest -H localhost
 ```
 
@@ -118,7 +118,7 @@ other by modifying shared system state.
 
 To run tests on a remote host over SSH:
 
-```bash
+```shell
 pytest -H my-server
 pytest -H my-server -U username
 ```
@@ -134,7 +134,7 @@ Do not use `-n` for parallel execution against a real host.
 For emulation-capable tests, `-H` and `-D` can be combined. The test runs on the real host and
 also on the specified emulation dataset selection in the same pytest session:
 
-```bash
+```shell
 # Run on my-server and also on the cpx0 emulation dataset.
 pytest -H my-server -D cpx0
 
@@ -142,7 +142,7 @@ pytest -H my-server -D cpx0
 pytest -H my-server -D all
 ```
 
-This is useful for comparing real-host behavior against emulation in a single run.
+This is useful for comparing the behavior on a real host against emulation in a single run.
 
 For real-host-only tests `-D` is silently ignored when `-H` is also provided, because those tests
 never run on emulation.
@@ -150,10 +150,10 @@ never run on emulation.
 ## GitHub CI
 
 CI here refers to GitHub Actions, the automated workflows in `.github/workflows/`. The main test
-workflow is `.github/workflows/pytest.yml`, triggered on every push by two orchestrating workflows:
+workflow is `.github/workflows/pytest.yml`, triggered on every push by two orchestrating workflows.
 
-- `.github/workflows/ci-public.yml`: runs on the public GitHub repository (`intel/pepc`).
-- `.github/workflows/ci-innersource.yml`: runs on the innersource (Intel-internal) repository
+- `.github/workflows/ci-public.yml`: Runs on the public GitHub repository (`intel/pepc`).
+- `.github/workflows/ci-innersource.yml`: Runs on the innersource (Intel-internal) repository
   (`intel-innersource/applications.validation.server-powerlab.pepc`).
 
 The CI test run uses only emulation datasets. It does not have access to real hardware, so
@@ -173,14 +173,14 @@ without `-H`, these tests are skipped.
 
 To enable debug log output during a test run, use `--log-cli-level`:
 
-```bash
+```shell
 pytest --log-cli-level=DEBUG
 ```
 
 To disable stdout/stderr capturing and see all output written to stdout/stderr directly on the
 console:
 
-```bash
+```shell
 pytest -s
 ```
 
@@ -188,5 +188,5 @@ pytest -s
 
 Some datasets record systems with non-default kernel boot parameters that affect test behavior:
 
-- `spr-nomwait`: has the `idle=nomwait` boot parameter.
-- `bdwex0-nocpuidle`: has the `cpuidle.off=1` boot parameter.
+- `spr-nomwait`: Has the `idle=nomwait` boot parameter.
+- `bdwex0-nocpuidle`: Has the `cpuidle.off=1` boot parameter.
