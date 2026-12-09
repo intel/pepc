@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import signal
 import stat
 import time
 import typing
@@ -33,7 +34,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
     from typing import Final
 
-    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.helperlibs.ProcessManager import DetachedProcessType, ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module")
@@ -1623,3 +1624,224 @@ def test_read_short(params: CommonTestParamsTypedDict):
 
     # Cleanup.
     pman.rmtree(tmpdir)
+
+def _cleanup_detached(pman: ProcessManagerType,
+                      dprocs: Sequence[DetachedProcessType],
+                      tmpdir: Path):
+    """
+    Kill the detached processes that still run and remove the temporary directory.
+
+    Args:
+        pman: The process manager to use.
+        dprocs: The detached processes to kill.
+        tmpdir: The temporary directory to remove.
+    """
+
+    for dproc in dprocs:
+        dproc.pman = pman
+        dproc.signal(signal.SIGKILL)
+
+    pman.rmtree(tmpdir)
+
+def _wait_for_detached(dproc: DetachedProcessType, exited: bool = True):
+    """
+    Wait for a detached process to exit or to write its exit code.
+
+    Args:
+        dproc: The detached process to wait for.
+        exited: If True, wait until the process is not running. If False, wait until the process
+                writes its exit code.
+    """
+
+    start_time = time.monotonic()
+    while time.monotonic() - start_time < _TIMEOUT:
+        if exited:
+            if not dproc.is_running():
+                return
+        elif dproc.get_exitcode() is not None:
+            return
+        time.sleep(0.1)
+
+    assert False, f"Timed out waiting for detached process {dproc.pid}:\n  {dproc.cmd}"
+
+def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
+                                    hostspec: str,
+                                    username: str):
+    """
+    Test that 'run_detached()' returns right away, and that the detached process keeps running
+    after the process manager that started it is closed.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        with _Common.get_pman(hostspec, username=username) as start_pman:
+            start_time = time.monotonic()
+            dproc = start_pman.run_detached("sleep 30", tmpdir / "log")
+            dprocs.append(dproc)
+            assert time.monotonic() - start_time < _TIMEOUT
+
+        dproc.pman = pman
+        assert dproc.is_running()
+
+        # Without the exit code file, the detached process is the command itself, after the
+        # wrapper shell and the 'sh -c' shell exec it.
+        comm_path = f"/proc/{dproc.pid}/comm"
+        start_time = time.monotonic()
+        while pman.read_file(comm_path) != "sleep\n" and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+        assert pman.read_file(comm_path) == "sleep\n"
+
+        with pytest.raises(Error):
+            dproc.get_exitcode()
+
+        assert dproc.signal()
+        _wait_for_detached(dproc)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_output_exitcode(params: CommonTestParamsTypedDict):
+    """Test the log file and the exit code file of a detached process."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        cmd = "echo out; echo err >&2; exit 3"
+        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+
+        assert dproc.get_exitcode() == 3
+        assert dproc.read_log() == "out\nerr\n"
+
+        _wait_for_detached(dproc)
+        assert not dproc.signal()
+
+        # The exit code file is removed before the command starts.
+        cmd = "sleep 30"
+        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        assert dproc.get_exitcode() is None
+
+        assert dproc.signal()
+        _wait_for_detached(dproc)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_signal(params: CommonTestParamsTypedDict):
+    """Test that 'signal()' kills the detached process and the processes it started."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        # Start a child process and print its PID to the log.
+        cmd = "sleep 30 & echo $!; wait"
+        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+
+        start_time = time.monotonic()
+        while not dproc.read_log() and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+
+        child_pid = Trivial.str_to_int(dproc.read_log().strip(), base=10, what="child PID")
+        assert pman.exists(f"/proc/{child_pid}")
+
+        assert dproc.signal()
+        _wait_for_detached(dproc)
+
+        start_time = time.monotonic()
+        while pman.exists(f"/proc/{child_pid}") and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+        assert not pman.exists(f"/proc/{child_pid}")
+
+        # A 'signal()' kills the wrapper shell, so it does not write the exit code.
+        assert dproc.get_exitcode() is None
+        assert not dproc.signal()
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_pid_reuse(params: CommonTestParamsTypedDict):
+    """Test that a detached process with a different start time is treated as not running."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        dproc = pman.run_detached("sleep 30", tmpdir / "log")
+        dprocs.append(dproc)
+        assert dproc.is_running()
+
+        # Emulate PID reuse: the process with the PID has a different start time.
+        dproc.start_time += 1
+        assert not dproc.is_running()
+        assert not dproc.signal()
+        assert pman.exists(f"/proc/{dproc.pid}")
+
+        dproc.start_time -= 1
+        assert dproc.signal()
+        _wait_for_detached(dproc)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_cwd_env(params: CommonTestParamsTypedDict):
+    """Test the 'cwd' and 'env' arguments of the 'run_detached()' method."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        env = {"TEST_DETACHED_VAR": "a b'c\"d$e"}
+        cmd = 'echo "$TEST_DETACHED_VAR"; pwd'
+        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+                                  cwd="/etc", env=env)
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+
+        assert dproc.get_exitcode() == 0
+        assert dproc.read_log() == f"{env['TEST_DETACHED_VAR']}\n/etc\n"
+
+        # A bad working directory makes the command fail, but the exit code is still written.
+        dproc = pman.run_detached("true", tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+                                  cwd=tmpdir / "bogus")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+        assert dproc.get_exitcode() != 0
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_su(params: CommonTestParamsTypedDict):
+    """Test the 'su' argument of the 'run_detached()' method."""
+
+    pman = params["pman"]
+    if not pman.is_superuser() and not pman.has_passwdless_sudo():
+        pytest.skip("No root access or passwordless sudo available")
+
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        dproc = pman.run_detached("id -u", tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+                                  su=True)
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+
+        assert dproc.get_exitcode() == 0
+        assert dproc.read_log() == "0\n"
+
+        dproc = pman.run_detached("sleep 30", tmpdir / "log", su=True)
+        dprocs.append(dproc)
+        assert dproc.is_running()
+
+        assert dproc.signal()
+        _wait_for_detached(dproc)
+    finally:
+        # The directory belongs to the user, so the user can remove the files created by root.
+        _cleanup_detached(pman, dprocs, tmpdir)
