@@ -810,7 +810,8 @@ class DetachedProcess:
                  exitcode_path: Path | None,
                  su: bool):
         """
-        Initialize a class instance.
+        Initialize a class instance. Use 'ProcessManagerBase.run_detached()' to start a detached
+        process and create the instance.
 
         Args:
             pman: The process manager to use for operations on the process.
@@ -818,7 +819,8 @@ class DetachedProcess:
             pid: The PID of the process. The process is the leader of its session and of its
                  process group.
             start_time: The process start time in clock ticks since boot, from field 22 of
-                        '/proc/<pid>/stat'.
+                        '/proc/<pid>/stat'. Must be read when the process is known to run,
+                        because a later read may find a different process with the same PID.
             log_path: Path to the file with the process standard output and error.
             exitcode_path: Path to the file the process writes its exit code to when it finishes,
                            or 'None' if the process does not write the exit code.
