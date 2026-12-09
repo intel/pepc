@@ -996,10 +996,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             Command that prints the PID before executing the original command.
         """
 
-        prefix = ""
-        if env:
-            for key, value in env.items():
-                prefix += f"export {key}={shlex.quote(str(value))}; "
+        prefix = SSHProcessManager._format_env_exports(env)
         prefix += r'printf "%s\n" "$$";'
         if cwd:
             prefix += f" cd {shlex.quote(str(cwd))} &&"

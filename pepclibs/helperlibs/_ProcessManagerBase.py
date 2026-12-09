@@ -1047,6 +1047,22 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                                      f"digits, and underscores, and do not start with a digit")
 
     @staticmethod
+    def _format_env_exports(env: dict[str, str] | None) -> str:
+        """
+        Format shell commands that export environment variables.
+
+        Args:
+            env: The environment variables to export.
+
+        Returns:
+            The 'export' commands, each followed by '; ', or an empty string if 'env' is empty.
+        """
+
+        if not env:
+            return ""
+        return "".join(f"export {key}={shlex.quote(str(value))}; " for key, value in env.items())
+
+    @staticmethod
     def _cmd_to_str(cmd: str | Path) -> str:
         """
         Convert a command to a shell command line.
@@ -1080,10 +1096,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             Command that runs the original command with superuser privileges.
         """
 
-        prefix = ""
-        if env:
-            for key, value in env.items():
-                prefix += f"export {key}={shlex.quote(str(value))}; "
+        prefix = ProcessManagerBase._format_env_exports(env)
         if cwd:
             prefix += f"cd {shlex.quote(str(cwd))} && "
 
@@ -1389,17 +1402,15 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               command keeps the wrapper shell PID.
         """
 
-        inner = "cat /proc/$$/stat >&3; exec 3>&-;"
-        if env:
-            for key, value in env.items():
-                inner += f" export {key}={shlex.quote(str(value))};"
+        inner = "cat /proc/$$/stat >&3; exec 3>&-; "
+        inner += ProcessManagerBase._format_env_exports(env)
         if cwd:
-            inner += f" cd {shlex.quote(str(cwd))} &&"
+            inner += f"cd {shlex.quote(str(cwd))} && "
 
         if exitcode_path:
-            inner += f" sh -c {shlex.quote(cmd)}; echo $? > {shlex.quote(str(exitcode_path))}"
+            inner += f"sh -c {shlex.quote(cmd)}; echo $? > {shlex.quote(str(exitcode_path))}"
         else:
-            inner += f" exec sh -c {shlex.quote(cmd)}"
+            inner += f"exec sh -c {shlex.quote(cmd)}"
 
         # Pre-create the files, so that a bad path fails the command.
         log_path_q = shlex.quote(str(log_path))
