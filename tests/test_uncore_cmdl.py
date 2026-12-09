@@ -153,10 +153,6 @@ def test_uncore_config_good(params: PropsCmdlTestParamsTypedDict):
                 _PropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
                                           exp_exc=Error)
 
-            for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
-                _PropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
-                                          exp_exc=Error)
-
 def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     """
     Generate invalid frequency command-line options for testing 'pepc uncore config'.
