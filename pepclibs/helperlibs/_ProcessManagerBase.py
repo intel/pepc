@@ -1592,33 +1592,54 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         start_cmd = self._format_detached_cmd(cmd, log_fpath, exitcode_fpath, cwd, env)
 
         with self.run_async(start_cmd, intsh=False, su=su) as proc:
-            stdout, stderr, exitcode = proc.wait(lines=(1, 0))
-            stat = str(stdout).strip()
-            if not stat:
-                if exitcode is None:
-                    raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+            try:
+                stdout, stderr, exitcode = proc.wait(lines=(1, 0))
+                stat = str(stdout).strip()
+                if not stat:
+                    if exitcode is None:
+                        raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                    if exitcode != 0:
+                        raise Error(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                    raise Error(f"Failed to start the following command detached"
+                                f"{self.hostmsg}:\n  {cmd}\nCheck the log file '{log_fpath}'")
+
+                what = "the detached process '/proc/<pid>/stat'"
+                pid, _, pgid, start_time = _parse_proc_stat(stat, what)
+                dproc = DetachedProcess(self, cmd, pid, pgid, start_time, log_fpath,
+                                        exitcode_fpath, su)
+            except BaseException:
+                # The "go" line was not sent. Close the standard input of the start command, so
+                # that the detached process reads end of file and exits without running the
+                # command.
+                with contextlib.suppress(Exception):
+                    proc.stdin.close()
+                raise
+
+            try:
+                # The detached process waits for the "go" line before running the command.
+                proc.stdin.write(f"{_DETACH_GO}\n".encode())
+                proc.stdin.flush()
+
+                stdout, stderr, exitcode = proc.wait()
                 if exitcode != 0:
-                    raise Error(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
-                raise Error(f"Failed to start the following command detached{self.hostmsg}:\n"
-                            f"  {cmd}\nCheck the log file '{log_fpath}'")
-
-            what = "the detached process '/proc/<pid>/stat'"
-            pid, _, pgid, start_time = _parse_proc_stat(stat, what)
-
-            # The detached process waits for the "go" line before running the command.
-            proc.stdin.write(f"{_DETACH_GO}\n".encode())
-            proc.stdin.flush()
-
-            stdout, stderr, exitcode = proc.wait()
-            if exitcode != 0:
-                msg = proc.get_cmd_failure_msg(stdout, stderr, exitcode)
-                if exitcode is None:
-                    raise ErrorTimeOut(msg)
-                raise Error(msg)
+                    msg = proc.get_cmd_failure_msg(stdout, stderr, exitcode)
+                    if exitcode is None:
+                        raise ErrorTimeOut(msg)
+                    raise Error(msg)
+            except BaseException:
+                # The "go" line may have reached the detached process, so it may run the command.
+                # Kill it, so that the caller either gets the detached process object or nothing
+                # keeps running.
+                try:
+                    dproc.signal(signal.SIGKILL)
+                except Error as err:
+                    _LOG.warning("Failed to kill the detached process with PID %d%s:\n%s",
+                                 pid, self.hostmsg, err.indent(2))
+                raise
 
         _LOG.debug("Started detached process with PID %d%s:\n  %s", pid, self.hostmsg, cmd)
 
-        return DetachedProcess(self, cmd, pid, pgid, start_time, log_fpath, exitcode_fpath, su)
+        return dproc
 
     @staticmethod
     def _rsync_add_debug_opts(opts: str) -> str:
