@@ -160,6 +160,7 @@ class DetachedProcessProtocol(Protocol):
     pman: ProcessManagerProtocol
     cmd: str
     pid: int
+    pgid: int
     start_time: int
     log_path: Path
     exitcode_path: Path | None
