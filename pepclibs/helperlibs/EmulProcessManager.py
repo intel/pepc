@@ -423,6 +423,10 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.run_verify_nojoin()'."""
         raise NotImplementedError("EmulProcessManager.run_verify_nojoin()")
 
+    def run_detached(self, *args, **kwargs):
+        """Refer to 'ProcessManagerBase.run_detached()'."""
+        raise NotImplementedError("EmulProcessManager.run_detached()")
+
     def rsync(self, *args, **kwargs):
         """Refer to 'ProcessManagerBase.rsync()'."""
         raise NotImplementedError("EmulProcessManager.rsync()")

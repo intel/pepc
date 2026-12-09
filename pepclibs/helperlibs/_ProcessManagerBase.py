@@ -19,6 +19,7 @@ import json
 import operator
 import queue
 import shlex
+import signal
 import threading
 import typing
 from pathlib import Path
@@ -32,7 +33,12 @@ from pepclibs.helperlibs import (
     _ProcessManagerTypes,
     _SudoIO,
 )
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
@@ -41,6 +47,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
         LsdirTypedDict,
+        ProcessManagerProtocol,
         ProcWaitResultJoinType,
         ProcWaitResultNoJoinType,
         ProcWaitResultType,
@@ -743,6 +750,178 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self._dbg("%s: Buffered output:\n%s\n%s\n%s\n%s",
                   pfx, partial_stdout, partial_stderr, stdout, stderr)
 
+def _parse_proc_stat(stat: str, what: str) -> tuple[int, str, int]:
+    """
+    Parse the contents of a '/proc/<pid>/stat' file.
+
+    Args:
+        stat: The contents of the '/proc/<pid>/stat' file.
+        what: A description of the file for error messages.
+
+    Returns:
+        A tuple of the PID, the process state, and the process start time in clock ticks since
+        boot.
+
+    Raises:
+        ErrorBadFormat: 'stat' is not in the '/proc/<pid>/stat' format.
+    """
+
+    # The process name is in parentheses and may contain spaces and parentheses, so split the
+    # fields after the last closing parenthesis.
+    pid_and_name, sep, rest = stat.rpartition(")")
+    fields = rest.split()
+    if not sep or len(fields) < 20:
+        raise ErrorBadFormat(f"Bad contents of {what}:\n{stat}")
+
+    pid = Trivial.str_to_int(pid_and_name.split("(")[0].strip(), base=10, what=f"PID in {what}")
+    start_time = Trivial.str_to_int(fields[19], base=10, what=f"start time in {what}")
+    return pid, fields[0], start_time
+
+class DetachedProcess:
+    """
+    Represent a detached process and provide methods to check, signal, and collect its results.
+
+    In Unix terms, a detached process runs in its own session and process group, with no
+    controlling terminal and no standard streams connected to the process that started it. It is
+    not a child of that process, so the hangup of the starting process or its SSH session does not
+    reach it, and its exit code cannot be collected with 'wait()'.
+
+    In process manager terms, the detached process has its standard input from '/dev/null', and its
+    standard output and error go to a log file. Optionally, the detached process is a wrapper shell
+    that runs the command and writes its exit code to an exit code file, because 'wait()' is not
+    available.
+
+    Notes:
+        - The 'pman' attribute is the process manager used for operations on the process. Replace
+          it to use a different process manager, for example after an SSH connection to the host
+          breaks and a new one is opened.
+        - After a process exits, the kernel may give its PID to a new, unrelated process. To tell
+          them apart, the object also stores the process start time. The methods compare it with
+          the start time of the process that currently has the PID. If they differ, the detached
+          process has exited, and the methods do not touch the new process.
+    """
+
+    def __init__(self,
+                 pman: ProcessManagerProtocol,
+                 cmd: str,
+                 pid: int,
+                 start_time: int,
+                 log_path: Path,
+                 exitcode_path: Path | None,
+                 su: bool):
+        """
+        Initialize a class instance.
+
+        Args:
+            pman: The process manager to use for operations on the process.
+            cmd: The command that the process runs.
+            pid: The PID of the process. The process is the leader of its session and of its
+                 process group.
+            start_time: The process start time in clock ticks since boot, from field 22 of
+                        '/proc/<pid>/stat'.
+            log_path: Path to the file with the process standard output and error.
+            exitcode_path: Path to the file the process writes its exit code to when it finishes,
+                           or 'None' if the process does not write the exit code.
+            su: Whether the process runs with superuser privileges.
+        """
+
+        self.pman = pman
+        self.cmd = cmd
+        self.pid = pid
+        self.start_time = start_time
+        self.log_path = log_path
+        self.exitcode_path = exitcode_path
+        self.su = su
+
+    def is_running(self) -> bool:
+        """
+        Check whether the process is running.
+
+        Returns:
+            True if the process is running, False if it exited.
+
+        Notes:
+            - Only the process itself is checked, not the processes it started. They may keep
+              running after the process exits.
+        """
+
+        stat_path = f"/proc/{self.pid}/stat"
+        try:
+            stat = self.pman.read_file(stat_path)
+        except ErrorNotFound:
+            return False
+        except Error:
+            # The process may exit after the file is opened but before it is read, and then the
+            # read fails.
+            if not self.pman.exists(stat_path):
+                return False
+            raise
+
+        _, state, start_time = _parse_proc_stat(stat, f"'{stat_path}'{self.pman.hostmsg}")
+        if start_time != self.start_time:
+            return False
+
+        # A zombie process has exited and waits for its parent to collect its exit status.
+        return state != "Z"
+
+    def signal(self, sig: signal.Signals = signal.SIGTERM) -> bool:
+        """
+        Send a signal to the process and to all processes in its process group.
+
+        Args:
+            sig: The signal to send.
+
+        Returns:
+            True if the signal was sent, False if the process is not running.
+        """
+
+        if not self.is_running():
+            return False
+
+        cmd = f"kill -{int(sig)} -- -{self.pid}"
+        self.pman.run_verify(cmd, intsh=False, su=self.su)
+        return True
+
+    def get_exitcode(self) -> int | None:
+        """
+        Return the exit code of the process.
+
+        Returns:
+            The exit code of the process, or 'None' if the process has not written it yet.
+
+        Raises:
+            ErrorBadFormat: The exit code file does not contain an integer.
+
+        Notes:
+            - The process does not write the exit code if a signal from 'signal()' kills it.
+        """
+
+        if not self.exitcode_path:
+            raise Error(f"The exit code of the detached process is not available, because it was "
+                        f"started without an exit code file. The command is:\n  {self.cmd}")
+
+        try:
+            text = self.pman.read_file(self.exitcode_path).strip()
+        except ErrorNotFound:
+            return None
+
+        # The process may be in the middle of writing the file.
+        if not text:
+            return None
+
+        what = f"exit code in '{self.exitcode_path}'{self.pman.hostmsg}"
+        return Trivial.str_to_int(text, base=10, what=what)
+
+    def read_log(self) -> str:
+        """
+        Return the contents of the log file with the process standard output and error.
+
+        Returns:
+            The contents of the log file.
+        """
+
+        return self.pman.read_file(self.log_path)
+
 class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     """
     Base class for process managers.
@@ -1121,6 +1300,115 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         if typing.TYPE_CHECKING:
             return cast(tuple[list[str], list[str]], res)
         return res
+
+    @staticmethod
+    def _format_detached_cmd(cmd: str,
+                             log_path: Path,
+                             exitcode_path: Path | None,
+                             cwd: str | Path,
+                             env: dict[str, str] | None) -> str:
+        """
+        Format the shell command that starts a detached process. The arguments are the same as in
+        'run_detached()'.
+
+        Returns:
+            The shell command. The command prints the '/proc/<pid>/stat' line of the detached
+            process and exits without waiting for the detached process.
+
+        Notes:
+            - 'setsid' makes the wrapper shell the leader of a new session and process group, so
+              that the hangup of the SSH session does not reach the detached process.
+            - The wrapper shell prints its own '/proc/<pid>/stat' line to file descriptor 3, which
+              is the standard output of the returned command, and then closes it. The other
+              standard streams go to files, so nothing keeps the SSH channel or the pipe to the
+              process manager open.
+            - Without the exit code file, the wrapper shell runs the command with 'exec', so the
+              command keeps the wrapper shell PID.
+        """
+
+        inner = "cat /proc/$$/stat >&3; exec 3>&-;"
+        if env:
+            for key, value in env.items():
+                inner += f" export {key}={shlex.quote(str(value))};"
+        if cwd:
+            inner += f" cd {shlex.quote(str(cwd))} &&"
+
+        if exitcode_path:
+            inner += f" sh -c {shlex.quote(cmd)}; echo $? > {shlex.quote(str(exitcode_path))}"
+        else:
+            inner += f" exec sh -c {shlex.quote(cmd)}"
+
+        outer = ""
+        if exitcode_path:
+            # Do not use '&&', because the '&' at the end would then apply to the whole list and
+            # run it in a background subshell, which keeps the standard streams open.
+            outer = f"rm -f -- {shlex.quote(str(exitcode_path))} || exit; "
+
+        log_path_q = shlex.quote(str(log_path))
+        outer += f"setsid sh -c {shlex.quote(inner)} 3>&1 </dev/null >{log_path_q} 2>&1 &"
+        return outer
+
+    def run_detached(self,
+                     cmd: str | Path,
+                     log_path: str | Path,
+                     exitcode_path: str | Path = "",
+                     cwd: str | Path = "",
+                     env: dict[str, str] | None = None,
+                     su: bool = False) -> DetachedProcess:
+        """
+        Run a command detached from the process manager.
+
+        The command keeps running after the process manager is closed, and after the SSH connection
+        to the host breaks. The command standard input is '/dev/null', and its standard output and
+        error go to 'log_path'.
+
+        Args:
+            cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
+                 execute.
+            log_path: Path to the file for the command standard output and error. The file is
+                      truncated.
+            exitcode_path: Path to the file to write the command exit code to when the command
+                           finishes. The file is removed before the command starts. Do not write
+                           the exit code if empty.
+            cwd: The working directory for the command.
+            env: Environment variables to set for the command, in addition to the environment of
+                 the shell that runs the command.
+            su: If True, execute the command with superuser privileges.
+
+        Returns:
+            A 'DetachedProcess' object representing the detached process.
+
+        Raises:
+            ErrorPermissionDenied: The command cannot be executed with superuser privileges.
+            ErrorNotFound: The 'setsid' tool is not installed.
+
+        Notes:
+            - With 'exitcode_path', the detached process is a wrapper shell that runs the command
+              and writes its exit code. Without 'exitcode_path', the detached process is the
+              command.
+        """
+
+        cmd = str(cmd)
+        log_fpath = Path(log_path)
+        exitcode_fpath = Path(exitcode_path) if exitcode_path else None
+
+        # The detached command reports a missing 'setsid' only to the log file, so check for it
+        # here to give a clear error.
+        self.which("setsid")
+
+        detached_cmd = self._format_detached_cmd(cmd, log_fpath, exitcode_fpath, cwd, env)
+        stdout, _ = self.run_verify_join(detached_cmd, intsh=False, su=su)
+
+        stat = stdout.strip()
+        if not stat:
+            raise Error(f"Failed to start the following command detached{self.hostmsg}:\n  {cmd}\n"
+                        f"Check the log file '{log_fpath}'")
+
+        pid, _, start_time = _parse_proc_stat(stat, "the detached process '/proc/<pid>/stat'")
+
+        _LOG.debug("Started detached process with PID %d%s:\n  %s", pid, self.hostmsg, cmd)
+
+        return DetachedProcess(self, cmd, pid, start_time, log_fpath, exitcode_fpath, su)
 
     @staticmethod
     def _rsync_add_debug_opts(opts: str) -> str:

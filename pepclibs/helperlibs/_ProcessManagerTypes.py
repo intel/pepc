@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import NamedTuple, Protocol
 
 if typing.TYPE_CHECKING:
+    import signal
     from collections.abc import Generator, Iterable, Sequence
     from contextlib import AbstractContextManager
     from typing import IO, Literal, TypedDict
@@ -153,6 +154,33 @@ class ProcessProtocol(Protocol):
         """Refer to 'ProcessBase.__exit__()'."""
         ...
 
+class DetachedProcessProtocol(Protocol):
+    """Protocol describing the public interface of a detached process object."""
+
+    pman: ProcessManagerProtocol
+    cmd: str
+    pid: int
+    start_time: int
+    log_path: Path
+    exitcode_path: Path | None
+    su: bool
+
+    def is_running(self) -> bool:
+        """Refer to 'DetachedProcess.is_running()'."""
+        ...
+
+    def signal(self, sig: signal.Signals = ...) -> bool:
+        """Refer to 'DetachedProcess.signal()'."""
+        ...
+
+    def get_exitcode(self) -> int | None:
+        """Refer to 'DetachedProcess.get_exitcode()'."""
+        ...
+
+    def read_log(self) -> str:
+        """Refer to 'DetachedProcess.read_log()'."""
+        ...
+
 class ProcessManagerProtocol(Protocol):
     """Protocol describing the public interface of a process manager object."""
 
@@ -258,6 +286,16 @@ class ProcessManagerProtocol(Protocol):
                           newgrp: bool = ...,
                           su: bool = ...) -> tuple[list[str], list[str]]:
         """Refer to 'ProcessManagerBase.run_verify_nojoin()'."""
+        ...
+
+    def run_detached(self,
+                     cmd: str | Path,
+                     log_path: str | Path,
+                     exitcode_path: str | Path = ...,
+                     cwd: str | Path = ...,
+                     env: dict[str, str] | None = ...,
+                     su: bool = ...) -> DetachedProcessProtocol:
+        """Refer to 'ProcessManagerBase.run_detached()'."""
         ...
 
     def is_superuser(self) -> bool:

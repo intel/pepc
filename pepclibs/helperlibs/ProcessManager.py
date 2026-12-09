@@ -31,6 +31,7 @@ if typing.TYPE_CHECKING:
     from typing import Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
+        DetachedProcessProtocol,
         LsdirSortbyType,
         LsdirTypedDict,
         ProcessManagerProtocol,
@@ -39,6 +40,7 @@ if typing.TYPE_CHECKING:
 
     ProcessManagerType = ProcessManagerProtocol
     ProcessType = ProcessProtocol
+    DetachedProcessType = DetachedProcessProtocol
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
