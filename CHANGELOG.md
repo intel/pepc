@@ -7,20 +7,20 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'SSHProcessManager' 'scp' and 'rsync' connecting to 'hostname' instead of
-  'ipaddr'.
+- Fix `SSHProcessManager` `scp` and `rsync` connecting to `hostname` instead of
+  `ipaddr`.
 
 ### Added
 
-- Add the 'jump_pman' argument to 'SSHProcessManager' for connecting through a
+- Add the `jump_pman` argument to `SSHProcessManager` for connecting through a
   jump host.
 
 ### Removed
 
 ### Changed
 
-- Do not verify host keys in 'SSHProcessManager' local 'ssh', 'scp', and 'rsync'
-  commands, the same as for the SSH connection.
+- Do not verify host keys in `SSHProcessManager` local `ssh`, `scp`, and `rsync`
+  commands. The `SSHProcessManager` SSH connection already does not verify them.
 
 ## [2.0.8] - 2026-10-20
 
@@ -46,7 +46,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Accept hexadecimal --vfm values in 'pepc tpmi' commands.
+- Accept hexadecimal --vfm values in `pepc tpmi` commands.
 
 ## [2.0.4] - 2026-06-02
 
@@ -58,14 +58,14 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'num2si()' function, which lead to incorrect units conversion in some
+- Fix `num2si()` function, which lead to incorrect units conversion in some
   cases.
 
 ## [2.0.2] - 2026-05-11
 
 ### Added
 
-- Add '--hwp-min-perf' and '--hwp-max-perf' options for reading and setting
+- Add `--hwp-min-perf` and `--hwp-max-perf` options for reading and setting
   HWP min/max performance levels via MSR.
 
 ## [2.0.1] - 2026-04-20
@@ -84,8 +84,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Added
 
 - Fix Grand Ridge TPMI support.
-- Add 'install-pepc' tool, replacing old script.
-- Add 'make-standalone' tool.
+- Add `install-pepc` tool, replacing old script.
+- Add `make-standalone` tool.
 - Add built-in sudo support.
 
 ### Changed
@@ -119,14 +119,14 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Move '--dies-info' option to 'pepc uncore info'.
+- Move `--dies-info` option to `pepc uncore info`.
 - Improve users guide.
 
 ## [1.6.22] - 2026-01-30
 
 ### Fixed
 
-- Re-add accidentally removed 'pepc topology' documentation.
+- Re-add accidentally removed `pepc topology` documentation.
 
 ## [1.6.21] - 2026-01-30
 
@@ -138,7 +138,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- pepc tpmi * --base: Do not fail when 'tpmi_info' feature (0x81) is missing.
+- pepc tpmi * --base: Do not fail when `tpmi_info` feature (0x81) is missing.
 - pepc: Fix regression in 1.6.19: MSR modules did not work.
 
 ## [1.6.19] - 2026-01-25
@@ -183,10 +183,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- 'pepc pstates info --fixed-base-perf'.
-- 'pepc pstates info --cppc-nominal-perf' and other CPPC performance levels
+- `pepc pstates info --fixed-base-perf`.
+- `pepc pstates info --cppc-nominal-perf` and other CPPC performance levels
   support.
-- 'pepc pstates info --hwp-guaranteed-perf' and other HWP performance levels
+- `pepc pstates info --hwp-guaranteed-perf` and other HWP performance levels
   support.
 
 ### Removed
@@ -197,11 +197,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc pstates' crash on Lunar Lake.
+- Fix `pepc pstates` crash on Lunar Lake.
 
 ### Added
 
-- Make 'info' commands (e.g. pepc pstates info) not fail when permission is
+- Make `info` commands (e.g. pepc pstates info) not fail when permission is
   denied to read certain properties. Instead, print "Permission denied" for
   such properties and continue.
 
@@ -209,7 +209,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Multiple minor bug fixes in 'pepc tpmi'.
+- Multiple minor bug fixes in `pepc tpmi`.
 
 ## [1.6.11] - 2025-12-20
 
@@ -259,27 +259,27 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Add a crash in 'KernelVersion.py' introduced in v1.6.3.
+- Add a crash in `KernelVersion.py` introduced in v1.6.3.
 
 ## [1.6.3] - 2025-09-19
 
 ### Fixed
 
 - Fix 1.6.1 regression: C-states were always reported as disabled.
-- Fix 'pepc pmqos config --latency-limit', which always crashed.
+- Fix `pepc pmqos config --latency-limit`, which always crashed.
 
 ## [1.6.2] - 2025-09-16
 
 ### Fixed
 
-- Improve 'importlib_resources' failure message in case of python 3.9.
+- Improve `importlib_resources` failure message in case of python 3.9.
 
 ## [1.6.1] - 2025-09-10
 
 ### Fixed
 
-- Fix Arrow Lake frequency reading with the 'msr' method.
-- Fix base frequency reading on some systems using 'acpi-cpufreq'.
+- Fix Arrow Lake frequency reading with the `msr` method.
+- Fix base frequency reading on some systems using `acpi-cpufreq`.
 
 ## [1.6.0] - 2025-09-05
 
@@ -293,17 +293,17 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed
 
-- Remove the '--max-eff-freq' option.
+- Remove the `--max-eff-freq` option.
 
 ### Changed
 
-- Separate out uncore options from 'pepc pstates' to 'pepc uncore'.
+- Separate out uncore options from `pepc pstates` to `pepc uncore`.
 
 ## [1.5.44] - 2025-08-27
 
 ### Fixed
 
-- Fix 'pepc pstates info' broken since version 1.5.42.
+- Fix `pepc pstates info` broken since version 1.5.42.
 
 ## [1.5.43] - 2025-08-27
 
@@ -319,7 +319,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix the '--debug-modules' option, which printed every message twice.
+- Fix the `--debug-modules` option, which printed every message twice.
 
 ### Added
 
@@ -343,8 +343,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix hybrid core type detection in 'pepc topology info'.
-- Fix 'pepc print pstates --mechanisms msr,cppc' and similar use-cases.
+- Fix hybrid core type detection in `pepc topology info`.
+- Fix `pepc print pstates --mechanisms msr,cppc` and similar use-cases.
 
 ### Added
 
@@ -353,7 +353,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed
 
-- Remove 'pepc power' command.
+- Remove `pepc power` command.
 - Remove package C-state aliases output.
 
 ## [1.5.38] - 2025-05-28
@@ -366,7 +366,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix crash because of unimported 'PropertyTypedDict' symbol.
+- Fix crash because of unimported `PropertyTypedDict` symbol.
 
 ## [1.5.36] - 2025-05-22
 
@@ -378,8 +378,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- New '--debug-modules' option to limit debug prints to certain modules list.
-- New '--print-man-path' to print the path to man pages.
+- New `--debug-modules` option to limit debug prints to certain modules list.
+- New `--print-man-path` to print the path to man pages.
 
 ### Changed
 
@@ -396,11 +396,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc cstates info --min-oper-freq' reporting incorrect numbers.
+- Fix `pepc cstates info --min-oper-freq` reporting incorrect numbers.
 
 ### Removed
 
-- Changed '--frequencies' mechanism from docs to sysfs.
+- Changed `--frequencies` mechanism from docs to sysfs.
 
 ## [1.5.33] - 2025-05-06
 
@@ -413,13 +413,13 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Fixes in SSH process manager library that affect the 'wult' project.
+- Fixes in SSH process manager library that affect the `wult` project.
 
 ## [1.5.31] - 2025-03-25
 
 ### Added
 
-- Support python "VIRTUAL_ENV" environment variable in 'wult deploy'.
+- Support python "VIRTUAL_ENV" environment variable in `wult deploy`.
 
 ## [1.5.30] - 2025-03-14
 
@@ -485,8 +485,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix the '--list-mechanisms' option.
-- Fix 'pepc topology info' crash on multi-package systems with all CPUs
+- Fix the `--list-mechanisms` option.
+- Fix `pepc topology info` crash on multi-package systems with all CPUs
   offline on one or more packages.
 
 ### Added
@@ -502,21 +502,21 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [1.5.19] - 2024-08-29
 
-- Minor change required to support the 'wult' project. No 'pepc' tool
+- Minor change required to support the `wult` project. No `pepc` tool
   functionality changes.
 
 ## [1.5.18] - 2024-08-16
 
 ### Changed
 
-- Minor change required to support the 'stats-collect' project. No 'pepc' tool
+- Minor change required to support the `stats-collect` project. No `pepc` tool
   functionality changes.
 
 ## [1.5.17] - 2024-07-24
 
 ### Fixed
 
-- Fix failure when '--dies all' or '--cores all' is specified without
+- Fix failure when `--dies all` or `--cores all` is specified without
   specifying package numbers.
 
 ## [1.5.16] - 2024-06-19
@@ -529,13 +529,13 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed
 
-- Remove the 'pepc cstates --pch-negotiation' option.
+- Remove the `pepc cstates --pch-negotiation` option.
 
 ### Changed
 
-- Improve 'pepc topology info' output and avoid printing identical lines many
+- Improve `pepc topology info` output and avoid printing identical lines many
   times.
-- Improve '--cores' and '--dies' options handling: do not require '--packages'
+- Improve `--cores` and `--dies` options handling: do not require `--packages`
   option if there is no ambiguity.
 
 ## [1.5.14] - 2024-04-25
@@ -543,20 +543,20 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Changed
 
 - Misc. changes in shared modules to support dependent projects, such as
-  'stats-collect'. No 'pepc' tool functional changes.
+  `stats-collect`. No `pepc` tool functional changes.
 
 ## [1.5.13] - 2024-04-11
 
 ### Fixed
 
-- Critical fix: address incorrect 'pepc pstates config --min-uncore-freq'
+- Critical fix: address incorrect `pepc pstates config --min-uncore-freq`
   behavior on Grand Ridge, Sierra Forest and Granite Rapids platforms.
 
 ## [1.5.12] - 2024-04-09
 
 ### Fixed
 
-- Critical fix: address the issue of the 'pepc tpmi write' operation writing
+- Critical fix: address the issue of the `pepc tpmi write` operation writing
   incorrect values in some cases.
 
 ## [1.5.11] - 2024-04-09
@@ -571,15 +571,15 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix TPMI spec files loading defect to ensure 'PEPC_TPMI_DATA_PATH' mechanism
+- Fix TPMI spec files loading defect to ensure `PEPC_TPMI_DATA_PATH` mechanism
   works.
 
 ## [1.5.9] - 2024-03-19
 
 ### Fixed
 
-- Fix the following options of 'pepc pstates info' on some systems:
-  '--base-freq', '--max-eff-freq', '--min-oper-freq', '--max-turbo-freq'.
+- Fix the following options of `pepc pstates info` on some systems:
+  `--base-freq`, `--max-eff-freq`, `--min-oper-freq`, `--max-turbo-freq`.
 
 ## [1.5.8] - 2024-03-08
 
@@ -591,7 +591,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add 'pepc tpmi read' and 'pepc tpmi write' commands.
+- Add `pepc tpmi read` and `pepc tpmi write` commands.
 
 ## [1.5.6] - 2024-02-19
 
@@ -625,15 +625,15 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add the '--l1-aspm' option to 'pepc aspm' to get/set L1 ASPM for
+- Add the `--l1-aspm` option to `pepc aspm` to get/set L1 ASPM for
   individual PCI devices.
 
 ## [1.5.2] - 2024-01-11
 
 ### Fixed
 
-- Improve formatting of values in 'pepc info' commands.
-- Fix warning when using the '--pkg-cstate-limit' option (regression
+- Improve formatting of values in `pepc info` commands.
+- Fix warning when using the `--pkg-cstate-limit` option (regression
   introduced in v1.5.1).
 
 ## [1.5.1] - 2024-01-08
@@ -653,7 +653,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Improve 'pepc topology info' to include I/O dies to the output.
+- Improve `pepc topology info` to include I/O dies to the output.
 
 ## [1.4.44] - 2023-12-21
 
@@ -665,8 +665,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix C-state printing with '--yaml' option.
-- Fix 'pepc pstates config' failing with 'mdl' CPU and uncore frequency value.
+- Fix C-state printing with `--yaml` option.
+- Fix `pepc pstates config` failing with `mdl` CPU and uncore frequency value.
 
 ### Changed
 
@@ -677,13 +677,13 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Minor logger improvement to satisfy 'wult' project needs.
+- Minor logger improvement to satisfy `wult` project needs.
 
 ## [1.4.41] - 2023-11-22
 
 ### Fixed
 
-- Fix 'pepc power config --ppl2' failing on some system with a "PPL2 value out
+- Fix `pepc power config --ppl2` failing on some system with a "PPL2 value out
   of range" error message.
 
 ## [1.4.40] - 2023-11-20
@@ -696,12 +696,12 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add '--modules' and '--dies' options to all commands that support '--cores' option. The new
+- Add `--modules` and `--dies` options to all commands that support `--cores` option. The new
   options allow for specifying module and die numbers.
 
 ### Changed
 
-- 'pepc * info' commands do not print CPU numbers when a property has the same
+- `pepc * info` commands do not print CPU numbers when a property has the same
   value for all CPUs. Instead, just "all CPUs" is printed. This makes output
   less cluttered.
 
@@ -709,35 +709,35 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add '--mechanism' option, which can be used for specifying the mechanism for
+- Add `--mechanism` option, which can be used for specifying the mechanism for
   getting and setting pepc C-states, P-states, and Power options.
-- Add '--list-mechanisms' option for listing all the available mechanisms.
-- Add new '--frequencies' option for listing CPU frequencies acceptable but
+- Add `--list-mechanisms` option for listing all the available mechanisms.
+- Add new `--frequencies` option for listing CPU frequencies acceptable but
   the Linux driver.
-- Add new 'cppc' mechanism, which can read ACPI CPPC CPU frequency data.
+- Add new `cppc` mechanism, which can read ACPI CPPC CPU frequency data.
 
 ### Removed
 
-- Remove '--epb-hw' and '--epp-hw' options. They are replaced with '--epb' and
-  '-epp' plus the '--mechanism msr' options combination.
-- Remove '--min-freq-hw' and '--max-freq-hw' options. They are replaced with
-  '--min-freq' and '-max-freq' plus the '--mechanism msr' options combination.
+- Remove `--epb-hw` and `--epp-hw` options. They are replaced with `--epb` and
+  `-epp` plus the `--mechanism msr` options combination.
+- Remove `--min-freq-hw` and `--max-freq-hw` options. They are replaced with
+  `--min-freq` and `-max-freq` plus the `--mechanism msr` options combination.
 
 ### Changed
 
-- The 'pepc aspm info' command now has separate '--policy' and '--policies'
+- The `pepc aspm info` command now has separate `--policy` and `--policies`
   options.
 
 ## [1.4.37] - 2023-10-25
 
 ### Fixed
 
-- Fix regression in v1.4.36: 'pepc cstates|pstates|power config' does not print
+- Fix regression in v1.4.36: `pepc cstates|pstates|power config` does not print
   information about changed options.
 
 ### Added
 
-- Add '--pch-negotiation' option for 'pepc cstates' command.
+- Add `--pch-negotiation` option for `pepc cstates` command.
 
 ## [1.4.36] - 2023-10-18
 
@@ -754,7 +754,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add 'base_frequency' support for AMD systems.
+- Add `base_frequency` support for AMD systems.
 
 ## [1.4.34] - 2023-09-28
 
@@ -768,76 +768,76 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc pstates info' output, group the properties by source.
+- Fix `pepc pstates info` output, group the properties by source.
 
 ### Added
 
-- Add new methods to 'CPUInfo' module to support 'wult' project needs.
+- Add new methods to `CPUInfo` module to support `wult` project needs.
 
 ## [1.4.32] - 2023-08-17
 
 ### Removed
 
-- pepc cstates info: remove '--pkg-cstate-limits', '--pkg-cstate-limit-lock',
-  and '--pkg-cstate-limit-aliases' options. Now this information is printed
-  with '--pkg-cstate-limit' option. This effectively reverts the corresponding
+- pepc cstates info: remove `--pkg-cstate-limits`, `--pkg-cstate-limit-lock`,
+  and `--pkg-cstate-limit-aliases` options. Now this information is printed
+  with `--pkg-cstate-limit` option. This effectively reverts the corresponding
   change in v1.4.29.
 
 ## [1.4.31] - 2023-08-16
 
 ### Fixed
 
-- Fix 'pepc cstates config --cstates all' printing output.
+- Fix `pepc cstates config --cstates all` printing output.
 
 ## [1.4.30] - 2023-08-14
 
 ### Fixed
 
-- Prevent 'pepc pstates info' and 'pepc power info' from printing unsupported
+- Prevent `pepc pstates info` and `pepc power info` from printing unsupported
   properties when no properties are specified.
 
 ## [1.4.29] - 2023-07-31
 
 ### Fixed
 
-- Fix typo in 'pepc' tool sub-option 'config/info's help text.
+- Fix a typo in the `pepc` `config` and `info` subcommands help text.
 
 ### Changed
 
 - Group properties by source only when printing all properties. This
   partially reverts grouping introduced in version 1.4.28.
-- Change '--cstates' option output format, the properties are now
+- Change `--cstates` option output format, the properties are now
   grouped by their source.
-- Move "governors" from '--governor' option, to it own option '--governors'.
+- Move "governors" from `--governor` option, to it own option `--governors`.
 - Move package C-state limit lock, limits and aliases from option
-  '--pkg-cstate-limit', to their own options: '--pkg-cstate-limit-lock',
-  '--pkg-cstate-limits' and '--pkg-cstate-limit-aliases'.
+  `--pkg-cstate-limit`, to their own options: `--pkg-cstate-limit-lock`,
+  `--pkg-cstate-limits` and `--pkg-cstate-limit-aliases`.
 
 ## [1.4.28] - 2023-07-14
 
 ### Changed
 
-- Change 'info' sub-command output format, the properties are now
+- Change `info` sub-command output format, the properties are now
   grouped by their source.
 
 ## [1.4.27] - 2023-07-06
 
 ### Fixed
 
-- Fix crash introduced in v1.4.26, which occurred when running 'pepc'
+- Fix crash introduced in v1.4.26, which occurred when running `pepc`
   commands on hybrid CPUs.
 
 ## [1.4.26] - 2023-07-06
 
 ### Fixed
 
-- Fix '--min-freq-hw' and '--max-freq-hw' options on hybrid CPUs.
+- Fix `--min-freq-hw` and `--max-freq-hw` options on hybrid CPUs.
 
 ## [1.4.25] - 2023-06-28
 
 ### Added
 
-- Add 'pepc topology --hybrid' option.
+- Add `pepc topology --hybrid` option.
 
 ## [1.4.24] - 2023-06-23
 
@@ -850,13 +850,13 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Minor changes to support 'wult' project.
+- Minor changes to support `wult` project.
 
 ## [1.4.22] - 2023-06-15
 
 ### Changed
 
-- Minor changes to support 'stats-collect' project.
+- Minor changes to support `stats-collect` project.
 
 ## [1.4.21] - 2023-06-12
 
@@ -868,21 +868,21 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix scope for CStates properties 'cstate_prewake', 'c1e_autopromote'.
+- Fix scope for CStates properties `cstate_prewake`, `c1e_autopromote`.
   The scope for these properties is die on Cascade Lake AP.
 
 ## [1.4.19] - 2023-05-30
 
 ### Fixed
 
-- Fix '--cstate-prewake' and '--c1e-autopromote' options scope: was "core",
+- Fix `--cstate-prewake` and `--c1e-autopromote` options scope: was "core",
   should be "package".
 
 ## [1.4.18] - 2023-05-25
 
 ### Added
 
-- Add '--override-cpu-model' option to 'pepc power/pstates/cstates'.
+- Add `--override-cpu-model` option to `pepc power/pstates/cstates`.
   This options can be used for overriding the CPU model.
 
 ## [1.4.17] - 2023-05-17
@@ -890,32 +890,32 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Fixed
 
 - Add workaround for inconsistent CPU frequency driver behavior on AMD
-  systems. This fixes 'pepc pstates config --max-freq max' failure on AMD
+  systems. This fixes `pepc pstates config --max-freq max` failure on AMD
   systems.
 
 ## [1.4.16] - 2023-05-12
 
 ### Added
 
-- Add '--tdp' option to 'pepc power info', for reading CPU package TDP.
-- Add 'pepc power' manual page.
+- Add `--tdp` option to `pepc power info`, for reading CPU package TDP.
+- Add `pepc power` manual page.
 
 ### Changed
 
-- Rename 'pepc power' options by removing the '-hw' part from them.
-- Install manual pages when using 'pip install'.
+- Rename `pepc power` options by removing the `-hw` part from them.
+- Install manual pages when using `pip install`.
 
 ## [1.4.15] - 2023-05-03
 
 ### Added
 
-- New 'pepc power' command. Currently supports only RAPL package power.
+- New `pepc power` command. Currently supports only RAPL package power.
 
 ## [1.4.14] - 2023-04-27
 
 ### Changed
 
-- Minor change related to process output parsing. Needed for the 'wult'
+- Minor change related to process output parsing. Needed for the `wult`
   project.
 
 ## [1.4.13] - 2023-04-21
@@ -941,15 +941,14 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix a crash in RHEL, which has an empty newline in '/etc/release' - do not
-  choke on it.
+- Fix a crash in RHEL, caused by an empty line in `/etc/release`.
 
 ## [1.4.9] - 2023-04-11
 
 ### Fixed
 
-- Fix scope for PStates properties 'epb_hw', 'bus_clock' and CStates
-  properties 'c1_demotion', 'c1_undemotion', 'pkg_cstate_limit'. The scope
+- Fix scope for PStates properties `epb_hw`, `bus_clock` and CStates
+  properties `c1_demotion`, `c1_undemotion`, `pkg_cstate_limit`. The scope
   for these properties is different on different systems.
 - Fix scope for various MSR-based features, such as EPB, and C1 demotion:
   it is platform-dependent and was incorrect for some platforms
@@ -957,7 +956,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add '--bus-clock' option to 'pepc pstates info' command.
+- Add `--bus-clock` option to `pepc pstates info` command.
 - Extend split_csv_line() in Trivial.py.
 
 ## [1.4.8] - 2023-03-19
@@ -968,9 +967,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Split 'pepc' manual page on multiple per-command pages.
+- Split `pepc` manual page on multiple per-command pages.
 - Improve manual pages.
-- Simplify '--help' output.
+- Simplify `--help` output.
 
 ## [1.4.7] - 2023-03-16
 
@@ -1009,37 +1008,37 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc pstates' crash on old, pre-HWP systems.
+- Fix `pepc pstates` crash on old, pre-HWP systems.
 
 ## [1.4.0] - 2023-02-23
 
 ### Fixed
 
-- When reading unsupported MSRs 'pepc' tool will treat them as "not supported",
+- When reading unsupported MSRs `pepc` tool will treat them as "not supported",
   instead of erroring.
 
 ### Changed
 
-- Column 'Die' is excluded from 'pepc pstates info' default columns, on one
+- Column `Die` is excluded from `pepc pstates info` default columns, on one
   die per package systems.
-- Column 'Module' is excluded from 'pepc pstates info' default columns, on one
+- Column `Module` is excluded from `pepc pstates info` default columns, on one
   core per module systems.
 
 ## [1.3.46] - 2023-02-06
 
 ### Fixed
 
-- Fix 'pepc [pc]states config' failure on systems that do not have the
-  'systemctl' tool installed (e.g., some Yocto-based systems).
+- Fix `pepc [pc]states config` failure on systems that do not have the
+  `systemctl` tool installed (e.g., some Yocto-based systems).
 
 ### Added
 
-- Add '--core-siblings' option to all 'pepc' commands.
+- Add `--core-siblings` option to all `pepc` commands.
 
 ### Removed
 
-- Remove the '--ht-siblings' option of 'pepc cpu-hotplug offline'. The
-  '--core-siblings' option should be used instead.
+- Remove the `--ht-siblings` option of `pepc cpu-hotplug offline`. The
+  `--core-siblings` option should be used instead.
 
 ## [1.3.45] - 2023-02-03
 
@@ -1051,40 +1050,40 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Improve 'Systemctl' module to check if the 'systemctl' tool is installed.
+- Improve `Systemctl` module to check if the `systemctl` tool is installed.
 
 ## [1.3.43] - 2023-01-27
 
 ### Fixed
 
-- Fix 'pepc cstates config --pkg-cstate-limit' option, take 2. The fix in
+- Fix `pepc cstates config --pkg-cstate-limit` option, take 2. The fix in
   version 1.3.42 did not work in some cases.
 
 ## [1.3.42] - 2023-01-20
 
 ### Fixed
 
-- Fix 'pepc cstates config --pkg-cstate-limit' option, it did not work
+- Fix `pepc cstates config --pkg-cstate-limit` option, it did not work
   correctly in some cases because we made wrong assumptions about MSR scope.
 
 ## [1.3.41] - 2023-01-09
 
 ### Added
 
-- Add '-D'/'--dataset' option to 'pepc', it defines the dataset that will be
+- Add `-D`/`--dataset` option to `pepc`, it defines the dataset that will be
   used to emulate a host for running the command on.
 
 ## [1.3.40] - 2022-12-23
 
 ### Changed
 
-- Minor changes required for the 'wult' project.
+- Minor changes required for the `wult` project.
 
 ## [1.3.39] - 2022-12-16
 
 ### Fixed
 
-- Fix 'pepc' crash on some system when it is run without arguments.
+- Fix `pepc` crash on some system when it is run without arguments.
 
 ## [1.3.38] - 2022-12-16
 
@@ -1096,7 +1095,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc' crash on some system when it is run without arguments.
+- Fix `pepc` crash on some system when it is run without arguments.
 
 ## [1.3.36] - 2022-12-15
 
@@ -1108,26 +1107,26 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix regression introduced in 1.3.34: 'pepc cstates info' and
-  'pepc pstates info' crashed with 'ValueError' in some cases.
-- Fix error when the '--epb' option is used on a system that does not support
+- Fix regression introduced in 1.3.34: `pepc cstates info` and
+  `pepc pstates info` crashed with `ValueError` in some cases.
+- Fix error when the `--epb` option is used on a system that does not support
   EPB.
 
 ### Added
 
 - Add Grand Ridge SoC support.
-- Add '--epb-hw' and '--epp-hw' options of 'pepc pstates', they can be used to
+- Add `--epb-hw` and `--epp-hw` options of `pepc pstates`, they can be used to
   access EPB/EPP via the MSR registers (instead of accessing via sysfs).
 
 ### Removed
 
-- Remove the '--epb-policy' and '--epp-policy' options of 'pepc pstates'. Now
-  policy can be specified using the '--epb' and '--epp' options.
+- Remove the `--epb-policy` and `--epp-policy` options of `pepc pstates`. Now
+  policy can be specified using the `--epb` and `--epp` options.
 
 ### Changed
 
-- Change '--epb' and '--epp' options of 'pepc pstates': use sysfs instead of
-  MSR. Access via MSR is now done using the '--epb-hw' and '--epp-hw' options.
+- Change `--epb` and `--epp` options of `pepc pstates`: use sysfs instead of
+  MSR. Access via MSR is now done using the `--epb-hw` and `--epp-hw` options.
 
 ## [1.3.34] - 2022-12-09
 
@@ -1139,32 +1138,32 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add '--online-only' option to 'pepc topology info' command.
-- Add '--columns' option to 'pepc topology info' command.
-- Add 'module' level support to the 'CPUInfo.py' module.
+- Add `--online-only` option to `pepc topology info` command.
+- Add `--columns` option to `pepc topology info` command.
+- Add `module` level support to the `CPUInfo.py` module.
 - Add Raptor and Meteor Lake support.
 
 ### Changed
 
-- Change 'pepc topology info' option '--order' to be case insensitive.
+- Change `pepc topology info` option `--order` to be case insensitive.
 
 ## [1.3.32] - 2022-11-29
 
 ### Fixed
 
-- Fix regression introduced in 1.3.29: 'pepc cstates config --pkg-cstate-limit'
+- Fix regression introduced in 1.3.29: `pepc cstates config --pkg-cstate-limit`
   did not print anything on some systems.
 
 ## [1.3.31] - 2022-11-28
 
 ### Fixed
 
-- Fix regression introduced in 1.3.29: 'pepc cstates info --pkg-cstate-limit'
+- Fix regression introduced in 1.3.29: `pepc cstates info --pkg-cstate-limit`
   did not print anything on some systems.
 
 ### Added
 
-- Add '--cpus', '--cores' and '--packages' options to 'pepc topology info'
+- Add `--cpus`, `--cores` and `--packages` options to `pepc topology info`
   command.
 
 ## [1.3.30] - 2022-11-25
@@ -1177,26 +1176,26 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix 'pepc pstates config/info --epp' option: it incorrectly assumed that EPP
+- Fix `pepc pstates config/info --epp` option: it incorrectly assumed that EPP
   is per-package, even though it is per-CPU.
-- Fix kernel 'DEBUG_LOCKS_WARN_ON' warning caused by wult drivers.
+- Fix kernel `DEBUG_LOCKS_WARN_ON` warning caused by wult drivers.
 
 ### Added
 
-- Add 'pepc [pc]state info --yaml' option.
-- Add 'topology info' command that prints CPU topology information.
+- Add `pepc [pc]state info --yaml` option.
+- Add `topology info` command that prints CPU topology information.
 
 ### Changed
 
-- Remove '--save' and '--restore' option, add 'pepc [pc]states save/restore'
+- Remove `--save` and `--restore` option, add `pepc [pc]states save/restore`
   sub-commands instead.
 
 ## [1.3.28] - 2022-11-11
 
 ### Added
 
-- Add '--save' -option to 'pepc pstates info' and 'pepc cstates info' commands.
-- Add '--restore' -option to 'pepc pstates config' and 'pepc cstates config'
+- Add `--save` -option to `pepc pstates info` and `pepc cstates info` commands.
+- Add `--restore` -option to `pepc pstates config` and `pepc cstates config`
   commands.
 - Add Emerald Rapids support.
 
@@ -1204,31 +1203,31 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add options '--min-freq-hw' and '--max-freq-hw' to 'pepc pstate info' command.
+- Add options `--min-freq-hw` and `--max-freq-hw` to `pepc pstate info` command.
 - pepc pstates: add "Pm" special frequency value support.
 
 ## [1.3.26] - 2022-11-02
 
 ### Changed
 
-- minor changes needed to support the 'wult' project.
+- minor changes needed to support the `wult` project.
 
 ## [1.3.25] - 2022-10-31
 
 ### Added
 
 - pepc pstates: add "P1" and "Pn" special frequency values support. Now they
-  can be used with '--min-freq' and '--max-freq' options.
+  can be used with `--min-freq` and `--max-freq` options.
 
 ### Changed
 
-- pepc cpu-hotplug online/offline: rename the '--siblings' to '--ht-siblings'.
+- pepc cpu-hotplug online/offline: rename the `--siblings` to `--ht-siblings`.
 
 ## [1.3.24] - 2022-10-28
 
 ### Added
 
-- Add the 'cstates config --intel-pstate-mode' option.
+- Add the `cstates config --intel-pstate-mode` option.
 
 ## [1.3.22] - 2022-10-12
 
@@ -1238,7 +1237,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add and 'intel_pstate' driver operation mode support (passive, active).
+- Add and `intel_pstate` driver operation mode support (passive, active).
 
 ### Changed
 
@@ -1253,14 +1252,14 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add a couple of helper functions to the 'Trivial' module, they are needed
-  for the dependent 'wult' project.
+- Add a couple of helper functions to the `Trivial` module, they are needed
+  for the dependent `wult` project.
 
 ## [1.3.20] - 2022-09-21
 
 ### Added
 
-- Add scope awareness to the 'MSR.py' module. This speeds 'pepc' commands that
+- Add scope awareness to the `MSR.py` module. This speeds `pepc` commands that
   end up accessing MSR registers which have, say, package scope.
 
 ## [1.3.19] - 2022-09-19
@@ -1273,19 +1272,19 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Another minor update in 'Exceptions.py' to satisfy 'wult' project needs.
+- Another minor update in `Exceptions.py` to satisfy `wult` project needs.
 
 ## [1.3.17] - 2022-09-08
 
 ### Added
 
-- A minor update in 'Exceptions.py' to satisfy 'wult' project needs.
+- A minor update in `Exceptions.py` to satisfy `wult` project needs.
 
 ## [1.3.16] - 2022-09-07
 
 ### Added
 
-- Added OS package information for the 'libbpf' library.
+- Added OS package information for the `libbpf` library.
 
 ## [1.3.15] - 2022-09-01
 
@@ -1295,13 +1294,13 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add 'cstates config --governor' option.
+- Add `cstates config --governor` option.
 
 ## [1.3.14] - 2022-08-16
 
 ### Fixed
 
-- Fix 'cpu info --turbo' failure on turbo-less systems.
+- Fix `cpu info --turbo` failure on turbo-less systems.
 
 ## [1.3.13] - 2022-08-10
 
@@ -1313,7 +1312,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
-- Add idle driver and governor options to 'cstates info'.
+- Add idle driver and governor options to `cstates info`.
 
 ## [1.3.11] - 2022-07-15
 
@@ -1344,19 +1343,19 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- pepc: fix in 'abspath()', which fixes the 'wult' tool using pepc libraries.
+- pepc: fix in `abspath()`, which fixes the `wult` tool using pepc libraries.
 
 ## [1.3.6] - 2022-05-25
 
 ### Changed
 
-- pepc: fix running commands in Ubuntu/'dash' (regression in 1.3.5)
+- pepc: fix running commands in Ubuntu/`dash` (regression in 1.3.5)
 
 ## [1.3.5] - 2022-05-25
 
 ### Changed
 
-- pepc: add per-property options to 'cstates info' and 'pstates info'.
+- pepc: add per-property options to `cstates info` and `pstates info`.
 
 ## [1.3.4] - 2022-04-08
 
@@ -1382,7 +1381,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- pepc: do not fail when used in 'dash'.
+- pepc: do not fail when used in `dash`.
 - pepc: fix crash introduced in version 1.3.0.
 
 ## [1.3.0] - 2022-03-18
@@ -1390,20 +1389,20 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Changed
 
 - pepc pstates: re-implemented.
-- pepc pstates: command-line options made consistent with 'pepc cstates'.
+- pepc pstates: command-line options made consistent with `pepc cstates`.
 - pepc cstates: added Alder Lake package C-state limits support.
 
 ## [1.2.4] - 2022-03-02
 
 ### Changed
 
-- pepc: fix 'pepc cstates config' crash in Ubuntu 20.04.3 LTS.
+- pepc: fix `pepc cstates config` crash in Ubuntu 20.04.3 LTS.
 
 ## [1.2.3] - 2022-02-19
 
 ### Changed
 
-- pepc: fix errors on remote systems not using 'intel_pstate' driver.
+- pepc: fix errors on remote systems not using `intel_pstate` driver.
 
 ## [1.2.2] - 2022-02-18
 
@@ -1421,17 +1420,17 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Merge the 'cstate set' command into 'cstate config'.
-- Rename 'aspm set' command to 'aspm config'.
+- Merge the `cstate set` command into `cstate config`.
+- Rename `aspm set` command to `aspm config`.
 - Improve C-states information printing.
-- Fixed '--cores' and '--packages' dependency for C-state commands.
+- Fixed `--cores` and `--packages` dependency for C-state commands.
 - Fix and improve CPU onlining/offlining.
 
 ## [1.1.4] - 2022-01-28
 
 ### Changed
 
-- pepc: fix file type markers in 'lsdir()', which fixes 'wult scan'.
+- pepc: fix file type markers in `lsdir()`, which fixes `wult scan`.
 
 ## [1.1.3] - 2021-11-12
 
