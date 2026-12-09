@@ -23,8 +23,8 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
     - [Installation Using pip](#installation-using-pip)
     - [Using uv](#using-uv)
     - [Sudo Configuration](#sudo-configuration)
-    - [Tab completions](#tab-completions)
-    - [Man pages](#man-pages)
+    - [Tab Completions](#tab-completions)
+    - [Man Pages](#man-pages)
     - [Example of .bashrc](#example-of-bashrc)
   - [Running From Source](#running-from-source)
 
@@ -39,7 +39,7 @@ are out of date. Do not use them.
 
 Clone the repository to get the installation script:
 
-```bash
+```shell
 git clone https://github.com/intel/pepc.git
 cd pepc
 ```
@@ -49,7 +49,7 @@ cd pepc
 Run `tools/install-pepc` without arguments. It fetches and installs the latest `pepc` release
 directly from GitHub. The local clone is only used to run the script.
 
-```bash
+```shell
 sudo -v && ./tools/install-pepc
 ```
 
@@ -57,18 +57,18 @@ sudo -v && ./tools/install-pepc
 
 Use `--src-path` to install from the local clone instead.
 
-```bash
+```shell
 sudo -v && ./tools/install-pepc --src-path .
 ```
 
-**Note**: the script runs most steps as the current user, but it requires `sudo` for installing OS
+**Note**: The script runs most steps as the current user, but it requires `sudo` for installing OS
 dependencies. The `sudo -v` pre-authorizes `sudo` credentials so the script can install
 dependencies without prompting for a password.
 
 **What the script does**
 
 The script performs the steps described below in the [Manual Installation](#manual-installation)
-section. Here is a high-level overview:
+section. In short, the script does the following.
 
 - Install OS dependencies using the system package manager (`dnf` or `apt`).
 - Create a Python virtual environment in `~/.pmtools` and install `pepc` and its Python
@@ -100,7 +100,7 @@ is recommended.
 
 Clone the repository and run `tools/make-standalone` to create the executable.
 
-```bash
+```shell
 git clone https://github.com/intel/pepc.git
 cd pepc
 ./tools/make-standalone
@@ -109,7 +109,7 @@ cd pepc
 This produces a `pepc-standalone` file in the current directory. Copy it to the target machine
 and run it directly.
 
-```bash
+```shell
 ./pepc-standalone --help
 ```
 
@@ -119,42 +119,42 @@ for all options.
 
 ## Manual Installation
 
-The following sections describe how to install `pepc` manually, without using the `tools/install-pepc`
-script. This is useful if you want full control over the installation, use a custom environment, or
-prefer a different package manager.
+The following sections describe how to install `pepc` manually, without using the
+`tools/install-pepc` script. This is useful if you want full control over the installation, use a
+custom environment, or prefer a different package manager.
 
 ### Pepc Package Dependencies
 
-`pepc` requires a few OS packages. Most are typically pre-installed, but verify they are present on
-your system.
+`pepc` requires a few OS packages. Most Linux distributions pre-install them, but verify they are
+present on your system.
 
-**Tools used by `pepc` at runtime:**
+**Tools used by pepc at runtime**
 
 - `cat`, `id`, `uname` from the `coreutils` package.
 - `dmesg` from the `util-linux` package, to read kernel messages for improved error reporting.
 - `modprobe` from the `kmod` package, to load kernel modules such as `msr`.
 
-**Tools needed for installation:**
+**Tools needed for installation**
 
-- `pip3` and `python3 -m venv`: required for `pip`-based installation
-  (see [Installation Using pip](#installation-using-pip)). On Ubuntu/Debian, `python3 -m venv`
-  requires the `python3-venv` package; the installer will install it automatically if missing.
-- `uv`: an alternative to `pip3` + `python3 -m venv` (see [Using uv](#using-uv)). Install one or the
-  other.
-- `rsync`: used to copy sources to a temporary directory during installation from a local path.
+- `pip3` and `python3 -m venv`: Required for installation with `pip` (see
+  [Installation Using pip](#installation-using-pip)). On Ubuntu and Debian, `python3 -m venv`
+  requires the `python3-venv` package. The installer installs it automatically if missing.
+- `uv`: An alternative to `pip3` and `python3 -m venv` (see [Using uv](#using-uv)). Install one or
+  the other.
+- `rsync`: Used to copy sources to a temporary directory during installation from a local path.
 
-The commands below install the `pip3`-based tools. If you prefer `uv`, install it instead and skip
+The commands below install the tools for `pip3`. If you prefer `uv`, install it instead and skip
 `python3-pip`.
 
 **Fedora / RHEL / CentOS**
 
-```bash
+```shell
 sudo dnf install -y util-linux kmod python3-pip rsync
 ```
 
 **Ubuntu**
 
-```bash
+```shell
 sudo apt install -y util-linux kmod python3-pip python3-venv rsync
 ```
 
@@ -166,7 +166,7 @@ installation does not require superuser privileges.
 Install `pepc` and all its Python dependencies into a directory of your choice. The example below
 uses `~/.pmtools`.
 
-```bash
+```shell
 python3 -m venv ~/.pmtools
 ~/.pmtools/bin/pip3 install git+https://github.com/intel/pepc.git@release
 ```
@@ -174,29 +174,29 @@ python3 -m venv ~/.pmtools
 Ensure that `~/.pmtools/bin` is in your `PATH`. Add the following line to your `~/.bashrc` to make
 it persistent.
 
-```bash
+```shell
 export PATH="$PATH:$HOME/.pmtools/bin"
 ```
 
 ### Using uv
 
-`uv` is a modern Python project and package manager. Install it using your distribution's package
+`uv` is a modern Python project and package manager. Install it using the distribution package
 manager. For example, on Fedora:
 
-```bash
+```shell
 sudo dnf install uv
 ```
 
 Install `pepc` by running:
 
-```bash
+```shell
 uv tool install git+https://github.com/intel/pepc.git@release
 ```
 
 `uv` installs tools to `$HOME/.local/bin`. Add the following line to your `~/.bashrc` to ensure
 `pepc` is found.
 
-```bash
+```shell
 export PATH="$PATH:$HOME/.local/bin"
 ```
 
@@ -214,7 +214,7 @@ full background and discussion. Two `~/.bashrc` snippets are provided below for 
 The alias pre-authorizes `sudo` credentials before invoking `pepc`. Requires passwordless `sudo`
 or prompts once per session.
 
-```bash
+```shell
 alias pepc='sudo -v && pepc'
 ```
 
@@ -222,18 +222,18 @@ alias pepc='sudo -v && pepc'
 
 The alias passes the virtual environment variables to `sudo` explicitly.
 
-```bash
+```shell
 VENV="$HOME/.pmtools"
 VENV_BIN="$VENV/bin"
 alias pepc="sudo PATH=$PATH VIRTUAL_ENV=$VENV $VENV_BIN/pepc"
 ```
 
-### Tab completions
+### Tab Completions
 
 `pepc` supports tab completions. Add one of the following lines to `~/.bashrc`, depending on how
 `pepc` was installed.
 
-```bash
+```shell
 # For pip installation (adjust path if you used a different location):
 eval "$($HOME/.pmtools/bin/register-python-argcomplete pepc)"
 
@@ -241,28 +241,28 @@ eval "$($HOME/.pmtools/bin/register-python-argcomplete pepc)"
 eval "$($HOME/.local/bin/register-python-argcomplete pepc)"
 ```
 
-### Man pages
+### Man Pages
 
 `pepc` provides man pages for each subcommand (e.g., `man pepc-cstates`). When installed via `pip`
-or `uv`, the man pages land in Python's `site-packages` directory, which `man` does not search by
+or `uv`, the man pages land in the Python `site-packages` directory, which `man` does not search by
 default. Add the following line to `~/.bashrc` to make them available.
 
-```bash
+```shell
 export MANPATH="$MANPATH:$(pepc --print-man-path)"
 ```
 
 Verify with:
 
-```bash
+```shell
 man pepc-cstates
 ```
 
 ### Example of .bashrc
 
-The example below is for a `pip`-based installation into `~/.pmtools`, using the `refresh` sudo
+The example below is for a `pip` installation into `~/.pmtools`, using the `refresh` sudo
 approach. Adjust paths and the sudo alias as needed for your setup.
 
-```bash
+```shell
 # === pepc settings ===
 VENV="$HOME/.pmtools"
 VENV_BIN="$VENV/bin"
@@ -286,7 +286,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/pepc --print-man-path)"
 You can run `pepc` directly from the source code without installation. Clone the repository, change
 to the cloned directory, and run `pepc` from there.
 
-```bash
+```shell
 git clone https://github.com/intel/pepc.git
 cd pepc
 ./pepc --help
