@@ -162,7 +162,8 @@ class DetachedProcessProtocol(Protocol):
     pid: int
     pgid: int
     start_time: int
-    log_path: Path
+    stdout_path: Path
+    stderr_path: Path | None
     exitcode_path: Path | None
     su: bool
 
@@ -178,8 +179,12 @@ class DetachedProcessProtocol(Protocol):
         """Refer to 'DetachedProcess.get_exitcode()'."""
         ...
 
-    def read_log(self) -> str:
-        """Refer to 'DetachedProcess.read_log()'."""
+    def read_stdout(self) -> str:
+        """Refer to 'DetachedProcess.read_stdout()'."""
+        ...
+
+    def read_stderr(self) -> str:
+        """Refer to 'DetachedProcess.read_stderr()'."""
         ...
 
 class ProcessManagerProtocol(Protocol):
@@ -291,7 +296,8 @@ class ProcessManagerProtocol(Protocol):
 
     def run_detached(self,
                      cmd: str | Path,
-                     log_path: str | Path,
+                     stdout_path: str | Path,
+                     stderr_path: str | Path = ...,
                      exitcode_path: str | Path = ...,
                      cwd: str | Path = ...,
                      env: dict[str, str] | None = ...,

@@ -266,7 +266,7 @@ def test_run_bad_env(params: CommonTestParamsTypedDict):
                     pman.run_async("true", env=env, intsh=intsh)
 
             with pytest.raises(ErrorBadFormat):
-                pman.run_detached("true", tmpdir / "log", env=env)
+                pman.run_detached("true", tmpdir / "stdout", env=env)
     finally:
         pman.rmtree(tmpdir)
 
@@ -314,12 +314,12 @@ def test_run_path_cmd(params: CommonTestParamsTypedDict):
                 res = proc.wait(timeout=_TIMEOUT, join=True)
             assert res.stdout == "ran\n", f"intsh={intsh}"
 
-        dproc = pman.run_detached(script, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dproc = pman.run_detached(script, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         start_time = time.monotonic()
         while dproc.get_exitcode() is None and time.monotonic() - start_time < _TIMEOUT:
             time.sleep(0.1)
         assert dproc.get_exitcode() == 0
-        assert dproc.read_log() == "ran\n"
+        assert dproc.read_stdout() == "ran\n"
     finally:
         pman.rmtree(tmpdir)
 
@@ -1745,7 +1745,7 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
     try:
         with _Common.get_pman(hostspec, username=username) as start_pman:
             start_time = time.monotonic()
-            dproc = start_pman.run_detached("sleep 30", tmpdir / "log")
+            dproc = start_pman.run_detached("sleep 30", tmpdir / "stdout")
             dprocs.append(dproc)
             assert time.monotonic() - start_time < _TIMEOUT
 
@@ -1769,7 +1769,7 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         _cleanup_detached(pman, dprocs, tmpdir)
 
 def test_run_detached_output_exitcode(params: CommonTestParamsTypedDict):
-    """Test the log file and the exit code file of a detached process."""
+    """Test the standard output file and the exit code file of a detached process."""
 
     pman = params["pman"]
     tmpdir = pman.mkdtemp()
@@ -1777,24 +1777,53 @@ def test_run_detached_output_exitcode(params: CommonTestParamsTypedDict):
 
     try:
         cmd = "echo out; echo err >&2; exit 3"
-        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
         _wait_for_detached(dproc, exited=False)
 
         assert dproc.get_exitcode() == 3
-        assert dproc.read_log() == "out\nerr\n"
+        assert dproc.read_stdout() == "out\nerr\n"
 
         _wait_for_detached(dproc)
         assert not dproc.signal()
 
         # The exit code file is truncated before the command starts.
         cmd = "sleep 30"
-        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
         assert dproc.get_exitcode() is None
 
         assert dproc.signal()
         _wait_for_detached(dproc)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_stderr(params: CommonTestParamsTypedDict):
+    """Test the standard error file of a detached process."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        cmd = "echo out; echo err >&2"
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", stderr_path=tmpdir / "stderr",
+                                  exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+
+        assert dproc.get_exitcode() == 0
+        assert dproc.read_stdout() == "out\n"
+        assert dproc.read_stderr() == "err\n"
+
+        # Without the standard error file, the standard error goes to the standard output file.
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+
+        assert dproc.read_stdout() == "out\nerr\n"
+        with pytest.raises(Error):
+            dproc.read_stderr()
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
 
@@ -1808,14 +1837,14 @@ def test_run_detached_signal(params: CommonTestParamsTypedDict):
     try:
         # Start a child process and print its PID to the log.
         cmd = "sleep 30 & echo $!; wait"
-        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
 
         start_time = time.monotonic()
-        while not dproc.read_log() and time.monotonic() - start_time < _TIMEOUT:
+        while not dproc.read_stdout() and time.monotonic() - start_time < _TIMEOUT:
             time.sleep(0.1)
 
-        child_pid = Trivial.str_to_int(dproc.read_log().strip(), base=10, what="child PID")
+        child_pid = Trivial.str_to_int(dproc.read_stdout().strip(), base=10, what="child PID")
         assert pman.exists(f"/proc/{child_pid}")
 
         assert dproc.signal()
@@ -1845,15 +1874,15 @@ def test_run_detached_pid(params: CommonTestParamsTypedDict):
     try:
         for exitcode_path in ("", tmpdir / "exitcode"):
             # The command prints its own PID to the log.
-            dproc = pman.run_detached("echo $$; sleep 30", tmpdir / "log",
+            dproc = pman.run_detached("echo $$; sleep 30", tmpdir / "stdout",
                                       exitcode_path=exitcode_path)
             dprocs.append(dproc)
 
             start_time = time.monotonic()
-            while not dproc.read_log() and time.monotonic() - start_time < _TIMEOUT:
+            while not dproc.read_stdout() and time.monotonic() - start_time < _TIMEOUT:
                 time.sleep(0.1)
 
-            pid = Trivial.str_to_int(dproc.read_log().strip(), base=10, what="command PID")
+            pid = Trivial.str_to_int(dproc.read_stdout().strip(), base=10, what="command PID")
             assert pid == dproc.pid
 
             assert dproc.signal()
@@ -1900,7 +1929,7 @@ def test_run_detached_interrupt_before_go(params: CommonTestParamsTypedDict,
     try:
         marker_path = tmpdir / "ran"
         with pytest.raises(KeyboardInterrupt):
-            pman.run_detached(f"touch {marker_path}", tmpdir / "log")
+            pman.run_detached(f"touch {marker_path}", tmpdir / "stdout")
 
         # The detached process reads end of file instead of "go" and exits without running the
         # command.
@@ -1948,7 +1977,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
             interrupted.clear()
 
             with pytest.raises(KeyboardInterrupt):
-                pman.run_detached("sleep 30", tmpdir / "log", exitcode_path=exitcode_path)
+                pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=exitcode_path)
 
             # The detached process and its process group, including the wrapper shell that writes
             # the exit code, are killed.
@@ -1966,7 +1995,7 @@ def test_run_detached_pid_reuse(params: CommonTestParamsTypedDict):
     dprocs: list[DetachedProcessType] = []
 
     try:
-        dproc = pman.run_detached("sleep 30", tmpdir / "log")
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout")
         dprocs.append(dproc)
         assert dproc.is_running()
 
@@ -1992,16 +2021,16 @@ def test_run_detached_cwd_env(params: CommonTestParamsTypedDict):
     try:
         env = {"TEST_DETACHED_VAR": "a b'c\"d$e"}
         cmd = 'echo "$TEST_DETACHED_VAR"; pwd'
-        dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode",
                                   cwd="/etc", env=env)
         dprocs.append(dproc)
         _wait_for_detached(dproc, exited=False)
 
         assert dproc.get_exitcode() == 0
-        assert dproc.read_log() == f"{env['TEST_DETACHED_VAR']}\n/etc\n"
+        assert dproc.read_stdout() == f"{env['TEST_DETACHED_VAR']}\n/etc\n"
 
         # A bad working directory makes the command fail, but the exit code is still written.
-        dproc = pman.run_detached("true", tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+        dproc = pman.run_detached("true", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode",
                                   cwd=tmpdir / "bogus")
         dprocs.append(dproc)
         _wait_for_detached(dproc, exited=False)
@@ -2010,17 +2039,24 @@ def test_run_detached_cwd_env(params: CommonTestParamsTypedDict):
         _cleanup_detached(pman, dprocs, tmpdir)
 
 def test_run_detached_bad_paths(params: CommonTestParamsTypedDict):
-    """Test that 'run_detached()' fails if the log file or the exit code file cannot be created."""
+    """
+    Test that 'run_detached()' fails if the standard output file, the standard error file, or the
+    exit code file cannot be created.
+    """
 
     pman = params["pman"]
     tmpdir = pman.mkdtemp()
 
     try:
         with pytest.raises(Error, match="bogus"):
-            pman.run_detached("true", tmpdir / "bogus" / "log")
+            pman.run_detached("true", tmpdir / "bogus" / "stdout")
 
         with pytest.raises(Error, match="bogus"):
-            pman.run_detached("true", tmpdir / "log", exitcode_path=tmpdir / "bogus" / "exitcode")
+            pman.run_detached("true", tmpdir / "stdout", stderr_path=tmpdir / "bogus" / "stderr")
+
+        with pytest.raises(Error, match="bogus"):
+            pman.run_detached("true", tmpdir / "stdout",
+                              exitcode_path=tmpdir / "bogus" / "exitcode")
     finally:
         pman.rmtree(tmpdir)
 
@@ -2035,15 +2071,15 @@ def test_run_detached_su(params: CommonTestParamsTypedDict):
     dprocs: list[DetachedProcessType] = []
 
     try:
-        dproc = pman.run_detached("id -u", tmpdir / "log", exitcode_path=tmpdir / "exitcode",
+        dproc = pman.run_detached("id -u", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode",
                                   su=True)
         dprocs.append(dproc)
         _wait_for_detached(dproc, exited=False)
 
         assert dproc.get_exitcode() == 0
-        assert dproc.read_log() == "0\n"
+        assert dproc.read_stdout() == "0\n"
 
-        dproc = pman.run_detached("sleep 30", tmpdir / "log", su=True)
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout", su=True)
         dprocs.append(dproc)
         assert dproc.is_running()
 

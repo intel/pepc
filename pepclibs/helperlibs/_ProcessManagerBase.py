@@ -792,9 +792,10 @@ class DetachedProcess:
     not a child of that process, so the hangup of the starting process or its SSH session does not
     reach it, and its exit code cannot be collected with 'wait()'.
 
-    In process manager terms, the detached process has its standard input from '/dev/null', and its
-    standard output and error go to a log file. Optionally, a wrapper shell waits for the detached
-    process and writes its exit code to an exit code file, because 'wait()' is not available.
+    In process manager terms, the detached process has its standard input from '/dev/null', its
+    standard output goes to a file, and its standard error goes to the same file or to a separate
+    file. Optionally, a wrapper shell waits for the detached process and writes its exit code to an
+    exit code file, because 'wait()' is not available.
 
     Notes:
         - The 'pman' attribute is the process manager used for operations on the process. Replace
@@ -812,7 +813,8 @@ class DetachedProcess:
                  pid: int,
                  pgid: int,
                  start_time: int,
-                 log_path: Path,
+                 stdout_path: Path,
+                 stderr_path: Path | None,
                  exitcode_path: Path | None,
                  su: bool):
         """
@@ -829,7 +831,10 @@ class DetachedProcess:
             start_time: The process start time in clock ticks since boot, from field 22 of
                         '/proc/<pid>/stat'. Must be read when the process is known to run,
                         because a later read may find a different process with the same PID.
-            log_path: Path to the file with the process standard output and error.
+            stdout_path: Path to the file with the process standard output, and with the standard
+                         error if 'stderr_path' is 'None'.
+            stderr_path: Path to the file with the process standard error, or 'None' if the
+                         standard error goes to 'stdout_path'.
             exitcode_path: Path to the file the process writes its exit code to when it finishes,
                            or 'None' if the process does not write the exit code.
             su: Whether the process runs with superuser privileges.
@@ -840,7 +845,8 @@ class DetachedProcess:
         self.pid = pid
         self.pgid = pgid
         self.start_time = start_time
-        self.log_path = log_path
+        self.stdout_path = stdout_path
+        self.stderr_path = stderr_path
         self.exitcode_path = exitcode_path
         self.su = su
 
@@ -925,15 +931,30 @@ class DetachedProcess:
         what = f"exit code in '{self.exitcode_path}'{self.pman.hostmsg}"
         return Trivial.str_to_int(text, base=10, what=what)
 
-    def read_log(self) -> str:
+    def read_stdout(self) -> str:
         """
-        Return the contents of the log file with the process standard output and error.
+        Return the contents of the file with the process standard output, and with the standard
+        error if there is no separate standard error file.
 
         Returns:
-            The contents of the log file.
+            The contents of the standard output file.
         """
 
-        return self.pman.read_file(self.log_path)
+        return self.pman.read_file(self.stdout_path)
+
+    def read_stderr(self) -> str:
+        """
+        Return the contents of the file with the process standard error.
+
+        Returns:
+            The contents of the standard error file.
+        """
+
+        if not self.stderr_path:
+            raise Error(f"The detached process has no separate standard error file, its standard "
+                        f"error goes to the standard output file. The command is:\n  {self.cmd}")
+
+        return self.pman.read_file(self.stderr_path)
 
 class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     """
@@ -1389,7 +1410,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     @staticmethod
     def _format_detached_cmd(cmd: str,
-                             log_path: Path,
+                             stdout_path: Path,
+                             stderr_path: Path | None,
                              exitcode_path: Path | None,
                              cwd: str | Path,
                              env: dict[str, str] | None) -> str:
@@ -1408,7 +1430,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         This way, the caller has the PID before the detached process starts, and the detached
         process does not start if the caller is interrupted or loses the connection before sending
-        "go". If the log or exit code file cannot be created, the start command fails without
+        "go". If an output or exit code file cannot be created, the start command fails without
         printing the '/proc/<pid>/stat' line.
 
         Returns:
@@ -1421,15 +1443,17 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         #   <files part> <setsid part>
         #
-        # The files part creates and truncates the log and exit code files, so that a bad path
-        # fails the start command right away. The exit code file is only there if 'exitcode_path'
-        # is provided:
+        # The files part creates and truncates the standard output, standard error, and exit code
+        # files, so that a bad path fails the start command right away. The standard error and exit
+        # code files are only there if 'stderr_path' and 'exitcode_path' are provided:
         #
-        #   true > 'log_path' && [true > 'exitcode_path' &&]
+        #   true > 'stdout_path' && [true > 'stderr_path' &&] [true > 'exitcode_path' &&]
         #
         # The setsid part has the following structure:
         #
-        #   { setsid sh -c 'wrapper_cmd' 3>&1 </dev/null >'log_path' 2>&1 & } 4<&0 | cat
+        #   { setsid sh -c 'wrapper_cmd' 3>&1 </dev/null >'stdout_path' 2>&1 & } 4<&0 | cat
+        #
+        # With 'stderr_path', '2>&1' is "2>'stderr_path'" instead.
         #
         # The caller runs the start command and has to follow a contract. The detached process
         # first prints its '/proc/<pid>/stat' line to the standard output of the start command, so
@@ -1456,12 +1480,12 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #     start command, and exits when the wrapper shell closes file descriptor 3 after
         #     reading "go".
         #
-        # The wrapper shell runs with '</dev/null' and '>log', so it cannot talk to the caller
-        # through its standard input and output. Instead, the start command gives it copies of the
-        # standard input and output of the start command:
+        # The wrapper shell runs with '</dev/null' and ">'stdout_path'", so it cannot talk to the
+        # caller through its standard input and output. Instead, the start command gives it copies
+        # of the standard input and output of the start command:
         #   - '3>&1' duplicates the standard output of the curly braces to file descriptor 3
-        #     before '>log' redirects it. So file descriptor 3 points to the pipe to 'cat', which
-        #     copies it to the standard output of the start command.
+        #     before ">'stdout_path'" redirects it. So file descriptor 3 points to the pipe to
+        #     'cat', which copies it to the standard output of the start command.
         #   - '4<&0' duplicates the standard input of the start command to file descriptor 4, for
         #     the "go" line. It is outside the curly braces, because the shell gives a background
         #     command '/dev/null' as standard input before applying its own redirections. Inside
@@ -1512,7 +1536,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # are in the process group of the wrapper shell, so the process group ID is the wrapper
         # shell PID, not the detached process PID.
 
-        log_path_q = shlex.quote(str(log_path))
+        stdout_path_q = shlex.quote(str(stdout_path))
+        stderr_path_q = shlex.quote(str(stderr_path)) if stderr_path else ""
         exitcode_path_q = shlex.quote(str(exitcode_path)) if exitcode_path else ""
 
         # Format the wrapper shell command first, because the setsid part embeds it.
@@ -1535,19 +1560,23 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             wrapper_cmd += f"wait $!; echo $? > {exitcode_path_q}"
 
         # Format the start command.
-        files_part = f"true > {log_path_q} && "
+        files_part = f"true > {stdout_path_q} && "
+        if stderr_path:
+            files_part += f"true > {stderr_path_q} && "
         if exitcode_path:
             files_part += f"true > {exitcode_path_q} && "
 
         wrapper_cmd_q = shlex.quote(wrapper_cmd)
-        redirects = f"3>&1 </dev/null >{log_path_q} 2>&1"
+        stderr_redirect = f"2>{stderr_path_q}" if stderr_path else "2>&1"
+        redirects = f"3>&1 </dev/null >{stdout_path_q} {stderr_redirect}"
         setsid_part = f"{{ setsid sh -c {wrapper_cmd_q} {redirects} & }} 4<&0 | cat"
 
         return files_part + setsid_part
 
     def run_detached(self,
                      cmd: str | Path,
-                     log_path: str | Path,
+                     stdout_path: str | Path,
+                     stderr_path: str | Path = "",
                      exitcode_path: str | Path = "",
                      cwd: str | Path = "",
                      env: dict[str, str] | None = None,
@@ -1556,8 +1585,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Run a command detached from the process manager.
 
         The command keeps running after the process manager is closed, and after the SSH connection
-        to the host breaks. The command standard input is '/dev/null', and its standard output and
-        error go to 'log_path'.
+        to the host breaks. The command standard input is '/dev/null', its standard output goes to
+        'stdout_path', and its standard error goes to 'stderr_path' or to 'stdout_path'.
 
         Starting the command is all or nothing. Either this method returns the 'DetachedProcess'
         object, or it raises an exception and the command does not keep running. This includes
@@ -1568,8 +1597,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Args:
             cmd: The command to execute. A string is a shell command line, and the caller quotes its
                  arguments. A 'pathlib.Path' is the file to execute.
-            log_path: Path to the file for the command standard output and error. The file is
-                      truncated.
+            stdout_path: Path to the file for the command standard output, and for the standard
+                         error if 'stderr_path' is empty. The file is truncated.
+            stderr_path: Path to the file for the command standard error. The file is truncated.
+                         The standard error goes to 'stdout_path' if empty.
             exitcode_path: Path to the file to write the command exit code to when the command
                            finishes. The file is truncated before the command starts. Do not write
                            the exit code if empty.
@@ -1594,14 +1625,16 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         cmd = self._cmd_to_str(cmd)
         self._check_env(env)
-        log_fpath = Path(log_path)
+        stdout_fpath = Path(stdout_path)
+        stderr_fpath = Path(stderr_path) if stderr_path else None
         exitcode_fpath = Path(exitcode_path) if exitcode_path else None
 
-        # The start command reports a missing 'setsid' only to the log file, so check for it here
-        # to give a clear error.
+        # The start command reports a missing 'setsid' only to the standard error file of the
+        # detached process, so check for it here to give a clear error.
         self.which("setsid")
 
-        start_cmd = self._format_detached_cmd(cmd, log_fpath, exitcode_fpath, cwd, env)
+        start_cmd = self._format_detached_cmd(cmd, stdout_fpath, stderr_fpath, exitcode_fpath,
+                                              cwd, env)
 
         with self.run_async(start_cmd, intsh=False, su=su) as proc:
             try:
@@ -1612,13 +1645,14 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                         raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
                     if exitcode != 0:
                         raise Error(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                    errlog_fpath = stderr_fpath or stdout_fpath
                     raise Error(f"Failed to start the following command detached"
-                                f"{self.hostmsg}:\n  {cmd}\nCheck the log file '{log_fpath}'")
+                                f"{self.hostmsg}:\n  {cmd}\nCheck '{errlog_fpath}'")
 
                 what = "the detached process '/proc/<pid>/stat'"
                 pid, _, pgid, start_time = _parse_proc_stat(stat, what)
-                dproc = DetachedProcess(self, cmd, pid, pgid, start_time, log_fpath,
-                                        exitcode_fpath, su)
+                dproc = DetachedProcess(self, cmd, pid, pgid, start_time, stdout_fpath,
+                                        stderr_fpath, exitcode_fpath, su)
             except BaseException:
                 # The "go" line was not sent. Close the standard input of the start command, so
                 # that the detached process reads end of file and exits without running the
