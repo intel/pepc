@@ -9,6 +9,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Fix `SSHProcessManager` `scp` and `rsync` connecting to `hostname` instead of
   `ipaddr`.
+- Fix `LocalProcessManager` run methods replacing the whole environment with the
+  `env` argument, instead of adding `env` to the environment.
+- Fix `SSHProcessManager` sometimes reporting a lost connection as a generic
+  error instead of `ErrorConnect`.
 
 ### Added
 
