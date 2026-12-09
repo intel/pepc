@@ -259,6 +259,10 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             cwd = env = None
         else:
             cmd = f"exec sh -c {shlex.quote(command)}"
+            if env:
+                # 'subprocess.Popen()' replaces the whole environment with 'env', so add 'env' to
+                # the current environment instead.
+                env = os.environ | env
         if _LOG.getEffectiveLevel() == Logging.DEBUG:
             if cwd:
                 cwd_msg = f"\nWorking directory: {cwd}"

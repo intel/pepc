@@ -1063,7 +1063,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdin: Standard input stream for the process (file-like object).
             stdout: Standard output stream for the process (file-like object).
             stderr: Standard error stream for the process (file-like object).
-            env: Environment variables for the process.
+            env: Environment variables to add to the environment of the process.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.
@@ -1109,7 +1109,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
                    shell.
-            env: Environment variables for the process.
+            env: Environment variables to add to the environment of the process.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.
@@ -1230,7 +1230,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
                    shell.
-            env: Environment variables for the process.
+            env: Environment variables to add to the environment of the process.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.

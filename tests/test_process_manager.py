@@ -237,6 +237,12 @@ def test_run_verify_env(params: CommonTestParamsTypedDict):
         assert stdout == "\n"
         assert stderr == ""
 
+        # Verify that 'env' adds to the environment and does not replace it.
+        home, _ = pman.run_verify("echo $HOME", timeout=_TIMEOUT, intsh=intsh)
+        stdout, _ = pman.run_verify("echo $HOME", timeout=_TIMEOUT, env=env, intsh=intsh)
+        assert home != "\n"
+        assert stdout == home
+
         # And add 'cwd' to test that it works together with 'env'.
         cwd = "/etc"
         stdout, _ = pman.run_verify("sh -c 'echo $TEST_ENV_VAR; pwd'",
@@ -472,6 +478,14 @@ def test_run_async_cwd_env(params: CommonTestParamsTypedDict):
         with pman.run_async("sh -c 'echo $TEST_ASYNC_VAR'", intsh=intsh) as proc:
             res = proc.wait(timeout=_TIMEOUT, join=True)
         assert res.stdout == "\n"
+
+        # Verify that 'env' adds to the environment and does not replace it.
+        with pman.run_async("echo $HOME", intsh=intsh) as proc:
+            home = proc.wait(timeout=_TIMEOUT, join=True).stdout
+        with pman.run_async("echo $HOME", env=env, intsh=intsh) as proc:
+            res = proc.wait(timeout=_TIMEOUT, join=True)
+        assert home != "\n"
+        assert res.stdout == home
 
         # Test 'cwd' and 'env' together.
         cwd = "/etc"
