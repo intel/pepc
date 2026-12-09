@@ -157,8 +157,8 @@ CPU    Core    Die    Package    DieType
 ```
 
 If there are non-compute dies (like I/O dies on Granite Rapids), they will be listed at the end of
-the output. The CPU, Core, and Node columns have `-` values for non-compute dies since they do not
-have CPUs.
+the output. The CPU, Core, Module, and Node columns, when shown, have `-` values for non-compute
+dies since they do not have CPUs.
 
 ### Select Specific Columns
 

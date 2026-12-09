@@ -150,7 +150,9 @@ never run on emulation.
 ## GitHub CI
 
 CI here refers to GitHub Actions, the automated workflows in `.github/workflows/`. The main test
-workflow is `.github/workflows/pytest.yml`, triggered on every push by two orchestrating workflows.
+workflow is `.github/workflows/pytest.yml`, triggered by two orchestrating workflows on pushes and
+pull requests to the `main` branch. The innersource workflow also runs on pushes to `feature/**`
+branches.
 
 - `.github/workflows/ci-public.yml`: Runs on the public GitHub repository (`intel/pepc`).
 - `.github/workflows/ci-innersource.yml`: Runs on the innersource (Intel-internal) repository

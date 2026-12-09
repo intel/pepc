@@ -82,7 +82,7 @@ must be run from the repository.
   system.
   See [MSR Scope](https://github.com/dedekind/dedekind-share/blob/master/2025/msr-scope.md).
 - `tools/make-standalone`: Packages `pepc` and its dependencies into a single standalone executable.
-- `tools/tpmi-spec-files-generator`: Generates TPMI specification XML files from raw data.
+- `tools/tpmi-spec-files-generator`: Generates `pepc` TPMI spec files from Intel TPMI XML files.
 - `tools/make-a-release`: Prepares a new `pepc` release (changelog, version bump, commit, tag).
 
 ## Contributing
