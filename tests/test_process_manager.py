@@ -1735,7 +1735,7 @@ def test_run_detached_output_exitcode(params: CommonTestParamsTypedDict):
         _wait_for_detached(dproc)
         assert not dproc.signal()
 
-        # The exit code file is removed before the command starts.
+        # The exit code file is truncated before the command starts.
         cmd = "sleep 30"
         dproc = pman.run_detached(cmd, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
@@ -1830,6 +1830,21 @@ def test_run_detached_cwd_env(params: CommonTestParamsTypedDict):
         assert dproc.get_exitcode() != 0
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_bad_paths(params: CommonTestParamsTypedDict):
+    """Test that 'run_detached()' fails if the log file or the exit code file cannot be created."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    try:
+        with pytest.raises(Error, match="bogus"):
+            pman.run_detached("true", tmpdir / "bogus" / "log")
+
+        with pytest.raises(Error, match="bogus"):
+            pman.run_detached("true", tmpdir / "log", exitcode_path=tmpdir / "bogus" / "exitcode")
+    finally:
+        pman.rmtree(tmpdir)
 
 def test_run_detached_su(params: CommonTestParamsTypedDict):
     """Test the 'su' argument of the 'run_detached()' method."""

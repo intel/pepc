@@ -1340,14 +1340,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         else:
             inner += f" exec sh -c {shlex.quote(cmd)}"
 
-        outer = ""
-        if exitcode_path:
-            # Do not use '&&', because the '&' at the end would then apply to the whole list and
-            # run it in a background subshell, which keeps the standard streams open.
-            outer = f"rm -f -- {shlex.quote(str(exitcode_path))} || exit; "
-
+        # Pre-create the files, so that a bad path fails the command.
         log_path_q = shlex.quote(str(log_path))
-        outer += f"setsid sh -c {shlex.quote(inner)} 3>&1 </dev/null >{log_path_q} 2>&1 &"
+        outer = f"true > {log_path_q} && "
+        if exitcode_path:
+            outer += f"true > {shlex.quote(str(exitcode_path))} && "
+
+        outer += f"{{ setsid sh -c {shlex.quote(inner)} 3>&1 </dev/null >{log_path_q} 2>&1 & }}"
         return outer
 
     def run_detached(self,
@@ -1370,7 +1369,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             log_path: Path to the file for the command standard output and error. The file is
                       truncated.
             exitcode_path: Path to the file to write the command exit code to when the command
-                           finishes. The file is removed before the command starts. Do not write
+                           finishes. The file is truncated before the command starts. Do not write
                            the exit code if empty.
             cwd: The working directory for the command.
             env: Environment variables to set for the command, in addition to the environment of
