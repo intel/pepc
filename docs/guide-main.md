@@ -34,9 +34,9 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 ## Introduction
 
-`pepc` command line interface is organized into **commands** and **subcommands**. The
-commands are 'pstates', 'cstates', 'tpmi', and so on. Most commands have 'info' (read information)
-and 'config' (change configuration) subcommands. However, some commands may have additional or
+The `pepc` command line interface is organized into **commands** and **subcommands**. The commands
+are `pstates`, `cstates`, `tpmi`, and so on. Most commands have `info` (read information) and
+`config` (change configuration) subcommands. However, some commands may have additional or
 different subcommands.
 
 ### Target CPU Options
@@ -50,33 +50,33 @@ siblings (`--core-siblings`) or module siblings (`--module-siblings`).
 
 When you run into problems using `pepc`, you can enable debug output by adding the `-d` or
 `--debug` option to any command. This will print additional debug information that may help
-diagnose the problem, or just give you more insight into what `pepc` is doing behind the scenes.
+diagnose the problem, or give you more insight into what `pepc` is doing behind the scenes.
 
 You can limit the debug output to specific Python module names by using
 `--debug-modules <module-names>`.
 
 ### YAML Output
 
-The 'info' subcommand of most commands supports the `--yaml` option that prints the output in YAML
+The `info` subcommand of most commands supports the `--yaml` option that prints the output in YAML
 format, instead of the human-readable format. This is useful for scripting and automated parsing of
 the output.
 
 ### Mechanisms
 
-`pepc` uses various mechanisms to read and change power management settings. For example,
-the 'pepc pstates config --max-freq 2GHz' command changes the maximum CPU frequency using the
-'sysfs' mechanism.
+`pepc` uses various mechanisms to read and change power management settings. For example, the
+`pepc pstates config --max-freq 2GHz` command changes the maximum CPU frequency using the `sysfs`
+mechanism.
 
 Some options support only one mechanism, while others support multiple mechanisms. For example,
-the 'pepc uncore info --min-freq' option supports two mechanisms - 'sysfs' and 'tpmi'. By default,
+the `pepc uncore info --min-freq` option supports two mechanisms, `sysfs` and `tpmi`. By default,
 `pepc` tries to use the first mechanism in the list of supported mechanisms, and if it fails, it
 tries the next one, and so on.
 
 You can force `pepc` to use a specific mechanism or mechanisms with the
 `--mechanisms <mechanism-name>` option. For example, to read the minimum uncore frequency using the
-'tpmi' mechanism, use:
+`tpmi` mechanism, use:
 
-```bash
+```shell
 pepc uncore info --min-freq --mechanisms tpmi
 ```
 
@@ -88,32 +88,33 @@ options, instead of a single `--guaranteed-perf` option with multiple mechanisms
 
 What is the criterion? The CPPC guaranteed performance and HWP guaranteed performance have similar
 names, but they do not necessarily have the same value. Therefore, they are two separate options.
-On the other hand, the 'pepc uncore info --min-freq' option supports both 'sysfs' and 'tpmi'
-mechanisms,
-because the minimum uncore frequency is supposed to be the same when read via sysfs or TPMI.
+On the other hand, the `pepc uncore info --min-freq` option supports both `sysfs` and `tpmi`
+mechanisms, because the minimum uncore frequency is supposed to be the same when read via sysfs or
+TPMI.
 
-**Note:** The difference between CPPC and HWP guaranteed performance levels is explained in the
-[Intel CPU Base Frequency Explained](https://github.com/dedekind/dedekind-share/blob/master/2026/cpu-base-freq.md) article.
+**Note**: The difference between CPPC and HWP guaranteed performance levels is explained in the
+[Intel CPU Base Frequency Explained](https://github.com/dedekind/dedekind-share/blob/master/2026/cpu-base-freq.md)
+article.
 
 ### Getting Help
 
 Each command and subcommand supports the `-h` or `--help` option that prints the help text for that
-command or subcommand. For example, to get help about the 'pepc pstates config' subcommand, run:
+command or subcommand. For example, to get help about the `pepc pstates config` subcommand, run:
 
-```bash
+```shell
 pepc pstates config --help
 ```
 
 The help text provides only a brief description of each option. A more detailed description is
 available in the man pages. Each command and subcommand has a corresponding man page. Man pages
-are written in reStructuredText (rst) format and are located in the [docs/](.) subdirectory of
-the `pepc` git repository.
+are written in Markdown and are located in the [docs/man/](man/) subdirectory of the `pepc` git
+repository.
 
-When `pepc` is installed, the 'rst' files are converted into formatted man pages and installed along
+The release process converts the Markdown files into formatted man pages, which are installed along
 with the tool. When `pepc` is configured properly, you can access the man pages with the `man`
 command, for example:
 
-```bash
+```shell
 man pepc-uncore
 ```
 
@@ -131,8 +132,8 @@ There are three ways to run `pepc` with superuser privileges.
 
 **1. Run as root**
 
-Install and run `pepc` under the root account. This is straightforward but not how Linux systems
-are typically used.
+Install and run `pepc` under the root account. This is straightforward but not how most Linux
+systems are used.
 
 **2. Run as a non-root user with `sudo` rights**
 
@@ -143,31 +144,31 @@ necessary.
 If passwordless `sudo` is not an option but you want to avoid a password prompt on every
 invocation, you can pre-authorize `sudo` once per session using a shell alias:
 
-```bash
+```shell
 alias pepc='sudo -v && pepc'
 ```
 
 Add this to `~/.bashrc`. `sudo -v` validates (and refreshes if needed) the cached sudo credentials.
 If authentication succeeds, `pepc` runs normally. If it fails, `pepc` is not invoked. Within the
-`sudo` credential cache window (typically 5–15 minutes), subsequent invocations will not prompt
+`sudo` credential cache window (typically 5 to 15 minutes), subsequent invocations will not prompt
 again.
 
 **3. Run via `sudo`**
 
 Run `pepc` prefixed with `sudo`:
 
-```bash
+```shell
 sudo pepc cstates info
 ```
 
 This works, but requires some configuration when `pepc` is installed in a Python virtual
 environment. By default, `sudo` clears environment variables including `VIRTUAL_ENV`, which breaks
-virtual environment activation. There are two ways to address this:
+virtual environment activation. There are two ways to address this.
 
 - Add a rule to `/etc/sudoers` that preserves the required environment variables.
 - Use a shell alias that passes the variable explicitly:
 
-  ```bash
+  ```shell
   alias pepc='sudo VIRTUAL_ENV=/path/to/venv pepc'
   ```
 
@@ -176,7 +177,7 @@ for this scenario automatically. The [installation guide](guide-install.md) cove
 
 ### Remote Usage Model
 
-Most people run `pepc` to manage the local system (SUT - System Under Test). However, `pepc` can
+Most people run `pepc` to manage the local system, the SUT (System Under Test). However, `pepc` can
 also be used to configure remote SUTs over SSH. This is helpful when a single control machine is
 used to manage multiple SUTs in a lab environment.
 
@@ -208,26 +209,26 @@ SSH login username. When `-U` is omitted, `pepc` logs in as root.
 
 **Example: root login**
 
-```bash
+```shell
 pepc cstates config -H SUT-name-or-IP --disable C6
 ```
 
-This logs into 'SUT-name-or-IP' as root over SSH and disables the C6 idle state on that SUT.
+This logs into `SUT-name-or-IP` as root over SSH and disables the C6 idle state on that SUT.
 
 **Example: non-root user with passwordless sudo**
 
-```bash
+```shell
 pepc cstates config -H SUT-name-or-IP -U labuser --disable C6
 ```
 
-`pepc` logs into 'SUT-name-or-IP' as 'labuser'. When a privileged operation is needed (for
+`pepc` logs into `SUT-name-or-IP` as `labuser`. When a privileged operation is needed (for
 example, writing to a sysfs file to disable a C-state), `pepc` automatically prepends `sudo`.
 
 **Convenient lab setup with SSH config**
 
 In a lab with many SUTs, maintaining an `~/.ssh/config` file on the control machine simplifies
-things significantly. For example, suppose the SUT named 'ptl' has IP '192.168.10.5', runs Ubuntu,
-and has a user 'labuser' with passwordless `sudo`. Add an entry like this to `~/.ssh/config`:
+things significantly. For example, suppose the SUT named `ptl` has IP `192.168.10.5`, runs Ubuntu,
+and has a user `labuser` with passwordless `sudo`. Add an entry like this to `~/.ssh/config`:
 
 ```text
 Host ptl
@@ -236,13 +237,13 @@ Host ptl
     IdentityFile ~/.ssh/labkey
 ```
 
-Now run `pepc` using just the alias:
+Now run `pepc` using only the alias:
 
-```bash
+```shell
 pepc cstates config -H ptl --disable C6
 ```
 
-`pepc` resolves 'ptl' via `~/.ssh/config`, connects as 'labuser' using the specified key, and
+`pepc` resolves `ptl` via `~/.ssh/config`, connects as `labuser` using the specified key, and
 automatically uses `sudo` for privileged operations on the SUT. No `-U` or IP address needed on
 the command line.
 
@@ -252,7 +253,7 @@ The `pepc` tool implements a small abstraction layer that allows running command
 regardless of whether it is local, remote (over SSH), or emulated.
 
 Emulation data is useful for development and testing purposes, because it allows running `pepc`
-without real hardware access. Emulation is based on pre-recorded data from real systems.
+without real hardware access. Emulation uses data recorded on real systems.
 
 The `pepc` repository includes emulation data for many types of server and client systems under the
 `tests/emul-data/` subdirectory. For example, `tests/emul-data/rpl0` includes emulation data for
@@ -264,7 +265,7 @@ the `pepc` git repository and run `pepc` from there to use emulated SUTs.
 
 Here is an example of running a `pepc` command on an emulated Raptor Lake system:
 
-```bash
+```text
 ./pepc pstates info --max-freq -D rpl0
 Max. CPU frequency: 4.60GHz for CPUs 0-7 (P-cores)
 Max. CPU frequency: 3.40GHz for CPUs 8-15 (E-cores)
