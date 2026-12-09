@@ -27,17 +27,17 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 The `pepc topology` command provides operations to discover and display CPU topology information,
 including non-compute die details.
 
-There is only one subcommand available: `info` - it displays the CPU topology table. By default, the
-table includes all scopes relevant to the system. For example:
+There is only one subcommand, `info`, which displays the CPU topology table. By default, the table
+includes all scopes relevant to the system. For example:
 
 - On a non-hybrid client system with a single package, no modules or dies, the output will include
-   only CPU, core, and NUMA node scopes.
+  only CPU, core, and NUMA node scopes.
 
-- On a hybrid system, the output will also include the "hybrid" column to distinguish between core
+- On a hybrid system, the output will also include the `Hybrid` column to distinguish between core
   types (E-core, P-core, etc.).
 
 - On a multi-package Granite Rapids Xeon system, the output will also include package and
-  die scopes. It will also include the "DieType" column to distinguish between compute and
+  die scopes. It will also include the `DieType` column to distinguish between compute and
   non-compute dies (I/O dies on Granite Rapids Xeon do not have CPUs, but have PCIe controllers and
   uncore control).
 
@@ -45,15 +45,16 @@ But you can customize the output by specifying which scopes to include or exclud
 `--columns` option.
 
 The order of the columns in the output table follows the hierarchy of scopes from the most
-fine-grained (CPU) to the most coarse-grained (Package). The 'Hybrid' and 'DieType' columns are always
-displayed at the end of the table. Use the `--order` option to change the order of the columns.
+fine-grained (CPU) to the most coarse-grained (Package). The `Hybrid` and `DieType` columns are
+always displayed at the end of the table. Use the `--order` option to change the order of the
+columns.
 
 Additionally, you can limit the output to certain CPUs, cores, modules, dies, packages, and
 NUMA nodes using one of the target scope selection options: `--cpus`, `--cores`, etc.
 
 ## Die Topology and Die IDs
 
-In pepc, a "die" is a unit of uncore control. It does not necessarily correspond to a physical die
+In `pepc`, a "die" is a unit of uncore control. It does not necessarily correspond to a physical die
 on the CPU package.
 
 ### Compute Dies
@@ -65,9 +66,9 @@ different methods:
   Linux provides this information in sysfs (e.g.,
   `/sys/devices/system/cpu/cpu0/topology/die_cpus_list`).
 
-- MSR: Some Intel CPUs (e.g., Granite Rapids Xeon) do not expose die
-  information via `CPUID`. In such cases, `pepc` uses MSR 0x54 (`MSR_PM_LOGICAL_ID`) to determine
-  which CPUs belong to which compute die. The "domain ID" field from this MSR is used as the die ID.
+- MSR: Some Intel CPUs (e.g., Granite Rapids Xeon) do not expose die information via `CPUID`. In
+  such cases, `pepc` uses MSR 0x54 (`MSR_PM_LOGICAL_ID`) to determine which CPUs belong to which
+  compute die. The "domain ID" field from this MSR is used as the die ID.
 
 In both cases, compute die IDs come from hardware and have specific hardware meaning.
 
@@ -86,15 +87,16 @@ have no CPUs. Instead, `pepc` uses TPMI (Topology Aware Register and PM Capsule 
 enumerate them. For more information about TPMI, see the [Pepc User Guide: TPMI](guide-tpmi.md).
 
 Non-compute die IDs are sequential numbers (starting from the highest compute die ID + 1) assigned
-by `pepc` for identification purposes. These IDs have no special hardware meaning - they are simply
-used within `pepc` to uniquely identify non-compute dies. Under the hood, `pepc` maps them to TPMI
-device addresses and uncore frequency control sysfs paths.
+by `pepc` for identification purposes. These IDs have no special hardware meaning. `pepc` uses them
+only to uniquely identify non-compute dies, and maps them to TPMI device addresses and uncore
+frequency control sysfs paths.
 
 ### Die Topology Examples
 
 Typical die configurations on Intel CPUs:
 
 - Client CPUs (e.g., Raptor Lake, Alder Lake): Single compute die, no non-compute dies.
+
 - Single-die server CPUs (e.g., Ice Lake Xeon, Sapphire Rapids Xeon): Single compute die, no
   non-compute dies.
 
@@ -112,7 +114,7 @@ The examples below demonstrate how `pepc topology info` displays these different
 
 Here is an example of running `pepc topology info` on an Alder Lake system.
 
-```bash
+```text
 $ pepc topology info
 CPU    Core    Module    Hybrid
   0       0         0    P-core
@@ -141,7 +143,7 @@ and E-cores.
 To display the topology table only for package 0, use the `--packages 0` option. Here is a Granite
 Rapids Xeon example (stripped for brevity):
 
-```bash
+```text
 $ pepc topology info --packages 0
 CPU    Core    Die    Package    DieType
   0       0      0          0    Compute
@@ -154,16 +156,16 @@ CPU    Core    Die    Package    DieType
   -       -      4          0      I/O
 ```
 
-If there are non-compute dies (like I/O dies on Granite Rapids), they will be listed at the end of the
-output. The CPU, Core, and Node columns have '-' values for non-compute dies since they do not have
-CPUs.
+If there are non-compute dies (like I/O dies on Granite Rapids), they will be listed at the end of
+the output. The CPU, Core, and Node columns have `-` values for non-compute dies since they do not
+have CPUs.
 
 ### Select Specific Columns
 
-Here is an example of limiting the output to only package and die scopes. The 'DieType' column is
+Here is an example of limiting the output to only package and die scopes. The `DieType` column is
 also automatically included since there are non-compute dies in the system.
 
-```bash
+```text
 $ pepc topology info --columns package,die,dtype
 Package    Die    DieType
       0      0    Compute
@@ -183,7 +185,7 @@ Package    Die    DieType
 Here is an example on a Lunar Lake system of sorting the output by module number, and including only
 Module, CPU, and Hybrid columns.
 
-```bash
+```text
 $ pepc topology info --order module --columns module,cpu,hybrid
 Module    CPU    Hybrid
      0      0    P-core
