@@ -318,13 +318,13 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pn
     try:
         pvinfo = pobj.get_cpu_prop("frequencies", cpu)
     except ErrorNotSupported:
-        return
+        pytest.skip("Property 'frequencies' is not supported")
 
     frequencies = pvinfo["val"]
     if typing.TYPE_CHECKING:
         assert isinstance(frequencies, list)
     if len(frequencies) < 2:
-        return
+        pytest.skip("Fewer than 2 CPU frequencies are available")
 
     freq0 = frequencies[0]
     freq1 = frequencies[1]

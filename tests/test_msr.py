@@ -144,7 +144,7 @@ def test_msr_write_bad(params: FeaturedMSRTestParamsTypedDict) -> None:
     # Following test will expect failure when writing to readonly MSR. On emulated host, such writes
     # don't fail.
     if params["pman"].is_emulated:
-        return
+        pytest.skip("Writes to read-only MSRs do not fail on emulated hosts")
 
     turbo_addrs = (TurboRatioLimit.MSR_TURBO_RATIO_LIMIT, TurboRatioLimit1.MSR_TURBO_RATIO_LIMIT1)
 

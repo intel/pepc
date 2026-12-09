@@ -133,19 +133,19 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     packages = cpuinfo.get_packages()
 
     if not packages:
-        return
+        pytest.skip("No packages found")
 
     pkg = packages[0]
     dies = cpuinfo.get_all_package_dies(package=pkg)
 
     if not dies:
-        return
+        pytest.skip(f"No dies found in package {pkg}")
 
     die = dies[0]
     die_cpus = cpuinfo.dies_to_cpus(dies=[die], packages=[pkg])
 
     if not die_cpus or not pobj.prop_is_supported_cpu("max_freq", die_cpus[0]):
-        return
+        pytest.skip(f"No CPUs in die {die} of package {pkg}, or 'max_freq' is not supported")
 
     # Get the current max frequency for this die.
     orig_val = pobj.get_cpu_prop("max_freq", die_cpus[0])["val"]
@@ -155,7 +155,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
         min_limit = pobj.get_cpu_prop("min_freq_limit", die_cpus[0])["val"]
         max_limit = pobj.get_cpu_prop("max_freq_limit", die_cpus[0])["val"]
     except ErrorNotSupported:
-        return
+        pytest.skip("Uncore frequency limits are not supported")
 
     # Set max_freq using CPU numbers (all CPUs from the die)
     test_val = "max"

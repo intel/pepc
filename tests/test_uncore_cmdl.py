@@ -192,7 +192,7 @@ def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict) -> None:
         min_limit = pobj.get_cpu_prop("min_freq_limit", cpu)["val"]
         max_limit = pobj.get_cpu_prop("max_freq_limit", cpu)["val"]
     except ErrorNotSupported:
-        return
+        pytest.skip("Uncore frequency limits are not supported")
 
     if min_limit != max_limit:
         _PropsCommonCmdl.run_pepc("uncore config --min-freq max --max-freq min",
@@ -221,7 +221,7 @@ def test_uncore_set_range(params: PropsCmdlTestParamsTypedDict) -> None:
         min_limit = pobj.get_cpu_prop("min_freq_limit", cpu)["val"]
         max_limit = pobj.get_cpu_prop("max_freq_limit", cpu)["val"]
     except ErrorNotSupported:
-        return
+        pytest.skip("Uncore frequency limits are not supported")
 
     if typing.TYPE_CHECKING:
         min_limit = cast(int, min_limit)
@@ -329,19 +329,19 @@ def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict) -> None:
     packages = params["packages"]
 
     if not packages:
-        return
+        pytest.skip("No packages found")
 
     pkg = packages[0]
     dies = params["dies"][pkg]
 
     if not dies:
-        return
+        pytest.skip(f"No dies found in package {pkg}")
 
     die = dies[0]
     die_cpus = cpuinfo.dies_to_cpus(dies=[die], packages=[pkg])
 
     if not die_cpus:
-        return
+        pytest.skip(f"No CPUs found in die {die} of package {pkg}")
 
     # Test 1: Single CPU from a die should fail validation (incomplete die).
     single_cpu = die_cpus[0]

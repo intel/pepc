@@ -132,10 +132,10 @@ def test_req_cstates(params: PropsTestParamsTypedDict) -> None:
     try:
         driver = pobj.get_cpu_prop("idle_driver", cpu)["val"]
     except ErrorNotSupported:
-        return
+        pytest.skip("Property 'idle_driver' is not supported")
 
     if driver == "none":
-        pytest.skip("Idle driver is 'none', skipping the test.")
+        pytest.skip("Idle driver is 'none'")
 
     csinfo = pobj.get_cpu_cstates_info(cpu)
     if driver == "intel_idle":
