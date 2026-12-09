@@ -36,26 +36,27 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 The `pepc uncore` command groups operations related to CPU uncore, for example reading or changing
 uncore frequency limits.
 
-"Uncore" is an informal term referring to the Intel CPU north complex blocks excluding the cores. For
-example, it typically includes components like the last level cache (LLC), memory controller, and
+"Uncore" is an informal term referring to the Intel CPU north complex blocks excluding the cores.
+For example, uncore includes components like the last level cache (LLC), memory controller, and
 north complex interconnects (e.g., between cores).
 
 Some concepts related to uncore frequency scaling and the ELC (Efficiency Latency Control) feature
-are explained in [Uncore ELC and Frequency Scaling](https://github.com/dedekind/dedekind-share/blob/master/2025/uncore-elc.md).
+are explained in
+[Uncore ELC and Frequency Scaling](https://github.com/dedekind/dedekind-share/blob/master/2025/uncore-elc.md).
 
 ## Uncore Frequency Control Mechanisms
 
-The `pepc uncore` command supports two mechanisms for reading and changing uncore frequency
-and ELC settings:
+The `pepc uncore` command supports two mechanisms for reading and changing uncore frequency and
+ELC settings:
 
-- 'sysfs': Uses the Linux sysfs file-system interface to read and change uncore frequency
-  and ELC settings. Supports both legacy sysfs API and the new sysfs API.
+- `sysfs`: Uses the Linux sysfs filesystem interface to read and change uncore frequency and ELC
+  settings. Supports both legacy sysfs API and the new sysfs API.
 
-- 'tpmi': Uses the TPMI (Topology Aware Register and PM Capsule Interface), bypassing Linux and
+- `tpmi`: Uses the TPMI (Topology Aware Register and PM Capsule Interface), bypassing Linux and
   talking directly to the hardware.
 
-By default, `pepc uncore` uses the 'sysfs' mechanism, and if it is not available, it falls back to
-the 'tpmi' mechanism. You can override this behavior by specifying the `--mechanism` option.
+By default, `pepc uncore` uses the `sysfs` mechanism, and if it is not available, it falls back to
+the `tpmi` mechanism. You can override this behavior by specifying the `--mechanism` option.
 
 For detailed information about TPMI and low-level TPMI register operations, refer to the
 [Pepc User Guide: TPMI](guide-tpmi.md).
@@ -64,26 +65,26 @@ For detailed information about TPMI and low-level TPMI register operations, refe
 
 The legacy sysfs API for uncore frequency scaling was used for older platforms, for example
 Sky Lake and Cascade Lake Xeons. To be more precise, the legacy sysfs API is available on platforms
-that support MSR 0x620 (MSR_UNCORE_RATIO_LIMIT). Example of a legacy sysfs path for package 0, die 1
-is: `/sys/devices/system/cpu/intel_uncore_frequency/package_0_die_1`
+that support MSR 0x620 (`MSR_UNCORE_RATIO_LIMIT`). For example, the legacy sysfs path for package
+0, die 1 is `/sys/devices/system/cpu/intel_uncore_frequency/package_0_die_1`.
 
 For all platforms that support TPMI, the Linux uncore frequency driver provides the new sysfs API.
 Example of a new sysfs path is: `/sys/devices/system/cpu/intel_uncore_frequency/uncore00`.
 
 On Granite Rapids and Sierra Forest Xeon platforms, both new and legacy sysfs APIs are available.
-However, the legacy sysfs API is very limited: it is effectively per-package, not per-die. So pepc
+However, the legacy sysfs API is very limited: it is effectively per-package, not per-die. So `pepc`
 ignores the legacy sysfs API whenever the new sysfs API is available.
 
 ## Uncore Frequency and Dies
 
-In pepc, a "die" is considered to be a unit of uncore frequency scaling. In other words, uncore
+In `pepc`, a "die" is considered to be a unit of uncore frequency scaling. In other words, uncore
 frequency is per-die.
 
 Dies that include CPU cores are referred to as compute dies. Some dies do not include CPUs, but
 still have uncore frequency scaling capability. For example, on Granite Rapids Xeon there are "I/O
 dies" that include uncore blocks related to PCIe and CXL.
 
-Typically client CPUs (e.g., Raptor Lake, Alder Lake) have a single compute die and no non-compute
+Client CPUs (e.g., Raptor Lake, Alder Lake) have a single compute die and no non-compute
 dies. Many server CPUs (e.g., Ice Lake Xeon, Sapphire Rapids Xeon) have only a single compute die
 and no non-compute dies as well. Some server CPUs (e.g., Cascade Lake-AP) have multiple compute dies
 and no non-compute dies. Finally, newer server CPUs (e.g., Granite Rapids Xeon and Sierra Forest
@@ -102,7 +103,7 @@ TPMI UFS feature addresses, use the `--dies-info` option of the `pepc uncore inf
 
 Here is an example of running `pepc uncore info` on a Granite Rapids system.
 
-```bash
+```text
 $ pepc uncore info
 Source: Linux sysfs file-system
  - Min. uncore frequency: 800.00MHz for all dies in all packages
@@ -123,7 +124,7 @@ Notice that compute dies (0-2) and I/O dies (3,4) have different maximum uncore 
 The Raptor Lake client system has only one compute die and no non-compute dies, and it does not
 support ELC.
 
-```bash
+```text
 $ pepc uncore info
 Source: Linux sysfs file-system
  - Min. uncore frequency: 400.00MHz for all CPUs
@@ -137,7 +138,7 @@ Source: Linux sysfs file-system
 Here is an example of how to get detailed non-compute dies information on a Granite Rapids Xeon
 system. The output is limited to package 1 only.
 
-```bash
+```text
 $ pepc uncore info --dies-info --packages 1
 Package 1:
   - Die 0 (Compute):
@@ -188,19 +189,20 @@ For information about die IDs and how they are assigned, see the
 
 ### ELC Examples
 
-For more examples related to uncore frequency scaling and ELC configuration, refer to
-the [Uncore ELC and Frequency Scaling](https://github.com/dedekind/dedekind-share/blob/master/2025/uncore-elc.md) article.
+For more examples related to uncore frequency scaling and ELC configuration, refer to the
+[Uncore ELC and Frequency Scaling](https://github.com/dedekind/dedekind-share/blob/master/2025/uncore-elc.md)
+article.
 
 ## CPU Hotplug
 
 The `pepc cpu-hotplug` command groups operations related to CPU hotplug functionality in Linux.
 Today, this includes onlining and offlining CPUs.
 
-What does CPU offline do in Linux? At a high level, it migrates all tasks and interrupts away from the
-target CPU, removes the CPU from the scheduler's list of available CPUs, and then puts the CPU into
-the lowest C-state. The CPU ends up running a forever loop, where it requests the deepest C-state
-(e.g., C6 on Intel Xeon platforms). In the ideal case, it never wakes up again. But if there are
-spurious wake-ups, it simply requests the deepest C-state again. The Linux kernel uses the CPU reset
+What does CPU offline do in Linux? At a high level, it migrates all tasks and interrupts away from
+the target CPU, removes the CPU from the list of CPUs available to the scheduler, and then puts the
+CPU into the lowest C-state. The CPU ends up running a forever loop, where it requests the deepest
+C-state (e.g., C6 on Intel Xeon platforms). In the ideal case, it never wakes up again. But if there
+are spurious wake-ups, it requests the deepest C-state again. The Linux kernel uses the CPU reset
 vector to online the CPU again.
 
 Keep in mind that offlining CPUs on Intel platforms is not the same as disabling cores in BIOS.
@@ -212,7 +214,7 @@ Unlike disabled cores, offlined CPUs still consume some hardware, firmware and O
 
 First, check the current online/offline situation.
 
-```bash
+```text
 $ pepc cpu-hotplug info
 The following CPUs are online: 0-87
 No offline CPUs
@@ -220,7 +222,7 @@ No offline CPUs
 
 Offline CPUs 5,6,7,8 and CPU 87.
 
-```bash
+```text
 $ pepc cpu-hotplug offline --cpus 5-8,87
 Offlining CPU5
 Offlining CPU6
@@ -231,7 +233,7 @@ Offlining CPU87
 
 **Online all CPUs**
 
-```bash
+```text
 $ pepc cpu-hotplug online --cpus all
 Onlining CPU5
 Onlining CPU6
@@ -242,17 +244,17 @@ Onlining CPU87
 
 **Disable hyperthreads (core siblings)**
 
-Core siblings are CPUs within one core. On Intel chips, these are the hyperthreads.
-If a system has two CPUs per core, then their core sibling indices are 0 and 1. To disable
-hyperthreads, offline all core siblings with index 1. This will go through every core, and offline
-the second CPU (hyperthread) of that core (index 0 is the first CPU of the core, index 1 is the
-second CPU of the core).
+Core siblings are CPUs within one core. On Intel chips, these are the hyperthreads. If a system has
+two CPUs per core, then their core sibling indices are 0 and 1. To disable hyperthreads, offline
+all core siblings with index 1. This will go through every core, and offline the second CPU
+(hyperthread) of that core (index 0 is the first CPU of the core, index 1 is the second CPU of the
+core).
 
-```bash
+```shell
 pepc cpu-hotplug offline --cpus all --core-siblings 1
 ```
 
-**Hint**: use 'pepc topology info --columns core,cpu' to figure out the relation between core and
+**Note**: Use `pepc topology info --columns core,cpu` to figure out the relation between core and
 CPU numbers.
 
 **Offline package 1**
@@ -260,7 +262,7 @@ CPU numbers.
 On multi-socket systems there are multiple CPU packages. You can offline all CPUs
 of a package to effectively "disable" it. Here is how to do it for package 1.
 
-```bash
+```shell
 pepc cpu-hotplug offline --packages 1
 ```
 
@@ -276,19 +278,19 @@ The `pepc pmqos` command groups operations related to Linux PM QoS (Power Manage
 Service) settings. This includes reading and changing PM QoS latency limits.
 
 The PM QoS latency limits can be set by user-space applications to inform the Linux kernel about
-the required maximum latency. In current Linux kernels, this basically translates to CPU C-state
+the required maximum latency. In current Linux kernels, this translates to CPU C-state
 restrictions: Linux will not request C-states with latency higher than the specified limit on the
 CPU where the limit is set.
 
-Please refer to Linux PM QoS
-[documentation](https://www.kernel.org/doc/html/latest/power/pm_qos_interface.html) for more
-information.
+Please refer to the
+[Linux PM QoS interface documentation](https://www.kernel.org/doc/html/latest/power/pm_qos_interface.html)
+for more information.
 
 ### Examples
 
 **Get All PM QoS Information**
 
-```bash
+```text
 $ pepc pmqos info
 Source: Linux sysfs file-system
  - Linux per-CPU PM QoS latency limit: 0 (no limit) for all CPUs
@@ -300,14 +302,14 @@ Source: Linux character device node
 
 Set latency limit to 100us for all CPUs in package 1, and also for CPU 0.
 
-```bash
+```text
 $ pepc pmqos config --latency-limit 100us --packages 1 --cpus 0
 Linux per-CPU PM QoS latency limit: set to 100us for CPUs 0,56-111,168-223
 ```
 
 Verify it.
 
-```bash
+```text
 $ pepc pmqos info
 Source: Linux sysfs file-system
  - Linux per-CPU PM QoS latency limit: 100us for CPUs 0,56-111,168-223
@@ -324,17 +326,17 @@ document: [Pepc User Guide: TPMI](guide-tpmi.md).
 ## ASPM
 
 The `pepc aspm` command groups operations related to PCI Express Active State Power Management
-(ASPM). ASPM is a power-saving feature that allows PCI Express links to enter low-power states when
-idle.
+(ASPM). ASPM is a power saving feature that allows PCI Express links to enter low-power states
+when idle.
 
-ASPM is implemented in hardware and firmware, but Linux can enable or disable it globally or per PCIe
-device.
+ASPM is implemented in hardware and firmware, but Linux can enable or disable it globally or per
+PCIe device.
 
 ### Examples
 
 **Get Global ASPM Settings**
 
-```bash
+```text
 $ pepc aspm info
 ASPM policy: default
 Available policies: default, performance, powersave, powersupersave
