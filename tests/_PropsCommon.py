@@ -123,17 +123,15 @@ def _verify_after_set_per_cpu(pobj: PropsClassType,
     """
 
     cpus_set = set(cpus)
-    orig_val = val
 
     for pvinfo in pobj.get_prop_cpus(pname, cpus=cpus):
-        val = orig_val
-
+        exp_val = val
         if "freq" in pname and val in ("min", "max"):
-            val = _resolve_min_max(pobj, pvinfo["cpu"], val)
+            exp_val = _resolve_min_max(pobj, pvinfo["cpu"], val)
 
-        if pvinfo["val"] != val:
+        if pvinfo["val"] != exp_val:
             cpus_str = ", ".join([str(cpu) for cpu in cpus])
-            assert False, f"Set property '{pname}' to value '{val}' for the following CPUs: " \
+            assert False, f"Set property '{pname}' to value '{exp_val}' for the following CPUs: " \
                           f"{cpus_str}.\n" \
                           f"Read back property '{pname}', got a different value " \
                           f"'{pvinfo['val']}' for CPU {pvinfo['cpu']}."
@@ -168,21 +166,19 @@ def _verify_after_set_per_die(pobj: PropsClassType,
     dies_left: dict[int, set[int]] = {}
     for pkg, dies_list in dies.items():
         dies_left[pkg] = set(dies_list)
-    orig_val = val
 
     for pvinfo in pobj.get_prop_dies(pname, dies=dies):
-        val = orig_val
-
+        exp_val = val
         if val in ("min", "max") and "freq" in pname:
             limit_pname = f"{val}_freq_limit"
-            val = pobj.get_die_prop(limit_pname, pvinfo["package"], pvinfo["die"])["val"]
+            exp_val = pobj.get_die_prop(limit_pname, pvinfo["package"], pvinfo["die"])["val"]
 
         pkg = pvinfo["package"]
         die = pvinfo["die"]
-        if pvinfo["val"] != val:
+        if pvinfo["val"] != exp_val:
             dies_str = cpuinfo.dies_to_str(dies)
-            assert False, f"Set property '{pname}' to value '{val}' for the following package " \
-                          f"and dies: {dies_str}\n" \
+            assert False, f"Set property '{pname}' to value '{exp_val}' for the following " \
+                          f"package and dies: {dies_str}\n" \
                           f"Read back property '{pname}', got a different value " \
                           f"'{pvinfo['val']}' for die {die} and package {pkg}."
 
