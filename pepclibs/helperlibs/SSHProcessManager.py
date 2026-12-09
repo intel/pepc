@@ -1282,6 +1282,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             A 'SSHProcess' object representing the executed remote asynchronous process.
         """
 
+        command = self._cmd_to_str(command)
+
         if not su or self.is_superuser():
             proc = self._do_run_async(command, cwd=cwd, intsh=intsh, env=env, mix_output=mix_output)
             proc.sudo = False
@@ -1314,8 +1316,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         for arg, val in (("stdin", None), ("stdout", None), ("stderr", None)):
             if locals()[arg] != val:
                 raise Error(f"'SSHProcessManager.run_async()' doesn't support the '{arg}' argument")
-
-        cmd = str(cmd)
 
         return self._run_async(cmd, cwd=cwd, intsh=intsh, env=env, su=su)
 

@@ -248,7 +248,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             A 'LocalProcess' object representing the executed asynchronous process.
         """
 
-        command = str(command)
+        command = self._cmd_to_str(command)
 
         if su and not self.is_superuser():
             if not self.has_passwdless_sudo():
@@ -302,7 +302,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                   su: bool = False) -> LocalProcess:
         """Refer to 'ProcessManagerBase.run_async()'."""
 
-        command = str(cmd)
+        command = self._cmd_to_str(cmd)
 
         if _LOG.getEffectiveLevel() == Logging.DEBUG:
             if cwd:
@@ -333,7 +333,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             su: bool = False) -> ProcWaitResultType:
         """Refer to 'ProcessManagerBase.run()'."""
 
-        cmd = str(cmd)
+        cmd = self._cmd_to_str(cmd)
 
         stdout = subprocess.PIPE
         if mix_output:

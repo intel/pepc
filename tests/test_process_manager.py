@@ -271,6 +271,37 @@ def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
         if not pman.is_remote:
             assert stdout.strip() != str(pgid)
 
+def test_run_path_cmd(params: CommonTestParamsTypedDict):
+    """Test running a 'pathlib.Path' command with a space and a shell metacharacter in the path."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    try:
+        scriptdir = tmpdir / "a b;c"
+        pman.mkdir(scriptdir)
+        script = scriptdir / "script"
+        with pman.open(script, "w") as fobj:
+            fobj.write("#!/bin/sh\necho ran\n")
+        pman.run_verify(f"chmod +x {shlex.quote(str(script))}")
+
+        for intsh in (True, False):
+            stdout, _ = pman.run_verify(script, timeout=_TIMEOUT, intsh=intsh)
+            assert stdout == "ran\n", f"intsh={intsh}"
+
+            with pman.run_async(script, intsh=intsh) as proc:
+                res = proc.wait(timeout=_TIMEOUT, join=True)
+            assert res.stdout == "ran\n", f"intsh={intsh}"
+
+        dproc = pman.run_detached(script, tmpdir / "log", exitcode_path=tmpdir / "exitcode")
+        start_time = time.monotonic()
+        while dproc.get_exitcode() is None and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+        assert dproc.get_exitcode() == 0
+        assert dproc.read_log() == "ran\n"
+    finally:
+        pman.rmtree(tmpdir)
+
 def test_run_verify_fail(params: CommonTestParamsTypedDict):
     """Test the 'run_verify()' method with a failing command."""
 

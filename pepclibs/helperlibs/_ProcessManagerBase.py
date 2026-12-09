@@ -1014,6 +1014,24 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         return self._is_root
 
     @staticmethod
+    def _cmd_to_str(cmd: str | Path) -> str:
+        """
+        Convert a command to a shell command line.
+
+        Args:
+            cmd: The command. A string is a shell command line. A 'pathlib.Path' is the file to
+                 execute.
+
+        Returns:
+            The shell command line. A 'pathlib.Path' is quoted, so that it is executed as one
+            file even if it contains spaces or shell metacharacters.
+        """
+
+        if isinstance(cmd, Path):
+            return shlex.quote(str(cmd))
+        return cmd
+
+    @staticmethod
     def _format_sudo_cmd(cmd: str | Path,
                          cwd: str | Path | None = None,
                          env: dict[str, str] | None = None) -> str:
@@ -1389,7 +1407,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               command.
         """
 
-        cmd = str(cmd)
+        cmd = self._cmd_to_str(cmd)
         log_fpath = Path(log_path)
         exitcode_fpath = Path(exitcode_path) if exitcode_path else None
 
