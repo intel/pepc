@@ -1832,6 +1832,35 @@ def test_run_detached_signal(params: CommonTestParamsTypedDict):
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
 
+def test_run_detached_pid(params: CommonTestParamsTypedDict):
+    """
+    Test that the PID of a detached process is the PID of the command, with and without the exit
+    code file.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        for exitcode_path in ("", tmpdir / "exitcode"):
+            # The command prints its own PID to the log.
+            dproc = pman.run_detached("echo $$; sleep 30", tmpdir / "log",
+                                      exitcode_path=exitcode_path)
+            dprocs.append(dproc)
+
+            start_time = time.monotonic()
+            while not dproc.read_log() and time.monotonic() - start_time < _TIMEOUT:
+                time.sleep(0.1)
+
+            pid = Trivial.str_to_int(dproc.read_log().strip(), base=10, what="command PID")
+            assert pid == dproc.pid
+
+            assert dproc.signal()
+            _wait_for_detached(dproc)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
 def test_run_detached_pid_reuse(params: CommonTestParamsTypedDict):
     """Test that a detached process with a different start time is treated as not running."""
 
