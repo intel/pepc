@@ -176,9 +176,10 @@ TPMI spec files are YAML files describing TPMI features and their registers. The
 the `pepc` git repository under the [pepcdata/tpmi/](../pepcdata/tpmi/) subdirectory.
 
 Spec files are grouped by platform family, as newer platforms may introduce new TPMI features or
-extend existing ones. Currently, only Granite Rapids Xeon family spec files are available in
-[pepcdata/tpmi/gnr](../pepcdata/tpmi/gnr). The [index.yml](../pepcdata/tpmi/index.yml) file
-maps platform families to their spec subdirectories.
+extend existing ones. The [index.yml](../pepcdata/tpmi/index.yml) file maps platforms to their spec
+subdirectories. For example, [pepcdata/tpmi/gnr](../pepcdata/tpmi/gnr) covers Granite Rapids,
+Sierra Forest, Clearwater Forest, and Grand Ridge, and
+[pepcdata/tpmi/dmr](../pepcdata/tpmi/dmr) covers Diamond Rapids.
 
 Here is the spec file for the UFS feature:
 [pepcdata/tpmi/gnr/ufs.yml](../pepcdata/tpmi/gnr/ufs.yml). It includes definitions for UFS
@@ -188,8 +189,9 @@ The TPMI spec file format is specific to `pepc` and was created by the `pepc` de
 an official Intel format. These files are generated from Intel internal TPMI XML descriptions using
 the `tools/tpmi-spec-files-generator` tool available in the `pepc` git repository.
 
-**Note**: The `pepc` git repository provides TPMI spec files only for selected features (e.g., UFS
-and SST). While the most important features are covered, not all TPMI features are supported.
+**Note**: The `pepc` git repository provides TPMI spec files only for selected features, such as
+UFS, SST, RAPL, and PLR. While the most important features are covered, not all TPMI features are
+supported.
 
 ### Custom Spec Files
 
@@ -247,10 +249,15 @@ Here is how to list all available TPMI features on a Granite Rapids system.
 
 ```text
 $ pepc tpmi ls
- Supported TPMI features
+Supported TPMI features
 - rapl (0x00): Running Average Power Limit (RAPL) reporting and control
+- pem (0x01): Power and Performance Excursion Monitors
 - ufs (0x02): Processor uncore (fabric) monitoring and control
+- pmax (0x03): Management of maximum power limits
 - sst (0x05): Intel Speed Select Technology (SST) control
+- misc_ctrl (0x06): Misc control and status registers - root instance
+- fhm (0x0a): FIVR Health Monitor
+- plr (0x0c): Perf Limit Reason
 - tpmi_info (0x81): TPMI Info Registers
 ```
 
@@ -308,16 +315,26 @@ $ pepc tpmi ls --list-specs
 TPMI spec directories information:
 - /home/dedekind/git/pepc/pepcdata/tpmi
   Format version: 1.0
-  VFM: 0x6AD
+  VFM: 0x6ad
   Platform Name: Granite Rapids Xeon
   Spec Sub-directory Path: /home/dedekind/git/pepc/pepcdata/tpmi/gnr
 TPMI spec files:
 - rapl (0x00): Running Average Power Limit (RAPL) reporting and control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/rapl.yml
+- pem (0x01): Power and Performance Excursion Monitors
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/pem.yml
 - ufs (0x02): Processor uncore (fabric) monitoring and control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/ufs.yml
+- pmax (0x03): Management of maximum power limits
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/pmax.yml
 - sst (0x05): Intel Speed Select Technology (SST) control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/sst.yml
+- misc_ctrl (0x06): Misc control and status registers - root instance
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/misc_ctrl.yml
+- fhm (0x0a): FIVR Health Monitor
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/fhm.yml
+- plr (0x0c): Perf Limit Reason
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/plr.yml
 - tpmi_info (0x81): TPMI Info Registers
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/tpmi_info.yml
 ```
@@ -471,10 +488,9 @@ systems, with two key differences:
    uses the correct TPMI spec files. If `--vfm` is not provided, `pepc` assumes Granite Rapids Xeon
    (VFM 0x6AD).
 
-**Note**: Currently, only Granite Rapids TPMI spec files are available in the `pepc` git
-repository. These files also cover Sierra Forest Xeon, as both platforms share identical TPMI
-features and registers. Therefore, specifying `--vfm` is unnecessary unless you have custom spec
-files for a different platform.
+**Note**: The Granite Rapids spec files also cover Sierra Forest, Clearwater Forest, and Grand
+Ridge, as these platforms share identical TPMI features and registers. Therefore, specifying
+`--vfm` is only needed for dumps from other platforms, such as Diamond Rapids.
 
 The debugfs dump directory structure must match the standard TPMI debugfs layout described in the
 [Debugfs Interface](#debugfs-interface) section.
@@ -517,20 +533,30 @@ system VFM, but in this example, Granite Rapids Xeon TPMI spec files are OK for 
 
 ```text
 $ pepc tpmi ls --list-specs --base /home/dedekind/tmp/debugfs-dump/
-pepc: notice: No VFM provided, assuming VFM 0x6AD (Granite Rapids Xeon) for decoding TPMI debugfs dump
+pepc: notice: No VFM provided, assuming VFM 0x6ad (Granite Rapids Xeon) for decoding TPMI debugfs dump
 TPMI spec directories information:
 - /home/dedekind/git/pepc/pepcdata/tpmi
   Format version: 1.0
-  VFM: 0x6AD
+  VFM: 0x6ad
   Platform Name: Granite Rapids Xeon
   Spec Sub-directory Path: /home/dedekind/git/pepc/pepcdata/tpmi/gnr
 TPMI spec files:
 - rapl (0x00): Running Average Power Limit (RAPL) reporting and control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/rapl.yml
+- pem (0x01): Power and Performance Excursion Monitors
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/pem.yml
 - ufs (0x02): Processor uncore (fabric) monitoring and control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/ufs.yml
+- pmax (0x03): Management of maximum power limits
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/pmax.yml
 - sst (0x05): Intel Speed Select Technology (SST) control
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/sst.yml
+- misc_ctrl (0x06): Misc control and status registers - root instance
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/misc_ctrl.yml
+- fhm (0x0a): FIVR Health Monitor
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/fhm.yml
+- plr (0x0c): Perf Limit Reason
+  Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/plr.yml
 - tpmi_info (0x81): TPMI Info Registers
   Spec file: /home/dedekind/git/pepc/pepcdata/tpmi/gnr/tpmi_info.yml
 ```
@@ -542,7 +568,7 @@ dump:
 
 ```text
 $ pepc tpmi read -F ufs --registers UFS_STATUS --packages 0 --instances 0 --base /home/dedekind/tmp/debugfs-dump/
-pepc: notice: No VFM provided, assuming VFM 0x6AD (Granite Rapids Xeon) for decoding TPMI debugfs dump
+pepc: notice: No VFM provided, assuming VFM 0x6ad (Granite Rapids Xeon) for decoding TPMI debugfs dump
 - TPMI feature: ufs
   - PCI address: 0000:00:02.1
     Package: 0
