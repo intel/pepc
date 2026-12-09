@@ -6,9 +6,9 @@ This file is converted to a man page using pandoc. The ":   " prefix uses the
 pandoc definition list syntax to produce proper option entries in the man output.
 -->
 
-# Command *'cstates'*
+# Command *cstates*
 
-## General options
+## General Options
 
 **-h**
 
@@ -24,9 +24,9 @@ pandoc definition list syntax to produce proper option entries in the man output
 
 **--debug-modules** *MODNAME[,MODNAME1,...]*
 
-:   The '-d' option enables all debug messages. This option limits them to the specified
-    modules. For example, '-d --debug-modules MSR' will only show debug messages from the
-    'MSR' module.
+:   The `-d` option enables all debug messages. This option limits them to the specified
+    modules. For example, `-d --debug-modules MSR` will only show debug messages from the
+    `MSR` module.
 
 **--version**
 
@@ -51,7 +51,7 @@ pandoc definition list syntax to produce proper option entries in the man output
 **-D** *DATASET*, **--dataset** *DATASET*
 
 :   This option is for debugging and testing. It specifies the dataset to use for emulating the host
-    for running the command on. The datasets are available in 'pepc' source code repository.
+    for running the command on. The datasets are available in `pepc` source code repository.
 
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
@@ -70,50 +70,50 @@ pandoc definition list syntax to produce proper option entries in the man output
 **--print-man-path**
 
 :   Print the pepc manual pages directory path and exit. Add this path to the `MANPATH`
-    environment variable to make the manual pages available to the 'man' tool.
+    environment variable to make the manual pages available to the `man` tool.
 
 **--override-cpu-model** *VFM*
 
 :   For debugging and testing only. Override the target host CPU model and force pepc to treat
     the host as a specific CPU model. The format is `[<Vendor>:][<Family>:]<Model>`, where
-    `<Vendor>` is the CPU vendor (e.g., 'GenuineIntel' or 'AuthenticAMD'), `<Family>` is the CPU
+    `<Vendor>` is the CPU vendor (e.g., `GenuineIntel` or `AuthenticAMD`), `<Family>` is the CPU
     family (e.g., 6), and `<Model>` is the CPU model (e.g., 0x8F). Example:
     `GenuineIntel:6:0x8F` treats the target as a Sapphire Rapids Xeon. Vendor and family are
     optional. If omitted, the target host values are used. Family and model can be specified in
     decimal or hexadecimal format.
 
-## Target CPU specification options
+## Target CPU Specification Options
 
-All subcommands (*'info'*, *'config'*) support the following target CPU specification options.
+All subcommands (`info`, `config`) support the following target CPU specification options.
 
 **--cpus** *CPUS*
 
-:   The list can include individual CPU numbers and CPU number ranges. For example, '1-4,7,8,10-12'
-    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword 'all' to specify all
+:   The list can include individual CPU numbers and CPU number ranges. For example, `1-4,7,8,10-12`
+    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword `all` to specify all
     CPUs.
 
 **--cores** *CORES*
 
 :   The list can include individual core numbers and core number ranges. For example,
-    '1-4,7,8,10-12' would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword 'all'
+    `1-4,7,8,10-12` would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword `all`
     to specify all cores. Core numbers are relative to the package.
 
 **--modules** *MODULES*
 
-:   The list can include individual module numbers and module number ranges. For example, '0,2-5'
-    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword 'all' to specify all
+:   The list can include individual module numbers and module number ranges. For example, `0,2-5`
+    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword `all` to specify all
     modules. Note that unlike core and die numbers, module numbers are absolute.
 
 **--dies** *DIES*
 
-:   The list can include individual die numbers and die number ranges. For example, '0-3,5' would
-    mean dies 0 to 3, and die 5. Use the special keyword 'all' to specify all dies. On some systems,
+:   The list can include individual die numbers and die number ranges. For example, `0-3,5` would
+    mean dies 0 to 3, and die 5. Use the special keyword `all` to specify all dies. On some systems,
     die numbers are globally unique, while on other systems they are relative to the package.
 
 **--packages** *PACKAGES*
 
-:   The list can include individual package numbers and package number ranges. For example, '0,2-4'
-    would mean package 0 and packages 2 to 4. Use the special keyword 'all' to specify all packages.
+:   The list can include individual package numbers and package number ranges. For example, `0,2-4`
+    would mean package 0 and packages 2 to 4. Use the special keyword `all` to specify all packages.
 
 **--core-siblings** *CORE_SIBLINGS*
 
@@ -132,16 +132,16 @@ All subcommands (*'info'*, *'config'*) support the following target CPU specific
     information for offline CPUs. In the example with CPUs 3, 4, 5, and 6, if CPU 4 was offline,
     then index 1 would mean CPU 5, index 2 would mean CPU 6, and index 3 would be invalid.
 
-## Subcommand *'info'*
+## Subcommand *info*
 
 Retrieve C-state information for specified CPUs. By default, display all details for all CPUs. Use
 target CPU specification options to define a subset of CPUs, cores, dies, or packages.
 
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
-:   A comma-separated list of mechanisms for retrieving information. Use '--list-mechanisms' to view
-    available mechanisms. Many options support only one mechanism (e.g., 'sysfs'), while others may
-    support multiple (e.g., 'sysfs' and 'msr'). Mechanisms are tried in the specified order. By
+:   A comma-separated list of mechanisms for retrieving information. Use `--list-mechanisms` to view
+    available mechanisms. Many options support only one mechanism (e.g., `sysfs`), while others may
+    support multiple (e.g., `sysfs` and `msr`). Mechanisms are tried in the specified order. By
     default, all mechanisms are allowed, and the most preferred ones are tried first.
 
 **--list-mechanisms**
@@ -151,7 +151,7 @@ target CPU specification options to define a subset of CPUs, cores, dies, or pac
 **--cstates** *[CSTATES]*
 
 :   A comma-separated list of C-states to retrieve information about, specified by name (e.g., C1).
-    Use 'all' to include all available Linux C-states (default). Linux C-states (e.g., C6) are
+    Use `all` to include all available Linux C-states (default). Linux C-states (e.g., C6) are
     requests Linux can make, while hardware C-states (e.g., Core C6 or Package C6 on Intel
     platforms) are platform-specific states entered upon such requests. See
     https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md for details. Reads
@@ -208,7 +208,7 @@ target CPU specification options to define a subset of CPUs, cores, dies, or pac
 
 :   Display output in YAML format.
 
-## Subcommand *'config'*
+## Subcommand *config*
 
 Configure C-states for specified CPUs. If no parameter is provided, the current value(s) will be
 displayed. Use target CPU specification options to define the subset of CPUs, cores, dies, or
@@ -216,9 +216,9 @@ packages.
 
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
-:   A comma-separated list of mechanisms allowed for configuring C-states. Use '--list-mechanisms'
-    to view available mechanisms. Many options support only one mechanism (e.g., 'sysfs'), while
-    some support multiple (e.g., 'sysfs' and 'msr'). Mechanisms are tried in the specified order. By
+:   A comma-separated list of mechanisms allowed for configuring C-states. Use `--list-mechanisms`
+    to view available mechanisms. Many options support only one mechanism (e.g., `sysfs`), while
+    some support multiple (e.g., `sysfs` and `msr`). Mechanisms are tried in the specified order. By
     default, all mechanisms are allowed, and the most preferred ones are tried first.
 
 **--list-mechanisms**
@@ -227,16 +227,16 @@ packages.
 
 **--enable** *[CSTATES]*
 
-:   A comma-separated list of C-state names to enable. Use 'all' to include all available Linux
+:   A comma-separated list of C-state names to enable. Use `all` to include all available Linux
     C-states (default). Linux C-states (e.g., C6) are requests Linux can make, while hardware
     C-states (e.g., Core C6 or Package C6 on Intel platforms) are platform-specific states entered
     upon such requests. See https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md
-    for details. Enables a C-state by writing '0' to
+    for details. Enables a C-state by writing `0` to
     `/sys/devices/system/cpu/cpu<N>/cpuidle/state<M>/disable`.
 
 **--disable** *[CSTATES]*
 
-:   Similar to '--enable', but specifies the C-states to disable. Disables a C-state by writing '1'
+:   Similar to `--enable`, but specifies the C-states to disable. Disables a C-state by writing `1`
     to `/sys/devices/system/cpu/cpu<N>/cpuidle/state<M>/disable`.
 
 **--pkg-cstate-limit** *[PKG_CSTATE_LIMIT]*

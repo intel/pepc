@@ -6,9 +6,9 @@ This file is converted to a man page using pandoc. The ":   " prefix uses the
 pandoc definition list syntax to produce proper option entries in the man output.
 -->
 
-# Command *'pstates'*
+# Command *pstates*
 
-## General options
+## General Options
 
 **-h**
 
@@ -24,9 +24,9 @@ pandoc definition list syntax to produce proper option entries in the man output
 
 **--debug-modules** *MODNAME[,MODNAME1,...]*
 
-:   The '-d' option enables all debug messages. This option limits them to the specified
-    modules. For example, '-d --debug-modules MSR' will only show debug messages from the
-    'MSR' module.
+:   The `-d` option enables all debug messages. This option limits them to the specified
+    modules. For example, `-d --debug-modules MSR` will only show debug messages from the
+    `MSR` module.
 
 **--version**
 
@@ -51,7 +51,7 @@ pandoc definition list syntax to produce proper option entries in the man output
 **-D** *DATASET*, **--dataset** *DATASET*
 
 :   This option is for debugging and testing. It specifies the dataset to use for emulating the host
-    for running the command on. The datasets are available in 'pepc' source code repository.
+    for running the command on. The datasets are available in `pepc` source code repository.
 
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
@@ -70,50 +70,50 @@ pandoc definition list syntax to produce proper option entries in the man output
 **--print-man-path**
 
 :   Print the pepc manual pages directory path and exit. Add this path to the `MANPATH`
-    environment variable to make the manual pages available to the 'man' tool.
+    environment variable to make the manual pages available to the `man` tool.
 
 **--override-cpu-model** *VFM*
 
 :   For debugging and testing only. Override the target host CPU model and force pepc to treat
     the host as a specific CPU model. The format is `[<Vendor>:][<Family>:]<Model>`, where
-    `<Vendor>` is the CPU vendor (e.g., 'GenuineIntel' or 'AuthenticAMD'), `<Family>` is the CPU
+    `<Vendor>` is the CPU vendor (e.g., `GenuineIntel` or `AuthenticAMD`), `<Family>` is the CPU
     family (e.g., 6), and `<Model>` is the CPU model (e.g., 0x8F). Example:
     `GenuineIntel:6:0x8F` treats the target as a Sapphire Rapids Xeon. Vendor and family are
     optional. If omitted, the target host values are used. Family and model can be specified in
     decimal or hexadecimal format.
 
-## Target CPU specification options
+## Target CPU Specification Options
 
-All subcommands (*'info'*, *'config'*) support the following target CPU specification options.
+All subcommands (`info`, `config`) support the following target CPU specification options.
 
 **--cpus** *CPUS*
 
-:   The list can include individual CPU numbers and CPU number ranges. For example, '1-4,7,8,10-12'
-    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword 'all' to specify all
+:   The list can include individual CPU numbers and CPU number ranges. For example, `1-4,7,8,10-12`
+    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword `all` to specify all
     CPUs.
 
 **--cores** *CORES*
 
 :   The list can include individual core numbers and core number ranges. For example,
-    '1-4,7,8,10-12' would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword 'all'
+    `1-4,7,8,10-12` would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword `all`
     to specify all cores. Core numbers are relative to the package.
 
 **--modules** *MODULES*
 
-:   The list can include individual module numbers and module number ranges. For example, '0,2-5'
-    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword 'all' to specify all
+:   The list can include individual module numbers and module number ranges. For example, `0,2-5`
+    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword `all` to specify all
     modules. Note that unlike core and die numbers, module numbers are absolute.
 
 **--dies** *DIES*
 
-:   The list can include individual die numbers and die number ranges. For example, '0-3,5' would
-    mean dies 0 to 3, and die 5. Use the special keyword 'all' to specify all dies. On some systems,
+:   The list can include individual die numbers and die number ranges. For example, `0-3,5` would
+    mean dies 0 to 3, and die 5. Use the special keyword `all` to specify all dies. On some systems,
     die numbers are globally unique, while on other systems they are relative to the package.
 
 **--packages** *PACKAGES*
 
-:   The list can include individual package numbers and package number ranges. For example, '0,2-4'
-    would mean package 0 and packages 2 to 4. Use the special keyword 'all' to specify all packages.
+:   The list can include individual package numbers and package number ranges. For example, `0,2-4`
+    would mean package 0 and packages 2 to 4. Use the special keyword `all` to specify all packages.
 
 **--core-siblings** *CORE_SIBLINGS*
 
@@ -132,16 +132,16 @@ All subcommands (*'info'*, *'config'*) support the following target CPU specific
     information for offline CPUs. In the example with CPUs 3, 4, 5, and 6, if CPU 4 was offline,
     then index 1 would mean CPU 5, index 2 would mean CPU 6, and index 3 would be invalid.
 
-## Subcommand *'info'*
+## Subcommand *info*
 
 Retrieve CPU P-states information for specified CPUs. By default, display all details for all CPUs.
 Use target CPU specification options to define a subset of CPUs, cores, dies, or packages.
 
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
-:   A comma-separated list of mechanisms for retrieving information. Use '--list-mechanisms' to view
-    available mechanisms. Many options support only one mechanism (e.g., 'sysfs'), while others may
-    support multiple (e.g., 'sysfs' and 'msr'). Mechanisms are tried in the specified order. By
+:   A comma-separated list of mechanisms for retrieving information. Use `--list-mechanisms` to view
+    available mechanisms. Many options support only one mechanism (e.g., `sysfs`), while others may
+    support multiple (e.g., `sysfs` and `msr`). Mechanisms are tried in the specified order. By
     default, all mechanisms are allowed, and the most preferred ones are tried first.
 
 **--list-mechanisms**
@@ -171,16 +171,16 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 **--hwp**
 
 :   Check if hardware power management is enabled. When enabled, CPUs can scale their frequency
-    automatically without OS involvement. Mechanism: 'msr', reads `MSR_PM_ENABLE` (0x770), bit 0.
+    automatically without OS involvement. Mechanism: `msr`, reads `MSR_PM_ENABLE` (0x770), bit 0.
     This setting has global scope.
 
 **--frequencies**
 
-:   List CPU frequencies supported by the Linux kernel for '--min-freq' and '--max-freq' options. If
+:   List CPU frequencies supported by the Linux kernel for `--min-freq` and `--max-freq` options. If
     `/sys/devices/system/cpu/cpufreq/policy<N>/scaling_available_frequencies` is available
-    (usually the case with the 'acpi_cpufreq' driver), retrieve the data from there. Otherwise, in
-    the case of an Intel platform, assume that all frequencies from '--min-freq-limit' to
-    '--max-freq-limit' are available with a step equal to '--bus-clock'.
+    (usually the case with the `acpi_cpufreq` driver), retrieve the data from there. Otherwise, in
+    the case of an Intel platform, assume that all frequencies from `--min-freq-limit` to
+    `--max-freq-limit` are available with a step equal to `--bus-clock`.
 
 **--base-freq**
 
@@ -194,9 +194,9 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 **--bus-clock**
 
-:   Retrieve the bus clock frequency, one of the CPU's reference clocks. The 'msr' mechanism reads
+:   Retrieve the bus clock frequency, one of the CPU's reference clocks. The `msr` mechanism reads
     `MSR_FSB_FREQ` (0xCD), bits 2:0, for legacy Intel platforms. For modern Intel platforms, the
-    'doc' mechanism assumes a 100MHz bus clock.
+    `doc` mechanism assumes a 100MHz bus clock.
 
 **--turbo**
 
@@ -207,21 +207,21 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 **--epp**
 
-:   Retrieve EPP (Energy Performance Preference) using 'sysfs' (preferred) or 'msr' mechanisms. EPP
-    is a hint to the CPU on energy efficiency versus performance. On Intel CPUs, both 'msr' and
-    'sysfs' mechanisms are supported with values ranging from 0-255 (maximum energy efficiency to
-    maximum performance) or policy names ('sysfs' mechanism only). On AMD CPUs, only 'sysfs' is
-    supported with policy names only. The 'sysfs' mechanism reads
-    `/sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference`, while the 'msr'
+:   Retrieve EPP (Energy Performance Preference) using `sysfs` (preferred) or `msr` mechanisms. EPP
+    is a hint to the CPU on energy efficiency versus performance. On Intel CPUs, both `msr` and
+    `sysfs` mechanisms are supported with values ranging from 0-255 (maximum energy efficiency to
+    maximum performance) or policy names (`sysfs` mechanism only). On AMD CPUs, only `sysfs` is
+    supported with policy names only. The `sysfs` mechanism reads
+    `/sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference`, while the `msr`
     mechanism reads `MSR_HWP_REQUEST` (0x774), bits 31:24.
 
 **--epb**
 
-:   Retrieve EPB (Energy Performance Bias) using 'sysfs' (preferred) or 'msr' mechanisms. EPB is a
+:   Retrieve EPB (Energy Performance Bias) using `sysfs` (preferred) or `msr` mechanisms. EPB is a
     hint to the CPU on energy efficiency versus performance. The value ranges from 0-15 (maximum
-    performance to maximum energy efficiency) or can be a policy name (supported by 'sysfs' only).
-    The 'sysfs' mechanism reads `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`, while
-    the 'msr' mechanism reads `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.
+    performance to maximum energy efficiency) or can be a policy name (supported by `sysfs` only).
+    The `sysfs` mechanism reads `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`, while
+    the `msr` mechanism reads `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.
 
 **--driver**
 
@@ -231,8 +231,8 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 **--intel-pstate-mode**
 
-:   Retrieve the 'intel_pstate' driver mode: 'active', 'passive', or 'off'. In 'active' mode, custom
-    'intel_pstate' governors are used. In 'passive' mode, generic Linux governors are employed. The
+:   Retrieve the `intel_pstate` driver mode: `active`, `passive`, or `off`. In `active` mode, custom
+    `intel_pstate` governors are used. In `passive` mode, generic Linux governors are employed. The
     mode is read from `/sys/devices/system/cpu/intel_pstate/status`.
 
 **--governor**
@@ -314,7 +314,7 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 :   Display output in YAML format.
 
-## Subcommand *'config'*
+## Subcommand *config*
 
 Configure CPU P-states for specified CPUs. If no parameter is provided, the current value(s) will be
 displayed. Use target CPU specification options to define the subset of CPUs, cores, dies, or
@@ -323,8 +323,8 @@ packages.
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
 :   A comma-separated list of mechanisms allowed for configuring CPU P-states. Use
-    '--list-mechanisms' to view available mechanisms. Many options support only one mechanism (e.g.,
-    'sysfs'), while some support multiple (e.g., 'sysfs' and 'msr'). Mechanisms are tried in the
+    `--list-mechanisms` to view available mechanisms. Many options support only one mechanism (e.g.,
+    `sysfs`), while some support multiple (e.g., `sysfs` and `msr`). Mechanisms are tried in the
     specified order. By default, all mechanisms are allowed, and the most preferred ones are tried
     first.
 
@@ -335,47 +335,47 @@ packages.
 **--min-freq** *[MIN_FREQ]*
 
 :   Set the minimum CPU frequency via
-    `/sys/devices/system/cpu/cpu<N>/cpufreq/scaling_min_freq`. The default unit is 'Hz', but
-    'kHz', 'MHz', and 'GHz' can also be used (for example "900MHz").
+    `/sys/devices/system/cpu/cpu<N>/cpufreq/scaling_min_freq`. The default unit is `Hz`, but
+    `kHz`, `MHz`, and `GHz` can also be used (for example "900MHz").
 
     The following special values can also be used: **min** Minimum frequency supported by the Linux
-    CPU frequency driver (see '--min-freq-limit'). **max** Maximum frequency supported by the Linux
-    CPU frequency driver (see '--max-freq-limit'). **base**, **hfm** Base CPU frequency
-    (see '--base-freq').
+    CPU frequency driver (see `--min-freq-limit`). **max** Maximum frequency supported by the Linux
+    CPU frequency driver (see `--max-freq-limit`). **base**, **hfm** Base CPU frequency
+    (see `--base-freq`).
 
 **--max-freq** *[MAX_FREQ]*
 
-:   Similar to '--min-freq', but sets the maximum CPU frequency via
+:   Similar to `--min-freq`, but sets the maximum CPU frequency via
     `/sys/devices/system/cpu/cpu<N>/cpufreq/scaling_max_freq`.
 
 **--turbo** *[on|off]*
 
 :   Toggle turbo mode globally via sysfs. When enabled, CPUs can exceed the base frequency if
-    allowed by the OS and thermal conditions. In the case of the 'intel_pstate' driver, use
-    `/sys/devices/system/cpu/intel_pstate/no_turbo`. In the case of the 'acpi-cpufreq' driver, use
+    allowed by the OS and thermal conditions. In the case of the `intel_pstate` driver, use
+    `/sys/devices/system/cpu/intel_pstate/no_turbo`. In the case of the `acpi-cpufreq` driver, use
     `/sys/devices/system/cpu/cpufreq/boost`.
 
 **--epp** *[EPP]*
 
-:   Set EPP (Energy Performance Preference) using 'sysfs' (preferred) or 'msr' mechanisms. EPP is a
+:   Set EPP (Energy Performance Preference) using `sysfs` (preferred) or `msr` mechanisms. EPP is a
     hint to the CPU on energy efficiency versus performance. The value ranges from 0-255 (maximum
-    energy efficiency to maximum performance) or can be a policy name (supported by 'sysfs' only).
-    The 'sysfs' mechanism writes to
-    `/sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference`, while the 'msr'
+    energy efficiency to maximum performance) or can be a policy name (supported by `sysfs` only).
+    The `sysfs` mechanism writes to
+    `/sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference`, while the `msr`
     mechanism writes to `MSR_HWP_REQUEST` (0x774), bits 31:24.
 
 **--epb** *[EPB]*
 
-:   Set EPB (Energy Performance Bias) using 'sysfs' (preferred) or 'msr' mechanisms. EPB is a hint
+:   Set EPB (Energy Performance Bias) using `sysfs` (preferred) or `msr` mechanisms. EPB is a hint
     to the CPU on energy efficiency versus performance. The value ranges from 0-15 (maximum
-    performance to maximum energy efficiency) or can be a policy name (supported by 'sysfs' only).
-    The 'sysfs' mechanism writes to `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`,
-    while the 'msr' mechanism writes to `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.
+    performance to maximum energy efficiency) or can be a policy name (supported by `sysfs` only).
+    The `sysfs` mechanism writes to `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`,
+    while the `msr` mechanism writes to `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.
 
 **--intel-pstate-mode** *[INTEL_PSTATE_MODE]*
 
-:   Set the 'intel_pstate' driver mode: 'active', 'passive', or 'off'. In 'active' mode, custom
-    'intel_pstate' governors are used. In 'passive' mode, generic Linux governors are employed.
+:   Set the `intel_pstate` driver mode: `active`, `passive`, or `off`. In `active` mode, custom
+    `intel_pstate` governors are used. In `passive` mode, generic Linux governors are employed.
     Writes to `/sys/devices/system/cpu/intel_pstate/status`.
 
 **--governor** *[GOVERNOR]*

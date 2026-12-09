@@ -6,7 +6,7 @@ This file is converted to a man page using pandoc. The ":   " prefix uses the
 pandoc definition list syntax to produce proper option entries in the man output.
 -->
 
-# Command *'tpmi'*
+# Command *tpmi*
 
 ## Background
 
@@ -18,10 +18,10 @@ TPMI features. For instance, the "ufs" feature includes registers for uncore fre
 the "rapl" feature covers Running Average Power Limit (RAPL) registers, and the "sst" feature
 includes registers for Intel Speed Select Technology (SST).
 
-To decode TPMI features, the 'pepc' tool requires a spec file describing register names, bits, and
+To decode TPMI features, the `pepc` tool requires a spec file describing register names, bits, and
 offsets in the PCIe memory-mapped address space. Features without a spec file cannot be decoded.
 
-The 'pepc' project includes spec files for some, but not all TPMI features. Spec files for other
+The `pepc` project includes spec files for some, but not all TPMI features. Spec files for other
 features can be requested from Intel Corporation via customer support channels.
 
 The spec files are searched in the following locations and order:
@@ -34,12 +34,12 @@ The spec files are searched in the following locations and order:
 6. `/usr/share/pepc/tpmi`
 
 The `PEPC_TPMI_DATA_PATH` provides a mechanism for replacing or extending the standard spec files.
-Just set it to a directory with spec files to have 'pepc' use them.
+Just set it to a directory with spec files to have `pepc` use them.
 
-Spec files are YAML files, but they are generated from Intel proprietary XML files using the 'tpmi-
-spec-files-generator' tool available in the 'pepc' source code repository.
+Spec files are YAML files, but they are generated from Intel proprietary XML files using the
+`tpmi-spec-files-generator` tool available in the `pepc` source code repository.
 
-## General options
+## General Options
 
 **-h**
 
@@ -55,9 +55,9 @@ spec-files-generator' tool available in the 'pepc' source code repository.
 
 **--debug-modules** *MODNAME[,MODNAME1,...]*
 
-:   The '-d' option enables all debug messages. This option limits them to the specified
-    modules. For example, '-d --debug-modules MSR' will only show debug messages from the
-    'MSR' module.
+:   The `-d` option enables all debug messages. This option limits them to the specified
+    modules. For example, `-d --debug-modules MSR` will only show debug messages from the
+    `MSR` module.
 
 **--version**
 
@@ -82,7 +82,7 @@ spec-files-generator' tool available in the 'pepc' source code repository.
 **-D** *DATASET*, **--dataset** *DATASET*
 
 :   This option is for debugging and testing. It specifies the dataset to use for emulating the host
-    for running the command on. The datasets are available in 'pepc' source code repository.
+    for running the command on. The datasets are available in `pepc` source code repository.
 
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
@@ -101,12 +101,12 @@ spec-files-generator' tool available in the 'pepc' source code repository.
 **--print-man-path**
 
 :   Print the pepc manual pages directory path and exit. Add this path to the `MANPATH`
-    environment variable to make the manual pages available to the 'man' tool.
+    environment variable to make the manual pages available to the `man` tool.
 
-## Subcommand *'ls'*
+## Subcommand *ls*
 
 Display supported TPMI features. Discovers features by listing
-`/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>` directories in debugfs. When '--topology' is
+`/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>` directories in debugfs. When `--topology` is
 used, also reads `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump` to enumerate instances.
 
 **-B** *BASE*, **--base** *BASE*
@@ -119,7 +119,7 @@ used, also reads `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump` to en
 **--vfm** *VFM*
 
 :   VFM (Vendor, Family, Model) identifier of the target CPU as an integer or in
-    '[Vendor:]Family:Model' format. Use this option with '--base' when decoding a TPMI debugfs dump
+    `[Vendor:]Family:Model` format. Use this option with `--base` when decoding a TPMI debugfs dump
     to identify the CPU model of the system the dump was captured from.
 
 **--list-specs**
@@ -145,7 +145,7 @@ used, also reads `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump` to en
 :   Comma-separated list of TPMI feature names to include in the output. Defaults to all supported
     features.
 
-## Subcommand *'read'*
+## Subcommand *read*
 
 Read one or more TPMI registers. Reads TPMI data from
 `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump`.
@@ -160,7 +160,7 @@ Read one or more TPMI registers. Reads TPMI data from
 **--vfm** *VFM*
 
 :   VFM (Vendor, Family, Model) identifier of the target CPU as an integer or in
-    '[Vendor:]Family:Model' format. Use this option with '--base' when decoding a TPMI debugfs dump
+    `[Vendor:]Family:Model` format. Use this option with `--base` when decoding a TPMI debugfs dump
     to identify the CPU model of the system the dump was captured from.
 
 **-F** *FEATURES*, **--features** *FEATURES*
@@ -185,7 +185,7 @@ Read one or more TPMI registers. Reads TPMI data from
 **-c** *CLUSTERS*, **--clusters** *CLUSTERS*
 
 :   Comma-separated list of cluster numbers to read registers from (defaults to all clusters). This
-    option is only relevant for the 'ufs' TPMI feature, because there may be multiple copies of UFS
+    option is only relevant for the `ufs` TPMI feature, because there may be multiple copies of UFS
     control registers within a TPMI instance, and the copies are referred to as clusters. All other
     TPMI features have only one cluster - cluster 0.
 
@@ -207,7 +207,7 @@ Read one or more TPMI registers. Reads TPMI data from
 
 :   Display information in YAML format.
 
-## Subcommand *'write'*
+## Subcommand *write*
 
 Write a value to a TPMI register or its bit field. Reads and writes TPMI data via
 `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump` (reads) and
@@ -223,7 +223,7 @@ Write a value to a TPMI register or its bit field. Reads and writes TPMI data vi
 **--vfm** *VFM*
 
 :   VFM (Vendor, Family, Model) identifier of the target CPU as an integer or in
-    '[Vendor:]Family:Model' format. Use this option with '--base' when decoding a TPMI debugfs dump
+    `[Vendor:]Family:Model` format. Use this option with `--base` when decoding a TPMI debugfs dump
     to identify the CPU model of the system the dump was captured from.
 
 **-F** *FEATURE*, **--feature** *FEATURE*
@@ -245,7 +245,7 @@ Write a value to a TPMI register or its bit field. Reads and writes TPMI data vi
 **-c** *CLUSTERS*, **--clusters** *CLUSTERS*
 
 :   Comma-separated list of cluster numbers to write to (defaults to all clusters). This option is
-    only relevant for the 'ufs' TPMI feature, because there may be multiple copies of UFS control
+    only relevant for the `ufs` TPMI feature, because there may be multiple copies of UFS control
     registers within a TPMI instance, and the copies are referred to as clusters. All other TPMI
     features have only one cluster - cluster 0.
 

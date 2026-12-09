@@ -6,9 +6,9 @@ This file is converted to a man page using pandoc. The ":   " prefix uses the
 pandoc definition list syntax to produce proper option entries in the man output.
 -->
 
-# Command *'uncore'*
+# Command *uncore*
 
-## General options
+## General Options
 
 **-h**
 
@@ -24,9 +24,9 @@ pandoc definition list syntax to produce proper option entries in the man output
 
 **--debug-modules** *MODNAME[,MODNAME1,...]*
 
-:   The '-d' option enables all debug messages. This option limits them to the specified
-    modules. For example, '-d --debug-modules MSR' will only show debug messages from the
-    'MSR' module.
+:   The `-d` option enables all debug messages. This option limits them to the specified
+    modules. For example, `-d --debug-modules MSR` will only show debug messages from the
+    `MSR` module.
 
 **--version**
 
@@ -51,7 +51,7 @@ pandoc definition list syntax to produce proper option entries in the man output
 **-D** *DATASET*, **--dataset** *DATASET*
 
 :   This option is for debugging and testing. It specifies the dataset to use for emulating the host
-    for running the command on. The datasets are available in 'pepc' source code repository.
+    for running the command on. The datasets are available in `pepc` source code repository.
 
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
@@ -70,50 +70,50 @@ pandoc definition list syntax to produce proper option entries in the man output
 **--print-man-path**
 
 :   Print the pepc manual pages directory path and exit. Add this path to the `MANPATH`
-    environment variable to make the manual pages available to the 'man' tool.
+    environment variable to make the manual pages available to the `man` tool.
 
 **--override-cpu-model** *VFM*
 
 :   For debugging and testing only. Override the target host CPU model and force pepc to treat
     the host as a specific CPU model. The format is `[<Vendor>:][<Family>:]<Model>`, where
-    `<Vendor>` is the CPU vendor (e.g., 'GenuineIntel' or 'AuthenticAMD'), `<Family>` is the CPU
+    `<Vendor>` is the CPU vendor (e.g., `GenuineIntel` or `AuthenticAMD`), `<Family>` is the CPU
     family (e.g., 6), and `<Model>` is the CPU model (e.g., 0x8F). Example:
     `GenuineIntel:6:0x8F` treats the target as a Sapphire Rapids Xeon. Vendor and family are
     optional. If omitted, the target host values are used. Family and model can be specified in
     decimal or hexadecimal format.
 
-## Target domain specification options
+## Target Domain Specification Options
 
-All subcommands (*'info'*, *'config'*) support the following target domain specification options.
+All subcommands (`info`, `config`) support the following target domain specification options.
 
 **--cpus** *CPUS*
 
-:   The list can include individual CPU numbers and CPU number ranges. For example, '1-4,7,8,10-12'
-    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword 'all' to specify all
+:   The list can include individual CPU numbers and CPU number ranges. For example, `1-4,7,8,10-12`
+    would mean CPUs 1 to 4, CPUs 7, 8, and 10 to 12. Use the special keyword `all` to specify all
     CPUs.
 
 **--cores** *CORES*
 
 :   The list can include individual core numbers and core number ranges. For example,
-    '1-4,7,8,10-12' would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword 'all'
+    `1-4,7,8,10-12` would mean cores 1 to 4, cores 7, 8, and 10 to 12. Use the special keyword `all`
     to specify all cores. Core numbers are relative to the package.
 
 **--modules** *MODULES*
 
-:   The list can include individual module numbers and module number ranges. For example, '0,2-5'
-    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword 'all' to specify all
+:   The list can include individual module numbers and module number ranges. For example, `0,2-5`
+    would mean module 0 and modules 2, 3, 4, and 5. Use the special keyword `all` to specify all
     modules. Note that unlike core and die numbers, module numbers are absolute.
 
 **--dies** *DIES*
 
-:   The list can include individual die numbers and die number ranges. For example, '0-3,5' would
-    mean dies 0 to 3, and die 5. Use the special keyword 'all' to specify all dies. On some systems,
+:   The list can include individual die numbers and die number ranges. For example, `0-3,5` would
+    mean dies 0 to 3, and die 5. Use the special keyword `all` to specify all dies. On some systems,
     die numbers are globally unique, while on other systems they are relative to the package.
 
 **--packages** *PACKAGES*
 
-:   The list can include individual package numbers and package number ranges. For example, '0,2-4'
-    would mean package 0 and packages 2 to 4. Use the special keyword 'all' to specify all packages.
+:   The list can include individual package numbers and package number ranges. For example, `0,2-4`
+    would mean package 0 and packages 2 to 4. Use the special keyword `all` to specify all packages.
 
 **--core-siblings** *CORE_SIBLINGS*
 
@@ -132,16 +132,16 @@ All subcommands (*'info'*, *'config'*) support the following target domain speci
     information for offline CPUs. In the example with CPUs 3, 4, 5, and 6, if CPU 4 was offline,
     then index 1 would mean CPU 5, index 2 would mean CPU 6, and index 3 would be invalid.
 
-## Subcommand *'info'*
+## Subcommand *info*
 
 Retrieve uncore information for specified dies. By default, display all details for all dies. Use
 target domain specification options to define a subset of CPUs, cores, dies, or packages.
 
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
-:   A comma-separated list of mechanisms for retrieving information. Use '--list-mechanisms' to view
-    available mechanisms. Many options support only one mechanism (e.g., 'sysfs'), while others may
-    support multiple (e.g., 'sysfs' and 'tpmi'). Mechanisms are tried in the specified order. By
+:   A comma-separated list of mechanisms for retrieving information. Use `--list-mechanisms` to view
+    available mechanisms. Many options support only one mechanism (e.g., `sysfs`), while others may
+    support multiple (e.g., `sysfs` and `tpmi`). Mechanisms are tried in the specified order. By
     default, all mechanisms are allowed, and the most preferred ones are tried first.
 
 **--list-mechanisms**
@@ -150,49 +150,49 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
 
 **--min-freq**
 
-:   Retrieve the minimum uncore frequency. The supported mechanisms are: 'sysfs', 'tpmi'. In case of
-    the 'sysfs' mechanism, the sysfs path depends on what uncore driver is used. In case of the
-    'intel_uncore_frequency_tpmi' driver, use
+:   Retrieve the minimum uncore frequency. The supported mechanisms are: `sysfs`, `tpmi`. In case of
+    the `sysfs` mechanism, the sysfs path depends on what uncore driver is used. In case of the
+    `intel_uncore_frequency_tpmi` driver, use
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/min_freq_khz`. In case of the
-    'intel_uncore_frequency' driver, use
+    `intel_uncore_frequency` driver, use
     `/sys/devices/system/cpu/intel_uncore_frequency/package_<NUMBER>_die_<NUMBER>/min_freq_khz`.
 
-    The 'tpmi' mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
+    The `tpmi` mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
     path depends on the target die number. Example of the debugfs file path is
     `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`
 
 **--max-freq**
 
-:   Retrieve the maximum uncore frequency. Similar to '--min-freq', but for the maximum uncore
-    frequency. Uses the same mechanisms as '--min-freq', but the sysfs mechanism uses the
-    'max_freq_khz' file instead of 'min_freq_khz'.
+:   Retrieve the maximum uncore frequency. Similar to `--min-freq`, but for the maximum uncore
+    frequency. Uses the same mechanisms as `--min-freq`, but the sysfs mechanism uses the
+    `max_freq_khz` file instead of `min_freq_khz`.
 
 **--min-freq-limit**
 
 :   Retrieve the minimum uncore frequency limit supported by the kernel. The supported mechanism is
-    'sysfs'. In case of the 'intel_uncore_frequency_tpmi' driver, read
+    `sysfs`. In case of the `intel_uncore_frequency_tpmi` driver, read
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/initial_min_freq_khz`. In case of
-    the 'intel_uncore_frequency' driver, read
+    the `intel_uncore_frequency` driver, read
     `/sys/devices/system/cpu/intel_uncore_frequency/package_<NUMBER>_die_<NUMBER>/initial_min_freq_khz`.
 
-    The 'tpmi' mechanism does not provide minimum or maximum uncore frequency limits (the allowed
+    The `tpmi` mechanism does not provide minimum or maximum uncore frequency limits (the allowed
     range). The Linux uncore frequency driver determines these limits by reading and storing the
     default minimum and maximum frequencies from TPMI during initialization, assuming they were
     correctly configured by the BIOS during platform boot.
 
 **--max-freq-limit**
 
-:   Retrieve the maximum uncore frequency limit. Similar to '--min-freq-limit', but for the maximum
-    uncore frequency limit. Uses the same mechanisms as '--min-freq-limit', but the sysfs mechanism
-    uses the 'initial_max_freq_khz' file instead of 'initial_min_freq_khz'.
+:   Retrieve the maximum uncore frequency limit. Similar to `--min-freq-limit`, but for the maximum
+    uncore frequency limit. Uses the same mechanisms as `--min-freq-limit`, but the sysfs mechanism
+    uses the `initial_max_freq_khz` file instead of `initial_min_freq_khz`.
 
 **--elc-low-zone-min-freq**
 
-:   Retrieve the ELC low zone minimum uncore frequency. The supported mechanisms are: 'sysfs',
-    'tpmi'. In case of the 'sysfs' mechanism, read
+:   Retrieve the ELC low zone minimum uncore frequency. The supported mechanisms are: `sysfs`,
+    `tpmi`. In case of the `sysfs` mechanism, read
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_floor_freq_khz`.
 
-    The 'tpmi' mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
+    The `tpmi` mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
     path depends on the target die number. Example of the debugfs file path is
     `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`
 
@@ -204,8 +204,8 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
 
 **--elc-mid-zone-min-freq**
 
-:   Retrieve the ELC middle zone minimum uncore frequency. Only the 'tpmi' mechanism is supported.
-    Reads the same TPMI debugfs files as '--elc-low-zone-min-freq'.
+:   Retrieve the ELC middle zone minimum uncore frequency. Only the `tpmi` mechanism is supported.
+    Reads the same TPMI debugfs files as `--elc-low-zone-min-freq`.
 
     When the aggregate die utilization is above the ELC low threshold value (--elc-low-threshold),
     but below the ELC high threshold value (--elc-high-threshold), the die enters the ELC middle
@@ -217,33 +217,33 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
 
 :   Get the uncore ELC low threshold. The threshold defines the aggregate die utilization
     percentage. When utilization falls below this threshold, the platform sets the uncore frequency
-    floor to the low ELC frequency (subject to the '--min-freq-limit' - if the limit is higher than
+    floor to the low ELC frequency (subject to the `--min-freq-limit` - if the limit is higher than
     the low ELC frequency, the limit is used as the floor instead).
 
-    Supported mechanisms are: 'sysfs', 'tpmi'. The 'sysfs' mechanism reads the
+    Supported mechanisms are: `sysfs`, `tpmi`. The `sysfs` mechanism reads the
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_low_threshold_percent`. The
-    TPMI reads the same debugfs files as '--min-freq'.
+    TPMI reads the same debugfs files as `--min-freq`.
 
 **--elc-high-threshold**
 
 :   Get the uncore ELC high threshold. The threshold defines the aggregate die utilization
     percentage. When die utilization exceeds this threshold, the platform rapidly raises the uncore
     frequency until die utilization drops below the threshold or the frequency reaches the
-    '--max-freq' limit. In addition, uncore frequency increases may be prevented by other
+    `--max-freq` limit. In addition, uncore frequency increases may be prevented by other
     constraints, such as thermal or power limits.
 
-    Supported mechanisms are: 'sysfs', 'tpmi'. The 'sysfs' mechanism reads the
+    Supported mechanisms are: `sysfs`, `tpmi`. The `sysfs` mechanism reads the
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_high_threshold_percent`. The
-    TPMI reads the same debugfs files as '--max-freq'.
+    TPMI reads the same debugfs files as `--max-freq`.
 
 **--elc-high-threshold-status**
 
 :   Get the uncore ELC high threshold enabled/disabled status. If disabled, the high threshold is
     ignored and the platform manages uncore frequency using the default algorithm.
 
-    Supported mechanisms are: 'sysfs', 'tpmi'. The 'sysfs' mechanism reads the
+    Supported mechanisms are: `sysfs`, `tpmi`. The `sysfs` mechanism reads the
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_high_threshold_enable`. The
-    TPMI reads the same debugfs files as '--max-freq'.
+    TPMI reads the same debugfs files as `--max-freq`.
 
 **--yaml**
 
@@ -254,7 +254,7 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
 :   Display detailed information about dies and how they map to uncore frequency driver sysfs paths
     and TPMI UFS feature addresses.
 
-## Subcommand *'config'*
+## Subcommand *config*
 
 Configure uncore properties for specified dies. If no parameter is provided, the current value(s)
 will be displayed. Use target domain specification options to define the subset of CPUs, cores,
@@ -263,8 +263,8 @@ dies, or packages.
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
 :   A comma-separated list of mechanisms allowed for configuring uncore properties. Use
-    '--list-mechanisms' to view available mechanisms. Many options support only one mechanism (e.g.,
-    'sysfs'), while some support multiple (e.g., 'sysfs' and 'tpmi'). Mechanisms are tried in the
+    `--list-mechanisms` to view available mechanisms. Many options support only one mechanism (e.g.,
+    `sysfs`), while some support multiple (e.g., `sysfs` and `tpmi`). Mechanisms are tried in the
     specified order. By default, all mechanisms are allowed, and the most preferred ones are tried
     first.
 
@@ -274,51 +274,51 @@ dies, or packages.
 
 **--min-freq** *[MIN_FREQ]*
 
-:   Set the minimum uncore frequency. The default unit is 'Hz', but 'kHz', 'MHz', and 'GHz' can also
-    be used (for example '900MHz'). Uses the same mechanisms as described in the 'info' sub-command.
+:   Set the minimum uncore frequency. The default unit is `Hz`, but `kHz`, `MHz`, and `GHz` can also
+    be used (for example `900MHz`). Uses the same mechanisms as described in the `info` sub-command.
 
     The following special values can also be used: **min** Minimum uncore frequency supported
-    (see '--min-freq-limit'). Regardless of the '--mechanisms' option, the 'sysfs' mechanism is
-    always used to resolve 'min' to the actual minimum frequency. **max** Maximum uncore frequency
-    supported (see '--max-freq-limit'). Regardless of the '--mechanisms' option, the 'sysfs'
-    mechanism is always used to resolve 'max' to the actual maximum frequency. **mdl** The middle
+    (see `--min-freq-limit`). Regardless of the `--mechanisms` option, the `sysfs` mechanism is
+    always used to resolve `min` to the actual minimum frequency. **max** Maximum uncore frequency
+    supported (see `--max-freq-limit`). Regardless of the `--mechanisms` option, the `sysfs`
+    mechanism is always used to resolve `max` to the actual maximum frequency. **mdl** The middle
     uncore frequency value between minimum and maximum rounded to nearest 100MHz. Regardless of the
-    '--mechanisms' option, the 'sysfs' mechanism is always used to resolve 'mdl' to the actual
+    `--mechanisms` option, the `sysfs` mechanism is always used to resolve `mdl` to the actual
     middle frequency.
 
-    Note, the 'tpmi' mechanism does not provide minimum or maximum uncore frequency limits (the
+    Note, the `tpmi` mechanism does not provide minimum or maximum uncore frequency limits (the
     allowed range). As a result, it is possible to set uncore frequency values outside the supported
     limits, such as setting the minimum frequency below the actual minimum limit. Use caution when
-    configuring uncore frequencies with the 'tpmi' mechanism.
+    configuring uncore frequencies with the `tpmi` mechanism.
 
 **--max-freq** *[MAX_FREQ]*
 
-:   Set the maximum uncore frequency. Uses the same mechanisms as described in the 'info' sub-
-    command. Similar to '--min-freq', but applies to the maximum frequency.
+:   Set the maximum uncore frequency. Uses the same mechanisms as described in the `info` sub-
+    command. Similar to `--min-freq`, but applies to the maximum frequency.
 
 **--elc-low-zone-min-freq** *[ELC_LOW_ZONE_MIN_FREQ]*
 
 :   Set the ELC low zone minimum uncore frequency. Uses the same mechanisms as described in the
-    'info' sub-command. Supports special values **min**, **max**, and **mdl**, similar to
-    '--min-freq'.
+    `info` sub-command. Supports special values **min**, **max**, and **mdl**, similar to
+    `--min-freq`.
 
 **--elc-mid-zone-min-freq** *[ELC_MID_ZONE_MIN_FREQ]*
 
 :   Set the ELC middle zone minimum uncore frequency. Uses the same mechanisms as described in the
-    'info' sub-command. Supports special values **min**, **max**, and **mdl**, similar to
-    '--min-freq'.
+    `info` sub-command. Supports special values **min**, **max**, and **mdl**, similar to
+    `--min-freq`.
 
 **--elc-low-threshold** *[ELC_LOW_THRESHOLD]*
 
-:   Set the uncore ELC low threshold. Same as in the 'info' sub-command, but sets the ELC low
+:   Set the uncore ELC low threshold. Same as in the `info` sub-command, but sets the ELC low
     threshold.
 
 **--elc-high-threshold** *[ELC_HIGH_THRESHOLD]*
 
-:   Set the uncore ELC high threshold. Same as in the 'info' sub-command, but sets the ELC high
+:   Set the uncore ELC high threshold. Same as in the `info` sub-command, but sets the ELC high
     threshold.
 
 **--elc-high-threshold-status** *[on/off]*
 
-:   Set the uncore ELC high threshold enabled/disabled status. Same as in the 'info' sub-command,
+:   Set the uncore ELC high threshold enabled/disabled status. Same as in the `info` sub-command,
     but sets the ELC high threshold status.

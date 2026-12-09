@@ -6,9 +6,9 @@ This file is converted to a man page using pandoc. The ":   " prefix uses the
 pandoc definition list syntax to produce proper option entries in the man output.
 -->
 
-# Command *'aspm'*
+# Command *aspm*
 
-## General options
+## General Options
 
 **-h**
 
@@ -24,9 +24,9 @@ pandoc definition list syntax to produce proper option entries in the man output
 
 **--debug-modules** *MODNAME[,MODNAME1,...]*
 
-:   The '-d' option enables all debug messages. This option limits them to the specified
-    modules. For example, '-d --debug-modules MSR' will only show debug messages from the
-    'MSR' module.
+:   The `-d` option enables all debug messages. This option limits them to the specified
+    modules. For example, `-d --debug-modules MSR` will only show debug messages from the
+    `MSR` module.
 
 **--version**
 
@@ -51,7 +51,7 @@ pandoc definition list syntax to produce proper option entries in the man output
 **-D** *DATASET*, **--dataset** *DATASET*
 
 :   This option is for debugging and testing. It specifies the dataset to use for emulating the host
-    for running the command on. The datasets are available in 'pepc' source code repository.
+    for running the command on. The datasets are available in `pepc` source code repository.
 
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
@@ -70,9 +70,9 @@ pandoc definition list syntax to produce proper option entries in the man output
 **--print-man-path**
 
 :   Print the pepc manual pages directory path and exit. Add this path to the `MANPATH`
-    environment variable to make the manual pages available to the 'man' tool.
+    environment variable to make the manual pages available to the `man` tool.
 
-## Subcommand *'info'*
+## Subcommand *info*
 
 Retrieve PCI ASPM information for the system.
 
@@ -87,14 +87,14 @@ Retrieve PCI ASPM information for the system.
 
 **--device** *ADDR*
 
-:   Specify the PCI device address for the '--l1-aspm' option. Example: '0000:00:02.0'.
+:   Specify the PCI device address for the `--l1-aspm` option. Example: `0000:00:02.0`.
 
 **--l1-aspm**
 
-:   Retrieve the L1 ASPM status (on/off) for the PCI device specified by '--device'. Reads from
+:   Retrieve the L1 ASPM status (on/off) for the PCI device specified by `--device`. Reads from
     `/sys/bus/pci/devices/{device}/link/l1_aspm`.
 
-## Subcommand *'config'*
+## Subcommand *config*
 
 Configure PCI ASPM settings. If no parameter is provided, the current value(s) will be displayed.
 
@@ -105,10 +105,10 @@ Configure PCI ASPM settings. If no parameter is provided, the current value(s) w
 
 **--device** *ADDR*
 
-:   Specify the PCI device address for the '--l1-aspm' option. Example: '0000:00:02.0'.
+:   Specify the PCI device address for the `--l1-aspm` option. Example: `0000:00:02.0`.
 
 **--l1-aspm** *[OPTION]*
 
-:   Enable or disable L1 ASPM for the PCI device specified by '--device'. This is done via
-    `/sys/bus/pci/devices/{device}/link/l1_aspm`. Valid values are 'on', 'off', 'enable', 'disable',
-    'true', or 'false'.
+:   Enable or disable L1 ASPM for the PCI device specified by `--device`. This is done via
+    `/sys/bus/pci/devices/{device}/link/l1_aspm`. Valid values are `on`, `off`, `enable`, `disable`,
+    `true`, or `false`.
