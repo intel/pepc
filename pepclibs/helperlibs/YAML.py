@@ -163,14 +163,14 @@ def dump(data: Mapping[Any, Any],
         yaml.add_representer(int, _represent_int)
 
     try:
-        if hasattr(path, "write"):
-            yaml.dump(data, path, default_flow_style=False, sort_keys=False)
-            if hasattr(path, "name"):
-                _LOG.debug("Wrote YAML file at '%s'", path.name)
-        else:
+        if isinstance(path, Path):
             with open(path, "w", encoding="utf-8") as fobj:
                 yaml.dump(data, fobj, default_flow_style=False, sort_keys=False)
             _LOG.debug("Wrote YAML file at '%s'", path)
+        else:
+            yaml.dump(data, path, default_flow_style=False, sort_keys=False)
+            if hasattr(path, "name"):
+                _LOG.debug("Wrote YAML file at '%s'", path.name)
     except OSError as err:
         msg = Error(str(err)).indent(2)
         raise Error(f"Failed to write YAML file '{path}':\n{msg}") from err
