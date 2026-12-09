@@ -29,15 +29,15 @@ the required maximum latency. In current Linux kernels, this translates to CPU C
 restrictions: Linux will not request C-states with latency higher than the specified limit on the
 CPU where the limit is set.
 
-Refer to the Linux PM QoS
-[documentation](https://www.kernel.org/doc/html/latest/power/pm_qos_interface.html) for more
-information.
+Refer to the
+[Linux PM QoS interface documentation](https://www.kernel.org/doc/html/latest/power/pm_qos_interface.html)
+for more information.
 
 ## Examples
 
 ### Get All PM QoS Information
 
-```bash
+```text
 $ pepc pmqos info
 Source: Linux sysfs file-system
  - Linux per-CPU PM QoS latency limit: 0 (no limit) for all CPUs
@@ -49,14 +49,14 @@ Source: Linux character device node
 
 Set latency limit to 100us for all CPUs in package 1, and also for CPU 0.
 
-```bash
+```text
 $ pepc pmqos config --latency-limit 100us --packages 1 --cpus 0
 Linux per-CPU PM QoS latency limit: set to 100us for CPUs 0,56-111,168-223
 ```
 
 Verify it.
 
-```bash
+```text
 $ pepc pmqos info
 Source: Linux sysfs file-system
  - Linux per-CPU PM QoS latency limit: 100us for CPUs 0,56-111,168-223

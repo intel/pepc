@@ -21,7 +21,7 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 ## Introduction
 
 The `pepc aspm` command groups operations related to PCI Express Active State Power Management
-(ASPM). ASPM is a power-saving feature that allows PCI Express links to enter low-power states
+(ASPM). ASPM is a power saving feature that allows PCI Express links to enter low-power states
 when idle.
 
 ASPM is implemented in hardware and firmware, but Linux can enable or disable it globally or
@@ -31,7 +31,7 @@ per PCIe device.
 
 ### Get ASPM Policy
 
-```bash
+```text
 $ pepc aspm info
 ASPM policy: default
 Available policies: default, performance, powersave, powersupersave
