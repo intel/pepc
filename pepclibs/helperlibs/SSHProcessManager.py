@@ -826,6 +826,26 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException: # pylint: disable=broad-except
             return False
 
+    def _is_conn_lost(self, err: BaseException) -> bool:
+        """
+        Check whether an SSH operation failed because the SSH connection is lost.
+
+        Args:
+            err: The exception the SSH operation raised.
+
+        Returns:
+            True if the SSH connection is lost, False otherwise.
+
+        Notes:
+            - Checking only '_is_connected()' is not enough. It returns the paramiko
+              'Transport.is_active()' flag, which a paramiko background thread clears only after
+              it notices that the connection is closed. Until then, the flag says the connection is
+              active, but operations on the connection already fail with 'EOFError'. So treat
+              'EOFError' as a lost connection too.
+        """
+
+        return isinstance(err, EOFError) or not self._is_connected()
+
     def _get_ssh_cfg_host_opts(self,
                                hostalias: str,
                                optname: str,
@@ -1015,7 +1035,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             chan = transport.open_session(timeout=self.connection_timeout)
         except BaseException as err:
             msg = Error(str(err)).indent(2)
-            if not self._is_connected():
+            if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
                                    f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot create a new SSH session for running the following "
@@ -1025,7 +1045,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             chan.exec_command(cmd)
         except BaseException as err:
             msg = Error(str(err)).indent(2)
-            if not self._is_connected():
+            if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
                                    f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot execute the following command in a new SSH session"
@@ -1535,7 +1555,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             self._sftp = self.ssh.open_sftp()
         except BaseException as err:
             msg = Error(str(err)).indent(2)
-            if not self._is_connected():
+            if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot establish "
                                    f"SFTP session:\n{msg}") from err
             raise Error(f"Failed to establish SFTP session with {self.hostname}:\n{msg}") from err
