@@ -530,7 +530,8 @@ def parse_human_int(hval: str | float,
     result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
 
     if not result.is_integer():
-        raise Error(f"Bad{what} value '{hval}': Not an integer")
+        what_str = f" {what}" if what else ""
+        raise Error(f"Bad{what_str} value '{hval}': Not an integer")
 
     return int(result)
 
@@ -579,10 +580,12 @@ def parse_human_range(rng: str,
         (0.5, 1)
     """
 
+    what_str = f" {what}" if what else ""
     split_rng = Trivial.split_csv_line(rng, sep=sep)
 
     if len(split_rng) != 2:
-        raise Error(f"Bad {what} range '{rng}', it should include 2 numbers separated with '{sep}'")
+        raise Error(f"Bad{what_str} range '{rng}', it should include 2 numbers separated with "
+                    f"'{sep}'")
 
     vals: list[int | float] = [0, 0]
 
@@ -591,11 +594,11 @@ def parse_human_range(rng: str,
 
     if len(vals) == 2:
         if vals[1] - vals[0] < 0:
-            raise Error(f"Bad {what} range '{rng}', first number cannot be greater than the second "
-                        f"number")
+            raise Error(f"Bad{what_str} range '{rng}', first number cannot be greater than the "
+                        f"second number")
         if not allow_equal and vals[0] == vals[1]:
-            raise Error(f"Bad {what} range '{rng}', first number cannot be the same as the second "
-                        f"number")
+            raise Error(f"Bad{what_str} range '{rng}', first number cannot be the same as the "
+                        f"second number")
 
     if integer:
         return round(vals[0]), round(vals[1])
@@ -616,7 +619,8 @@ def parse_human_range_int(rng: str,
                                what=what, allow_equal=allow_equal)
 
     if not result[0].is_integer() or not result[1].is_integer():
-        raise Error(f"Bad{what} range '{rng}': Must be integers")
+        what_str = f" {what}" if what else ""
+        raise Error(f"Bad{what_str} range '{rng}': Must be integers")
 
     return int(result[0]), int(result[1])
 
