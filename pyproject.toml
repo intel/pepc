@@ -77,6 +77,8 @@ testpaths = ["tests"]
 
 [tool.mypy]
 check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
 
 [tool.pyright]
 # Disable the warning that makes it very hard working with typed dicts.
