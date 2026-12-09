@@ -102,6 +102,6 @@ class UncoreRatioLimit(_FeaturedMSR.FeaturedMSR):
 
         sname = _FeaturedMSR.get_clx_ap_adjusted_msr_scope(cpuinfo)
         for finfo in self._partial_features.values():
-            finfo["sname"] = sname
+            finfo["sname"] = finfo["iosname"] = sname
 
         super().__init__(cpuinfo, pman=pman, msr=msr)
