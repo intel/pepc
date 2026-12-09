@@ -39,6 +39,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorBadFormat,
     ErrorNotFound,
     ErrorPermissionDenied,
+    ErrorTimeOut,
 )
 
 if typing.TYPE_CHECKING:
@@ -61,6 +62,9 @@ TIMEOUT: Final = 24 * 60 * 60
 
 # Default options for the 'rsync' command.
 DEFAULT_RSYNC_OPTS: Final = "-rlD"
+
+# The line that tells the wrapper shell of a detached process to run the command.
+_DETACH_GO: Final = "go"
 
 def get_err_prefix(fobj: IO, method_name: str) -> str:
     """
@@ -1384,42 +1388,145 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                              cwd: str | Path,
                              env: dict[str, str] | None) -> str:
         """
-        Format the shell command that starts a detached process. The arguments are the same as in
-        'run_detached()'.
+        Format the start command that runs 'cmd' as a detached process. The arguments are the same
+        as in 'run_detached()'.
+
+        The caller runs the start command and has to follow a contract:
+
+        1. Read a line from the standard output of the start command. The line is the
+           '/proc/<pid>/stat' line of the detached process. With 'exitcode_path', it is the line of
+           the wrapper shell that runs 'cmd' and writes its exit code.
+        2. Write a "go" line to the standard input of the start command. Only then does the
+           detached process start. On end of file or any other line, the detached process does not
+           start.
+        3. Wait for the start command to exit.
+
+        This way, the caller has the PID before the detached process starts, and the detached
+        process does not start if the caller is interrupted or loses the connection before sending
+        "go". If the log or exit code file cannot be created, the start command fails without
+        printing the '/proc/<pid>/stat' line.
 
         Returns:
-            The shell command. The command prints the '/proc/<pid>/stat' line of the detached
-            process and exits without waiting for the detached process.
-
-        Notes:
-            - 'setsid' makes the wrapper shell the leader of a new session and process group, so
-              that the hangup of the SSH session does not reach the detached process.
-            - The wrapper shell prints its own '/proc/<pid>/stat' line to file descriptor 3, which
-              is the standard output of the returned command, and then closes it. The other
-              standard streams go to files, so nothing keeps the SSH channel or the pipe to the
-              process manager open.
-            - Without the exit code file, the wrapper shell runs the command with 'exec', so the
-              command keeps the wrapper shell PID.
+            The start command.
         """
 
-        inner = "cat /proc/$$/stat >&3; exec 3>&-; "
-        inner += ProcessManagerBase._format_env_exports(env)
+        # This method returns the start command, which runs 'cmd' as a detached process. In this
+        # comment, "the detached process" is the process that runs 'cmd'. The start command has two
+        # parts:
+        #
+        #   <files part> <setsid part>
+        #
+        # The files part creates and truncates the log and exit code files, so that a bad path
+        # fails the start command right away. The exit code file is only there if 'exitcode_path'
+        # is provided:
+        #
+        #   true > 'log_path' && [true > 'exitcode_path' &&]
+        #
+        # The setsid part has the following structure:
+        #
+        #   { setsid sh -c 'wrapper_cmd' 3>&1 </dev/null >'log_path' 2>&1 & } 4<&0
+        #
+        # The caller runs the start command and has to follow a contract. The wrapper shell first
+        # prints its '/proc/<pid>/stat' line to the standard output of the start command, so that
+        # the caller learns the PID and the start time of the detached process. Then it waits for a
+        # "go" line on the standard input of the start command. Only after reading "go" does it
+        # start the detached process. On end of file or any other line, it exits without starting
+        # the detached process. This way, the caller has the PID before the detached process
+        # starts, and the detached process does not start if the caller is interrupted or loses the
+        # connection before sending "go".
+        #
+        # The setsid part runs the wrapper shell (described below) as follows:
+        #   - '&' runs the wrapper shell in the background, so the start command returns right
+        #     away instead of waiting for the detached process to finish.
+        #   - The '{ ... }' braces limit '&' to the 'setsid' command. Without them, '&' would put
+        #     the whole '&&' list in the background, including the files part, and a bad path
+        #     would not fail the start command.
+        #   - 'setsid' runs the wrapper shell in a new session and process group. The process group
+        #     lets 'DetachedProcess.signal()' reach the detached process and its children, and the
+        #     new session prevents terminal signals, such as SIGINT from Ctrl-C or SIGHUP, from
+        #     reaching them.
+        #
+        # The wrapper shell runs with '</dev/null' and '>log', so it cannot talk to the caller
+        # through its standard input and output. Instead, the start command gives it copies of the
+        # standard input and output of the start command:
+        #   - '3>&1' duplicates the standard output of the start command to file descriptor 3
+        #     before '>log' redirects it. So file descriptor 3 still points to the standard output
+        #     of the start command.
+        #   - '4<&0' duplicates the standard input of the start command to file descriptor 4, for
+        #     the "go" line. It is outside the curly braces, because the shell gives a background
+        #     command '/dev/null' as standard input before applying its own redirections. Inside
+        #     the braces, '4<&0' would duplicate '/dev/null'.
+        #
+        # The wrapper shell inherits file descriptors 3 and 4 and uses them for communicating with
+        # the caller. The wrapper shell command has three parts:
+        #
+        #   <handshake part> <setup part> <run part>
+        #
+        # The handshake part talks to the caller:
+        #
+        #   cat /proc/$$/stat >&3; read go <&4 && [ "$go" = go ] || exit 1; exec 3>&- 4<&-;
+        #
+        #   - 'cat /proc/$$/stat >&3' prints the wrapper shell '/proc/<pid>/stat' line to the
+        #     caller. The caller uses it to find the PID of the detached process, see below.
+        #   - 'read go <&4' waits for the "go" line from the caller. On end of file or any other
+        #     line, 'exit 1' exits without starting the detached process.
+        #   - 'exec 3>&- 4<&-' closes file descriptors 3 and 4, which disconnects the wrapper shell
+        #     from the caller, so the detached process does not inherit them. The wrapper shell
+        #     closes them only after reading "go", because an SSH server may close the channel when
+        #     the standard output of the start command reaches end of file, and then "go" could not
+        #     arrive.
+        #
+        # The setup part prepares the environment of the detached process, and each element is
+        # optional:
+        #
+        #   [export <name>=<value>; ...] [cd <cwd> &&]
+        #
+        # The run part starts the detached process. Without 'exitcode_path', it is:
+        #
+        #   exec sh -c '<cmd>'
+        #
+        # With 'exitcode_path', the wrapper shell has to stay to write the exit code, so the run
+        # part is:
+        #
+        #   sh -c '<cmd>'; echo $? > <exitcode_path>
+        #
+        # The run part decides what the PID from the handshake part identifies:
+        #   - Without 'exitcode_path', 'exec' replaces the wrapper shell with 'cmd' in the same
+        #     process, so the wrapper shell becomes the detached process. The detached process
+        #     keeps the PID and the start time, so the '/proc/<pid>/stat' line from the handshake
+        #     part identifies the detached process.
+        #   - With 'exitcode_path', the detached process is a child of the wrapper shell, with a
+        #     different PID. The '/proc/<pid>/stat' line identifies the wrapper shell, which stays
+        #     until the detached process exits.
+        #
+        # Format the wrapper shell command first, because the setsid part embeds it.
+        handshake_part = "cat /proc/$$/stat >&3; "
+        handshake_part += f'read go <&4 && [ "$go" = {_DETACH_GO} ] || exit 1; '
+        handshake_part += "exec 3>&- 4<&-; "
+
+        setup_part = ProcessManagerBase._format_env_exports(env)
         if cwd:
-            inner += f"cd {shlex.quote(str(cwd))} && "
+            setup_part += f"cd {shlex.quote(str(cwd))} && "
 
+        cmd_q = shlex.quote(cmd)
         if exitcode_path:
-            inner += f"sh -c {shlex.quote(cmd)}; echo $? > {shlex.quote(str(exitcode_path))}"
+            run_part = f"sh -c {cmd_q}; echo $? > {shlex.quote(str(exitcode_path))}"
         else:
-            inner += f"exec sh -c {shlex.quote(cmd)}"
+            run_part = f"exec sh -c {cmd_q}"
 
-        # Pre-create the files, so that a bad path fails the command.
+        wrapper_cmd = handshake_part + setup_part + run_part
+
+        # Format the start command.
         log_path_q = shlex.quote(str(log_path))
-        outer = f"true > {log_path_q} && "
+        files_part = f"true > {log_path_q} && "
         if exitcode_path:
-            outer += f"true > {shlex.quote(str(exitcode_path))} && "
+            files_part += f"true > {shlex.quote(str(exitcode_path))} && "
 
-        outer += f"{{ setsid sh -c {shlex.quote(inner)} 3>&1 </dev/null >{log_path_q} 2>&1 & }}"
-        return outer
+        wrapper_cmd_q = shlex.quote(wrapper_cmd)
+        redirects = f"3>&1 </dev/null >{log_path_q} 2>&1"
+        setsid_part = f"{{ setsid sh -c {wrapper_cmd_q} {redirects} & }} 4<&0"
+
+        return files_part + setsid_part
 
     def run_detached(self,
                      cmd: str | Path,
@@ -1471,15 +1578,31 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # here to give a clear error.
         self.which("setsid")
 
-        detached_cmd = self._format_detached_cmd(cmd, log_fpath, exitcode_fpath, cwd, env)
-        stdout, _ = self.run_verify_join(detached_cmd, intsh=False, su=su)
+        start_cmd = self._format_detached_cmd(cmd, log_fpath, exitcode_fpath, cwd, env)
 
-        stat = stdout.strip()
-        if not stat:
-            raise Error(f"Failed to start the following command detached{self.hostmsg}:\n  {cmd}\n"
-                        f"Check the log file '{log_fpath}'")
+        with self.run_async(start_cmd, intsh=False, su=su) as proc:
+            stdout, stderr, exitcode = proc.wait(lines=(1, 0))
+            stat = str(stdout).strip()
+            if not stat:
+                if exitcode is None:
+                    raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                if exitcode != 0:
+                    raise Error(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                raise Error(f"Failed to start the following command detached{self.hostmsg}:\n"
+                            f"  {cmd}\nCheck the log file '{log_fpath}'")
 
-        pid, _, start_time = _parse_proc_stat(stat, "the detached process '/proc/<pid>/stat'")
+            pid, _, start_time = _parse_proc_stat(stat, "the detached process '/proc/<pid>/stat'")
+
+            # The wrapper shell waits for the "go" line before running the command.
+            proc.stdin.write(f"{_DETACH_GO}\n".encode())
+            proc.stdin.flush()
+
+            stdout, stderr, exitcode = proc.wait()
+            if exitcode != 0:
+                msg = proc.get_cmd_failure_msg(stdout, stderr, exitcode)
+                if exitcode is None:
+                    raise ErrorTimeOut(msg)
+                raise Error(msg)
 
         _LOG.debug("Started detached process with PID %d%s:\n  %s", pid, self.hostmsg, cmd)
 
