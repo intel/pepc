@@ -341,7 +341,7 @@ def test_msr_enable_feature_bad(params: FeaturedMSRTestParamsTypedDict):
             for name, finfo in _get_msr_feature_test_params(fmsr, params, include_ro=False):
                 if finfo.get("type") != "bool":
                     finfo["type"] = "bool"
-                    valid = next(_get_good_feature_values(finfo))
+                    valid = True
                     with pytest.raises(Error):
                         fmsr.enable_feature(name, valid, params["testcpus"])
                     with pytest.raises(Error):
