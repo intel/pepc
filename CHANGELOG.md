@@ -14,6 +14,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Add the `jump_pman` argument to `SSHProcessManager` for connecting through a
   jump host.
+- Add the `run_detached()` process manager method for running a command that
+  keeps running after the process manager is closed or the SSH connection
+  breaks.
 
 ### Removed
 
