@@ -250,8 +250,8 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
             min_freq_limit = _UncoreFreqTPMI.MIN_FREQ_LIMIT
             max_freq_limit = _UncoreFreqTPMI.MAX_FREQ_LIMIT
 
+        try_min = min_freq_limit - 100_000_000
         try:
-            try_min = min_freq_limit - 100_000_000
             uncfreq_obj.set_min_freq_dies(try_min, {package: [die]})
         except ErrorOutOfRange:
             pass
@@ -642,16 +642,12 @@ def test_freq_cross_mechanisms(params: _TestParamsTypedDict):
 
                 # Get the min and max frequency limits using the first mechanism.
                 try:
-                    for _, _, min_freq in uncfreq_obj0.get_min_freq_limit_dies({package: [die]}):
-                        pass
-                    for _, _, max_freq in uncfreq_obj0.get_max_freq_limit_dies({package: [die]}):
-                        pass
+                    [(*_, min_freq)] = uncfreq_obj0.get_min_freq_limit_dies({package: [die]})
+                    [(*_, max_freq)] = uncfreq_obj0.get_max_freq_limit_dies({package: [die]})
                 except ErrorNotSupported:
                     # The frequency limits are not supported, use the actual frequencies instead.
-                    for _, _, min_freq in uncfreq_obj0.get_min_freq_dies({package: [die]}):
-                        pass
-                    for _, _, max_freq in uncfreq_obj0.get_max_freq_dies({package: [die]}):
-                        pass
+                    [(*_, min_freq)] = uncfreq_obj0.get_min_freq_dies({package: [die]})
+                    [(*_, max_freq)] = uncfreq_obj0.get_max_freq_dies({package: [die]})
 
                 mid_freq = _get_mid_freq(min_freq, max_freq)
 
