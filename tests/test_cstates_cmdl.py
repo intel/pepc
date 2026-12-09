@@ -183,20 +183,6 @@ def _get_good_config_opts(params: TestParamsTypedDict,
     else:
         assert False, f"BUG: Bad scope name {sname}"
 
-def _get_bad_config_opts() -> Generator[str, None, None]:
-    """
-    Generate invalid configuration options for 'pepc cstates config' command.
-
-    Yields:
-        Invalid command-line option for 'pepc cstates config'.
-    """
-
-    opts = ("--enable CC0",
-            "--disable CC0",
-            "--cstate-prewake meh",
-            "--governor reardenmetal")
-    yield from opts
-
 def test_cstates_config_good(params: TestParamsTypedDict):
     """
     Test valid 'pepc cstates config' command options.
@@ -226,6 +212,20 @@ def test_cstates_config_good(params: TestParamsTypedDict):
                 cmd = f"cstates config {opt} {cpu_opt} {mopt}"
                 _PropsCommonCmdl.run_pepc(cmd , pman, ignore=_IGNORE)
         break
+
+def _get_bad_config_opts() -> Generator[str, None, None]:
+    """
+    Generate invalid configuration options for 'pepc cstates config' command.
+
+    Yields:
+        Invalid command-line option for 'pepc cstates config'.
+    """
+
+    opts = ("--enable CC0",
+            "--disable CC0",
+            "--cstate-prewake meh",
+            "--governor reardenmetal")
+    yield from opts
 
 def test_cstates_config_bad(params: TestParamsTypedDict):
     """

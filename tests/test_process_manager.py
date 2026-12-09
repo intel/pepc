@@ -737,27 +737,6 @@ def _create_test_dir(pman: ProcessManagerType, path: Path):
     pman.mksocket(path / "test.socket")
     pman.mkfifo(path / "test.fifo")
 
-def _check_test_dir(pman: ProcessManagerType, path: Path):
-    """
-    Check the contents of a test directory.
-
-    Args:
-        pman: The process manager defining the host to check the test directory on.
-        path: The path to the test directory.
-    """
-
-    assert pman.is_dir(path)
-
-    subdir = path / "subdir"
-    assert pman.is_dir(subdir)
-    assert pman.is_file(subdir / "test.txt")
-
-    with pman.open(subdir / "test.txt", "r") as fobj:
-        assert fobj.read() == "Hello, test!"
-
-    assert pman.is_socket(path / "test.socket")
-    assert pman.is_fifo(path / "test.fifo")
-
 @pytest.mark.usefixtures("params")
 def test_rsync_quoted_paths(tmp_path: Path):
     """Test rsync paths and exclude patterns containing shell metacharacters."""
@@ -1035,6 +1014,27 @@ def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
         jump_pman.close()
         with pytest.raises(ErrorConnect):
             tpman.run_verify("true")
+
+def _check_test_dir(pman: ProcessManagerType, path: Path):
+    """
+    Check the contents of a test directory.
+
+    Args:
+        pman: The process manager defining the host to check the test directory on.
+        path: The path to the test directory.
+    """
+
+    assert pman.is_dir(path)
+
+    subdir = path / "subdir"
+    assert pman.is_dir(subdir)
+    assert pman.is_file(subdir / "test.txt")
+
+    with pman.open(subdir / "test.txt", "r") as fobj:
+        assert fobj.read() == "Hello, test!"
+
+    assert pman.is_socket(path / "test.socket")
+    assert pman.is_fifo(path / "test.fifo")
 
 def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path) -> None:
     """Test the 'rsync()' method."""

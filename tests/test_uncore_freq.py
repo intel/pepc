@@ -143,6 +143,19 @@ def _test_freq_methods_dies_good(uncfreq_obj: _UncoreFreqObjType, all_dies: RelN
         except ErrorNotSupported:
             pass
 
+def test_freq_methods_dies_good(params: _TestParamsTypedDict):
+    """
+    Test the per-die uncore frequency get/set methods. Use good input.
+
+    Args:
+        params: The test parameters.
+    """
+
+    all_dies = params["cpuinfo"].get_all_dies()
+
+    for uncfreq_obj in _iter_uncore_freq_objects(params):
+        _test_freq_methods_dies_good(uncfreq_obj, all_dies)
+
 def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNumsType):
     """
     Test the per-die uncore frequency get/set methods. Use bad input.
@@ -280,19 +293,6 @@ def _test_freq_methods_dies_bad(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNu
         uncfreq_obj.set_max_freq_dies(max_freq, {package: [die]})
         [(_, _, read_freq)] = uncfreq_obj.get_max_freq_dies({package: [die]})
         assert read_freq == max_freq, f"Expected {max_freq}, but got {read_freq}\n{errmsg_suffix}"
-
-def test_freq_methods_dies_good(params: _TestParamsTypedDict):
-    """
-    Test the per-die uncore frequency get/set methods. Use good input.
-
-    Args:
-        params: The test parameters.
-    """
-
-    all_dies = params["cpuinfo"].get_all_dies()
-
-    for uncfreq_obj in _iter_uncore_freq_objects(params):
-        _test_freq_methods_dies_good(uncfreq_obj, all_dies)
 
 def test_freq_methods_dies_bad(params: _TestParamsTypedDict):
     """

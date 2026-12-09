@@ -102,17 +102,6 @@ def _get_good_config_opts(params: _TestParamsTypedDict) -> Generator[str, None, 
         yield "--latency-limit 100us"
         yield "--latency-limit 100ms"
 
-def _get_bad_config_opts() -> Generator[str, None, None]:
-    """
-    Yield invalid command-line options for testing the 'pepc pmqos config'.
-
-    Yields:
-        Invalid options for 'pepc pmqos config'.
-    """
-
-    yield "--latency-limit 5mb"
-    yield "--latency-limit 1Hz"
-
 def test_pmqos_config_good(params: _TestParamsTypedDict):
     """
     Verify that the 'pepc pmqos config' command works correctly with valid options.
@@ -126,6 +115,17 @@ def test_pmqos_config_good(params: _TestParamsTypedDict):
     for opt in _get_good_config_opts(params):
         cmd = f"pmqos config {opt} --cpus 0"
         _PropsCommonCmdl.run_pepc(cmd, pman)
+
+def _get_bad_config_opts() -> Generator[str, None, None]:
+    """
+    Yield invalid command-line options for testing the 'pepc pmqos config'.
+
+    Yields:
+        Invalid options for 'pepc pmqos config'.
+    """
+
+    yield "--latency-limit 5mb"
+    yield "--latency-limit 1Hz"
 
 def test_pmqos_config_bad(params: _TestParamsTypedDict):
     """
