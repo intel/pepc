@@ -52,7 +52,7 @@ The argument can be a dataset path or name.
 If specified by name, the following locations are searched for the
 dataset.
 .IP "1." 3
-\f[CR]./tests/emul\-data\f[R] in the program\[aq]s directory
+\f[CR]./tests/emul\-data\f[R] in the program directory
 .IP "2." 3
 \f[CR]$PEPC_DATA_PATH/tests/emul\-data\f[R]
 .IP "3." 3
@@ -178,8 +178,8 @@ In case of the \f[CR]intel_uncore_frequency\f[R] driver, use
 The \f[CR]tpmi\f[R] mechanism uses the tpmi driver debugfs interface to
 access TPMI registers.
 The exact path depends on the target die number.
-Example of the debugfs file path is
-\f[CR]/sys/kernel/debug/tpmi\-0000:00:03.1/tpmi\-id\-02/mem_dump\f[R]
+An example of the debugfs file path is
+\f[CR]/sys/kernel/debug/tpmi\-0000:00:03.1/tpmi\-id\-02/mem_dump\f[R].
 .RE
 .TP
 \f[B]\-\-max\-freq\f[R]
@@ -225,16 +225,16 @@ In case of the \f[CR]sysfs\f[R] mechanism, read
 The \f[CR]tpmi\f[R] mechanism uses the tpmi driver debugfs interface to
 access TPMI registers.
 The exact path depends on the target die number.
-Example of the debugfs file path is
-\f[CR]/sys/kernel/debug/tpmi\-0000:00:03.1/tpmi\-id\-02/mem_dump\f[R]
+An example of the debugfs file path is
+\f[CR]/sys/kernel/debug/tpmi\-0000:00:03.1/tpmi\-id\-02/mem_dump\f[R].
 .PP
 When the aggregate die utilization falls below or equals the ELC low
-threshold value (\-\-elc\-low\-threshold), the die enters the ELC low
-zone.
+threshold value (\f[CR]\-\-elc\-low\-threshold\f[R]), the die enters the
+ELC low zone.
 Its uncore frequency floor is set to the ELC low zone minimum frequency
-(\-\-elc\-low\-zone\-min\-freq), unless the global minimum uncore
-frequency (\-\-min\-freq) is higher, in which case the global minimum
-uncore frequency is used as the floor.
+(\f[CR]\-\-elc\-low\-zone\-min\-freq\f[R]), unless the global minimum
+uncore frequency (\f[CR]\-\-min\-freq\f[R]) is higher, in which case the
+global minimum uncore frequency is used as the floor.
 .RE
 .TP
 \f[B]\-\-elc\-mid\-zone\-min\-freq\f[R]
@@ -245,21 +245,22 @@ Reads the same TPMI debugfs files as
 .RS
 .PP
 When the aggregate die utilization is above the ELC low threshold value
-(\-\-elc\-low\-threshold), but below the ELC high threshold value
-(\-\-elc\-high\-threshold), the die enters the ELC middle zone.
+(\f[CR]\-\-elc\-low\-threshold\f[R]), but below the ELC high threshold
+value (\f[CR]\-\-elc\-high\-threshold\f[R]), the die enters the ELC
+middle zone.
 Its uncore frequency floor is set to the ELC middle zone minimum
-frequency (\-\-elc\-mid\-zone\-min\-freq), unless the global minimum
-uncore frequency (\-\-min\-freq) is higher, in which case the global
-minimum uncore frequency is used as the floor.
+frequency (\f[CR]\-\-elc\-mid\-zone\-min\-freq\f[R]), unless the global
+minimum uncore frequency (\f[CR]\-\-min\-freq\f[R]) is higher, in which
+case the global minimum uncore frequency is used as the floor.
 .RE
 .TP
 \f[B]\-\-elc\-low\-threshold\f[R]
 Get the uncore ELC low threshold.
 The threshold defines the aggregate die utilization percentage.
 When utilization falls below this threshold, the platform sets the
-uncore frequency floor to the low ELC frequency (subject to the
-\f[CR]\-\-min\-freq\-limit\f[R] \- if the limit is higher than the low
-ELC frequency, the limit is used as the floor instead).
+uncore frequency floor to the low ELC frequency.
+If \f[CR]\-\-min\-freq\-limit\f[R] is higher than the low ELC frequency,
+the limit is used as the floor instead.
 .RS
 .PP
 Supported mechanisms are: \f[CR]sysfs\f[R], \f[CR]tpmi\f[R].
@@ -325,28 +326,24 @@ Display available mechanisms for configuring uncore properties.
 Set the minimum uncore frequency.
 The default unit is \f[CR]Hz\f[R], but \f[CR]kHz\f[R], \f[CR]MHz\f[R],
 and \f[CR]GHz\f[R] can also be used (for example \f[CR]900MHz\f[R]).
-Uses the same mechanisms as described in the \f[CR]info\f[R]
-sub\-command.
+Uses the same mechanisms as described in the \f[CR]info\f[R] subcommand.
 .RS
 .PP
-The following special values can also be used: \f[B]min\f[R] Minimum
-uncore frequency supported (see \f[CR]\-\-min\-freq\-limit\f[R]).
+The following special values can also be used.
 Regardless of the \f[CR]\-\-mechanisms\f[R] option, the \f[CR]sysfs\f[R]
-mechanism is always used to resolve \f[CR]min\f[R] to the actual minimum
-frequency.
-\f[B]max\f[R] Maximum uncore frequency supported (see
+mechanism is always used to resolve them to actual frequencies.
+.IP \[bu] 2
+\f[B]min\f[R]: Minimum uncore frequency supported (see
+\f[CR]\-\-min\-freq\-limit\f[R]).
+.IP \[bu] 2
+\f[B]max\f[R]: Maximum uncore frequency supported (see
 \f[CR]\-\-max\-freq\-limit\f[R]).
-Regardless of the \f[CR]\-\-mechanisms\f[R] option, the \f[CR]sysfs\f[R]
-mechanism is always used to resolve \f[CR]max\f[R] to the actual maximum
-frequency.
-\f[B]mdl\f[R] The middle uncore frequency value between minimum and
+.IP \[bu] 2
+\f[B]mdl\f[R]: The middle uncore frequency value between minimum and
 maximum rounded to nearest 100MHz.
-Regardless of the \f[CR]\-\-mechanisms\f[R] option, the \f[CR]sysfs\f[R]
-mechanism is always used to resolve \f[CR]mdl\f[R] to the actual middle
-frequency.
 .PP
-Note, the \f[CR]tpmi\f[R] mechanism does not provide minimum or maximum
-uncore frequency limits (the allowed range).
+The \f[CR]tpmi\f[R] mechanism does not provide minimum or maximum uncore
+frequency limits (the allowed range).
 As a result, it is possible to set uncore frequency values outside the
 supported limits, such as setting the minimum frequency below the actual
 minimum limit.
@@ -356,36 +353,33 @@ mechanism.
 .TP
 \f[B]\-\-max\-freq\f[R] \f[I][MAX_FREQ]\f[R]
 Set the maximum uncore frequency.
-Uses the same mechanisms as described in the \f[CR]info\f[R] sub\-
-command.
+Uses the same mechanisms as described in the \f[CR]info\f[R] subcommand.
 Similar to \f[CR]\-\-min\-freq\f[R], but applies to the maximum
 frequency.
 .TP
 \f[B]\-\-elc\-low\-zone\-min\-freq\f[R] \f[I][ELC\f[R]LOW\f[I]ZONE\f[R]MIN\f[I]FREQ]\f[R]
 Set the ELC low zone minimum uncore frequency.
-Uses the same mechanisms as described in the \f[CR]info\f[R]
-sub\-command.
+Uses the same mechanisms as described in the \f[CR]info\f[R] subcommand.
 Supports special values \f[B]min\f[R], \f[B]max\f[R], and \f[B]mdl\f[R],
 similar to \f[CR]\-\-min\-freq\f[R].
 .TP
 \f[B]\-\-elc\-mid\-zone\-min\-freq\f[R] \f[I][ELC\f[R]MID\f[I]ZONE\f[R]MIN\f[I]FREQ]\f[R]
 Set the ELC middle zone minimum uncore frequency.
-Uses the same mechanisms as described in the \f[CR]info\f[R]
-sub\-command.
+Uses the same mechanisms as described in the \f[CR]info\f[R] subcommand.
 Supports special values \f[B]min\f[R], \f[B]max\f[R], and \f[B]mdl\f[R],
 similar to \f[CR]\-\-min\-freq\f[R].
 .TP
 \f[B]\-\-elc\-low\-threshold\f[R] \f[I][ELC\f[R]LOW\f[I]THRESHOLD]\f[R]
 Set the uncore ELC low threshold.
-Same as in the \f[CR]info\f[R] sub\-command, but sets the ELC low
+Same as in the \f[CR]info\f[R] subcommand, but sets the ELC low
 threshold.
 .TP
 \f[B]\-\-elc\-high\-threshold\f[R] \f[I][ELC\f[R]HIGH\f[I]THRESHOLD]\f[R]
 Set the uncore ELC high threshold.
-Same as in the \f[CR]info\f[R] sub\-command, but sets the ELC high
+Same as in the \f[CR]info\f[R] subcommand, but sets the ELC high
 threshold.
 .TP
 \f[B]\-\-elc\-high\-threshold\-status\f[R] \f[I][on/off]\f[R]
 Set the uncore ELC high threshold enabled/disabled status.
-Same as in the \f[CR]info\f[R] sub\-command, but sets the ELC high
+Same as in the \f[CR]info\f[R] subcommand, but sets the ELC high
 threshold status.

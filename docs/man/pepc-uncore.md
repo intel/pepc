@@ -56,12 +56,12 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1.  `./tests/emul-data` in the program's directory
-    2.  `$PEPC_DATA_PATH/tests/emul-data`
-    3.  `$VIRTUAL_ENV/share/pepc/tests/emul-data`
-    4.  `$HOME/.local/share/pepc/tests/emul-data`
-    5.  `/usr/local/share/pepc/tests/emul-data`
-    6.  `/usr/share/pepc/tests/emul-data`
+    1. `./tests/emul-data` in the program directory
+    2. `$PEPC_DATA_PATH/tests/emul-data`
+    3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
+    4. `$HOME/.local/share/pepc/tests/emul-data`
+    5. `/usr/local/share/pepc/tests/emul-data`
+    6. `/usr/share/pepc/tests/emul-data`
 
 **--force-color**
 
@@ -158,8 +158,8 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
     `/sys/devices/system/cpu/intel_uncore_frequency/package_<NUMBER>_die_<NUMBER>/min_freq_khz`.
 
     The `tpmi` mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
-    path depends on the target die number. Example of the debugfs file path is
-    `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`
+    path depends on the target die number. An example of the debugfs file path is
+    `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`.
 
 **--max-freq**
 
@@ -193,32 +193,33 @@ target domain specification options to define a subset of CPUs, cores, dies, or 
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_floor_freq_khz`.
 
     The `tpmi` mechanism uses the tpmi driver debugfs interface to access TPMI registers. The exact
-    path depends on the target die number. Example of the debugfs file path is
-    `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`
+    path depends on the target die number. An example of the debugfs file path is
+    `/sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_dump`.
 
     When the aggregate die utilization falls below or equals the ELC low threshold value
-    (--elc-low-threshold), the die enters the ELC low zone. Its uncore frequency floor is set to
-    the ELC low zone minimum frequency (--elc-low-zone-min-freq), unless the global minimum uncore
-    frequency (--min-freq) is higher, in which case the global minimum uncore frequency is used as
-    the floor.
+    (`--elc-low-threshold`), the die enters the ELC low zone. Its uncore frequency floor is set to
+    the ELC low zone minimum frequency (`--elc-low-zone-min-freq`), unless the global minimum
+    uncore frequency (`--min-freq`) is higher, in which case the global minimum uncore frequency is
+    used as the floor.
 
 **--elc-mid-zone-min-freq**
 
 :   Retrieve the ELC middle zone minimum uncore frequency. Only the `tpmi` mechanism is supported.
     Reads the same TPMI debugfs files as `--elc-low-zone-min-freq`.
 
-    When the aggregate die utilization is above the ELC low threshold value (--elc-low-threshold),
-    but below the ELC high threshold value (--elc-high-threshold), the die enters the ELC middle
-    zone. Its uncore frequency floor is set to the ELC middle zone minimum frequency
-    (--elc-mid-zone-min-freq), unless the global minimum uncore frequency (--min-freq) is higher,
+    When the aggregate die utilization is above the ELC low threshold value
+    (`--elc-low-threshold`), but below the ELC high threshold value (`--elc-high-threshold`), the
+    die enters the ELC middle zone. Its uncore frequency floor is set to the ELC middle zone minimum
+    frequency (`--elc-mid-zone-min-freq`), unless the global minimum uncore frequency (`--min-freq`)
+    is higher,
     in which case the global minimum uncore frequency is used as the floor.
 
 **--elc-low-threshold**
 
 :   Get the uncore ELC low threshold. The threshold defines the aggregate die utilization
     percentage. When utilization falls below this threshold, the platform sets the uncore frequency
-    floor to the low ELC frequency (subject to the `--min-freq-limit` - if the limit is higher than
-    the low ELC frequency, the limit is used as the floor instead).
+    floor to the low ELC frequency. If `--min-freq-limit` is higher than the low ELC frequency, the
+    limit is used as the floor instead.
 
     Supported mechanisms are: `sysfs`, `tpmi`. The `sysfs` mechanism reads the
     `/sys/devices/system/cpu/intel_uncore_frequency/uncore<NUMBER>/elc_low_threshold_percent`. The
@@ -275,50 +276,49 @@ dies, or packages.
 **--min-freq** *[MIN_FREQ]*
 
 :   Set the minimum uncore frequency. The default unit is `Hz`, but `kHz`, `MHz`, and `GHz` can also
-    be used (for example `900MHz`). Uses the same mechanisms as described in the `info` sub-command.
+    be used (for example `900MHz`). Uses the same mechanisms as described in the `info` subcommand.
 
-    The following special values can also be used: **min** Minimum uncore frequency supported
-    (see `--min-freq-limit`). Regardless of the `--mechanisms` option, the `sysfs` mechanism is
-    always used to resolve `min` to the actual minimum frequency. **max** Maximum uncore frequency
-    supported (see `--max-freq-limit`). Regardless of the `--mechanisms` option, the `sysfs`
-    mechanism is always used to resolve `max` to the actual maximum frequency. **mdl** The middle
-    uncore frequency value between minimum and maximum rounded to nearest 100MHz. Regardless of the
-    `--mechanisms` option, the `sysfs` mechanism is always used to resolve `mdl` to the actual
-    middle frequency.
+    The following special values can also be used. Regardless of the `--mechanisms` option, the
+    `sysfs` mechanism is always used to resolve them to actual frequencies.
 
-    Note, the `tpmi` mechanism does not provide minimum or maximum uncore frequency limits (the
+    - **min**: Minimum uncore frequency supported (see `--min-freq-limit`).
+    - **max**: Maximum uncore frequency supported (see `--max-freq-limit`).
+    - **mdl**: The middle uncore frequency value between minimum and maximum rounded to nearest
+      100MHz.
+
+    The `tpmi` mechanism does not provide minimum or maximum uncore frequency limits (the
     allowed range). As a result, it is possible to set uncore frequency values outside the supported
     limits, such as setting the minimum frequency below the actual minimum limit. Use caution when
     configuring uncore frequencies with the `tpmi` mechanism.
 
 **--max-freq** *[MAX_FREQ]*
 
-:   Set the maximum uncore frequency. Uses the same mechanisms as described in the `info` sub-
-    command. Similar to `--min-freq`, but applies to the maximum frequency.
+:   Set the maximum uncore frequency. Uses the same mechanisms as described in the `info`
+    subcommand. Similar to `--min-freq`, but applies to the maximum frequency.
 
 **--elc-low-zone-min-freq** *[ELC_LOW_ZONE_MIN_FREQ]*
 
 :   Set the ELC low zone minimum uncore frequency. Uses the same mechanisms as described in the
-    `info` sub-command. Supports special values **min**, **max**, and **mdl**, similar to
+    `info` subcommand. Supports special values **min**, **max**, and **mdl**, similar to
     `--min-freq`.
 
 **--elc-mid-zone-min-freq** *[ELC_MID_ZONE_MIN_FREQ]*
 
 :   Set the ELC middle zone minimum uncore frequency. Uses the same mechanisms as described in the
-    `info` sub-command. Supports special values **min**, **max**, and **mdl**, similar to
+    `info` subcommand. Supports special values **min**, **max**, and **mdl**, similar to
     `--min-freq`.
 
 **--elc-low-threshold** *[ELC_LOW_THRESHOLD]*
 
-:   Set the uncore ELC low threshold. Same as in the `info` sub-command, but sets the ELC low
+:   Set the uncore ELC low threshold. Same as in the `info` subcommand, but sets the ELC low
     threshold.
 
 **--elc-high-threshold** *[ELC_HIGH_THRESHOLD]*
 
-:   Set the uncore ELC high threshold. Same as in the `info` sub-command, but sets the ELC high
+:   Set the uncore ELC high threshold. Same as in the `info` subcommand, but sets the ELC high
     threshold.
 
 **--elc-high-threshold-status** *[on/off]*
 
-:   Set the uncore ELC high threshold enabled/disabled status. Same as in the `info` sub-command,
+:   Set the uncore ELC high threshold enabled/disabled status. Same as in the `info` subcommand,
     but sets the ELC high threshold status.

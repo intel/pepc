@@ -34,7 +34,7 @@ The spec files are searched in the following locations and order:
 6. `/usr/share/pepc/tpmi`
 
 The `PEPC_TPMI_DATA_PATH` provides a mechanism for replacing or extending the standard spec files.
-Just set it to a directory with spec files to have `pepc` use them.
+Set it to a directory with spec files to have `pepc` use them.
 
 Spec files are YAML files, but they are generated from Intel proprietary XML files using the
 `tpmi-spec-files-generator` tool available in the `pepc` source code repository.
@@ -87,7 +87,7 @@ Spec files are YAML files, but they are generated from Intel proprietary XML fil
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -111,8 +111,8 @@ used, also reads `/sys/kernel/debug/tpmi-<PCI-addr>/tpmi-id-<ID>/mem_dump` to en
 
 **-B** *BASE*, **--base** *BASE*
 
-:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, pepc reads
-    from the live system's debugfs at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
+:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, `pepc` reads
+    from the debugfs of the live system at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
     subdirectories within it. This option overrides the default with a custom path, intended for
     decoding TPMI debugfs dumps captured from a different system.
 
@@ -152,8 +152,8 @@ Read one or more TPMI registers. Reads TPMI data from
 
 **-B** *BASE*, **--base** *BASE*
 
-:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, pepc reads
-    from the live system's debugfs at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
+:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, `pepc` reads
+    from the debugfs of the live system at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
     subdirectories within it. This option overrides the default with a custom path, intended for
     decoding TPMI debugfs dumps captured from a different system.
 
@@ -187,7 +187,7 @@ Read one or more TPMI registers. Reads TPMI data from
 :   Comma-separated list of cluster numbers to read registers from (defaults to all clusters). This
     option is only relevant for the `ufs` TPMI feature, because there may be multiple copies of UFS
     control registers within a TPMI instance, and the copies are referred to as clusters. All other
-    TPMI features have only one cluster - cluster 0.
+    TPMI features have only one cluster, cluster 0.
 
 **-R** *REGISTERS*, **--registers** *REGISTERS*
 
@@ -215,8 +215,8 @@ Write a value to a TPMI register or its bit field. Reads and writes TPMI data vi
 
 **-B** *BASE*, **--base** *BASE*
 
-:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, pepc reads
-    from the live system's debugfs at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
+:   Path to a copy of the TPMI debugfs contents (a debugfs dump directory). By default, `pepc` reads
+    from the debugfs of the live system at `/sys/kernel/debug`, searching for `tpmi-<PCI-addr>`
     subdirectories within it. This option overrides the default with a custom path, intended for
     decoding TPMI debugfs dumps captured from a different system.
 
@@ -247,7 +247,7 @@ Write a value to a TPMI register or its bit field. Reads and writes TPMI data vi
 :   Comma-separated list of cluster numbers to write to (defaults to all clusters). This option is
     only relevant for the `ufs` TPMI feature, because there may be multiple copies of UFS control
     registers within a TPMI instance, and the copies are referred to as clusters. All other TPMI
-    features have only one cluster - cluster 0.
+    features have only one cluster, cluster 0.
 
 **-R** *REGNAME*, **--register** *REGNAME*
 

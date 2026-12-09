@@ -56,7 +56,7 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -82,16 +82,16 @@ topology values (e.g., package number) are replaced with "?".
 **Note 2**: For non-compute dies (dies without any CPUs, for example I/O dies on Granite Rapids
 Xeon), CPU, core, and module numbers are shown as "-".
 
-**Note 3**: Topology data is read from multiple sources:
+Topology data is read from the following sources.
 
 - Core and package numbers: `/proc/cpuinfo`
 - Die numbers: `/sys/devices/system/cpu/cpu<N>/topology/die_id`
 - Module numbers: `/sys/devices/system/cpu/cpu<N>/cache/index2/id` and `shared_cpu_list`
 - NUMA node numbers: `/sys/devices/system/node/node<N>/cpulist`
 - Hybrid core types: `/sys/devices/cpu_core/cpus` (P-cores), `/sys/devices/cpu_atom/cpus`
-  (E-cores), `/sys/devices/cpu_lowpower/cpus` (LPE-cores, if available; otherwise LPE-cores are
-  identified as CPUs lacking L3 cache, i.e., without
-  `/sys/devices/system/cpu/cpu<N>/cache/index3/shared_cpu_list`)
+  (E-cores), `/sys/devices/cpu_lowpower/cpus` (LPE-cores). If the LPE-cores file is not available,
+  LPE-cores are identified as CPUs lacking L3 cache, i.e., without
+  `/sys/devices/system/cpu/cpu<N>/cache/index3/shared_cpu_list`
 
 **--cpus** *CPUS*
 
@@ -129,7 +129,7 @@ Xeon), CPU, core, and module numbers are shown as "-".
     and index 1 would mean CPU 3. This option can only be used to reference online CPUs, because
     Linux does not provide topology information for offline CPUs. In the example with CPUs 2 and 3,
     if CPU 2 were offline, then index 0 would mean CPU 3. On Intel processors with hyper-threading,
-    this is typically used to offline hyperthreads.
+    this option can be used to offline hyperthreads.
 
 **--module-siblings** *MODULE_SIBLINGS*
 
@@ -152,7 +152,7 @@ Xeon), CPU, core, and module numbers are shown as "-".
 **--columns** *COLUMNS*
 
 :   Comma-separated list of topology columns to display. Available columns: CPU, core, module, die,
-    node, package, hybrid, dtype. Example: --columns Package,Core,CPU. By default, all relevant
-    columns for the platform are shown. The "hybrid" column shows the core type (e.g., E-core or
-    P-core) on hybrid platforms. The "dtype" column shows the die type for non-compute dies (e.g.,
+    node, package, hybrid, dtype. Example: `--columns Package,Core,CPU`. By default, all relevant
+    columns for the platform are shown. The `hybrid` column shows the core type (e.g., E-core or
+    P-core) on hybrid platforms. The `dtype` column shows the die type for non-compute dies (e.g.,
     I/O dies on Granite Rapids Xeon).

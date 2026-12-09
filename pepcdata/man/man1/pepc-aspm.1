@@ -52,7 +52,7 @@ The argument can be a dataset path or name.
 If specified by name, the following locations are searched for the
 dataset.
 .IP "1." 3
-\f[CR]./tests/emul\-data\f[R] in the program\[aq]s directory
+\f[CR]./tests/emul\-data\f[R] in the program directory
 .IP "2." 3
 \f[CR]$PEPC_DATA_PATH/tests/emul\-data\f[R]
 .IP "3." 3
@@ -79,7 +79,7 @@ Retrieve PCI ASPM information for the system.
 \f[B]\-\-policy\f[R]
 Retrieve the current global PCI ASPM policy from
 \f[CR]/sys/module/pcie_aspm/parameters/policy\f[R].
-The \[dq]default\[dq] policy indicates the system\[aq]s default.
+The \[dq]default\[dq] policy indicates the system default.
 .TP
 \f[B]\-\-policies\f[R]
 Retrieve the list of available PCI ASPM policies from
@@ -100,8 +100,7 @@ If no parameter is provided, the current value(s) will be displayed.
 \f[B]\-\-policy\f[R] \f[I][POLICY]\f[R]
 Set the global PCI ASPM policy by writing to
 \f[CR]/sys/module/pcie_aspm/parameters/policy\f[R].
-Use \[dq]default\[dq] to reset the policy to the system\[aq]s default
-setting.
+Use \[dq]default\[dq] to reset the policy to the system default setting.
 .TP
 \f[B]\-\-device\f[R] \f[I]ADDR\f[R]
 Specify the PCI device address for the \f[CR]\-\-l1\-aspm\f[R] option.

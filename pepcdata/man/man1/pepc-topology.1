@@ -52,7 +52,7 @@ The argument can be a dataset path or name.
 If specified by name, the following locations are searched for the
 dataset.
 .IP "1." 3
-\f[CR]./tests/emul\-data\f[R] in the program\[aq]s directory
+\f[CR]./tests/emul\-data\f[R] in the program directory
 .IP "2." 3
 \f[CR]$PEPC_DATA_PATH/tests/emul\-data\f[R]
 .IP "3." 3
@@ -85,7 +85,7 @@ replaced with \[dq]?\[dq].
 example I/O dies on Granite Rapids Xeon), CPU, core, and module numbers
 are shown as \[dq]\-\[dq].
 .PP
-\f[B]Note 3\f[R]: Topology data is read from multiple sources:
+Topology data is read from the following sources.
 .IP \[bu] 2
 Core and package numbers: \f[CR]/proc/cpuinfo\f[R]
 .IP \[bu] 2
@@ -99,10 +99,10 @@ NUMA node numbers: \f[CR]/sys/devices/system/node/node<N>/cpulist\f[R]
 .IP \[bu] 2
 Hybrid core types: \f[CR]/sys/devices/cpu_core/cpus\f[R] (P\-cores),
 \f[CR]/sys/devices/cpu_atom/cpus\f[R] (E\-cores),
-\f[CR]/sys/devices/cpu_lowpower/cpus\f[R] (LPE\-cores, if available;
-otherwise LPE\-cores are identified as CPUs lacking L3 cache, i.e.,
-without
-\f[CR]/sys/devices/system/cpu/cpu<N>/cache/index3/shared_cpu_list\f[R])
+\f[CR]/sys/devices/cpu_lowpower/cpus\f[R] (LPE\-cores).
+If the LPE\-cores file is not available, LPE\-cores are identified as
+CPUs lacking L3 cache, i.e., without
+\f[CR]/sys/devices/system/cpu/cpu<N>/cache/index3/shared_cpu_list\f[R]
 .TP
 \f[B]\-\-cpus\f[R] \f[I]CPUS\f[R]
 The list can include individual CPU numbers and CPU number ranges.
@@ -146,7 +146,7 @@ This option can only be used to reference online CPUs, because Linux
 does not provide topology information for offline CPUs.
 In the example with CPUs 2 and 3, if CPU 2 were offline, then index 0
 would mean CPU 3.
-On Intel processors with hyper\-threading, this is typically used to
+On Intel processors with hyper\-threading, this option can be used to
 offline hyperthreads.
 .TP
 \f[B]\-\-module\-siblings\f[R] *MODULE_SIBLINGS*
@@ -174,9 +174,9 @@ By default, both online and offline CPUs are included.
 \f[B]\-\-columns\f[R] \f[I]COLUMNS\f[R]
 Comma\-separated list of topology columns to display.
 Available columns: CPU, core, module, die, node, package, hybrid, dtype.
-Example: \-\-columns Package,Core,CPU.
+Example: \f[CR]\-\-columns Package,Core,CPU\f[R].
 By default, all relevant columns for the platform are shown.
-The \[dq]hybrid\[dq] column shows the core type (e.g., E\-core or
+The \f[CR]hybrid\f[R] column shows the core type (e.g., E\-core or
 P\-core) on hybrid platforms.
-The \[dq]dtype\[dq] column shows the die type for non\-compute dies
+The \f[CR]dtype\f[R] column shows the die type for non\-compute dies
 (e.g., I/O dies on Granite Rapids Xeon).

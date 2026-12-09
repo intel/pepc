@@ -52,7 +52,7 @@ The argument can be a dataset path or name.
 If specified by name, the following locations are searched for the
 dataset.
 .IP "1." 3
-\f[CR]./tests/emul\-data\f[R] in the program\[aq]s directory
+\f[CR]./tests/emul\-data\f[R] in the program directory
 .IP "2." 3
 \f[CR]$PEPC_DATA_PATH/tests/emul\-data\f[R]
 .IP "3." 3
@@ -209,7 +209,7 @@ Retrieve the CPU fixed base frequency from \f[CR]MSR_PLATFORM_INFO\f[R]
 (0xCE), bits 15:8.
 .TP
 \f[B]\-\-bus\-clock\f[R]
-Retrieve the bus clock frequency, one of the CPU\[aq]s reference clocks.
+Retrieve the bus clock frequency, one of the CPU reference clocks.
 The \f[CR]msr\f[R] mechanism reads \f[CR]MSR_FSB_FREQ\f[R] (0xCD), bits
 2:0, for legacy Intel platforms.
 For modern Intel platforms, the \f[CR]doc\f[R] mechanism assumes a
@@ -219,9 +219,11 @@ For modern Intel platforms, the \f[CR]doc\f[R] mechanism assumes a
 Check if turbo is enabled or disabled.
 When enabled, CPUs can run at frequencies above the base frequency if
 allowed by the OS and thermal conditions.
-Reads the sysfs file based on the CPU frequency driver: intel_pstate \-
-\f[CR]/sys/devices/system/cpu/intel_pstate/no_turbo\f[R], acpi\-cpufreq
-\-\f[CR]/sys/devices/system/cpu/cpufreq/boost\f[R].
+Reads the sysfs file of the CPU frequency driver:
+\f[CR]/sys/devices/system/cpu/intel_pstate/no_turbo\f[R] for
+\f[CR]intel_pstate\f[R], and
+\f[CR]/sys/devices/system/cpu/cpufreq/boost\f[R] for
+\f[CR]acpi\-cpufreq\f[R].
 The setting has global scope.
 .TP
 \f[B]\-\-epp\f[R]
@@ -254,8 +256,8 @@ Retrieve the CPU frequency driver name.
 The driver enumerates and manages CPU P\-states on the platform.
 The name is read from
 \f[CR]/sys/devices/system/cpu/cpufreq/policy<N>/scaling_driver\f[R].
-While sysfs provides a per\-CPU API, Intel platforms typically use a
-single driver.
+While sysfs provides a per\-CPU API, Intel platforms use a single
+driver.
 .TP
 \f[B]\-\-intel\-pstate\-mode\f[R]
 Retrieve the \f[CR]intel_pstate\f[R] driver mode: \f[CR]active\f[R],
@@ -363,12 +365,15 @@ The default unit is \f[CR]Hz\f[R], but \f[CR]kHz\f[R], \f[CR]MHz\f[R],
 and \f[CR]GHz\f[R] can also be used (for example \[dq]900MHz\[dq]).
 .RS
 .PP
-The following special values can also be used: \f[B]min\f[R] Minimum
-frequency supported by the Linux CPU frequency driver (see
-\f[CR]\-\-min\-freq\-limit\f[R]).
-\f[B]max\f[R] Maximum frequency supported by the Linux CPU frequency
+The following special values can also be used.
+.IP \[bu] 2
+\f[B]min\f[R]: Minimum frequency supported by the Linux CPU frequency
+driver (see \f[CR]\-\-min\-freq\-limit\f[R]).
+.IP \[bu] 2
+\f[B]max\f[R]: Maximum frequency supported by the Linux CPU frequency
 driver (see \f[CR]\-\-max\-freq\-limit\f[R]).
-\f[B]base\f[R], \f[B]hfm\f[R] Base CPU frequency (see
+.IP \[bu] 2
+\f[B]base\f[R], \f[B]hfm\f[R]: Base CPU frequency (see
 \f[CR]\-\-base\-freq\f[R]).
 .RE
 .TP

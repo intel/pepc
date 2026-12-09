@@ -56,7 +56,7 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -128,7 +128,7 @@ Bring specified CPUs offline by writing `0` to `/sys/devices/system/cpu/cpu<N>/o
     and index 1 would mean CPU 3. This option can only be used to reference online CPUs, because
     Linux does not provide topology information for offline CPUs. In the example with CPUs 2 and 3,
     if CPU 2 was offline, then index 0 would mean CPU 3. On Intel processors with hyper-threading,
-    this is typically used to offline hyperthreads.
+    this option can be used to offline hyperthreads.
 
 **--module-siblings** *MODULE_SIBLINGS*
 

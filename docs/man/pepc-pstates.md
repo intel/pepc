@@ -56,7 +56,7 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -194,16 +194,16 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 **--bus-clock**
 
-:   Retrieve the bus clock frequency, one of the CPU's reference clocks. The `msr` mechanism reads
+:   Retrieve the bus clock frequency, one of the CPU reference clocks. The `msr` mechanism reads
     `MSR_FSB_FREQ` (0xCD), bits 2:0, for legacy Intel platforms. For modern Intel platforms, the
     `doc` mechanism assumes a 100MHz bus clock.
 
 **--turbo**
 
 :   Check if turbo is enabled or disabled. When enabled, CPUs can run at frequencies above the base
-    frequency if allowed by the OS and thermal conditions. Reads the sysfs file based on the CPU
-    frequency driver: intel_pstate - `/sys/devices/system/cpu/intel_pstate/no_turbo`, acpi-cpufreq
-    -`/sys/devices/system/cpu/cpufreq/boost`. The setting has global scope.
+    frequency if allowed by the OS and thermal conditions. Reads the sysfs file of the CPU
+    frequency driver: `/sys/devices/system/cpu/intel_pstate/no_turbo` for `intel_pstate`, and
+    `/sys/devices/system/cpu/cpufreq/boost` for `acpi-cpufreq`. The setting has global scope.
 
 **--epp**
 
@@ -227,7 +227,7 @@ Use target CPU specification options to define a subset of CPUs, cores, dies, or
 
 :   Retrieve the CPU frequency driver name. The driver enumerates and manages CPU P-states on the
     platform. The name is read from `/sys/devices/system/cpu/cpufreq/policy<N>/scaling_driver`.
-    While sysfs provides a per-CPU API, Intel platforms typically use a single driver.
+    While sysfs provides a per-CPU API, Intel platforms use a single driver.
 
 **--intel-pstate-mode**
 
@@ -338,10 +338,13 @@ packages.
     `/sys/devices/system/cpu/cpu<N>/cpufreq/scaling_min_freq`. The default unit is `Hz`, but
     `kHz`, `MHz`, and `GHz` can also be used (for example "900MHz").
 
-    The following special values can also be used: **min** Minimum frequency supported by the Linux
-    CPU frequency driver (see `--min-freq-limit`). **max** Maximum frequency supported by the Linux
-    CPU frequency driver (see `--max-freq-limit`). **base**, **hfm** Base CPU frequency
-    (see `--base-freq`).
+    The following special values can also be used.
+
+    - **min**: Minimum frequency supported by the Linux CPU frequency driver (see
+      `--min-freq-limit`).
+    - **max**: Maximum frequency supported by the Linux CPU frequency driver (see
+      `--max-freq-limit`).
+    - **base**, **hfm**: Base CPU frequency (see `--base-freq`).
 
 **--max-freq** *[MAX_FREQ]*
 

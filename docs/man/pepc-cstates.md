@@ -56,7 +56,7 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -154,8 +154,8 @@ target CPU specification options to define a subset of CPUs, cores, dies, or pac
     Use `all` to include all available Linux C-states (default). Linux C-states (e.g., C6) are
     requests Linux can make, while hardware C-states (e.g., Core C6 or Package C6 on Intel
     platforms) are platform-specific states entered upon such requests. See
-    https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md for details. Reads
-    C-state information from `/sys/devices/system/cpu/cpu<N>/cpuidle/state<M>/`.
+    https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md
+    for details. Reads C-state information from `/sys/devices/system/cpu/cpu<N>/cpuidle/state<M>/`.
 
 **--pkg-cstate-limit**
 
@@ -201,7 +201,7 @@ target CPU specification options to define a subset of CPUs, cores, dies, or pac
 **--governors**
 
 :   Retrieve the list of available idle governors, which determine the C-state to request for an
-    idle CPU. Different governors implement various selection policies. Read from
+    idle CPU. Different governors implement different selection policies. Read from
     `/sys/devices/system/cpu/cpuidle/available_governors`.
 
 **--yaml**
@@ -230,7 +230,8 @@ packages.
 :   A comma-separated list of C-state names to enable. Use `all` to include all available Linux
     C-states (default). Linux C-states (e.g., C6) are requests Linux can make, while hardware
     C-states (e.g., Core C6 or Package C6 on Intel platforms) are platform-specific states entered
-    upon such requests. See https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md
+    upon such requests. See
+    https://github.com/dedekind/dedekind-share/blob/master/2025/cstate-namespaces.md
     for details. Enables a C-state by writing `0` to
     `/sys/devices/system/cpu/cpu<N>/cpuidle/state<M>/disable`.
 

@@ -56,7 +56,7 @@ pandoc definition list syntax to produce proper option entries in the man output
     The argument can be a dataset path or name. If specified by name, the following locations are
     searched for the dataset.
 
-    1. `./tests/emul-data` in the program's directory
+    1. `./tests/emul-data` in the program directory
     2. `$PEPC_DATA_PATH/tests/emul-data`
     3. `$VIRTUAL_ENV/share/pepc/tests/emul-data`
     4. `$HOME/.local/share/pepc/tests/emul-data`
@@ -164,8 +164,8 @@ subset of CPUs, cores, dies, or packages.
 **-m** *MECHANISMS*, **--mechanisms** *MECHANISMS*
 
 :   A comma-separated list of mechanisms allowed for configuring PM QoS. Use `--list-mechanisms` to
-    view available mechanisms. Mechanisms are tried in the specified order. By default, all mechanisms
-    are allowed, and the most preferred ones are tried first.
+    view available mechanisms. Mechanisms are tried in the specified order. By default, all
+    mechanisms are allowed, and the most preferred ones are tried first.
 
 **--list-mechanisms**
 
@@ -180,6 +180,6 @@ subset of CPUs, cores, dies, or packages.
     (microseconds), but `ns`, `ms`, and `s` units are also supported (e.g., `1ms`). Value 0 disables
     the limit.
 
-Note: Setting the global latency limit is unsupported. The `/dev/cpu_dma_latency` API requires the
-caller to keep the device open for the limit to remain in effect. The limit is removed as soon as
-the device is closed.
+**Note**: Setting the global latency limit is unsupported. The `/dev/cpu_dma_latency` API requires
+the caller to keep the device open for the limit to remain in effect. The limit is removed as soon
+as the device is closed.
