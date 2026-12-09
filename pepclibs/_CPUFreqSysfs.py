@@ -292,7 +292,6 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         if limit in self._path_cache[ftype][cpu]:
             return self._path_cache[ftype][cpu][limit]
 
-        fname = "scaling_" + ftype + "_freq"
         prefix = "cpuinfo_" if limit else "scaling_"
         fname = prefix + ftype + "_freq"
 
