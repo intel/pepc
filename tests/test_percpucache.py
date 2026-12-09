@@ -65,14 +65,14 @@ def test_percpucache_scope(params: _TestParamsTypedDict):
             if cpu in siblings:
                 # CPUs in the same scope should have the cached value.
                 assert pcache.is_cached(key, cpu), \
-                    f"CPU {cpu} should be cached in scope '{sname}' for test CPU {test_cpu}"
+                       f"CPU {cpu} should be cached in scope '{sname}' for test CPU {test_cpu}"
 
                 assert pcache.get(key, cpu) is val, \
-                    f"CPU {cpu} should have same value in scope '{sname}'"
+                       f"CPU {cpu} should have same value in scope '{sname}'"
             else:
                 # CPUs outside the scope should not have the value.
                 assert not pcache.is_cached(key, cpu), \
-                    f"CPU {cpu} should not be cached in scope '{sname}' for test CPU {test_cpu}"
+                       f"CPU {cpu} should not be cached in scope '{sname}' for test CPU {test_cpu}"
 
 def test_percpucache_remove(params: _TestParamsTypedDict):
     """
@@ -98,7 +98,7 @@ def test_percpucache_remove(params: _TestParamsTypedDict):
         # Verify it's cached.
         for cpu in siblings:
             assert pcache.is_cached(key, cpu), \
-                f"CPU {cpu} should be cached before removal in scope '{sname}'"
+                   f"CPU {cpu} should be cached before removal in scope '{sname}'"
 
         # Remove from cache.
         pcache.remove(key, test_cpu, sname=sname)
@@ -106,7 +106,7 @@ def test_percpucache_remove(params: _TestParamsTypedDict):
         # Verify it's removed for all CPUs in the scope.
         for cpu in cpus:
             assert not pcache.is_cached(key, cpu), \
-                f"CPU {cpu} should not be cached after removal in scope '{sname}'"
+                   f"CPU {cpu} should not be cached after removal in scope '{sname}'"
 
 def test_percpucache_disabled(params: _TestParamsTypedDict):
     """
@@ -129,7 +129,7 @@ def test_percpucache_disabled(params: _TestParamsTypedDict):
 
     # The value should not be cached.
     assert not pcache.is_cached(key, test_cpu), \
-        "Value should not be cached when caching is disabled"
+           "Value should not be cached when caching is disabled"
 
     # 'get()' should raise ErrorNotFound.
     with pytest.raises(ErrorNotFound, match="Caching is disabled"):
@@ -168,7 +168,7 @@ def test_percpucache_scope_disabled(params: _TestParamsTypedDict):
     for cpu in package_siblings:
         if cpu != test_cpu:
             assert not pcache.is_cached(key, cpu), \
-                f"CPU {cpu} should not be cached when scope is disabled"
+                   f"CPU {cpu} should not be cached when scope is disabled"
 
             # Testing one sibling is enough.
             break

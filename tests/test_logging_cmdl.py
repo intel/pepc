@@ -129,7 +129,7 @@ def test_no_color():
     stdout, stderr = _run(options="-d", capture_output=True)
 
     assert not _ANSI_COLOR_REGEX.search(stdout + stderr), \
-        "Expected no ANSI color codes in non-TTY output without '--force-color'"
+           "Expected no ANSI color codes in non-TTY output without '--force-color'"
 
 def test_force_color():
     """
@@ -143,4 +143,4 @@ def test_force_color():
     stdout, stderr = _run(options="--force-color -d", capture_output=True)
 
     assert _ANSI_COLOR_REGEX.search(stdout + stderr), \
-        "Expected ANSI color codes in non-TTY output with '--force-color'"
+           "Expected ANSI color codes in non-TTY output with '--force-color'"

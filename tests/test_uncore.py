@@ -165,7 +165,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     for cpu in die_cpus:
         result = pobj.get_cpu_prop("max_freq", cpu)
         assert result["val"] == max_limit, \
-            f"Expected max_freq={max_limit} for CPU {cpu}, got {result['val']}"
+               f"Expected max_freq={max_limit} for CPU {cpu}, got {result['val']}"
 
     # Set back to a different value using a subset of CPUs (should still work for
     # complete die).
@@ -176,7 +176,7 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     for cpu in die_cpus:
         result = pobj.get_cpu_prop("max_freq", cpu)
         assert result["val"] == min_limit, \
-            f"Expected max_freq={min_limit} for CPU {cpu}, got {result['val']}"
+               f"Expected max_freq={min_limit} for CPU {cpu}, got {result['val']}"
 
     # Restore original value.
     pobj.set_prop_cpus("max_freq", orig_val, die_cpus)

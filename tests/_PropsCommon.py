@@ -337,9 +337,9 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
                 pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=(mname,))
 
                 assert pvinfo["mname"] == mname, \
-                        f"Bad mechanism name returned by " \
-                        f"'get_cpu_props(\"{pname}\", {cpu}, mnames=(\"{mname}\",))'.\n" \
-                        f"Expected '{mname}', got '{pvinfo['mname']}'."
+                       f"Bad mechanism name returned by " \
+                       f"'get_cpu_props(\"{pname}\", {cpu}, mnames=(\"{mname}\",))'.\n" \
+                       f"Expected '{mname}', got '{pvinfo['mname']}'."
 
             pvinfo = pobj.get_cpu_prop(pname, cpu)
 
@@ -426,7 +426,7 @@ def verify_set_bool_props(params: PropsTestParamsTypedDict, cpu: int):
 
                 pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=(mname,))
                 assert pvinfo["val"] == val, f"Set property '{pname}' to value '{val}' on " \
-                                            f"{what}, but read back value '{pvinfo['val']}'."
+                                             f"{what}, but read back value '{pvinfo['val']}'."
 
                 if sname != "die":
                     pobj.set_prop_cpus(pname, saved_val, cpus, mnames=(mname,))

@@ -96,7 +96,7 @@ def test_get_noncomp_dies(params: _TestParamsTypedDict):
             noncomp_dies_set = set(dies)
             overlap = compute_dies_set.intersection(noncomp_dies_set)
             assert not overlap, f"Non-compute die numbers overlap with compute die numbers " \
-                                 f"in package {package}: {overlap}"
+                                f"in package {package}: {overlap}"
 
 def test_get_noncomp_dies_info(params: _TestParamsTypedDict):
     """

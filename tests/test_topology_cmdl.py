@@ -764,10 +764,10 @@ def _check_noncomp_dies(caplog: pytest.LogCaptureFixture,
 
         pkg_found_dies = found_noncomp_dies_sets.setdefault(package, set())
         assert die not in pkg_found_dies, \
-                f"Non-compute die {die} in package {package} appears multiple times in " \
-                f"the output\n" \
-                f"Command: pepc {cmd}\n" \
-                f"Output:\n{caplog.text}"
+               f"Non-compute die {die} in package {package} appears multiple times in " \
+               f"the output\n" \
+               f"Command: pepc {cmd}\n" \
+               f"Output:\n{caplog.text}"
 
         pkg_found_dies.add(die)
 

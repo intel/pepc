@@ -156,12 +156,12 @@ def test_freq_msr_vs_sysfs(params: PropsTestParamsTypedDict):
 
             if cpuinfo.is_hybrid():
                 assert min_freq_sysfs == min_freq_msr, \
-                    f"'min_freq_limit' mismatch for sysfs ({min_freq_sysfs}) and MSR " \
-                    f"({min_freq_msr}) mechanisms on CPU {cpu}"
+                       f"'min_freq_limit' mismatch for sysfs ({min_freq_sysfs}) and MSR " \
+                       f"({min_freq_msr}) mechanisms on CPU {cpu}"
             else:
                 assert min_freq_sysfs >= min_freq_msr, \
-                    f"'min_freq_limit' mismatch for sysfs ({min_freq_sysfs}) and MSR " \
-                    f"({min_freq_msr}) mechanisms on CPU {cpu}"
+                       f"'min_freq_limit' mismatch for sysfs ({min_freq_sysfs}) and MSR " \
+                       f"({min_freq_msr}) mechanisms on CPU {cpu}"
 
     # Verify the maximum frequency values.
     with contextlib.suppress(ErrorNotSupported):
@@ -185,8 +185,8 @@ def test_freq_msr_vs_sysfs(params: PropsTestParamsTypedDict):
                     continue
 
                 assert max_freq_sysfs == max_freq_msr, \
-                    f"'max_freq_limit' mismatch for sysfs ({max_freq_sysfs}) and MSR " \
-                    f"({max_freq_msr}) mechanisms on CPU {cpu}"
+                       f"'max_freq_limit' mismatch for sysfs ({max_freq_sysfs}) and MSR " \
+                       f"({max_freq_msr}) mechanisms on CPU {cpu}"
             else:
                 assert turbo == "off", f"Unexpected turbo value: {turbo}"
 
@@ -198,8 +198,8 @@ def test_freq_msr_vs_sysfs(params: PropsTestParamsTypedDict):
                     base_freq = cast(int, base_freq)
 
                 assert max_freq_sysfs == base_freq, \
-                    f"'max_freq_limit' ({max_freq_sysfs}) and 'base_freq' ({base_freq}) " \
-                    f"mismatch on CPU {cpu}"
+                       f"'max_freq_limit' ({max_freq_sysfs}) and 'base_freq' ({base_freq}) " \
+                       f"mismatch on CPU {cpu}"
 
     # Verify the base frequency.
     with contextlib.suppress(ErrorNotSupported):
@@ -212,8 +212,8 @@ def test_freq_msr_vs_sysfs(params: PropsTestParamsTypedDict):
                 base_freq_msr = cast(int, base_freq_msr)
 
             assert base_freq_sysfs == base_freq_msr, \
-                f"'base_freq' ({base_freq_sysfs}) and 'base_freq' ({base_freq_msr}) mismatch " \
-                f"on CPU {cpu}"
+                   f"'base_freq' ({base_freq_sysfs}) and 'base_freq' ({base_freq_msr}) mismatch " \
+                   f"on CPU {cpu}"
 
 def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
     """
