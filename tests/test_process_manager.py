@@ -1861,6 +1861,39 @@ def test_run_detached_signal(params: CommonTestParamsTypedDict):
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
 
+def test_run_detached_signal_exited(params: CommonTestParamsTypedDict,
+                                    monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'signal()' returns False if the detached process exits after the 'is_running()'
+    check and before the signal is sent.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        dproc = pman.run_detached("true", tmpdir / "stdout")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc)
+
+        # Emulate the race: the first 'is_running()' check still finds the process running.
+        real_is_running = dproc.is_running
+        calls: list[bool] = []
+
+        def _is_running_once() -> bool:
+            """Return True on the first call, and the real result after that."""
+
+            if not calls:
+                calls.append(True)
+                return True
+            return real_is_running()
+
+        monkeypatch.setattr(dproc, "is_running", _is_running_once)
+        assert not dproc.signal()
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
 def test_run_detached_pid(params: CommonTestParamsTypedDict):
     """
     Test that the PID of a detached process is the PID of the command, with and without the exit

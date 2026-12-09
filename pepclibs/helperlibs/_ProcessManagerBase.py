@@ -896,7 +896,15 @@ class DetachedProcess:
             return False
 
         cmd = f"kill -{int(sig)} -- -{self.pgid}"
-        self.pman.run_verify(cmd, intsh=False, su=self.su)
+        try:
+            self.pman.run_verify(cmd, intsh=False, su=self.su)
+        except Error:
+            # The process and its process group may exit after the 'is_running()' check and before
+            # 'kill' runs.
+            if not self.is_running():
+                return False
+            raise
+
         return True
 
     def get_exitcode(self) -> int | None:
