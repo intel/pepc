@@ -48,9 +48,10 @@ if typing.TYPE_CHECKING:
         finfo: dict[int,  dict[str, FeatureTypedDict]]
         feature_classes: list[type[_FeaturedMSR.FeaturedMSR]]
 
-_MSR_MODULES: Final = ("PMEnable", "HWPRequest", "EnergyPerfBias", "FSBFreq",
-                                        "HWPRequestPkg", "PCStateConfigCtl", "PlatformInfo",
-                                        "PowerCtl", "TurboRatioLimit1", "TurboRatioLimit")
+_MSR_MODULES: Final = ("PMEnable", "HWPRequest", "EnergyPerfBias", "FSBFreq", "HWPRequestPkg",
+                       "HWPCapabilities", "PCStateConfigCtl", "PlatformInfo", "PMLogicalId",
+                       "PowerCtl", "SwLTROvrd", "TurboRatioLimit1", "TurboRatioLimit",
+                       "UncoreRatioLimit")
 
 # The following features are considered safe to modify during testing on real hardware.
 # All bits of each feature can be written to any value without causing instability or unpredictable
