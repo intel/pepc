@@ -18,6 +18,8 @@ if typing.TYPE_CHECKING:
     from collections.abc import Iterable
     from typing import Any, Callable
 
+    from typing_extensions import Self
+
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class SimpleCloseContext:
@@ -32,7 +34,7 @@ class SimpleCloseContext:
     def close(self):
         """Uninitialize the class object. Supposed to be implemented by the subclass."""
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         """Enter the run-time context."""
         return self
 
