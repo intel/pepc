@@ -1283,6 +1283,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         command = self._cmd_to_str(command)
+        self._check_env(env)
 
         if not su or self.is_superuser():
             proc = self._do_run_async(command, cwd=cwd, intsh=intsh, env=env, mix_output=mix_output)

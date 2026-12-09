@@ -23,6 +23,7 @@ import pytest
 from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorBadFormat,
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
@@ -248,6 +249,26 @@ def test_run_verify_env(params: CommonTestParamsTypedDict):
         stdout, _ = pman.run_verify("sh -c 'echo $TEST_ENV_VAR; pwd'",
                                     timeout=_TIMEOUT, cwd=cwd, env=env, intsh=intsh)
         assert stdout == f"test_value\n{cwd}\n"
+
+def test_run_bad_env(params: CommonTestParamsTypedDict):
+    """Test that the run methods reject 'env' variable names that are not valid shell names."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    try:
+        for key in ("BAD NAME", "1BAD", "BAD=X", "BAD;true", ""):
+            env = {key: "value"}
+            for intsh in (True, False):
+                with pytest.raises(ErrorBadFormat):
+                    pman.run_verify("true", timeout=_TIMEOUT, env=env, intsh=intsh)
+                with pytest.raises(ErrorBadFormat):
+                    pman.run_async("true", env=env, intsh=intsh)
+
+            with pytest.raises(ErrorBadFormat):
+                pman.run_detached("true", tmpdir / "log", env=env)
+    finally:
+        pman.rmtree(tmpdir)
 
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     """Test the 'newgrp' argument of the 'run_verify()' method."""

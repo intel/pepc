@@ -249,6 +249,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         command = self._cmd_to_str(command)
+        self._check_env(env)
 
         if su and not self.is_superuser():
             if not self.has_passwdless_sudo():

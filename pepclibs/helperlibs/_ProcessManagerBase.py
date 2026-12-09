@@ -18,6 +18,7 @@ import contextlib
 import json
 import operator
 import queue
+import re
 import shlex
 import signal
 import threading
@@ -1014,6 +1015,26 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         return self._is_root
 
     @staticmethod
+    def _check_env(env: dict[str, str] | None):
+        """
+        Check that the environment variable names are valid shell variable names.
+
+        Args:
+            env: The environment variables to check.
+
+        Raises:
+            ErrorBadFormat: An environment variable name is not a valid shell variable name.
+        """
+
+        if not env:
+            return
+
+        for key in env:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                raise ErrorBadFormat(f"Bad environment variable name '{key}': Use only letters, "
+                                     f"digits, and underscores, and do not start with a digit")
+
+    @staticmethod
     def _cmd_to_str(cmd: str | Path) -> str:
         """
         Convert a command to a shell command line.
@@ -1090,6 +1111,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             A process object (subclass of 'ProcessBase') representing the asynchronous process.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: Failed to determine the superuser status.
         """
@@ -1141,6 +1163,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                           line, depending on 'join').
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
 
@@ -1168,6 +1191,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Same as 'run(join=True)', provided for convenience and more deterministic return type.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
         """
@@ -1201,6 +1225,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Same as 'run(join=False)', provided for convenience and more deterministic return type.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
         """
@@ -1261,6 +1286,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                           line, depending on 'join').
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
         """
@@ -1283,6 +1309,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         type.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
         """
@@ -1310,6 +1337,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         type.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorTimeOut: The timeout expired before the command completed.
         """
@@ -1398,6 +1426,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             A 'DetachedProcess' object representing the detached process.
 
         Raises:
+            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorNotFound: The 'setsid' tool is not installed.
 
@@ -1408,6 +1437,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """
 
         cmd = self._cmd_to_str(cmd)
+        self._check_env(env)
         log_fpath = Path(log_path)
         exitcode_fpath = Path(exitcode_path) if exitcode_path else None
 
