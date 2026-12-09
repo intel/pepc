@@ -43,7 +43,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropertyTypedDict
 
-_VERSION: Final = "2.0.8"
+_VERSION: Final = "2.0.9"
 TOOLNAME: Final = "pepc"
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")

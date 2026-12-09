@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.9] - 2026-12-09
+
+### Fixed
+
 - Fix `SSHProcessManager` `scp` and `rsync` connecting to `hostname` instead of
   `ipaddr`.
 - Fix `LocalProcessManager` run methods replacing the whole environment with the
@@ -22,8 +32,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   keeps running after the process manager is closed or the SSH connection
   breaks. The method either returns the detached process or leaves nothing
   running, also on Ctrl-C.
-
-### Removed
 
 ### Changed
 
