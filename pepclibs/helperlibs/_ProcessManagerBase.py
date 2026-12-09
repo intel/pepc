@@ -935,6 +935,18 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     Subclasses must satisfy the 'ProcessManagerProtocol' protocol defined in
     '_ProcessManagerTypes'.
+
+    Notes:
+        - The run methods pass a string command to a shell, which interprets it once, as if it were
+          typed in a shell. Shell syntax, such as pipes, ';', and '$VAR', works. The caller must
+          quote the command arguments that may contain spaces or shell metacharacters, for
+          example with 'shlex.quote()'.
+        - A 'pathlib.Path' command is the file to execute. The run methods quote it, so it cannot
+          include arguments.
+        - The run methods quote what they add to the command, such as the 'cwd' path and the
+          'env' values. They do not change the command itself.
+        - The 'env' variables are added to the environment of the process and do not replace it.
+          The 'env' names must be valid shell variable names.
     """
 
     def __init__(self):
@@ -1092,8 +1104,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Execute a command asynchronously without waiting for it to complete.
 
         Args:
-            cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
-                 execute.
+            cmd: The command to execute. A string is a shell command line, and the caller quotes its
+                 arguments. A 'pathlib.Path' is the file to execute.
             cwd: The working directory for the process.
             intsh: If True, use an existing interactive shell or create a new one. Only one
                    asynchronous process can run in an interactive shell at a time. It takes less
@@ -1102,7 +1114,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdin: Standard input stream for the process (file-like object).
             stdout: Standard output stream for the process (file-like object).
             stderr: Standard error stream for the process (file-like object).
-            env: Environment variables to add to the environment of the process.
+            env: Environment variables to add to the environment of the process. The names must be
+                 valid shell variable names.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.
@@ -1134,8 +1147,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Execute a command and wait for it to finish.
 
         Args:
-            cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
-                 execute.
+            cmd: The command to execute. A string is a shell command line, and the caller quotes its
+                 arguments. A 'pathlib.Path' is the file to execute.
             timeout: Maximum amount of seconds to wait for the command to complete. Raises
                      'ErrorTimeOut' if the command exceeds this time. Defaults to 'TIMEOUT'.
             capture_output: If True, capture and return the process stdout and stderr.
@@ -1149,7 +1162,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
                    shell.
-            env: Environment variables to add to the environment of the process.
+            env: Environment variables to add to the environment of the process. The names must be
+                 valid shell variable names.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.
@@ -1262,8 +1276,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         descriptions.
 
         Args:
-            cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
-                 execute.
+            cmd: The command to execute. A string is a shell command line, and the caller quotes its
+                 arguments. A 'pathlib.Path' is the file to execute.
             timeout: The maximum time to wait for the command to complete.
             capture_output: Whether to capture the command output.
             mix_output: Whether to merge stdout and stderr into a single stream.
@@ -1273,7 +1287,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
                    shell.
-            env: Environment variables to add to the environment of the process.
+            env: Environment variables to add to the environment of the process. The names must be
+                 valid shell variable names.
             newgrp: Create a new group for the process, as opposed to using the parent process
                     group.
             su: If True, execute the command with superuser privileges.
@@ -1410,16 +1425,16 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         error go to 'log_path'.
 
         Args:
-            cmd: The command to execute. Can be a string or a 'pathlib.Path' pointing to the file to
-                 execute.
+            cmd: The command to execute. A string is a shell command line, and the caller quotes its
+                 arguments. A 'pathlib.Path' is the file to execute.
             log_path: Path to the file for the command standard output and error. The file is
                       truncated.
             exitcode_path: Path to the file to write the command exit code to when the command
                            finishes. The file is truncated before the command starts. Do not write
                            the exit code if empty.
             cwd: The working directory for the command.
-            env: Environment variables to set for the command, in addition to the environment of
-                 the shell that runs the command.
+            env: Environment variables to add to the environment of the command. The names must be
+                 valid shell variable names.
             su: If True, execute the command with superuser privileges.
 
         Returns:
