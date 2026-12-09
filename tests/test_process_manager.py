@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
+from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial, _ProcessManagerBase
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -1860,6 +1860,103 @@ def test_run_detached_pid(params: CommonTestParamsTypedDict):
             _wait_for_detached(dproc)
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
+
+def _wait_for_pid_exit(pman: ProcessManagerType, pid: int):
+    """
+    Wait for a process to exit.
+
+    Args:
+        pman: The process manager to use.
+        pid: The PID of the process to wait for.
+    """
+
+    start_time = time.monotonic()
+    while pman.exists(f"/proc/{pid}") and time.monotonic() - start_time < _TIMEOUT:
+        time.sleep(0.1)
+
+    assert not pman.exists(f"/proc/{pid}"), f"Timed out waiting for PID {pid} to exit"
+
+def test_run_detached_interrupt_before_go(params: CommonTestParamsTypedDict,
+                                          monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that the command does not run if 'run_detached()' is interrupted before it sends the "go"
+    line.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    real_parse_proc_stat = _ProcessManagerBase._parse_proc_stat
+    pids: list[int] = []
+
+    def _parse_and_interrupt(stat: str, what: str) -> tuple[int, str, int, int]:
+        """Record the PID of the detached process and emulate Ctrl-C."""
+
+        pids.append(real_parse_proc_stat(stat, what)[0])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(_ProcessManagerBase, "_parse_proc_stat", _parse_and_interrupt)
+
+    try:
+        marker_path = tmpdir / "ran"
+        with pytest.raises(KeyboardInterrupt):
+            pman.run_detached(f"touch {marker_path}", tmpdir / "log")
+
+        # The detached process reads end of file instead of "go" and exits without running the
+        # command.
+        _wait_for_pid_exit(pman, pids[0])
+        assert not pman.exists(marker_path)
+    finally:
+        pman.rmtree(tmpdir)
+
+def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
+                                         monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that the detached process is killed if 'run_detached()' is interrupted after it sends the
+    "go" line.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    real_parse_proc_stat = _ProcessManagerBase._parse_proc_stat
+    real_wait = _ProcessManagerBase.ProcessBase.wait
+    stats: list[tuple[int, str, int, int]] = []
+    interrupted: list[bool] = []
+
+    def _parse_and_record(stat: str, what: str) -> tuple[int, str, int, int]:
+        """Record the parsed '/proc/<pid>/stat' line."""
+
+        result = real_parse_proc_stat(stat, what)
+        stats.append(result)
+        return result
+
+    def _wait_and_interrupt(self: _ProcessManagerBase.ProcessBase, *args, **kwargs):
+        """Emulate Ctrl-C in the first 'wait()' after the detached process PID is parsed."""
+
+        if stats and not interrupted:
+            interrupted.append(True)
+            raise KeyboardInterrupt
+        return real_wait(self, *args, **kwargs)
+
+    monkeypatch.setattr(_ProcessManagerBase, "_parse_proc_stat", _parse_and_record)
+    monkeypatch.setattr(_ProcessManagerBase.ProcessBase, "wait", _wait_and_interrupt)
+
+    try:
+        for exitcode_path in ("", tmpdir / "exitcode"):
+            stats.clear()
+            interrupted.clear()
+
+            with pytest.raises(KeyboardInterrupt):
+                pman.run_detached("sleep 30", tmpdir / "log", exitcode_path=exitcode_path)
+
+            # The detached process and its process group, including the wrapper shell that writes
+            # the exit code, are killed.
+            pid, _, pgid, _ = stats[0]
+            _wait_for_pid_exit(pman, pid)
+            _wait_for_pid_exit(pman, pgid)
+    finally:
+        pman.rmtree(tmpdir)
 
 def test_run_detached_pid_reuse(params: CommonTestParamsTypedDict):
     """Test that a detached process with a different start time is treated as not running."""
