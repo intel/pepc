@@ -1429,7 +1429,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         # The setsid part has the following structure:
         #
-        #   { setsid sh -c 'wrapper_cmd' 3>&1 </dev/null >'log_path' 2>&1 & } 4<&0
+        #   { setsid sh -c 'wrapper_cmd' 3>&1 </dev/null >'log_path' 2>&1 & } 4<&0 | cat
         #
         # The caller runs the start command and has to follow a contract. The detached process
         # first prints its '/proc/<pid>/stat' line to the standard output of the start command, so
@@ -1440,8 +1440,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # interrupted or loses the connection before sending "go".
         #
         # The setsid part runs the wrapper shell (described below) as follows:
-        #   - '&' runs the wrapper shell in the background, so the start command returns right
-        #     away instead of waiting for the detached process to finish.
+        #   - '&' runs the wrapper shell in the background, so the start command does not wait for
+        #     the detached process to finish.
         #   - The '{ ... }' braces limit '&' to the 'setsid' command. Without them, '&' would put
         #     the whole '&&' list in the background, including the files part, and a bad path
         #     would not fail the start command.
@@ -1449,13 +1449,19 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #     lets 'DetachedProcess.signal()' reach the detached process and its children, and the
         #     new session prevents terminal signals, such as SIGINT from Ctrl-C or SIGHUP, from
         #     reaching them.
+        #   - '| cat' keeps the start command running until the wrapper shell reads "go". An SSH
+        #     server closes the standard input of a command when the command exits. Without 'cat',
+        #     the start command would exit right after starting the wrapper shell, and "go" could
+        #     not arrive. 'cat' copies the '/proc/<pid>/stat' line to the standard output of the
+        #     start command, and exits when the wrapper shell closes file descriptor 3 after
+        #     reading "go".
         #
         # The wrapper shell runs with '</dev/null' and '>log', so it cannot talk to the caller
         # through its standard input and output. Instead, the start command gives it copies of the
         # standard input and output of the start command:
-        #   - '3>&1' duplicates the standard output of the start command to file descriptor 3
-        #     before '>log' redirects it. So file descriptor 3 still points to the standard output
-        #     of the start command.
+        #   - '3>&1' duplicates the standard output of the curly braces to file descriptor 3
+        #     before '>log' redirects it. So file descriptor 3 points to the pipe to 'cat', which
+        #     copies it to the standard output of the start command.
         #   - '4<&0' duplicates the standard input of the start command to file descriptor 4, for
         #     the "go" line. It is outside the curly braces, because the shell gives a background
         #     command '/dev/null' as standard input before applying its own redirections. Inside
@@ -1476,9 +1482,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #     line, 'exit 1' exits without running 'cmd'.
         #   - 'exec 3>&- 4<&-' closes file descriptors 3 and 4, which disconnects the wrapper shell
         #     from the caller, so the detached process does not inherit them. The wrapper shell
-        #     closes them only after reading "go", because an SSH server may close the channel when
-        #     the standard output of the start command reaches end of file, and then "go" could not
-        #     arrive.
+        #     closes them only after reading "go", because closing file descriptor 3 ends 'cat' and
+        #     the start command, see the setsid part.
         #
         # The setup part prepares the environment of the detached process, and each element is
         # optional:
@@ -1536,7 +1541,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         wrapper_cmd_q = shlex.quote(wrapper_cmd)
         redirects = f"3>&1 </dev/null >{log_path_q} 2>&1"
-        setsid_part = f"{{ setsid sh -c {wrapper_cmd_q} {redirects} & }} 4<&0"
+        setsid_part = f"{{ setsid sh -c {wrapper_cmd_q} {redirects} & }} 4<&0 | cat"
 
         return files_part + setsid_part
 
