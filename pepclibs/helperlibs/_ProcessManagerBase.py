@@ -1559,6 +1559,12 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         to the host breaks. The command standard input is '/dev/null', and its standard output and
         error go to 'log_path'.
 
+        Starting the command is all or nothing. Either this method returns the 'DetachedProcess'
+        object, or it raises an exception and the command does not keep running. This includes
+        Ctrl-C during the start and a broken SSH connection before the command starts. If the
+        command already started and cannot be killed, for example because the SSH connection broke,
+        a warning with the PID is logged.
+
         Args:
             cmd: The command to execute. A string is a shell command line, and the caller quotes its
                  arguments. A 'pathlib.Path' is the file to execute.
@@ -1579,6 +1585,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorNotFound: The 'setsid' tool is not installed.
+            ErrorTimeOut: Starting the command timed out.
 
         Notes:
             - The detached process is the command, with or without 'exitcode_path'. With

@@ -20,7 +20,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   jump host.
 - Add the `run_detached()` process manager method for running a command that
   keeps running after the process manager is closed or the SSH connection
-  breaks.
+  breaks. The method either returns the detached process or leaves nothing
+  running, also on Ctrl-C.
 
 ### Removed
 
