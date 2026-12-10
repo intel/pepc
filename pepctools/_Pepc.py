@@ -6,7 +6,19 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""pepc - Power, Energy, and Performance Configuration tool for Linux."""
+"""
+pepc - Power, Energy, and Performance Configuration tool for Linux.
+
+Public functions overview.
+
+    - 'parse_arguments()' - parse the command-line arguments.
+    - 'do_main()' - implement the tool.
+    - 'main()' - run the 'pepc' tool.
+
+Public constants overview.
+
+    - 'TOOLNAME' - the tool name.
+"""
 
 from __future__ import annotations
 
