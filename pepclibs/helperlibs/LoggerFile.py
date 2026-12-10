@@ -13,7 +13,7 @@ import io
 import typing
 from typing import IO
 
-from pepclibs.helperlibs import Logging, _ProcessManagerBase
+from pepclibs.helperlibs import Logging, Trivial
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -109,7 +109,7 @@ class LoggerFile(IO[str]):
             The number of characters in 'data'.
         """
 
-        lines, self._buf = _ProcessManagerBase.extract_full_lines(self._buf + data, keepends=False)
+        lines, self._buf = Trivial.extract_full_lines(self._buf + data, keepends=False)
         for line in lines:
             self._logger.log(self._level, self._prefix + line)
         return len(data)

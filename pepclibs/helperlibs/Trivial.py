@@ -591,3 +591,30 @@ def rangify(numbers: Iterable[int | str]) -> str:
                 range_strs.append(str(num))
 
     return ",".join(range_strs)
+
+def extract_full_lines(text: str, keepends: bool = True) -> tuple[list[str], str]:
+    """
+    Extract full lines and the last partial line from a piece of text.
+
+    Args:
+        text: The input string to process.
+        keepends: If True (default), each returned full line includes its line terminator. If
+                  False, line terminators are stripped from the returned full lines.
+
+    Returns:
+        A tuple containing:
+        - A list of full lines extracted from the input string.
+        - A string representing the last partial line (no line terminator), or an empty string if
+          there is no partial line.
+    """
+
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[-1].endswith(("\n", "\r")):
+        full, partial = lines, ""
+    else:
+        full, partial = lines[:-1], lines[-1]
+
+    if not keepends:
+        full = [line.rstrip("\r\n") for line in full]
+
+    return (full, partial)

@@ -19,7 +19,6 @@ Public classes overview.
 Public functions overview.
 
     - 'get_err_prefix()' - generate an exception message prefix for a file-like object.
-    - 'extract_full_lines()' - split text into full lines and the last partial line.
 
 Public constants overview.
 
@@ -96,33 +95,6 @@ def get_err_prefix(fobj: IO, method_name: str) -> str:
     """
 
     return f"Method '{method_name}()' failed for '{fobj.name}'"
-
-def extract_full_lines(text: str, keepends: bool = True) -> tuple[list[str], str]:
-    """
-    Extract full lines and the last partial line from a piece of text.
-
-    Args:
-        text: The input string to process.
-        keepends: If True (default), each returned full line includes its line terminator. If
-                  False, line terminators are stripped from the returned full lines.
-
-    Returns:
-        A tuple containing:
-        - A list of full lines extracted from the input string.
-        - A string representing the last partial line (no line terminator), or an empty string if
-          there is no partial line.
-    """
-
-    lines = text.splitlines(keepends=True)
-    if not lines or lines[-1].endswith(("\n", "\r")):
-        full, partial = lines, ""
-    else:
-        full, partial = lines[:-1], lines[-1]
-
-    if not keepends:
-        full = [line.rstrip("\r\n") for line in full]
-
-    return (full, partial)
 
 class ProcessBase(ClassHelpers.SimpleCloseContext):
     """
@@ -382,7 +354,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self._dbg("ProcessBase._handle_queue_item(): Got data from stream %d:\n%s",
                   streamid, repr(data))
 
-        lines, self._partial[streamid] = extract_full_lines(self._partial[streamid] + data)
+        lines, self._partial[streamid] = Trivial.extract_full_lines(self._partial[streamid] + data)
         if lines and self._partial[streamid]:
             self._dbg("ProcessBase._handle_queue_item(): stream %d: full lines:\n%s\n"
                       "partial line: %s", streamid, repr(lines), repr(self._partial[streamid]))
