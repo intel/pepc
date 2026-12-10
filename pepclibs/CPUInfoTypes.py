@@ -14,7 +14,7 @@ Public types overview.
     - 'RelNumsType' - package-relative topology numbers, such as core or die numbers.
     - 'ScopeNameType' - a CPU topology scope name.
     - 'HybridCPUKeyType' - a hybrid CPU type key.
-    - 'HybridCPUKeyInfoType' - hybrid CPU type information.
+    - 'HybridCPUKeyInfoTypedDict' - hybrid CPU type information.
     - 'AgentType' - a TPMI agent type, re-exported from '_DieInfo'.
     - 'DieInfoTypedDict' - information about a die, re-exported from '_DieInfo'.
 """
@@ -39,7 +39,7 @@ if typing.TYPE_CHECKING:
 
     HybridCPUKeyType = Literal["pcore", "ecore", "lpecore"]
 
-    class HybridCPUKeyInfoType(TypedDict, total=False):
+    class HybridCPUKeyInfoTypedDict(TypedDict, total=False):
         """
         Type for the hybrid CPUs key information dictionary.
 

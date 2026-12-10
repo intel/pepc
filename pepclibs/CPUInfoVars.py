@@ -23,13 +23,13 @@ from types import MappingProxyType
 if typing.TYPE_CHECKING:
     from typing import Final
 
-    from pepclibs.CPUInfoTypes import HybridCPUKeyInfoType, HybridCPUKeyType, ScopeNameType
+    from pepclibs.CPUInfoTypes import HybridCPUKeyInfoTypedDict, HybridCPUKeyType, ScopeNameType
 
 # Must be in the order from the smallest to the largest scope.
 SCOPE_NAMES: Final[tuple[ScopeNameType, ...]] = ("CPU", "core", "module", "die", "node", "package")
 
 # The hybrid CPU information dictionary.
-HYBRID_TYPE_INFO: Final[MappingProxyType[HybridCPUKeyType, HybridCPUKeyInfoType]] = \
+HYBRID_TYPE_INFO: Final[MappingProxyType[HybridCPUKeyType, HybridCPUKeyInfoTypedDict]] = \
     MappingProxyType({
         "pcore":   {"name": "P-core", "title": "Performance core"},
         "ecore":   {"name": "E-core", "title": "Efficiency core"},
