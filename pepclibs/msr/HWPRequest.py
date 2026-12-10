@@ -137,8 +137,6 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
     1. Multi-CPU package control.
         - 'is_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
         - 'disable_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a feature.
-        - 'disable_feature_pkg_control_remote()' - same as 'disable_feature_pkg_control()', but
-                                                   use bulk MSR accesses.
     2. Single-CPU package control.
         - 'is_cpu_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
         - 'disable_cpu_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a
@@ -259,7 +257,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
 
         return False
 
-    def disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]) -> None:
+    def _disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]) -> None:
         """
         Disable the 'MSR_HWP_REQUEST_PKG' control for the specified HWP feature using bulk MSR
         accesses. Read the package control state of all CPUs in one bulk read operation, then set
@@ -298,7 +296,7 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
         """
 
         if self._pman.is_remote:
-            self.disable_feature_pkg_control_remote(fname, cpus)
+            self._disable_feature_pkg_control_remote(fname, cpus)
         else:
             for cpu in cpus:
                 self.disable_cpu_feature_pkg_control(fname, cpu)
