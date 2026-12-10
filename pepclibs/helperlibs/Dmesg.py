@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API to the Linux 'dmesg' tool."""
+"""
+Provide API to the Linux 'dmesg' tool.
+
+Public classes overview.
+
+    - 'Dmesg' - run 'dmesg' and get new kernel log messages.
+"""
 
 from __future__ import annotations
 
@@ -21,7 +27,15 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class Dmesg(ClassHelpers.SimpleCloseContext):
-    """Provide API to the Linux 'dmesg' tool."""
+    """
+    Provide API to the Linux 'dmesg' tool.
+
+    Public methods overview.
+
+    - 'run()' - run 'dmesg' and return its output, optionally capturing it.
+    - 'get_new_messages()' - return kernel log messages added since the last capture.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """
