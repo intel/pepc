@@ -8,6 +8,15 @@
 """
 Provide YAML file reading and writing capabilities with extended functionality. For the loading,
 support "include" statements and pre-rendering.
+
+Public functions overview.
+
+    - 'load()' - load a YAML file, with "include" statements and optional pre-rendering.
+    - 'dump()' - dump a dictionary to a YAML file.
+
+Public types overview.
+
+    - 'RenderTypedDict' - the type of the 'render' argument of 'load()'.
 """
 
 from __future__ import annotations
