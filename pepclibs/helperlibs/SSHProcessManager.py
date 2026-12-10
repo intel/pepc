@@ -12,6 +12,11 @@ locally and remotely.
 
 SECURITY NOTICE: this module and any part of it should only be used for debugging and development
 purposes. No security audit had been done. Not for production use.
+
+Public classes overview.
+
+    - 'SSHProcess' - a process created by 'SSHProcessManager'.
+    - 'SSHProcessManager' - the process manager for a remote host, using SSH.
 """
 
 from __future__ import annotations
@@ -64,6 +69,8 @@ _FAKE_EXIT_CODE: Final = 69696969
 class SSHProcess(_ProcessManagerBase.ProcessBase):
     """
     A remote process created and managed by 'SSHProcessManager'.
+
+    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
 
     Notes about 'intsh' argument in the "run" methods.
         * There are two ways run commands remotely over SSH: in a new paramiko SSH session, and in
@@ -548,6 +555,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     Provide API for executing commands and managing files and processes on a remote host via SSH.
     Implement the 'ProcessManagerBase' API, with the idea of having a unified API for executing
     commands locally and remotely.
+
+    Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview. In
+    addition to the base class methods, provide the following public methods.
+
+    - 'get_ssh_opts()' - return the options for the 'ssh' tool, quoted for use in a shell command.
     """
 
     def __init__(self,
