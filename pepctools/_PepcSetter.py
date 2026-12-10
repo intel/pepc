@@ -6,7 +6,20 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Antti Laakso <antti.laakso@intel.com>
 
-"""Provide API for changing properties."""
+"""
+Provide API for changing properties.
+
+Public classes overview.
+
+    - 'PStatesSetter' - change P-state properties.
+    - 'UncoreSetter' - change uncore properties.
+    - 'PMQoSSetter' - change PM QoS properties.
+    - 'CStatesSetter' - change C-state properties and enable or disable C-states.
+
+Public types overview.
+
+    - 'PropSetInfoTypedDict' - a property to set and the value to set it to.
+"""
 
 from __future__ import annotations
 
@@ -46,7 +59,14 @@ if typing.TYPE_CHECKING:
         mnames: Sequence[MechanismNameType]
 
 class _PropsSetter(ClassHelpers.SimpleCloseContext):
-    """Base class for pepc property setter classes."""
+    """
+    Base class for pepc property setter classes.
+
+    Public methods overview.
+
+    - 'set_props()' - set properties.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self,
                  pman: ProcessManagerType,
@@ -313,7 +333,11 @@ class _PStatesUncoreSetter(_PropsSetter):
                 mnames_info[pnm] = mname
 
 class PStatesSetter(_PStatesUncoreSetter):
-    """Provide API for changing P-state properties."""
+    """
+    Provide API for changing P-state properties.
+
+    Refer to '_PropsSetter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pman: ProcessManagerType,
@@ -331,7 +355,11 @@ class PStatesSetter(_PStatesUncoreSetter):
         self._order_pnames = {"min_freq", "max_freq"}
 
 class UncoreSetter(_PStatesUncoreSetter):
-    """Provide API for changing uncore properties."""
+    """
+    Provide API for changing uncore properties.
+
+    Refer to '_PropsSetter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pman: ProcessManagerType,
@@ -350,7 +378,11 @@ class UncoreSetter(_PStatesUncoreSetter):
         self._order_pnames = {"min_freq", "max_freq", "elc_low_threshold", "elc_high_threshold"}
 
 class PMQoSSetter(_PropsSetter):
-    """Provide API for changing PM QoS properties."""
+    """
+    Provide API for changing PM QoS properties.
+
+    Refer to '_PropsSetter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pman: ProcessManagerType,
@@ -367,7 +399,14 @@ class PMQoSSetter(_PropsSetter):
         self._pprinter: _PepcPrinter.PMQoSPrinter
 
 class CStatesSetter(_PropsSetter):
-    """Provide API for changing C-state properties."""
+    """
+    Provide API for changing C-state properties.
+
+    Refer to '_PropsSetter' docstring for public methods overview. In addition to the base class
+    methods, provide the following public methods.
+
+    - 'set_cstates()' - enable or disable C-states.
+    """
 
     def __init__(self,
                  pman: ProcessManagerType,
