@@ -9,6 +9,15 @@
 Provide an API for MSR 0x620 (MSR_UNCORE_RATIO_LIMIT), which allows you to control and limit
 uncore frequency on some older Intel platforms. Note, newer Intel platforms use TPMI for this
 instead.
+
+Public classes overview.
+
+    - 'UncoreRatioLimit' - read and write the MSR_UNCORE_RATIO_LIMIT features.
+
+Public constants overview.
+
+    - 'MSR_UNCORE_RATIO_LIMIT' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -74,6 +83,8 @@ class UncoreRatioLimit(_FeaturedMSR.FeaturedMSR):
     Provide an API for MSR 0x620 (MSR_UNCORE_RATIO_LIMIT), which allows you to control and limit
     uncore frequency on some older Intel platforms. Note, newer Intel platforms use TPMI for this
     instead.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_UNCORE_RATIO_LIMIT
