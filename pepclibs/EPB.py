@@ -9,7 +9,13 @@
 #
 # Parts of the code was contributed by Len Brown <len.brown@intel.com>.
 
-"""Provide a capability of reading and changing EPB (Energy Performance Bias) on Intel CPUs."""
+"""
+Provide a capability of reading and changing EPB (Energy Performance Bias) on Intel CPUs.
+
+Public classes overview.
+
+    - 'EPB' - read and change EPB.
+"""
 
 from __future__ import annotations
 
@@ -29,11 +35,8 @@ if typing.TYPE_CHECKING:
     from pepclibs.msr import MSR, EnergyPerfBias
 
 # EPB policy names, from the following Linux kernel file: arch/x86/kernel/cpu/intel_epb.c
-EPB_POLICY_NAMES: Final = ("performance",
-                                            "balance-performance",
-                                            "normal",
-                                            "balance-power",
-                                            "power")
+_EPB_POLICY_NAMES: Final = ("performance", "balance-performance", "normal", "balance-power",
+                             "power")
 
 # The minimum and maximum EPB values.
 _EPB_MIN: Final = 0
@@ -43,16 +46,7 @@ class EPB(_EPBase.EPBase):
     """
     Provide API for reading and changing EPB (Energy Performance Bias) on Intel CPUs.
 
-    Public methods overview.
-
-    1. Multi-CPU I/O.
-        - 'get_vals()' - read EPB values.
-        - 'set_vals()' - set EPB values.
-    2. Single-CPU I/O.
-        - 'get_cpu_val()' - read EPB value for a single CPU.
-        - 'set_cpu_val()' - set EPB value for a single CPU.
-    3. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+    Refer to '_EPBase.EPBase' docstring for public methods overview.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
@@ -137,8 +131,8 @@ class EPB(_EPBase.EPBase):
             Trivial.str_to_int_in_range(val, _EPB_MIN, _EPB_MAX, what="EPB value")
         elif not policy_ok:
             raise ErrorNotSupported(f"EPB value must be an integer within [{_EPB_MIN},{_EPB_MAX}]")
-        elif val not in EPB_POLICY_NAMES:
-            policies = ", ".join(EPB_POLICY_NAMES)
+        elif val not in _EPB_POLICY_NAMES:
+            policies = ", ".join(_EPB_POLICY_NAMES)
             raise ErrorNotSupported(f"EPB value must be one of the following EPB policies: "
                                     f"{policies}, or integer within [{_EPB_MIN},{_EPB_MAX}]")
 
