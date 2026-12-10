@@ -23,19 +23,25 @@ Error (base)
   │    ├─ ErrorVerifyFailedPath             (also inherits from ErrorPath)
   │    └─ ErrorVerifyFailedPerCPUPath       (also inherits from ErrorPerCPUPath)
   │
-  ├─ ErrorConnect         (connection failures)
-  ├─ ErrorOutOfRange      (value out of valid range)
-  ├─ ErrorBadOrder        (incorrect ordering)
-  ├─ ErrorTimeOut         (timeout occurred)
-  ├─ ErrorExists          (already exists)
-  ├─ ErrorNotFound        (not found)
-  └─ ErrorNotSupported    (feature not supported)
+  ├─ ErrorConnect          (connection failures)
+  ├─ ErrorOutOfRange       (value out of valid range)
+  ├─ ErrorBadOrder         (incorrect ordering)
+  ├─ ErrorTimeOut          (timeout occurred)
+  ├─ ErrorExists           (already exists)
+  ├─ ErrorNotFound         (not found)
+  ├─ ErrorNotSupported     (feature not supported)
+  ├─ ErrorPermissionDenied (permission denied)
+  └─ ErrorBadFormat        (bad format, for example of file contents)
 
 Key Patterns:
   - Use ErrorPath when file path is involved
   - Use ErrorPerCPU when CPU number is involved
   - Use ErrorPerCPUPath when both CPU and path are involved (multiple inheritance)
   - Use ErrorVerifyFailed* variants when write-verify operations fail
+
+Public types overview.
+
+    - 'ExceptionTypeType' - the type of exception classes derived from 'Error'.
 """
 
 from __future__ import annotations
@@ -52,7 +58,13 @@ if typing.TYPE_CHECKING:
 _DEFAULT_VALUE: Final = object()
 
 class Error(Exception):
-    """The base class for all exceptions raised by this project."""
+    """
+    The base class for all exceptions raised by this project.
+
+    Public methods overview.
+
+    - 'indent()' - return the error message with each line indented or prefixed.
+    """
 
     def __init__(self, msg: str, *args: Any, **kwargs: Any):
         """
