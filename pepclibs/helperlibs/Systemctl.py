@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide Python API to the systemctl tool."""
+"""
+Provide Python API to the systemctl tool.
+
+Public classes overview.
+
+    - 'Systemctl' - start, stop, and query systemd units.
+"""
 
 from __future__ import annotations
 
@@ -26,7 +32,27 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class Systemctl(ClassHelpers.SimpleCloseContext):
-    """Provide Python API to the systemctl tool."""
+    """
+    Provide Python API to the systemctl tool.
+
+    Public methods overview.
+
+    1. Controlling units.
+        - 'start()' - start systemd units.
+        - 'stop()' - stop systemd units.
+        - 'restart()' - restart systemd units.
+        - 'restore()' - restore the units started or stopped with 'save=True'.
+    2. Querying units.
+        - 'is_active()' - check if a systemd unit is active.
+        - 'is_failed()' - check if a systemd unit is in the failed state.
+    3. NTP services and timers.
+        - 'stop_ntp()' - stop NTP services.
+        - 'restore_ntp()' - restart the NTP services stopped by 'stop_ntp()'.
+        - 'stop_timers()' - stop all systemd timers.
+        - 'restore_timers()' - restart the timers stopped by 'stop_timers()'.
+    4. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """
