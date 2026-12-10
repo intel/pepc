@@ -9,6 +9,11 @@
 Provide API for executing commands and managing files and processes on the local host. Implement
 the 'ProcessManagerBase' API, with the idea of having a unified API for executing commands locally
 and remotely.
+
+Public classes overview.
+
+    - 'LocalProcess' - a process created by 'LocalProcessManager'.
+    - 'LocalProcessManager' - the process manager for the local host.
 """
 
 from __future__ import annotations
@@ -47,7 +52,11 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class LocalProcess(_ProcessManagerBase.ProcessBase):
-    """A local process created and managed by 'LocalProcessManager'."""
+    """
+    A local process created and managed by 'LocalProcessManager'.
+
+    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pman: LocalProcessManager,
@@ -214,6 +223,8 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
     Provide API for executing commands and managing files and processes on the local host.
     Implements the 'ProcessManagerBase' API, with the idea of having a unified API for executing
     commands locally and remotely.
+
+    Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview.
     """
 
     def _check_is_root(self) -> bool:
