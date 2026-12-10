@@ -10,6 +10,10 @@
 """
 Implement per-CPU data caching, indexed by data element key and CPU number. The cache accounts for
 CPU scope (e.g., global, package, core) and uses a write-through policy to ensure consistency.
+
+Public classes overview.
+
+    - 'PerCPUCache' - cache per-CPU data, taking CPU scope into account.
 """
 
 from __future__ import annotations
@@ -31,6 +35,14 @@ class PerCPUCache:
     Implement per-CPU data caching, indexed by data element key and CPU number. The cache accounts
     for CPU scope (e.g., global, package, core) and uses a write-through policy to ensure
     consistency.
+
+    Public methods overview.
+
+    - 'get()' - return the cached value for a key and CPU.
+    - 'is_cached()' - check if a key and CPU are cached.
+    - 'add()' - add a value for a key and CPU, and for all CPUs in the same scope.
+    - 'remove()' - remove a key and CPU, and all CPUs in the same scope.
+    - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
