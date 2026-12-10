@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide a capability of reading and changing Linux PM QoS latency limits."""
+"""
+Provide a capability of reading and changing Linux PM QoS latency limits.
+
+Public classes overview.
+
+    - 'LinuxPMQoS' - read and change Linux PM QoS latency limits.
+"""
 
 from __future__ import annotations
 
@@ -38,12 +44,12 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Per-CPU latency limits.
-        - 'get_latency_limit()' - read per-CPU latency limits.
-        - 'set_latency_limit()' - set per-CPU latency limits.
+        - 'get_latency_limit()' - read the per-CPU latency limits.
+        - 'set_latency_limit()' - set the per-CPU latency limits.
     2. Global latency limit.
-        - 'get_global_latency_limit()' - read global latency limit.
+        - 'get_global_latency_limit()' - read the global latency limit.
     3. Miscellaneous.
-        - 'close()' - uninitialize the class object.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers and
