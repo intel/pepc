@@ -22,6 +22,8 @@ import typing
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
@@ -37,13 +39,15 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
     - 'close()' - uninitialize the class instance.
     """
 
-    def __init__(self, pman: ProcessManagerType | None = None):
+    def __init__(self, pman: ProcessManagerType | None = None, levels: Sequence[str] = ()):
         """
         Initialize a class instance.
 
         Args:
             pman: The process manager object that defines the target host. Use a local process
                   manager if not provided.
+            levels: Kernel log levels of the messages to include, such as 'err' and 'warn', the
+                    'dmesg --level' option values. Include messages of all levels if empty.
         """
 
         self._close_pman = pman is None
@@ -55,6 +59,10 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             self._pman = pman
 
         self.captured: list[str] = []
+
+        self._cmd = "dmesg"
+        if levels:
+            self._cmd += f" --level={','.join(levels)}"
 
     def close(self):
         """Uninitialize the class object."""
@@ -74,7 +82,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             The output of the 'dmesg' command as a list of lines.
         """
 
-        output, _ = self._pman.run_verify_nojoin("dmesg")
+        output, _ = self._pman.run_verify_nojoin(self._cmd)
 
         if capture:
             self.captured = output

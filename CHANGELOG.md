@@ -9,6 +9,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Add the `levels` argument to `Dmesg`, to get only the kernel log messages of
+  some log levels, such as errors and warnings.
+
 ### Removed
 
 ### Changed
