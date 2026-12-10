@@ -7,7 +7,17 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide a capability of retrieving and setting C-state related properties."""
+"""
+Provide a capability of retrieving and setting C-state related properties.
+
+Public classes overview.
+
+    - 'CStates' - get and set C-state properties, and enable or disable C-states.
+
+Public constants overview.
+
+    - 'PROPS' - the C-state property descriptions.
+"""
 
 from __future__ import annotations
 
@@ -43,14 +53,13 @@ class CStates(_PropsClassBase.PropsClassBase):
     """
     Provide API for managing platform settings related to C-states.
 
-    Public methods overview.
-    1. All the get/set property methods defined by the '_PropsClassBase.PropsClassBase' base class
-       (refer to its docstring for more information).
-    2. Enable or disable multiple C-states for multiple CPUs via Linux sysfs interfaces:
-       'enable_cstates()', 'disable_cstates()'.
-    3. Get C-state(s) information.
-       * For multiple CPUs and multiple C-states: 'get_cstates_info()'.
-       * For single CPU and multiple C-states: 'get_cpu_cstates_info()'.
+    Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview. In addition to
+    the base class methods, provide the following public methods.
+
+    - 'enable_cstates()' - enable Linux C-states on multiple CPUs.
+    - 'disable_cstates()' - disable Linux C-states on multiple CPUs.
+    - 'get_cstates_info()' - yield Linux C-state information for multiple CPUs.
+    - 'get_cpu_cstates_info()' - return Linux C-state information for a single CPU.
     """
 
     def __init__(self,
