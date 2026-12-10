@@ -8,7 +8,21 @@
 """
 Types for property modules (e.g., 'PStates'). Includes only API types. Internal types are in
 '_PropsClassBase'. However, this module is not supposed to be imported directly by property module
-users.
+users. They should use 'PropsTypes', which re-exports all types of this module.
+
+Public types overview.
+
+    1. Mechanisms.
+        - 'MechanismTypedDict' - a mechanism description.
+        - 'MechanismNameType' - a mechanism name, such as "sysfs" or "msr".
+    2. Properties.
+        - 'PropertyTypedDict' - a property description.
+        - 'PropertyTypeType' - a property value type name, such as "int" or "bool".
+        - 'PropertyValueType' - a property value.
+    3. Property values.
+        - 'PVInfoTypedDict' - a property value dictionary (pvinfo).
+        - 'PVInfoTypedDictInt' - a pvinfo with an integer value.
+        - 'PVInfoTypedDictFloat' - a pvinfo with a float value.
 """
 
 from __future__ import annotations
