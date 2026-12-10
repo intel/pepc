@@ -9,6 +9,14 @@
 """
 Provide a capability of checking if a tool is installed on a Linux host, and generate a meaningful
 suggestion if the OS package is not installed.
+
+Public classes overview.
+
+    - 'ToolChecker' - check if tools are installed and suggest the OS packages to install.
+
+Public constants overview.
+
+    - 'SUPPORTED_OSIDS' - the supported OS IDs and their human-readable names.
 """
 
 from __future__ import annotations
@@ -144,6 +152,19 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
     """
     Provide a capability of checking if a tool is installed on a Linux host, and generate a
     meaningful suggestion if the OS package is not installed.
+
+    Public methods overview.
+
+    1. Checking tools.
+        - 'check_tool()' - check if a tool is available and return its path.
+        - 'ensure_tools_available()' - install the OS packages for the tools that are missing.
+        - 'tool_to_pkg()' - return the OS package name for a tool.
+    2. OS information.
+        - 'get_os_name()' - return the OS name.
+        - 'get_osid()' - return the OS ID.
+        - 'get_os_packages_install_cmd()' - return the command for installing OS packages.
+    3. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self, pman: ProcessManagerType):
