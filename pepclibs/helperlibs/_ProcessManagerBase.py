@@ -863,6 +863,38 @@ class DetachedProcess:
         self.exitcode_path = exitcode_path
         self.su = su
 
+    def _is_pid_running(self, pid: int, start_time: int) -> bool:
+        """
+        Check whether a process with a known start time is running.
+
+        Args:
+            pid: The PID of the process.
+            start_time: The start time of the process, the same way as 'self.start_time'.
+
+        Returns:
+            True if the process is running, False if it exited or the PID belongs to a different
+            process.
+        """
+
+        stat_path = f"/proc/{pid}/stat"
+        try:
+            stat = self.pman.read_file(stat_path)
+        except ErrorNotFound:
+            return False
+        except Error:
+            # The process may exit after the file is opened but before it is read, and then the
+            # read fails.
+            if not self.pman.exists(stat_path):
+                return False
+            raise
+
+        _, state, _, cur_start_time = _parse_proc_stat(stat, f"'{stat_path}'{self.pman.hostmsg}")
+        if cur_start_time != start_time:
+            return False
+
+        # A zombie process has exited and waits for its parent to collect its exit status.
+        return state != "Z"
+
     def is_running(self) -> bool:
         """
         Check whether the process is running.
@@ -875,24 +907,7 @@ class DetachedProcess:
               running after the process exits.
         """
 
-        stat_path = f"/proc/{self.pid}/stat"
-        try:
-            stat = self.pman.read_file(stat_path)
-        except ErrorNotFound:
-            return False
-        except Error:
-            # The process may exit after the file is opened but before it is read, and then the
-            # read fails.
-            if not self.pman.exists(stat_path):
-                return False
-            raise
-
-        _, state, _, start_time = _parse_proc_stat(stat, f"'{stat_path}'{self.pman.hostmsg}")
-        if start_time != self.start_time:
-            return False
-
-        # A zombie process has exited and waits for its parent to collect its exit status.
-        return state != "Z"
+        return self._is_pid_running(self.pid, self.start_time)
 
     def signal(self, sig: signal.Signals = signal.SIGTERM) -> bool:
         """
