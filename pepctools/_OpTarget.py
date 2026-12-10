@@ -8,6 +8,14 @@
 """
 Provide the 'OpTarget' class which represents the target of a pepc operation, specifying which CPUs,
 cores, modules, dies, or packages are affected.
+
+Public classes overview.
+
+    1. Operation target.
+        - 'OpTarget' - the target of a pepc operation.
+    2. Exceptions.
+        - 'ErrorNoTarget' - no operation target was specified or found.
+        - 'ErrorNoCPUTarget' - the operation target does not include any CPUs.
 """
 
 from __future__ import annotations
@@ -63,13 +71,14 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
     absolute and relative numbering (e.g., core/die numbers relative to package). It handles
     ambiguity, validates input, and supports targeting "all" elements or specific subsets.
 
-    Public Methods:
-        - 'get_cpus()' - return the target CPU numbers.
-        - 'get_compute_dies()' - return the target compute die numbers.
-        - 'get_noncomp_dies()' - return the target non-compute die numbers.
-        - 'get_all_dies()' - return all target die numbers (compute and non-compute).
-        - 'get_packages()' - return the target package numbers.
-        - 'close()' - uninitialize the class object.
+    Public methods overview.
+
+    - 'get_cpus()' - return the target CPU numbers.
+    - 'get_compute_dies()' - return the target compute die numbers.
+    - 'get_noncomp_dies()' - return the target non-compute die numbers.
+    - 'get_all_dies()' - return all target die numbers, compute and non-compute.
+    - 'get_packages()' - return the target package numbers.
+    - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
