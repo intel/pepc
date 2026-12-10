@@ -32,6 +32,10 @@ The kernel driver assigns these numbers as it enumerates TPMI UFS devices in ord
 clusters. This module maps 'uncoreXX' directories to dies by relying on this enumeration order,
 which matches the order of dies from die information (see '_build_dies_info()' for the mapping
 implementation).
+
+Public classes overview.
+
+    - 'UncoreFreqSysfs' - read and change uncore frequency via sysfs.
 """
 
 from __future__ import annotations
@@ -95,6 +99,8 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
     """
     Provide functionality for reading and modifying uncore frequency on Intel CPUs via sysfs.
+
+    Refer to '_UncoreFreqBase.UncoreFreqBase' docstring for public methods overview.
 
     Note: Methods of this class do not validate the 'cpus' and 'dies' arguments. The caller is
     responsible for ensuring that the provided package, die, and CPU numbers exist and that CPUs are
