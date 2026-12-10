@@ -11,6 +11,11 @@ Provide API to the Linux 'dmesg' tool.
 Public classes overview.
 
     - 'Dmesg' - run 'dmesg' and get new kernel log messages.
+
+Public constants overview.
+
+    - 'ERROR_LEVELS' - the kernel log levels of errors.
+    - 'WARNING_LEVELS' - the kernel log levels of warnings and errors.
 """
 
 from __future__ import annotations
@@ -23,11 +28,17 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
-    from typing import Literal
+    from typing import Final, Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
     DmesgLevelType = Literal["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"]
+
+# Kernel log levels for the 'levels' argument of 'Dmesg()'.
+#   * ERROR_LEVELS: Select error messages ('err') and more severe messages.
+#   * WARNING_LEVELS: Select warning messages ('warn') and more severe messages.
+ERROR_LEVELS: Final = ("emerg", "alert", "crit", "err")
+WARNING_LEVELS: Final = (*ERROR_LEVELS, "warn")
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -52,7 +63,8 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             pman: The process manager object that defines the target host. Use a local process
                   manager if not provided.
             levels: Kernel log levels of the messages to include, such as 'err' and 'warn', the
-                    'dmesg --level' option values. Include messages of all levels if empty.
+                    'dmesg --level' option values. Include messages of all levels if empty. Use
+                    'ERROR_LEVELS' or 'WARNING_LEVELS' to include errors or warnings and errors.
         """
 
         self._close_pman = pman is None

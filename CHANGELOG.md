@@ -11,6 +11,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Add the `levels` argument to `Dmesg`, to get only the kernel log messages of
   some log levels, such as errors and warnings.
+- Add the `Dmesg.ERROR_LEVELS` and `Dmesg.WARNING_LEVELS` constants, the kernel
+  log levels of errors and of warnings and errors, for the `levels` argument.
 
 ### Removed
 
