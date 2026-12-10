@@ -5,7 +5,18 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Miscellaneous common helpers for class objects."""
+"""
+Miscellaneous common helpers for class objects.
+
+Public classes overview.
+
+    - 'SimpleCloseContext' - a context manager base class that calls 'close()' on exit.
+    - 'WrapExceptions' - wrap an object and translate its exceptions into custom exceptions.
+
+Public functions overview.
+
+    - 'close()' - uninitialize a class object by closing and unreferencing its attributes.
+"""
 
 from __future__ import annotations
 
@@ -29,6 +40,10 @@ class SimpleCloseContext:
     This class can be subclassed to avoid duplicating the implementation of the
     '__enter__()' and '__exit__()' methods. It ensures that the 'close()' method
     is called automatically when exiting the runtime context.
+
+    Public methods overview.
+
+    - 'close()' - uninitialize the class object, implemented by the subclass.
     """
 
     def close(self):
@@ -46,6 +61,9 @@ class SimpleCloseContext:
 class WrapExceptions:
     """
     A class to wrap objects, intercept their exceptions and translate them into custom exceptions.
+
+    The class has no public methods of its own. Attribute access goes to the wrapped object, and
+    the public methods of the wrapped object are wrapped to translate their exceptions.
 
     Notes:
         - PermissionError -> ErrorPermissionDenied
