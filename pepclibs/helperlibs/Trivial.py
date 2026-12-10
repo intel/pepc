@@ -5,7 +5,40 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Common trivial helpers."""
+"""
+Common trivial helpers.
+
+Public functions overview.
+
+1. Users, groups, and processes.
+    - 'is_root()' - check if the current process has superuser privileges.
+    - 'get_pid()' - return the current process ID.
+    - 'get_pgid()' - return the process group ID of a process.
+    - 'get_username()' - return the user name for a UID or for the current process.
+    - 'get_groupname()' - return the group name for a GID or for the current process.
+    - 'get_uid()' - return the user ID for a user name or for the current process.
+    - 'get_gid()' - return the group ID for a group name or for the current process.
+2. Converting and checking numbers.
+    - 'str_to_int()' - convert a string to an integer.
+    - 'str_to_float()' - convert a string to a floating point number.
+    - 'str_to_num()' - convert a string to an integer or a floating point number.
+    - 'str_to_int_in_range()' - convert a string to an integer and validate its range.
+    - 'is_int()' - check if a value can be converted to an integer.
+    - 'is_float()' - check if a value can be converted to a floating point number.
+    - 'is_num()' - check if a value can be converted to an integer or a floating point number.
+    - 'validate_value_in_range()' - validate that a value is in a range.
+    - 'validate_range()' - validate a range.
+3. Collections and comma-separated values.
+    - 'is_iterable()' - check if a value is an iterable collection, other than a string.
+    - 'list_dedup()' - return a list of unique elements.
+    - 'split_csv_line()' - split a comma-separated values line.
+    - 'split_csv_line_int()' - split a comma-separated values line of integers.
+    - 'parse_int_list()' - same as 'split_csv_line_int()', but also accept non-strings.
+    - 'rangify()' - convert a list of numbers into a comma-separated string of ranges.
+4. Text.
+    - 'natural_sort_key()' - return a sort key for natural sorting of strings with numbers.
+    - 'extract_full_lines()' - split text into full lines and the last partial line.
+"""
 
 from __future__ import annotations
 
