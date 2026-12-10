@@ -11,6 +11,10 @@ Provide the 'GeneralRWSysfsEmulFile' class for emulating general sysfs read-writ
 
 The specific feature of these files is that writes always start at offset 0, as opposed to starting
 from the current file offset.
+
+Public classes overview.
+
+    - 'GeneralRWSysfsEmulFile' - an emulated general sysfs read-write file.
 """
 
 from __future__ import annotations
@@ -42,7 +46,11 @@ def _generic_sysfs_emul_file_write(self: IO[str], data: str) -> int:
     return orig_write(data)
 
 class GeneralRWSysfsEmulFile(_EmulFileBase.EmulFileBase):
-    """Emulate a general sysfs read-write file."""
+    """
+    Emulate a general sysfs read-write file.
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
+    """
 
     def open(self, mode: str) -> IO[str]:
         """
