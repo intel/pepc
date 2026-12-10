@@ -8,6 +8,18 @@
 """
 Install a Python project on the local or remote host into a Python virtual environment. Supports
 creating a standalone zipapp executable that bundles all required packages into a single file.
+
+Public classes overview.
+
+    - 'PythonPrjInstaller' - install a Python project into a virtual environment.
+
+Public types overview.
+
+    - 'SudoAliasStyle' - the style of 'sudo' aliases for the project tools.
+
+Public constants overview.
+
+    - 'DEFAULT_INSTALL_PATH' - the default installation path.
 """
 
 from __future__ import annotations
@@ -57,12 +69,19 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
     """
     Install a Python project on a target host into a Python virtual environment.
 
-    Public methods overview:
+    Public methods overview.
+
+    1. Installation.
         - 'install_dependencies()' - install OS packages required by the project.
         - 'install()' - create the virtual environment and install the project.
+    2. Shell environment.
         - 'create_rc_file()' - create the shell RC file for the project.
-        - 'add_sudo_aliases()' - append 'sudo' aliases for the project's tools to the RC file.
-        - 'hookup_rc_file()' - source the project RC file from the user's shell RC file.
+        - 'add_sudo_aliases()' - append 'sudo' aliases for the project tools to the RC file.
+        - 'hookup_rc_file()' - source the project RC file from the user shell RC file.
+    3. Standalone executables.
+        - 'create_standalone()' - create a standalone zipapp executable of a project tool.
+    4. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
