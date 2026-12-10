@@ -10,6 +10,15 @@
 """
 Provide an API for MSR 0x774 (MSR_HWP_REQUEST), an architectural MSR available on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'HWPRequest' - read and write the MSR_HWP_REQUEST features.
+
+Public constants overview.
+
+    - 'MSR_HWP_REQUEST' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -121,6 +130,19 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0x774 (MSR_HWP_REQUEST), an architectural MSR available on many Intel
     platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview. In addition to the
+    base class methods, provide the following public methods.
+
+    1. Multi-CPU package control.
+        - 'is_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
+        - 'disable_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a feature.
+        - 'disable_feature_pkg_control_remote()' - same as 'disable_feature_pkg_control()', but
+                                                   use bulk MSR accesses.
+    2. Single-CPU package control.
+        - 'is_cpu_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
+        - 'disable_cpu_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a
+                                                feature.
     """
 
     regaddr = MSR_HWP_REQUEST
