@@ -10,10 +10,26 @@
 Read and write TPMI registers on Intel CPUs. TPMI stands for "Topology Aware Register and PM Capsule
 Interface" - a memory-mapped interface for accessing power management features on Intel CPUs.
 
-Public functions overview.
+Public classes overview.
 
-1. Querying available features.
-    - 'get_features()' - retrieve available TPMI features and scanned spec directories.
+    - 'TPMI' - read and write TPMI registers and query available TPMI features.
+
+Public types overview.
+
+    - 'BFDictTypedDict' - a bit field dictionary (bfdict).
+    - 'RegDictTypedDict' - a register dictionary (regdict).
+    - 'SDictTypedDict' - a spec file dictionary (sdict).
+    - 'IdxDictVFMEntryTypedDict' - a VFM entry in the index dictionary (idxdict).
+    - 'IdxDictTypedDict' - an index dictionary (idxdict).
+    - 'SDDTypedDict' - a spec directory dictionary (sdd).
+
+Public constants overview.
+
+    - 'DEFAULT_VFM' - the default VFM, used when the user does not provide one.
+    - 'DEFAULT_PLATFORM_NAME' - the platform name of 'DEFAULT_VFM'.
+    - 'UFS_HEADER_REGNAMES' - the per-instance UFS header register names.
+
+    The constants are re-exported from 'TPMIVars'.
 
 Terminology:
     - feature - A group of TPMI registers exposed by the processor via PCIe VSEC (Vendor-Specific
@@ -488,8 +504,8 @@ def _match_vfm_in_index(sdd: SDDTypedDict, vfm: int) -> SDDTypedDict:
     raise ErrorNotSupported(f"Platform with VFM {vfm:#x} is not supported, no spec files found in "
                             f"{idxpath}.\nSupported VFMs: {available_vfms}")
 
-def get_features(specdirs: Iterable[Path] = (),
-                 vfm: int = -1) -> tuple[dict[str, SDictTypedDict], dict[Path, SDDTypedDict]]:
+def _get_features(specdirs: Iterable[Path] = (),
+                  vfm: int = -1) -> tuple[dict[str, SDictTypedDict], dict[Path, SDDTypedDict]]:
     """
     Retrieve a dictionary of sdicts (specification dictionaries) for all features described by
     available TPMI spec files. Also return the list of scanned spec directories. Do not
@@ -658,7 +674,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                                        specifying the cluster.
     5. Miscellaneous.
         - 'get_bitfield()' - extract the value of a bit field from a register value.
-        - 'close()' - uninitialize the class object.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
@@ -761,7 +777,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         # Scan the spec directories and build sdicts, which are partially loaded spec file
         # dictionaries.
-        self.sdicts, self.sdds = get_features(specdirs=specdirs, vfm=self.vfm)
+        self.sdicts, self.sdds = _get_features(specdirs=specdirs, vfm=self.vfm)
 
         if _LOG.getEffectiveLevel() == Logging.DEBUG:
             _LOG.debug("Found TPMI spec files for the following features:")
@@ -1069,7 +1085,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         return mdmap
 
-    def get_dummy_tpmi_info(self, addr: str, addrs: frozenset[str]) -> tuple[_MDMapType, int]:
+    def _get_dummy_tpmi_info(self, addr: str, addrs: frozenset[str]) -> tuple[_MDMapType, int]:
         """
         Generate and return a dummy 'tpmi_info' mdmap and package number for a TPMI device.
 
@@ -1181,7 +1197,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     if "tpmi_info" not in fname2addrs:
                         # Handle the case when 'tpmi_info' spec file is missing in the debugfs dump
                         # scenario.
-                        mdmap, package = self.get_dummy_tpmi_info(addr, frozenset(addrs_set))
+                        mdmap, package = self._get_dummy_tpmi_info(addr, frozenset(addrs_set))
                     else:
                         mdmap = self._build_mdmap(addr, "tpmi_info")
                         package = self._read_register("tpmi_info", addr, 0, "TPMI_BUS_INFO",
