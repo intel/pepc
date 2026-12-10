@@ -9,6 +9,10 @@
 """
 Provide 'ASPMPolicyEmulFile' class to emulate the global PCI ASPM policy file
 ('/sys/module/pcie_aspm/parameters/policy').
+
+Public classes overview.
+
+    - 'ASPMPolicyEmulFile' - the emulated global PCI ASPM policy file.
 """
 
 from __future__ import annotations
@@ -59,7 +63,11 @@ def _aspm_policy_emul_file_write(self: IO[str], data: str) -> int:
     return orig_write(policies)
 
 class ASPMPolicyEmulFile(_EmulFileBase.EmulFileBase):
-    """Emulate the global PCI ASPM policy file ('/sys/module/pcie_aspm/parameters/policy')."""
+    """
+    Emulate the global PCI ASPM policy file ('/sys/module/pcie_aspm/parameters/policy').
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
+    """
 
     def open(self, mode: str) -> IO[str]:
         """
