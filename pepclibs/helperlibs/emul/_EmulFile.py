@@ -6,7 +6,17 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Adam Hawley <adam.james.hawley@intel.com>
 
-"""Provide the factory function to create emulated file objects."""
+"""
+Provide the factory function to create emulated file objects.
+
+Public functions overview.
+
+    - 'get_emul_file()' - create an emulated file object for a path.
+
+Public types overview.
+
+    - 'EmulFileType' - the type of emulated file objects.
+"""
 
 from __future__ import annotations
 
