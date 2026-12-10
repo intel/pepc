@@ -8,6 +8,16 @@
 """
 Provide functionality for reading and modifying uncore frequency and other properties on Intel CPUs
 via TPMI.
+
+Public classes overview.
+
+    - 'UncoreFreqTpmi' - read and change uncore frequency and ELC properties via TPMI.
+
+Public constants overview.
+
+    - 'RATIO_MULTIPLIER' - the uncore frequency ratio to Hz multiplier.
+    - 'MIN_FREQ_LIMIT' - the hard-coded minimum uncore frequency limit, in Hz.
+    - 'MAX_FREQ_LIMIT' - the hard-coded maximum uncore frequency limit, in Hz.
 """
 
 from __future__ import annotations
@@ -49,6 +59,8 @@ class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
     """
     Provide functionality for reading and modifying uncore frequency and other properties on Intel
     CPUs via TPMI.
+
+    Refer to '_UncoreFreqBase.UncoreFreqBase' docstring for public methods overview.
 
     Note: Methods of this class do not validate the 'cpus' and 'dies' arguments. The caller is
     responsible for ensuring that the provided package, die, and CPU numbers exist and that CPUs are
