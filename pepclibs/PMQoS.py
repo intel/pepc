@@ -5,7 +5,17 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide a capability of retrieving and setting Linux PM QoS properties."""
+"""
+Provide a capability of retrieving and setting Linux PM QoS properties.
+
+Public classes overview.
+
+    - 'PMQoS' - get and set Linux PM QoS properties.
+
+Public constants overview.
+
+    - 'PROPS' - the PM QoS property descriptions.
+"""
 
 from __future__ import annotations
 
@@ -30,8 +40,9 @@ PROPS: Final = PMQoSVars.PROPS
 
 class PMQoS(_PropsClassBase.PropsClassBase):
     """
-    Provide API for managing platform settings related to PM QoSs. Refer to
-    '_PropsClassBase.PropsClassBase' docstring for public methods overview.
+    Provide API for managing platform settings related to PM QoS.
+
+    Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview.
     """
 
     def __init__(self,
