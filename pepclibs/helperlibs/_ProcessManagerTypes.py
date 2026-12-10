@@ -7,6 +7,20 @@
 
 """
 Provide types and protocol classes defining the interfaces of process manager and process objects.
+
+Public classes overview.
+
+    - 'ProcessProtocol' - the interface of process objects.
+    - 'DetachedProcessProtocol' - the interface of detached process objects.
+    - 'ProcessManagerProtocol' - the interface of process manager objects.
+
+Public types overview.
+
+    - 'ProcWaitResultJoinType' - the result of 'run_join()' and 'wait_join()'.
+    - 'ProcWaitResultNoJoinType' - the result of 'run_nojoin()' and 'wait_nojoin()'.
+    - 'ProcWaitResultType' - the result of 'wait()'.
+    - 'LsdirTypedDict' - a directory entry yielded by 'lsdir()'.
+    - 'LsdirSortbyType' - the 'sort_by' argument of 'lsdir()'.
 """
 
 from __future__ import annotations
@@ -96,7 +110,11 @@ class ProcWaitResultType(NamedTuple):
 # pylint: disable=unnecessary-ellipsis
 
 class ProcessProtocol(Protocol):
-    """Protocol describing the public interface of a process object."""
+    """
+    Protocol describing the public interface of a process object.
+
+    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
+    """
 
     pid: int
     exitcode: int | None
@@ -155,7 +173,11 @@ class ProcessProtocol(Protocol):
         ...
 
 class DetachedProcessProtocol(Protocol):
-    """Protocol describing the public interface of a detached process object."""
+    """
+    Protocol describing the public interface of a detached process object.
+
+    Refer to '_ProcessManagerBase.DetachedProcess' docstring for public methods overview.
+    """
 
     pman: ProcessManagerProtocol
     cmd: str
@@ -188,7 +210,11 @@ class DetachedProcessProtocol(Protocol):
         ...
 
 class ProcessManagerProtocol(Protocol):
-    """Protocol describing the public interface of a process manager object."""
+    """
+    Protocol describing the public interface of a process manager object.
+
+    Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview.
+    """
 
     is_remote: bool
     is_emulated: bool
