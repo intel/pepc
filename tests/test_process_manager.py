@@ -1757,8 +1757,12 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         dproc.pman = pman
         assert dproc.is_running()
 
-        # Without the exit code file, the detached process is the command itself, after the
-        # wrapper shell and the 'sh -c' shell exec it.
+        # The wrapper shell waits for the detached process even without the exit code file.
+        assert dproc.pgid != dproc.pid
+        assert pman.exists(f"/proc/{dproc.pgid}")
+
+        # The detached process is the command itself, after the child shell and the 'sh -c' shell
+        # exec it.
         comm_path = f"/proc/{dproc.pid}/comm"
         start_time = time.monotonic()
         while pman.read_file(comm_path) != "sleep\n" and time.monotonic() - start_time < _TIMEOUT:
@@ -2017,8 +2021,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
             with pytest.raises(KeyboardInterrupt):
                 pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=exitcode_path)
 
-            # The detached process and its process group, including the wrapper shell that writes
-            # the exit code, are killed.
+            # The detached process and its process group, including the wrapper shell, are killed.
             pid, _, pgid, _ = stats[0]
             _wait_for_pid_exit(pman, pid)
             _wait_for_pid_exit(pman, pgid)

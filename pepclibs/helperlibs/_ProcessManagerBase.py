@@ -78,7 +78,7 @@ TIMEOUT: Final = 24 * 60 * 60
 # Default options for the 'rsync' command.
 DEFAULT_RSYNC_OPTS: Final = "-rlD"
 
-# The line that tells the wrapper shell of a detached process to run the command.
+# The line that tells the child shell of a detached process to run the command.
 _DETACH_GO: Final = "go"
 
 def get_err_prefix(fobj: IO, method_name: str) -> str:
@@ -794,7 +794,7 @@ class DetachedProcess:
 
     In process manager terms, the detached process has its standard input from '/dev/null', its
     standard output goes to a file, and its standard error goes to the same file or to a separate
-    file. Optionally, a wrapper shell waits for the detached process and writes its exit code to an
+    file. A wrapper shell waits for the detached process, and optionally writes its exit code to an
     exit code file, because 'wait()' is not available.
 
     Public methods overview.
@@ -835,9 +835,9 @@ class DetachedProcess:
             pman: The process manager to use for operations on the process.
             cmd: The command that the process runs.
             pid: The PID of the process.
-            pgid: The ID of the process group of the process. The process group includes the
-                  processes that the process starts, and the wrapper shell that writes the exit
-                  code.
+            pgid: The ID of the process group of the process, which is the PID of the wrapper
+                  shell that waits for the process. The process group also includes the processes
+                  that the process starts.
             start_time: The process start time in clock ticks since boot, from field 22 of
                         '/proc/<pid>/stat'. Must be read when the process is known to run,
                         because a later read may find a different process with the same PID.
@@ -1539,12 +1539,12 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #     lets 'DetachedProcess.signal()' reach the detached process and its children, and the
         #     new session prevents terminal signals, such as SIGINT from Ctrl-C or SIGHUP, from
         #     reaching them.
-        #   - '| cat' keeps the start command running until the wrapper shell reads "go". An SSH
-        #     server closes the standard input of a command when the command exits. Without 'cat',
-        #     the start command would exit right after starting the wrapper shell, and "go" could
-        #     not arrive. 'cat' copies the '/proc/<pid>/stat' line to the standard output of the
-        #     start command, and exits when the wrapper shell closes file descriptor 3 after
-        #     reading "go".
+        #   - '| cat' keeps the start command running until the child shell (described below) reads
+        #     "go". An SSH server closes the standard input of a command when the command exits.
+        #     Without 'cat', the start command would exit right after starting the wrapper shell,
+        #     and "go" could not arrive. 'cat' copies the '/proc/<pid>/stat' line to the standard
+        #     output of the start command, and exits when the child shell closes file descriptor 3
+        #     after reading "go".
         #
         # The wrapper shell runs with '</dev/null' and ">'stdout_path'", so it cannot talk to the
         # caller through its standard input and output. Instead, the start command gives it copies
@@ -1557,8 +1557,26 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #     command '/dev/null' as standard input before applying its own redirections. Inside
         #     the braces, '4<&0' would duplicate '/dev/null'.
         #
-        # The wrapper shell inherits file descriptors 3 and 4 and uses them for communicating with
-        # the caller. The wrapper shell command has three parts:
+        # There are two shells. The wrapper shell starts the child shell and stays until the child
+        # shell exits. The child shell talks to the caller and then becomes the detached process.
+        # The wrapper shell command is:
+        #
+        #   sh -c '<child shell command>' & exec 3>&- 4<&-; wait $![; echo $? > 'exitcode_path']
+        #
+        #   - 'sh -c ... &' starts the child shell in the background. The child shell inherits
+        #     file descriptors 3 and 4.
+        #   - 'exec 3>&- 4<&-' closes the wrapper shell copies of file descriptors 3 and 4 right
+        #     away, so that only the child shell holds them.
+        #   - 'wait $!' waits for the child shell. With 'exitcode_path', 'echo $?' then writes the
+        #     child shell exit code, which is the exit code of 'cmd'. The wrapper shell can do this
+        #     only because it stays after 'cmd' exits.
+        #
+        # 'setsid' makes the wrapper shell the leader of a new process group, so the process group
+        # ID is the wrapper shell PID. The child shell inherits the process group, but has its own
+        # PID, so the detached process PID always differs from the process group ID.
+        #
+        # The child shell uses file descriptors 3 and 4 for communicating with the caller. The
+        # child shell command has three parts:
         #
         #   <handshake part> <setup part> <run part>
         #
@@ -1566,12 +1584,12 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         #   cat /proc/$$/stat >&3; read go <&4 && [ "$go" = go ] || exit 1; exec 3>&- 4<&-;
         #
-        #   - 'cat /proc/$$/stat >&3' prints the wrapper shell '/proc/<pid>/stat' line to the
+        #   - 'cat /proc/$$/stat >&3' prints the child shell '/proc/<pid>/stat' line to the
         #     caller. The caller uses it to find the PID of the detached process, see below.
         #   - 'read go <&4' waits for the "go" line from the caller. On end of file or any other
         #     line, 'exit 1' exits without running 'cmd'.
-        #   - 'exec 3>&- 4<&-' closes file descriptors 3 and 4, which disconnects the wrapper shell
-        #     from the caller, so the detached process does not inherit them. The wrapper shell
+        #   - 'exec 3>&- 4<&-' closes file descriptors 3 and 4, which disconnects the child shell
+        #     from the caller, so the detached process does not inherit them. The child shell
         #     closes them only after reading "go", because closing file descriptor 3 ends 'cat' and
         #     the start command, see the setsid part.
         #
@@ -1584,29 +1602,16 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         #   exec sh -c '<cmd>'
         #
-        # 'exec' replaces the wrapper shell with 'cmd' in the same process, so the wrapper shell
+        # 'exec' replaces the child shell with 'cmd' in the same process, so the child shell
         # becomes the detached process. The detached process keeps the PID and the start time, so
         # the '/proc/<pid>/stat' line from the handshake part identifies the detached process.
-        #
-        # With 'exitcode_path', the wrapper shell has to stay after the detached process exits, to
-        # write the exit code. So the wrapper shell runs the three parts in a child shell instead,
-        # waits for it, and writes its exit code:
-        #
-        #   sh -c '<handshake part> <setup part> <run part>' & exec 3>&- 4<&-;
-        #   wait $!; echo $? > 'exitcode_path'
-        #
-        # The child shell takes the place of the wrapper shell in the description above. It does
-        # the handshake and becomes the detached process, so the '/proc/<pid>/stat' line still
-        # identifies the detached process. The wrapper shell closes its own copies of file
-        # descriptors 3 and 4 right away, because the child shell has its own copies. Both shells
-        # are in the process group of the wrapper shell, so the process group ID is the wrapper
-        # shell PID, not the detached process PID.
 
         stdout_path_q = shlex.quote(str(stdout_path))
         stderr_path_q = shlex.quote(str(stderr_path)) if stderr_path else ""
         exitcode_path_q = shlex.quote(str(exitcode_path)) if exitcode_path else ""
 
-        # Format the wrapper shell command first, because the setsid part embeds it.
+        # Format the child shell command first, because the wrapper shell command embeds it, and
+        # the setsid part embeds the wrapper shell command.
         handshake_part = "cat /proc/$$/stat >&3; "
         handshake_part += f'read go <&4 && [ "$go" = {_DETACH_GO} ] || exit 1; '
         handshake_part += "exec 3>&- 4<&-; "
@@ -1617,13 +1622,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         run_part = f"exec sh -c {shlex.quote(cmd)}"
 
-        wrapper_cmd = handshake_part + setup_part + run_part
-
+        child_cmd_q = shlex.quote(handshake_part + setup_part + run_part)
+        wrapper_cmd = f"sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
         if exitcode_path:
-            # Run the three parts in a child shell, and write its exit code.
-            child_cmd_q = shlex.quote(wrapper_cmd)
-            wrapper_cmd = f"sh -c {child_cmd_q} & exec 3>&- 4<&-; "
-            wrapper_cmd += f"wait $!; echo $? > {exitcode_path_q}"
+            wrapper_cmd += f"; echo $? > {exitcode_path_q}"
 
         # Format the start command.
         files_part = f"true > {stdout_path_q} && "
@@ -1685,8 +1687,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             ErrorTimeOut: Starting the command timed out.
 
         Notes:
-            - The detached process is the command, with or without 'exitcode_path'. With
-              'exitcode_path', a wrapper shell waits for the command and writes its exit code.
+            - The detached process is the command. A wrapper shell waits for the command, and with
+              'exitcode_path' writes its exit code.
         """
 
         cmd = self._cmd_to_str(cmd)
