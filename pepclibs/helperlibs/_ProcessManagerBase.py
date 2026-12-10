@@ -823,6 +823,7 @@ class DetachedProcess:
                  pid: int,
                  pgid: int,
                  start_time: int,
+                 wrapper_start_time: int,
                  stdout_path: Path,
                  stderr_path: Path | None,
                  exitcode_path: Path | None,
@@ -841,6 +842,7 @@ class DetachedProcess:
             start_time: The process start time in clock ticks since boot, from field 22 of
                         '/proc/<pid>/stat'. Must be read when the process is known to run,
                         because a later read may find a different process with the same PID.
+            wrapper_start_time: The start time of the wrapper shell, the same way as 'start_time'.
             stdout_path: Path to the file with the process standard output, and with the standard
                          error if 'stderr_path' is 'None'.
             stderr_path: Path to the file with the process standard error, or 'None' if the
@@ -855,6 +857,7 @@ class DetachedProcess:
         self.pid = pid
         self.pgid = pgid
         self.start_time = start_time
+        self.wrapper_start_time = wrapper_start_time
         self.stdout_path = stdout_path
         self.stderr_path = stderr_path
         self.exitcode_path = exitcode_path
@@ -1487,8 +1490,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         The caller runs the start command and has to follow a contract:
 
-        1. Read a line from the standard output of the start command. The line is the
-           '/proc/<pid>/stat' line of the detached process.
+        1. Read two lines from the standard output of the start command. The first line is the
+           '/proc/<pid>/stat' line of the wrapper shell that waits for the detached process, and
+           the second line is the '/proc/<pid>/stat' line of the detached process.
         2. Write a "go" line to the standard input of the start command. Only then does the
            detached process start. On end of file or any other line, the detached process does not
            start.
@@ -1497,7 +1501,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         This way, the caller has the PID before the detached process starts, and the detached
         process does not start if the caller is interrupted or loses the connection before sending
         "go". If an output or exit code file cannot be created, the start command fails without
-        printing the '/proc/<pid>/stat' line.
+        printing the '/proc/<pid>/stat' lines.
 
         Returns:
             The start command.
@@ -1521,13 +1525,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         # With 'stderr_path', '2>&1' is "2>'stderr_path'" instead.
         #
-        # The caller runs the start command and has to follow a contract. The detached process
-        # first prints its '/proc/<pid>/stat' line to the standard output of the start command, so
-        # that the caller learns the PID and the start time of the detached process. Then it waits
-        # for a "go" line on the standard input of the start command. Only after reading "go" does
-        # it run 'cmd'. On end of file or any other line, it exits without running 'cmd'. This way,
-        # the caller has the PID before 'cmd' runs, and 'cmd' does not run if the caller is
-        # interrupted or loses the connection before sending "go".
+        # The caller runs the start command and has to follow a contract. The wrapper shell and the
+        # detached process first print their '/proc/<pid>/stat' lines to the standard output of the
+        # start command, so that the caller learns their PIDs and start times. Then the detached
+        # process waits for a "go" line on the standard input of the start command. Only after
+        # reading "go" does it run 'cmd'. On end of file or any other line, it exits without running
+        # 'cmd'. This way, the caller has the PIDs before 'cmd' runs, and 'cmd' does not run if the
+        # caller is interrupted or loses the connection before sending "go".
         #
         # The setsid part runs the wrapper shell (described below) as follows:
         #   - '&' runs the wrapper shell in the background, so the start command does not wait for
@@ -1542,7 +1546,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #   - '| cat' keeps the start command running until the child shell (described below) reads
         #     "go". An SSH server closes the standard input of a command when the command exits.
         #     Without 'cat', the start command would exit right after starting the wrapper shell,
-        #     and "go" could not arrive. 'cat' copies the '/proc/<pid>/stat' line to the standard
+        #     and "go" could not arrive. 'cat' copies the '/proc/<pid>/stat' lines to the standard
         #     output of the start command, and exits when the child shell closes file descriptor 3
         #     after reading "go".
         #
@@ -1561,8 +1565,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # shell exits. The child shell talks to the caller and then becomes the detached process.
         # The wrapper shell command is:
         #
-        #   sh -c '<child shell command>' & exec 3>&- 4<&-; wait $![; echo $? > 'exitcode_path']
+        #   cat /proc/$$/stat >&3; sh -c '<child shell command>' & exec 3>&- 4<&-;
+        #   wait $![; echo $? > 'exitcode_path']
         #
+        #   - 'cat /proc/$$/stat >&3' prints the wrapper shell '/proc/<pid>/stat' line to the
+        #     caller. The caller uses its start time to check later whether the wrapper shell still
+        #     runs. The wrapper shell prints the line before starting the child shell, so the line
+        #     comes before the child shell line.
         #   - 'sh -c ... &' starts the child shell in the background. The child shell inherits
         #     file descriptors 3 and 4.
         #   - 'exec 3>&- 4<&-' closes the wrapper shell copies of file descriptors 3 and 4 right
@@ -1623,7 +1632,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         run_part = f"exec sh -c {shlex.quote(cmd)}"
 
         child_cmd_q = shlex.quote(handshake_part + setup_part + run_part)
-        wrapper_cmd = f"sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
+        wrapper_cmd = f"cat /proc/$$/stat >&3; sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
         if exitcode_path:
             wrapper_cmd += f"; echo $? > {exitcode_path_q}"
 
@@ -1706,9 +1715,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         with self.run_async(start_cmd, intsh=False, su=su) as proc:
             try:
-                stdout, stderr, exitcode = proc.wait(lines=(1, 0))
-                stat = str(stdout).strip()
-                if not stat:
+                stdout, stderr, exitcode = proc.wait(lines=(2, 0), join=False)
+                stats = [line.strip() for line in stdout if line.strip()]
+                if len(stats) < 2:
                     if exitcode is None:
                         raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
                     if exitcode != 0:
@@ -1718,9 +1727,16 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                                 f"{self.hostmsg}:\n  {cmd}\nCheck '{errlog_fpath}'")
 
                 what = "the detached process '/proc/<pid>/stat'"
-                pid, _, pgid, start_time = _parse_proc_stat(stat, what)
-                dproc = DetachedProcess(self, cmd, pid, pgid, start_time, stdout_fpath,
-                                        stderr_fpath, exitcode_fpath, su)
+                pid, _, pgid, start_time = _parse_proc_stat(stats[1], what)
+
+                what = "the wrapper shell '/proc/<pid>/stat'"
+                wrapper_pid, _, _, wrapper_start_time = _parse_proc_stat(stats[0], what)
+                if wrapper_pid != pgid:
+                    raise Error(f"BUG: The wrapper shell PID {wrapper_pid} is not the process "
+                                f"group ID {pgid} of the detached process")
+
+                dproc = DetachedProcess(self, cmd, pid, pgid, start_time, wrapper_start_time,
+                                        stdout_fpath, stderr_fpath, exitcode_fpath, su)
             except BaseException:
                 # The "go" line was not sent. Close the standard input of the start command, so
                 # that the detached process reads end of file and exits without running the

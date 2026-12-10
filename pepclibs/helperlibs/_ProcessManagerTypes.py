@@ -184,6 +184,7 @@ class DetachedProcessProtocol(Protocol):
     pid: int
     pgid: int
     start_time: int
+    wrapper_start_time: int
     stdout_path: Path
     stderr_path: Path | None
     exitcode_path: Path | None

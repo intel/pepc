@@ -1759,7 +1759,10 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
 
         # The wrapper shell waits for the detached process even without the exit code file.
         assert dproc.pgid != dproc.pid
-        assert pman.exists(f"/proc/{dproc.pgid}")
+        wrapper_stat = pman.read_file(f"/proc/{dproc.pgid}/stat")
+        _, _, _, wrapper_start_time = _ProcessManagerBase._parse_proc_stat(wrapper_stat, "stat")
+        assert wrapper_start_time == dproc.wrapper_start_time
+        assert dproc.wrapper_start_time <= dproc.start_time
 
         # The detached process is the command itself, after the child shell and the 'sh -c' shell
         # exec it.
