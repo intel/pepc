@@ -26,7 +26,7 @@ from __future__ import annotations
 import copy
 import typing
 
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import PMEnable, _FeaturedMSR
 
 if typing.TYPE_CHECKING:
@@ -243,19 +243,10 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
            True if the feature is controlled by the package-level MSR, False if controlled per-CPU.
         """
 
-        try:
-            pkg_control = self.is_cpu_feature_enabled("pkg_control", cpu)
-        except ErrorNotSupported:
-            # If package control is not supported, 'fname' is controlled on a per-CPU basis.
-            return False
+        for _, pkg_controlled in self.is_feature_pkg_controlled(fname, (cpu,)):
+            return pkg_controlled
 
-        if pkg_control:
-            # Even if package control is enabled, it can be overridden by the 'fname' "valid" bit.
-            valid = self.is_cpu_feature_enabled(f"{fname}_valid", cpu)
-            if not valid:
-                return True
-
-        return False
+        raise Error(f"BUG: Failed to check if feature '{fname}' is package-controlled on CPU {cpu}")
 
     def _disable_feature_pkg_control_remote(self, fname: str, cpus: Sequence[int]) -> None:
         """
