@@ -25,6 +25,19 @@ and assigns them unique die IDs.
 A non-compute die is not a physical die. It is a logical entity representing an uncore frequency
 scaling unit that does not have CPUs. Non-compute dies are enumerated via TPMI UFS (Uncore Frequency
 Scaling), and each UFS cluster without a "core" agent is considered a non-compute die.
+
+Public classes overview.
+
+    - 'DieInfo' - provide information about compute and non-compute dies.
+
+Public types overview.
+
+    - 'AgentTypes' - a TPMI agent type, such as "core" or "memory".
+    - 'DieInfoTypedDict' - information about a die.
+
+Public constants overview.
+
+    - 'AGENT_TYPES' - all TPMI agent types.
 """
 
 from __future__ import annotations
@@ -76,16 +89,22 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
     Compute dies are discovered via sysfs or MSR 0x54, while non-compute dies are discovered via
     TPMI. This class provides unified access to both types of dies.
 
-    Public methods overview:
-        - 'get_tpmi()' - return or create an instance of the TPMI object.
+    Public methods overview.
+
+    1. Compute dies.
         - 'get_compute_dies_cpus()' - return compute dies with their CPU lists.
         - 'get_compute_dies()' - return compute dies indexed by package number.
         - 'get_compute_dies_info()' - return detailed information about compute dies.
+    2. Non-compute dies.
         - 'get_noncomp_dies()' - return non-compute dies indexed by package number.
         - 'get_noncomp_dies_info()' - return detailed information about non-compute dies.
-        - 'get_all_dies()' - return all dies (compute and non-compute).
+    3. All dies.
+        - 'get_all_dies()' - return all dies, compute and non-compute.
         - 'get_all_dies_info()' - return detailed information about all dies.
+    4. Miscellaneous.
+        - 'get_tpmi()' - return or create an instance of the TPMI object.
         - 'cpus_hotplugged()' - handle CPU hotplug events.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
