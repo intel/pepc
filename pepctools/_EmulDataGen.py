@@ -10,6 +10,10 @@
 """
 Emulation data generator, a tool to collect data from a real system and generate emulation data
 files which can be used for emulating that system.
+
+Public functions overview.
+
+    - 'main()' - run the 'emulation-data-generator' tool.
 """
 
 from __future__ import annotations

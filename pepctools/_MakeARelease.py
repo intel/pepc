@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""make-a-release - make a new 'pepc' project release."""
+"""
+make-a-release - make a new 'pepc' project release.
+
+Public functions overview.
+
+    - 'main()' - run the 'make-a-release' tool.
+"""
 
 from __future__ import annotations
 
