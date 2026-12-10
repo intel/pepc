@@ -6,7 +6,19 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide information about CPU topology and other CPU details."""
+"""
+Provide information about CPU topology and other CPU details.
+
+Public classes overview.
+
+    - 'CPUInfo' - provide information about CPU topology and other CPU details.
+
+Public constants overview.
+
+    - 'AGENT_TYPES' - all TPMI agent types, re-exported from '_DieInfo'.
+    - 'HYBRID_TYPE_INFO' - hybrid CPU types information, re-exported from 'CPUInfoVars'.
+    - 'SCOPE_NAMES' - CPU topology scope names, re-exported from 'CPUInfoVars'.
+"""
 
 from __future__ import annotations
 
@@ -43,80 +55,82 @@ class CPUInfo(_CPUInfoBase.CPUInfoBase):
 
     Public methods overview.
 
-    1. Get various CPU information.
-        - 'get_topology()' - CPU topology.
-        - 'get_proc_cpuinfo()' - General (static) '/proc/cpuinfo' information.
-        - 'get_proc_percpuinfo()' - Per-CPU '/proc/cpuinfo' information.
-        - 'get_cpudescr()' - Human-readable CPU description string.
-        - 'is_hybrid()' - Check if the CPU is a hybrid processor.
-        - 'get_dieinfo()' - '_DieInfo.DieInfo' object instance.
-    2. Get packages/cores/etc.
-        - 'get_cpus()'
-        - 'get_cores()'
-        - 'get_package_cores()'
-        - 'get_package_dies()'
-        - 'get_package_noncomp_dies()'
-        - 'get_all_package_dies()'
-        - 'get_modules()'
-        - 'get_compute_dies()'
-        - 'get_noncomp_dies()'
-        - 'get_all_dies()'
-        - 'get_compute_dies_info()'
-        - 'get_noncomp_dies_info()'
-        - 'get_all_dies_info()'
-        - 'get_nodes()'
-        - 'get_packages()'
-        - 'get_offline_cpus()'
-        - 'get_tline_by_cpu()'
-        - 'get_cpu_siblings()'
-        - 'get_hybrid_cpus()'
-    3. Get packages/cores/etc for a subset of CPUs/cores/etc.
-        - 'cpu_to_die()'
-        - 'cpu_to_package()'
-        - 'package_to_cpus()'
-        - 'package_to_modules()'
-        - 'package_to_nodes()'
-        - 'package_to_dies()'
-        - 'cores_to_cpus()'
-        - 'modules_to_cpus()'
-        - 'dies_to_cpus()'
-        - 'nodes_to_cpus()'
-        - 'packages_to_cpus()'
-    4. Get packages/core/etc counts.
-        - 'get_cpus_count()'
-        - 'get_cores_count()'
-        - 'get_modules_count()'
-        - 'get_compute_dies_count()'
-        - 'get_nodes_count()'
-        - 'get_noncomp_dies_count()'
-        - 'get_all_dies_count()'
-        - 'get_packages_count()'
-        - 'get_offline_cpus_count()'
-    5. Normalize a list of packages/cores/etc.
-        A. Multiple packages/CPUs/etc numbers:
-            - 'normalize_cpus()'
-            - 'normalize_cores()'
-            - 'normalize_package_cores()'
-            - 'normalize_modules()'
-            - 'normalize_dies()'
-            - 'normalize_package_dies()'
-            - 'normalize_packages()'
-        B. Single package/CPU/etc.
-            - 'normalize_cpu()'
-            - 'normalize_core()'
-            - 'normalize_package_die()'
-            - 'normalize_package()'
-    6. Select CPUs by sibling index.
-        - 'select_core_siblings()'
-        - 'select_module_siblings()'
-    7. "Divide" list of CPUs.
-        - 'cpus_div_cores()' - by cores.
-        - 'cpus_div_dies()' - by dies.
-        - 'cpus_div_packages()' - by packages.
-    8. Miscellaneous.
-        - 'cpus_to_str()' - turn a collection of CPU numbers into a string.
-        - 'dies_to_str()' - turn a die numbers dictionary into a string.
+    1. General CPU information.
+        - 'get_topology()' - return the CPU topology table.
+        - 'get_proc_cpuinfo()' - return the general '/proc/cpuinfo' information.
+        - 'get_proc_percpuinfo()' - return the per-CPU '/proc/cpuinfo' information.
+        - 'get_cpudescr()' - return a human-readable CPU description.
+        - 'is_hybrid()' - check if the CPU is a hybrid processor.
+        - 'get_hybrid_cpus()' - return hybrid CPU types and their CPUs.
+        - 'get_dieinfo()' - return or create the '_DieInfo.DieInfo' object.
+    2. Topology elements in the system.
+        - 'get_cpus()' - return online CPU numbers.
+        - 'get_offline_cpus()' - return offline CPU numbers.
+        - 'get_cores()' - return core numbers per package.
+        - 'get_modules()' - return module numbers.
+        - 'get_compute_dies()' - return compute die numbers per package.
+        - 'get_noncomp_dies()' - return non-compute die numbers per package.
+        - 'get_all_dies()' - return compute and non-compute die numbers per package.
+        - 'get_nodes()' - return NUMA node numbers.
+        - 'get_packages()' - return package numbers.
+    3. Die information.
+        - 'get_compute_dies_info()' - return information about compute dies.
+        - 'get_noncomp_dies_info()' - return information about non-compute dies.
+        - 'get_all_dies_info()' - return information about all dies.
+    4. Topology elements in a package.
+        - 'get_package_cores()' - return core numbers in a package.
+        - 'get_package_dies()' - return compute die numbers in a package.
+        - 'get_package_noncomp_dies()' - return non-compute die numbers in a package.
+        - 'get_all_package_dies()' - return compute and non-compute die numbers in a package.
+        - 'package_to_cpus()' - return CPU numbers in a package.
+        - 'package_to_modules()' - return module numbers in a package.
+        - 'package_to_nodes()' - return NUMA node numbers in a package.
+        - 'package_to_dies()' - return compute die numbers in a package.
+    5. Topology lookup for CPUs.
+        - 'get_tline_by_cpu()' - return the topology line of a CPU.
+        - 'get_cpu_siblings()' - return the sibling CPUs of a CPU within a scope.
+        - 'cpu_to_die()' - return the die number of a CPU.
+        - 'cpu_to_package()' - return the package number of a CPU.
+    6. Converting topology elements to CPUs.
+        - 'cores_to_cpus()' - return CPU numbers of cores.
+        - 'modules_to_cpus()' - return CPU numbers of modules.
+        - 'dies_to_cpus()' - return CPU numbers of dies.
+        - 'nodes_to_cpus()' - return CPU numbers of NUMA nodes.
+        - 'packages_to_cpus()' - return CPU numbers of packages.
+    7. Dividing CPUs by topology elements.
+        - 'cpus_div_cores()' - group CPUs by complete cores.
+        - 'cpus_div_dies()' - group CPUs by complete dies.
+        - 'cpus_div_packages()' - group CPUs by complete packages.
+    8. Selecting sibling CPUs.
+        - 'select_core_siblings()' - select CPUs by core sibling index.
+        - 'select_module_siblings()' - select CPUs by module sibling index.
+    9. Counting topology elements.
+        - 'get_cpus_count()' - return the number of online CPUs.
+        - 'get_offline_cpus_count()' - return the number of offline CPUs.
+        - 'get_cores_count()' - return the number of cores.
+        - 'get_modules_count()' - return the number of modules.
+        - 'get_compute_dies_count()' - return the number of compute dies.
+        - 'get_noncomp_dies_count()' - return the number of non-compute dies.
+        - 'get_all_dies_count()' - return the number of all dies.
+        - 'get_nodes_count()' - return the number of NUMA nodes.
+        - 'get_packages_count()' - return the number of packages.
+    10. Validating and normalizing numbers.
+        - 'normalize_cpus()' - validate and normalize CPU numbers.
+        - 'normalize_cores()' - validate and normalize core numbers per package.
+        - 'normalize_package_cores()' - validate and normalize core numbers in a package.
+        - 'normalize_modules()' - validate and normalize module numbers.
+        - 'normalize_dies()' - validate and normalize die numbers per package.
+        - 'normalize_package_dies()' - validate and normalize die numbers in a package.
+        - 'normalize_packages()' - validate and normalize package numbers.
+        - 'normalize_cpu()' - validate a CPU number.
+        - 'normalize_core()' - validate a core number in a package.
+        - 'normalize_package_die()' - validate a die number in a package.
+        - 'normalize_package()' - validate a package number.
+    11. Miscellaneous.
+        - 'cpus_to_str()' - format CPU numbers as a human-readable string.
+        - 'dies_to_str()' - format die numbers per package as a human-readable string.
         - 'cpus_hotplugged()' - invalidate cached topology data after CPU hotplug.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
