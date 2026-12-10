@@ -176,7 +176,7 @@ class DetachedProcessProtocol(Protocol):
     """
     Protocol describing the public interface of a detached process object.
 
-    Refer to '_ProcessManagerBase.DetachedProcess' docstring for public methods overview.
+    Refer to '_DetachedProcess.DetachedProcess' docstring for public methods overview.
     """
 
     pman: ProcessManagerProtocol

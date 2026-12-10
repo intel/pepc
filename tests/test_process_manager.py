@@ -20,7 +20,13 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial, _ProcessManagerBase
+from pepclibs.helperlibs import (
+    LocalProcessManager,
+    SSHProcessManager,
+    Trivial,
+    _DetachedProcess,
+    _ProcessManagerBase,
+)
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -1762,7 +1768,7 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         # The wrapper shell waits for the detached process even without the exit code file.
         assert dproc.pgid != dproc.pid
         wrapper_stat = pman.read_file(f"/proc/{dproc.pgid}/stat")
-        _, _, _, wrapper_start_time = _ProcessManagerBase._parse_proc_stat(wrapper_stat, "stat")
+        _, _, _, wrapper_start_time = _DetachedProcess.parse_proc_stat(wrapper_stat, "stat")
         assert wrapper_start_time == dproc.wrapper_start_time
         assert dproc.wrapper_start_time <= dproc.start_time
 
@@ -1962,7 +1968,7 @@ def test_run_detached_interrupt_before_go(params: CommonTestParamsTypedDict,
     pman = params["pman"]
     tmpdir = pman.mkdtemp()
 
-    real_parse_proc_stat = _ProcessManagerBase._parse_proc_stat
+    real_parse_proc_stat = _DetachedProcess.parse_proc_stat
     pids: list[int] = []
 
     def _parse_and_interrupt(stat: str, what: str) -> tuple[int, str, int, int]:
@@ -1971,7 +1977,7 @@ def test_run_detached_interrupt_before_go(params: CommonTestParamsTypedDict,
         pids.append(real_parse_proc_stat(stat, what)[0])
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(_ProcessManagerBase, "_parse_proc_stat", _parse_and_interrupt)
+    monkeypatch.setattr(_DetachedProcess, "parse_proc_stat", _parse_and_interrupt)
 
     try:
         marker_path = tmpdir / "ran"
@@ -1995,7 +2001,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
     pman = params["pman"]
     tmpdir = pman.mkdtemp()
 
-    real_parse_proc_stat = _ProcessManagerBase._parse_proc_stat
+    real_parse_proc_stat = _DetachedProcess.parse_proc_stat
     real_wait = _ProcessManagerBase.ProcessBase.wait
     stats: list[tuple[int, str, int, int]] = []
     interrupted: list[bool] = []
@@ -2015,7 +2021,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
             raise KeyboardInterrupt
         return real_wait(self, *args, **kwargs)
 
-    monkeypatch.setattr(_ProcessManagerBase, "_parse_proc_stat", _parse_and_record)
+    monkeypatch.setattr(_DetachedProcess, "parse_proc_stat", _parse_and_record)
     monkeypatch.setattr(_ProcessManagerBase.ProcessBase, "wait", _wait_and_interrupt)
 
     try:
