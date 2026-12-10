@@ -10,6 +10,16 @@
 Provide an API for MSR 0x1FC (MSR_POWER_CTL), a model-specific register available on many Intel
 platforms.
 
+Public classes overview.
+
+    - 'PowerCtl' - read and write the MSR_POWER_CTL features.
+
+Public constants overview.
+
+    - 'MSR_POWER_CTL' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
+    - 'LTR_VFMS' - the VFMs of CPUs that support the LTR feature.
+
 Notes:
     - The C-state pre-wake feature is available on "big core" server CPUs. Artem Bityutskiy verified
       that it works using the 'wult' tool using timer-based interrupts, which clearly shows very low
@@ -59,7 +69,7 @@ _CSTATE_PREWAKE_VFMS: Final = (CPUModels.MODELS["DIAMONDRAPIDS_X"]["vfm"],
                                CPUModels.MODELS["HASWELL_X"]["vfm"],
                                CPUModels.MODELS["IVYBRIDGE_X"]["vfm"],)
 
-# CPU supporting the LTR feature.
+# CPUs supporting the LTR feature.
 LTR_VFMS: Final = (CPUModels.MODELS["DIAMONDRAPIDS_X"]["vfm"],
                    CPUModels.MODELS["GRANITERAPIDS_X"]["vfm"],
                    CPUModels.MODELS["EMERALDRAPIDS_X"]["vfm"],
@@ -112,6 +122,8 @@ class PowerCtl(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0x1FC (MSR_POWER_CTL), a model-specific register available on many Intel
     platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_POWER_CTL
