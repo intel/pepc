@@ -11,6 +11,10 @@ operations.
 
 Note: Despite the name, this module can be used for reading and writing any files, not just sysfs
       files.
+
+Public classes overview.
+
+    - 'SysfsIO' - read and write sysfs files with transactions, caching, and optimized I/O.
 """
 
 from __future__ import annotations
@@ -69,7 +73,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    1. Read / write a single file.
+    1. Read and write a single file.
         - 'read()' - read a string.
         - 'read_int()' - read an integer.
         - 'write()' - write a string.
@@ -92,6 +96,8 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         - 'start_transaction()' - start a transaction.
         - 'flush_transaction()' - flush the transaction buffer.
         - 'commit_transaction()' - commit the transaction.
+    6. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not normalize input paths. The caller should normalize paths for efficient
