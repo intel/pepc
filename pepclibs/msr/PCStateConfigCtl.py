@@ -9,6 +9,15 @@
 """
 Provide an API for MSR 0xE2 (MSR_PKG_CST_CONFIG_CONTROL), a model-specific register
 present on many Intel platforms.
+
+Public classes overview.
+
+    - 'PCStateConfigCtl' - read and write the MSR_PKG_CST_CONFIG_CONTROL features.
+
+Public constants overview.
+
+    - 'MSR_PKG_CST_CONFIG_CONTROL' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -237,6 +246,8 @@ class PCStateConfigCtl(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0xE2 (MSR_PKG_CST_CONFIG_CONTROL), a model-specific register present on
     many Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_PKG_CST_CONFIG_CONTROL
