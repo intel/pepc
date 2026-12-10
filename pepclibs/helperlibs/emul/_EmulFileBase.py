@@ -11,6 +11,10 @@ Base class for emulated file objects.
 
 Emulated file classes provide a single public method: 'open()'. This method returns a file-like
 object for the emulated file, allowing users to perform standard I/O operations.
+
+Public classes overview.
+
+    - 'EmulFileBase' - the base class for emulated file classes.
 """
 
 from __future__ import annotations
@@ -28,6 +32,10 @@ class EmulFileBase:
     """
     Base class for emulated file classes. Represents a regular read-only or read-write file in the
     base directory.
+
+    Public methods overview.
+
+    - 'open()' - open the emulated file and return a file-like object.
     """
 
     def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
