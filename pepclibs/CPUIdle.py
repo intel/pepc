@@ -7,7 +7,20 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide API for Linux "cpuidle" subsystem sysfs knobs."""
+"""
+Provide API for Linux "cpuidle" subsystem sysfs knobs.
+
+Public classes overview.
+
+    - 'CPUIdle' - read and change C-states, the idle driver, and the idle governor.
+
+Public types overview.
+
+    - 'ReqCStateInfoTypedDict' - information about a requestable C-state.
+    - 'ReqCStateInfoValuesType' - the type of values in the requestable C-state information.
+    - 'ReqCStateInfoKeysType' - the keys of the requestable C-state information.
+    - 'ReqCStateToggleResultType' - the result of enabling or disabling C-states.
+"""
 
 from __future__ import annotations
 
@@ -89,16 +102,15 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
         - 'enable_cstates()' - enable C-states.
         - 'disable_cstates()' - disable C-states.
     2. C-states information.
-        - 'get_cstates_info()' - get C-states info for multiple CPUs.
-        - 'get_cpu_cstates_info()' - get C-states info for a single CPU.
-        - 'get_cpu_cstate_info()' - get single C-state info for a single CPU.
-    3. Idle driver control.
-        - 'get_idle_driver()' - get current idle driver name.
-        - 'get_current_governor()' - get current idle governor name.
-        - 'get_available_governors()' - get available idle governors.
-        - 'set_current_governor()' - set idle governor.
+        - 'get_cstates_info()' - get C-states information for multiple CPUs.
+        - 'get_cpu_cstates_info()' - get C-states information for a single CPU.
+    3. Idle driver and governor.
+        - 'get_idle_driver()' - get the current idle driver name.
+        - 'get_current_governor()' - get the current idle governor name.
+        - 'get_available_governors()' - get the available idle governors.
+        - 'set_current_governor()' - set the idle governor.
     4. Miscellaneous.
-        - 'close()' - uninitialize the class object.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
