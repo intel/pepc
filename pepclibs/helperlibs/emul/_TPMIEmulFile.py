@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files."""
+"""
+Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files.
+
+Public classes overview.
+
+    - 'TPMIEmulFile' - an emulated TPMI debugfs 'mem_write' file.
+"""
 
 from __future__ import annotations
 
@@ -75,7 +81,9 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
     become visible via the corresponding 'mem_dump' debugfs file. The 'mem_dump' file contains a
     structured hexdump representing TPMI data for all instances.
 
-    The goal of this class is to update the 'mem_dump' file a 'mem_write' file is written to.
+    The goal of this class is to update the 'mem_dump' file when a 'mem_write' file is written to.
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
 
     Example file path handled by this class:
         /sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_write
