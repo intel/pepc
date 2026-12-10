@@ -8,6 +8,19 @@
 """
 Provide an API for accessing MSR 0x770 (MSR_PM_ENABLE), an architectural MSR present on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'PMEnable' - read the MSR_PM_ENABLE features.
+
+Public functions overview.
+
+    - 'get_hwp_disabled_cpus()' - return CPUs that do not support HWP or have HWP disabled.
+
+Public constants overview.
+
+    - 'MSR_PM_ENABLE' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -80,6 +93,8 @@ class PMEnable(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for accessing MSR 0x770 (MSR_PM_ENABLE), an architectural MSR present on many
     Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_PM_ENABLE
