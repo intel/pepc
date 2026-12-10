@@ -13,6 +13,10 @@ separate sudo shell command ('cat' or 'printf'), which involves significant over
 efficient implementation would run an agent process on the SUT, which could receive commands such as
 open, read, and write via stdin and return results via stdout and errors via stderr, avoiding the
 per-operation process creation cost.
+
+Public classes overview.
+
+    - 'SudoFile' - a file-like object implementing file I/O via sudo shell commands.
 """
 
 from __future__ import annotations
@@ -38,6 +42,15 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
 
     Instead of opening the file directly, each I/O operation runs a shell command with sudo
     privileges via the process manager.
+
+    Public methods overview.
+
+    - 'read()' - read data from the file.
+    - 'readlines()' - read all lines from the current file position.
+    - 'write()' - write data to the file.
+    - 'truncate()' - truncate the file.
+    - 'seek()' - move the file position.
+    - 'close()' - uninitialize the class instance.
 
     Notes:
         - Binary mode ('b' in 'mode') is supported only for UTF-8 encoded text files. Arbitrary
