@@ -5,7 +5,19 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Read CPU information from '/proc/cpuinfo'."""
+"""
+Read CPU information from '/proc/cpuinfo'.
+
+Public functions overview.
+
+    - 'get_proc_cpuinfo()' - return the general CPU information, the same for all CPUs.
+    - 'get_proc_percpuinfo()' - return the per-CPU topology information and flags.
+
+Public types overview.
+
+    - 'ProcCpuinfoTypedDict' - the general CPU information.
+    - 'ProcCpuinfoPerCPUTypedDict' - the per-CPU topology information and flags.
+"""
 
 from __future__ import annotations
 
