@@ -21,6 +21,10 @@ Terminology:
       just "dataset" when the context is clear.
     - Base directory: A temporary directory created at initialization. Some emulated files are
       backed by real files under this directory.
+
+Public classes overview.
+
+    - 'EmulProcessManager' - the process manager that emulates a SUT.
 """
 
 from __future__ import annotations
@@ -74,7 +78,13 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     real SUT filesystem, files are emulated. Some are served from a temporary base directory
     populated with emulation data, while others may be maintained purely in memory.
 
-    Note: After creating an instance, call 'init_emul_data()' with a dataset path to load the
+    Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview. In
+    addition to the base class methods, provide the following public methods.
+
+    - 'init_emul_data()' - load an emulation dataset and initialize the emulation data.
+
+    Notes:
+        - After creating an instance, call 'init_emul_data()' with a dataset path to load the
           emulation data before using any other methods.
     """
 
