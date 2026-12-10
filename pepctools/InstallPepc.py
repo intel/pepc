@@ -10,6 +10,17 @@ Implement the 'install-pepc' tool and provide a public 'install_pepc()' API.
 
 The 'install_pepc()' function can be imported by other projects that depend on 'pepc' (e.g.
 'stats-collect') to install 'pepc' as part of their own installation flow.
+
+Public functions overview.
+
+    - 'install_pepc()' - install pepc on the target host into a Python virtual environment.
+    - 'main()' - run the 'install-pepc' tool.
+
+Public constants overview.
+
+    - 'PEPC_GIT_INSTALL_SRC' - the upstream pepc Git URL and branch.
+    - 'PEPC_DEPENDENCIES' - the tools pepc needs to be installed and to operate.
+    - 'PEPC_COPY_EXCLUDE' - paths to exclude when copying pepc sources to a remote host.
 """
 
 from __future__ import annotations
