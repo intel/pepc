@@ -71,7 +71,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
         self._uncfreq_sysfs_obj: _UncoreFreqSysfs.UncoreFreqSysfs | None = None
         self._uncfreq_sysfs_err: str | None = None
 
-        self._uncfreq_tpmi_obj: _UncoreFreqTPMI.UncoreFreqTpmi | None = None
+        self._uncfreq_tpmi_obj: _UncoreFreqTPMI.UncoreFreqTPMI | None = None
         self._uncfreq_tpmi_err: str | None = None
 
         self._init_props_dict(PROPS)
@@ -111,12 +111,12 @@ class Uncore(_PropsClassBase.PropsClassBase):
 
         return self._uncfreq_sysfs_obj
 
-    def get_uncfreq_tpmi_obj(self) -> _UncoreFreqTPMI.UncoreFreqTpmi:
+    def get_uncfreq_tpmi_obj(self) -> _UncoreFreqTPMI.UncoreFreqTPMI:
         """
-        Get an 'UncoreFreqTpmi' object.
+        Get an 'UncoreFreqTPMI' object.
 
         Returns:
-            An instance of '_UncoreFreqTPMI.UncoreFreqTpmi'.
+            An instance of '_UncoreFreqTPMI.UncoreFreqTPMI'.
         """
 
         if self._uncfreq_tpmi_err:
@@ -127,7 +127,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             from pepclibs import _UncoreFreqTPMI
 
             try:
-                obj = _UncoreFreqTPMI.UncoreFreqTpmi(self._cpuinfo, pman=self._pman)
+                obj = _UncoreFreqTPMI.UncoreFreqTPMI(self._cpuinfo, pman=self._pman)
                 self._uncfreq_tpmi_obj = obj
             except ErrorNotSupported as err:
                 self._uncfreq_tpmi_err = str(err)
@@ -153,7 +153,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             Hz.
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":
@@ -198,7 +198,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             value (either a percentage or a boolean indicating enabled/disabled status).
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":
@@ -255,7 +255,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             number, and 'val' is the uncore frequency or limit.
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":
@@ -300,7 +300,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             indicating enabled/disabled status).
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":
@@ -382,7 +382,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             mname: Name of the mechanism to use for setting the property.
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":
@@ -498,7 +498,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
             mname: Name of the mechanism to use for setting the property.
         """
 
-        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+        uncfreq_obj: Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
         if mname == "sysfs":
             uncfreq_obj = self.get_uncfreq_sysfs_obj()
         elif mname == "tpmi":

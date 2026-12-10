@@ -24,7 +24,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.CPUInfoTypes import RelNumsType
     from tests._Common import CommonTestParamsAndCPUInfoTypedDict
 
-    _UncoreFreqObjType = Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTpmi]
+    _UncoreFreqObjType = Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
 
     _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
 
@@ -62,7 +62,7 @@ def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> \
             break
 
     try:
-        with _UncoreFreqTPMI.UncoreFreqTpmi(pman=params["pman"],
+        with _UncoreFreqTPMI.UncoreFreqTPMI(pman=params["pman"],
                                             cpuinfo=params["cpuinfo"]) as uncfreq_obj:
             yield uncfreq_obj
     except ErrorNotSupported:
@@ -611,7 +611,7 @@ def _get_cross_mechanisms_uncore_freq_objects(params: _TestParamsTypedDict) -> \
     try:
         with _UncoreFreqSysfs.UncoreFreqSysfs(pman=params["pman"], cpuinfo=params["cpuinfo"],
                                               enable_cache=False) as uncfreq_obj0, \
-             _UncoreFreqTPMI.UncoreFreqTpmi(pman=params["pman"],
+             _UncoreFreqTPMI.UncoreFreqTPMI(pman=params["pman"],
                                             cpuinfo=params["cpuinfo"]) as uncfreq_obj1:
             yield uncfreq_obj0, uncfreq_obj1
     except ErrorNotSupported:

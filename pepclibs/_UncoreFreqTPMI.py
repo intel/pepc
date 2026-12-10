@@ -11,7 +11,7 @@ via TPMI.
 
 Public classes overview.
 
-    - 'UncoreFreqTpmi' - read and change uncore frequency and ELC properties via TPMI.
+    - 'UncoreFreqTPMI' - read and change uncore frequency and ELC properties via TPMI.
 
 Public constants overview.
 
@@ -55,7 +55,7 @@ RATIO_MULTIPLIER: Final = 100_000_000
 MIN_FREQ_LIMIT: Final = 100_000_000
 MAX_FREQ_LIMIT: Final = 5_000_000_000
 
-class UncoreFreqTpmi(_UncoreFreqBase.UncoreFreqBase):
+class UncoreFreqTPMI(_UncoreFreqBase.UncoreFreqBase):
     """
     Provide functionality for reading and modifying uncore frequency and other properties on Intel
     CPUs via TPMI.
