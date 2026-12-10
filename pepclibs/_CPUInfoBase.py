@@ -6,7 +6,13 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide the base class for the 'CPUInfo.CPUInfo' class."""
+"""
+Provide the base class for the 'CPUInfo.CPUInfo' class.
+
+Public classes overview.
+
+    - 'CPUInfoBase' - the base class for 'CPUInfo.CPUInfo'.
+"""
 
 from __future__ import annotations
 
@@ -31,8 +37,11 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class CPUInfoBase(ClassHelpers.SimpleCloseContext):
     """
-    Base class for 'CPUInfo.CPUInfo'. Provides low-level functionality, while 'CPUInfo' implements
+    Base class for 'CPUInfo.CPUInfo'. Provide low-level functionality, while 'CPUInfo' implements
     the public API.
+
+    Refer to 'CPUInfo.CPUInfo' docstring for public methods overview, which includes the public
+    methods of this class.
     """
 
     def __init__(self,
