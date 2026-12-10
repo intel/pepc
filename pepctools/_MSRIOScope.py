@@ -11,6 +11,10 @@
 Detect I/O scope of a writable Model-Specific Register (MSR). Refer to
 https://github.com/dedekind/dedekind-share/blob/master/2025/msr-scope.md for more information about
 MSR I/O scope.
+
+Public functions overview.
+
+    - 'main()' - run the 'msr-ioscope' tool.
 """
 
 from __future__ import annotations
@@ -28,10 +32,9 @@ except ImportError:
     argcomplete = None
 
 from pepclibs import CPUInfo
-from pepclibs.helperlibs import Logging, ProcessManager, Trivial
+from pepclibs.helperlibs import ArgParse, Logging, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR, _FeaturedMSR
-from pepctools._Pepc import ArgParse
 
 if typing.TYPE_CHECKING:
     import argparse
