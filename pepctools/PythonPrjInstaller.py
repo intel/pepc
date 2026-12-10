@@ -15,7 +15,7 @@ Public classes overview.
 
 Public types overview.
 
-    - 'SudoAliasStyle' - the style of 'sudo' aliases for the project tools.
+    - 'SudoAliasStyleType' - the style of 'sudo' aliases for the project tools.
 
 Public constants overview.
 
@@ -47,7 +47,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-    SudoAliasStyle = Literal["refresh", "wrap"]
+    SudoAliasStyleType = Literal["refresh", "wrap"]
 
 _LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME)
 
@@ -280,7 +280,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
 
         return rcfile_path
 
-    def add_sudo_aliases(self, toolnames: Sequence[str], style: SudoAliasStyle = "wrap"):
+    def add_sudo_aliases(self, toolnames: Sequence[str], style: SudoAliasStyleType = "wrap"):
         """
         Append 'sudo' aliases for the project's tools to the RC file.
 

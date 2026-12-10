@@ -46,7 +46,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs.ArgParse import SSHArgsTypedDict
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepctools.PythonPrjInstaller import SudoAliasStyle
+    from pepctools.PythonPrjInstaller import SudoAliasStyleType
 
     class _CmdlineArgsTypedDict(SSHArgsTypedDict, total=False):
         """
@@ -66,7 +66,7 @@ if typing.TYPE_CHECKING:
         no_pkg_install: bool
         no_rcfile: bool
         no_sudo_alias: bool
-        sudo_alias_style: SudoAliasStyle
+        sudo_alias_style: SudoAliasStyleType
 
 _VERSION: Final = "0.1"
 _TOOLNAME: Final = "install-pepc"
@@ -192,7 +192,7 @@ def install_pepc(pman: ProcessManagerType,
                  no_pkg_install: bool = False,
                  no_rcfile: bool = False,
                  no_sudo_alias: bool = False,
-                 sudo_alias_style: SudoAliasStyle = "refresh",
+                 sudo_alias_style: SudoAliasStyleType = "refresh",
                  min_version: str = ""):
     """
     Install 'pepc' on the target host into a Python virtual environment.
