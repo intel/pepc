@@ -5,7 +5,19 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide types related to the 'CPUInfo' module."""
+"""
+Provide types related to the 'CPUInfo' module.
+
+Public types overview.
+
+    - 'AbsNumsType' - absolute topology numbers, such as CPU or package numbers.
+    - 'RelNumsType' - package-relative topology numbers, such as core or die numbers.
+    - 'ScopeNameType' - a CPU topology scope name.
+    - 'HybridCPUKeyType' - a hybrid CPU type key.
+    - 'HybridCPUKeyInfoType' - hybrid CPU type information.
+    - 'AgentTypes' - a TPMI agent type, re-exported from '_DieInfo'.
+    - 'DieInfoTypedDict' - information about a die, re-exported from '_DieInfo'.
+"""
 
 from __future__ import annotations
 
