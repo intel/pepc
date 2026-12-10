@@ -28,6 +28,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorExists,
     ErrorNotFound,
     ErrorPermissionDenied,
+    ErrorTimeOut,
 )
 from tests import _Common
 
@@ -2131,4 +2132,103 @@ def test_run_detached_su(params: CommonTestParamsTypedDict):
         _wait_for_detached(dproc)
     finally:
         # The directory belongs to the user, so the user can remove the files created by root.
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_wait_exitcode_finish(params: CommonTestParamsTypedDict, hostspec: str, username: str):
+    """Test that 'wait_exitcode()' returns the exit code of a detached process that finishes."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        # The process manager that started the process is closed before the wait.
+        with _Common.get_pman(hostspec, username=username) as start_pman:
+            dproc = start_pman.run_detached("sleep 1; exit 5", tmpdir / "stdout",
+                                            exitcode_path=tmpdir / "exitcode")
+            dprocs.append(dproc)
+
+        dproc.pman = pman
+        assert dproc.is_running()
+        assert dproc.wait_exitcode(_TIMEOUT) == 5
+
+        # The process and the wrapper shell exited before the wait.
+        dproc = pman.run_detached("exit 4", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        _wait_for_pid_exit(pman, dproc.pgid)
+        assert dproc.wait_exitcode(0) == 4
+
+        with pytest.raises(Error):
+            dproc.wait_exitcode(-1)
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_wait_exitcode_timeout(params: CommonTestParamsTypedDict):
+    """Test that 'wait_exitcode()' raises 'ErrorTimeOut' if a detached process does not finish."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+
+        start_time = time.monotonic()
+        with pytest.raises(ErrorTimeOut):
+            dproc.wait_exitcode(1)
+        elapsed = time.monotonic() - start_time
+        assert 1 <= elapsed < _TIMEOUT
+
+        with pytest.raises(ErrorTimeOut):
+            dproc.wait_exitcode(0)
+        assert dproc.is_running()
+    finally:
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def _check_exitcode_never_available(dproc: DetachedProcessType):
+    """
+    Check that 'wait_exitcode()' raises right away for a detached process that will never have an
+    exit code, instead of waiting for the timeout.
+
+    Args:
+        dproc: The detached process to check.
+    """
+
+    start_time = time.monotonic()
+    with pytest.raises(Error) as excinfo:
+        dproc.wait_exitcode(_TIMEOUT * 4)
+    assert not isinstance(excinfo.value, ErrorTimeOut)
+    assert time.monotonic() - start_time < _TIMEOUT
+
+def test_wait_exitcode_never(params: CommonTestParamsTypedDict):
+    """
+    Test that 'wait_exitcode()' raises right away if the exit code of a detached process is never
+    written.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        # A 'signal()' kills the process and the wrapper shell.
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        assert dproc.signal(signal.SIGKILL)
+        _check_exitcode_never_available(dproc)
+
+        # Only the wrapper shell is killed, and the process keeps running.
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        pman.run_verify(f"kill -9 {dproc.pgid}")
+        _wait_for_pid_exit(pman, dproc.pgid)
+        _check_exitcode_never_available(dproc)
+        assert dproc.is_running()
+
+        # The process was started without an exit code file.
+        dproc = pman.run_detached("sleep 30", tmpdir / "stdout")
+        dprocs.append(dproc)
+        _check_exitcode_never_available(dproc)
+    finally:
         _cleanup_detached(pman, dprocs, tmpdir)
