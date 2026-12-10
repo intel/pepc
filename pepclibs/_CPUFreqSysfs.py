@@ -10,6 +10,10 @@
 """
 Provide a capability for reading and modifying CPU frequency settings via the Linux kernel CPU
 frequency subsystem sysfs interface.
+
+Public classes overview.
+
+    - 'CPUFreqSysfs' - read and change CPU frequency, driver, turbo, and governor settings.
 """
 
 from __future__ import annotations
@@ -60,26 +64,28 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Frequency control.
-        - 'get_min_freq()' - get minimum CPU frequency.
-        - 'set_min_freq()' - set minimum CPU frequency.
-        - 'get_max_freq()' - get maximum CPU frequency.
-        - 'set_max_freq()' - set maximum CPU frequency.
-        - 'get_cur_freq()' - get current CPU frequency.
-    2. Frequency limits.
-        - 'get_min_freq_limit()' - get minimum CPU frequency limit.
-        - 'get_max_freq_limit()' - get maximum CPU frequency limit.
-        - 'get_available_frequencies()' - get available CPU frequencies.
-        - 'get_base_freq()' - get base CPU frequency.
+        - 'get_min_freq()' - get the minimum CPU frequency.
+        - 'set_min_freq()' - set the minimum CPU frequency.
+        - 'get_max_freq()' - get the maximum CPU frequency.
+        - 'set_max_freq()' - set the maximum CPU frequency.
+        - 'get_cur_freq()' - get the current CPU frequency.
+    2. Frequency limits and properties.
+        - 'get_min_freq_limit()' - get the minimum CPU frequency limit.
+        - 'get_max_freq_limit()' - get the maximum CPU frequency limit.
+        - 'get_available_frequencies()' - get the available CPU frequencies.
+        - 'get_base_freq()' - get the base CPU frequency.
     3. Driver and turbo control.
-        - 'get_driver()' - get CPU frequency driver name.
-        - 'get_intel_pstate_mode()' - get 'intel_pstate' driver mode.
-        - 'set_intel_pstate_mode()' - set 'intel_pstate' driver mode.
-        - 'get_turbo()' - get turbo mode status.
+        - 'get_driver()' - get the CPU frequency driver name.
+        - 'get_intel_pstate_mode()' - get the 'intel_pstate' driver mode.
+        - 'set_intel_pstate_mode()' - set the 'intel_pstate' driver mode.
+        - 'get_turbo()' - get the turbo mode status.
         - 'set_turbo()' - enable or disable turbo mode.
     4. Governor control.
-        - 'get_governor()' - get CPU frequency governor.
-        - 'get_available_governors()' - get available governors.
-        - 'set_governor()' - set CPU frequency governor.
+        - 'get_governor()' - get the CPU frequency governor.
+        - 'get_available_governors()' - get the available CPU frequency governors.
+        - 'set_governor()' - set the CPU frequency governor.
+    5. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
