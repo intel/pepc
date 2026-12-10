@@ -5,7 +5,14 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Implement the 'pepc uncore' command."""
+"""
+Implement the 'pepc uncore' command.
+
+Public functions overview.
+
+    - 'uncore_info_command()' - implement the 'pepc uncore info' command.
+    - 'uncore_config_command()' - implement the 'pepc uncore config' command.
+"""
 
 from __future__ import annotations
 

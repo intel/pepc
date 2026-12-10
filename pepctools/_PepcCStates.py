@@ -5,7 +5,14 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Implement the 'pepc cstates' command."""
+"""
+Implement the 'pepc cstates' command.
+
+Public functions overview.
+
+    - 'cstates_info_command()' - implement the 'pepc cstates info' command.
+    - 'cstates_config_command()' - implement the 'pepc cstates config' command.
+"""
 
 from __future__ import annotations
 

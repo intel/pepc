@@ -6,7 +6,15 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Tero Kristo <tero.kristo@linux.intel.com>
 
-"""Implement the 'pepc tpmi' command."""
+"""
+Implement the 'pepc tpmi' command.
+
+Public functions overview.
+
+    - 'tpmi_ls_command()' - implement the 'pepc tpmi ls' command.
+    - 'tpmi_read_command()' - implement the 'pepc tpmi read' command.
+    - 'tpmi_write_command()' - implement the 'pepc tpmi write' command.
+"""
 
 from __future__ import annotations
 
