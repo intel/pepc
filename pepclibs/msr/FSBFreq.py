@@ -9,6 +9,15 @@
 """
 Provide API for accessing MSR 0xCD (MSR_FSB_FREQ), which reports the bus clock speed
 on certain Intel platforms.
+
+Public classes overview.
+
+    - 'FSBFreq' - read the MSR_FSB_FREQ features.
+
+Public constants overview.
+
+    - 'MSR_FSB_FREQ' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -124,6 +133,8 @@ class FSBFreq(_FeaturedMSR.FeaturedMSR):
     """
     Provide API for accessing MSR 0xCD (MSR_FSB_FREQ), which reports the bus clock speed on certain
     Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_FSB_FREQ
