@@ -5,7 +5,13 @@
 #
 # Author: Antti Laakso <antti.laakso@intel.com>
 
-"""Provide an API to control PCI Active State Power Management (ASPM)."""
+"""
+Provide an API to control PCI Active State Power Management (ASPM).
+
+Public classes overview.
+
+    - 'ASPM' - read and change the global ASPM policy and per-device L1 ASPM state.
+"""
 
 from __future__ import annotations
 
@@ -28,7 +34,21 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class ASPM(ClassHelpers.SimpleCloseContext):
-    """Provide an API to control PCI ASPM."""
+    """
+    Provide an API to control PCI ASPM.
+
+    Public methods overview.
+
+    1. Global ASPM policy.
+        - 'get_policy()' - return the current global ASPM policy.
+        - 'set_policy()' - set the global ASPM policy.
+        - 'get_policies()' - yield the available global ASPM policy names.
+    2. Per-device L1 ASPM.
+        - 'is_l1_enabled()' - check if L1 ASPM is enabled for a PCI device.
+        - 'toggle_l1_state()' - enable or disable L1 ASPM for a PCI device.
+    3. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """
