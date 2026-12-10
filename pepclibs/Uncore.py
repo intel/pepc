@@ -6,7 +6,17 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
-"""Provide a capability of retrieving and setting uncore-related properties."""
+"""
+Provide a capability of retrieving and setting uncore-related properties.
+
+Public classes overview.
+
+    - 'Uncore' - get and set uncore properties.
+
+Public constants overview.
+
+    - 'PROPS' - the uncore property descriptions.
+"""
 
 from __future__ import annotations
 
@@ -38,8 +48,13 @@ PROPS: Final = UncoreVars.PROPS
 
 class Uncore(_PropsClassBase.PropsClassBase):
     """
-    Provide API for managing platform settings related to uncore properties. Refer to
-    '_PropsClassBase.PropsClassBase' docstring for public methods overview.
+    Provide API for managing platform settings related to uncore properties.
+
+    Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview. In addition to
+    the base class methods, provide the following public methods.
+
+    - 'get_uncfreq_sysfs_obj()' - return the uncore frequency sysfs object.
+    - 'get_uncfreq_tpmi_obj()' - return the uncore frequency TPMI object.
     """
 
     def __init__(self,
