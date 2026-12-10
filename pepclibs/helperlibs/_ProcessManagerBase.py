@@ -91,7 +91,7 @@ def get_err_prefix(fobj: IO, method_name: str) -> str:
         method_name: The name of the method that raised the exception.
 
     Returns:
-        The the exception message prefix string.
+        The exception message prefix string.
     """
 
     return f"Method '{method_name}()' failed for '{fobj.name}'"
