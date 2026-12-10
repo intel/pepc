@@ -9,6 +9,15 @@
 """
 Provide an API for MSR 0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'PMLogicalId' - read the MSR_PM_LOGICAL_ID features.
+
+Public constants overview.
+
+    - 'MSR_PM_LOGICAL_ID' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -74,6 +83,8 @@ class PMLogicalId(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0x54 (MSR_PM_LOGICAL_ID), a model-specific register present on many
     Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_PM_LOGICAL_ID
