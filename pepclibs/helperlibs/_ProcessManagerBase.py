@@ -20,7 +20,6 @@ Public functions overview.
 
     - 'get_err_prefix()' - generate an exception message prefix for a file-like object.
     - 'extract_full_lines()' - split text into full lines and the last partial line.
-    - 'have_enough_lines()' - check if an output buffer has enough lines.
 
 Public constants overview.
 
@@ -124,34 +123,6 @@ def extract_full_lines(text: str, keepends: bool = True) -> tuple[list[str], str
         full = [line.rstrip("\r\n") for line in full]
 
     return (full, partial)
-
-def have_enough_lines(output: Sequence[Sequence[str]], lines: tuple[int, int] = (0, 0)) -> bool:
-    """
-    Check if there are enough lines in the output buffer.
-
-    Args:
-        output: A tuple containing two lists of strings, representing the stdout and stderr output.
-        lines: A tuple of two integers specifying the minimum number of lines required in each
-               stream's output buffer. A value of 0 means no requirement for that stream.
-
-    Returns:
-        True if at least one stream has the required number of lines, False otherwise.
-    """
-
-    any_amount = [False, False]
-    result = [False, False]
-
-    for streamid in (0, 1):
-        if lines[streamid] <= 0:
-            any_amount[streamid] = True
-        if len(output[streamid]) >= lines[streamid]:
-            result[streamid] = True
-
-    if all(any_amount):
-        # Both streams do not have a limit set, so no amount of lines in "enough", return False.
-        return False
-
-    return all(result)
 
 class ProcessBase(ClassHelpers.SimpleCloseContext):
     """
@@ -427,6 +398,35 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             for line in lines:
                 fobj.write(line)
             fobj.flush()
+
+    def _have_enough_lines(self, lines: tuple[int, int] = (0, 0)) -> bool:
+        """
+        Check if there are enough lines in the output buffer.
+
+        Args:
+            lines: A tuple of two integers specifying the minimum number of lines required in the
+                   stdout and stderr output buffers. A value of 0 means no requirement for that
+                   stream.
+
+        Returns:
+            True if every stream has the required number of lines, False otherwise. False if
+            neither stream has a requirement.
+        """
+
+        any_amount = [False, False]
+        result = [False, False]
+
+        for streamid in (0, 1):
+            if lines[streamid] <= 0:
+                any_amount[streamid] = True
+            if len(self._output[streamid]) >= lines[streamid]:
+                result[streamid] = True
+
+        if all(any_amount):
+            # Neither stream has a limit set, so no amount of lines is "enough".
+            return False
+
+        return all(result)
 
     def _get_lines_to_return(self, lines: tuple[int, int]) -> list[list[str]]:
         """

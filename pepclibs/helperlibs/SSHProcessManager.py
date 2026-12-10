@@ -366,7 +366,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             # The caller might have requested only a limited number of output lines (e.g.
             # 'lines=(1,-1)', which means one stdout line and any number of stderr lines). Check if
             # enough lines were captured.
-            if _ProcessManagerBase.have_enough_lines(self._output, lines=lines):
+            if self._have_enough_lines(lines=lines):
                 # Enough lines were captured. Return early only if no markers have been seen yet.
                 # Once the first marker is observed, the process has already exited and the second
                 # marker is in flight. Stopping here would leave the second marker in the stream,
@@ -454,7 +454,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         self._dbg_log_buffered_output("SSHProcess._wait_nointsh(): Starting with")
 
-        while not _ProcessManagerBase.have_enough_lines(self._output, lines=lines):
+        while not self._have_enough_lines(lines=lines):
             if self.exitcode is not None:
                 self._dbg("SSHProcess._wait_nointsh(): Process exited with status %d",
                           self.exitcode)

@@ -179,7 +179,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
         start_time = time.monotonic()
 
-        while not _ProcessManagerBase.have_enough_lines(self._output, lines=lines):
+        while not self._have_enough_lines(lines=lines):
             if self.exitcode is not None:
                 self._dbg("LocalProcess._wait(): Process exited with status %d", self.exitcode)
                 break
