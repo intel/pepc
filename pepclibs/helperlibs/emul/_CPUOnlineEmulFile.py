@@ -9,6 +9,10 @@
 """
 Provide 'CPUOnlineEmulFile' class to emulate CPU online state files ('/proc/cpuinfo' and
 '/sys/devices/system/cpu/online').
+
+Public classes overview.
+
+    - 'CPUOnlineEmulFile' - an emulated file with contents that depend on CPU online state.
 """
 
 from __future__ import annotations
@@ -120,6 +124,8 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
     Emulate files containing per-CPU information, such as '/proc/cpuinfo' and
     '/sys/devices/system/cpu/online' file. The problem with these files is that when a CPU goes
     online or offline, the contents of these files change.
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
     """
 
     def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
