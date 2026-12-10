@@ -20,10 +20,6 @@ Public classes overview.
 
     - 'FeaturedMSR' - the base class for MSR classes that expose MSR features.
 
-Public functions overview.
-
-    - 'get_clx_ap_adjusted_msr_scope()' - return the "package" MSR scope, adjusted for CLX-AP.
-
 Public types overview.
 
     - 'FeatureTypedDict' - MSR feature information.
@@ -127,29 +123,6 @@ if typing.TYPE_CHECKING:
         rvals_nocase: dict[int, str]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
-
-def get_clx_ap_adjusted_msr_scope(cpuinfo: CPUInfo.CPUInfo) -> Literal["die", "package"]:
-    """
-    If the current platform is a Cascade Lake AP (CLX-AP), return "die", otherwise return
-    "package".
-
-    On CLX-AP platforms, which consist of two Cascade Lake-SP (CLX-SP) dies within a single
-    package, most MSRs that have "package" scope on SKX or CLX platforms, have "die" scope on
-    CLX-AP. This method helps to adjust the MSR scope accordingly.
-
-    Args:
-        cpuinfo: The CPU information object.
-
-    Returns:
-        "die" if the platform is CLX-AP (i.e., two dies in one package), otherwise "package".
-    """
-
-    proc_cpuinfo = cpuinfo.get_proc_cpuinfo()
-    vfm = proc_cpuinfo["vfm"]
-    if vfm == CPUModels.MODELS["SKYLAKE_X"]["vfm"] and len(cpuinfo.get_package_dies(package=0)) > 1:
-        return "die"
-
-    return "package"
 
 class FeaturedMSR(ClassHelpers.SimpleCloseContext):
     """
@@ -361,6 +334,32 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             if "cpuflags" in finfo and cpuflag in finfo["cpuflags"]:
                 for cpu in cpus:
                     finfo["supported"][cpu] = False
+
+    @staticmethod
+    def _get_clx_ap_adjusted_msr_scope(cpuinfo: CPUInfo.CPUInfo) -> Literal["die", "package"]:
+        """
+        If the current platform is a Cascade Lake AP (CLX-AP), return "die", otherwise return
+        "package".
+
+        On CLX-AP platforms, which consist of two Cascade Lake-SP (CLX-SP) dies within a single
+        package, most MSRs that have "package" scope on SKX or CLX platforms, have "die" scope on
+        CLX-AP. This method helps to adjust the MSR scope accordingly.
+
+        Args:
+            cpuinfo: The CPU information object.
+
+        Returns:
+            "die" if the platform is CLX-AP (i.e., two dies in one package), otherwise "package".
+        """
+
+        proc_cpuinfo = cpuinfo.get_proc_cpuinfo()
+        if proc_cpuinfo["vfm"] != CPUModels.MODELS["SKYLAKE_X"]["vfm"]:
+            return "package"
+
+        if len(cpuinfo.get_package_dies(package=0)) > 1:
+            return "die"
+
+        return "package"
 
     def validate_feature_supported(self, fname: str, cpus: Sequence[int]):
         """

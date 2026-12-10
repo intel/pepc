@@ -277,7 +277,7 @@ class PCStateConfigCtl(_FeaturedMSR.FeaturedMSR):
         # For the package C-state limit/lock features the scope is always "package", except for
         # CLX-AP, which is one very special platform. And it is different to the I/O scope on most
         # platforms.
-        sname = _FeaturedMSR.get_clx_ap_adjusted_msr_scope(cpuinfo)
+        sname = self._get_clx_ap_adjusted_msr_scope(cpuinfo)
 
         for fname, finfo in self._partial_features.items():
             if fname.startswith("pkg_"):

@@ -79,7 +79,7 @@ class TurboRatioLimit1(_FeaturedMSR.FeaturedMSR):
 
         self._partial_features = copy.deepcopy(FEATURES)
 
-        sname = _FeaturedMSR.get_clx_ap_adjusted_msr_scope(cpuinfo)
+        sname = self._get_clx_ap_adjusted_msr_scope(cpuinfo)
         for finfo in self._partial_features.values():
             finfo["sname"] = finfo["iosname"] = sname
 
