@@ -591,8 +591,11 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("Discovering compute dies via 'MSR_PM_LOGICAL_ID'")
 
+        # Use 'SimpleMSR' instead of the 'PMLogicalId' class. 'PMLogicalId' needs a 'CPUInfo'
+        # object, but 'CPUInfo' needs the die information that this method discovers. Take only the
+        # MSR address and the bit range from 'PMLogicalId'.
         # pylint: disable=import-outside-toplevel
-        from pepclibs.msr import _SimpleMSR
+        from pepclibs.msr import PMLogicalId, _SimpleMSR
 
         try:
             msr = _SimpleMSR.SimpleMSR(pman=self._pman)
@@ -609,13 +612,16 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
                 for cpu in cpus:
                     cpu2package[cpu] = package
 
-        regaddr = 0x54
+        regaddr = PMLogicalId.MSR_PM_LOGICAL_ID
+        bits = PMLogicalId.FEATURES["domain_id"]["bits"]
+        if typing.TYPE_CHECKING:
+            assert bits is not None
 
         # {package: {die: set(cpu1, cpu2, ...)}}
         compute_dies_cpus_sets: dict[int, dict[int, set[int]]] = {}
         cpus = sorted(cpu2package)
         for cpu, regval in msr.cpus_read(regaddr, cpus):
-            die = (regval >> 11) & 0x3F
+            die = msr.get_bits(regval, bits)
             package = cpu2package[cpu]
             compute_dies_cpus_sets.setdefault(package, {})
             compute_dies_cpus_sets[package].setdefault(die, set()).add(cpu)

@@ -54,7 +54,7 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
         "help": """Domain ID.""",
         "vfms": frozenset(_PLI_VFMS),
         "type": "int",
-        "bits": (15, 11),
+        "bits": (16, 11),
         "writable": False,
     },
     "module_id": {
