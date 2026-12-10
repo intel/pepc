@@ -1679,9 +1679,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""
 
-        cmd = "date +%s"
+        # Note, '%N' requires GNU 'date'. Some implementations, such as older busybox versions, print
+        # a literal 'N', and parsing fails with an error.
+        cmd = "date +%s.%N"
         stdout, _ = self.run_verify_join(cmd)
-        what = f"current time on {self.hostname} acquired via SSH using {cmd}"
+        what = f"current time on {self.hostname} acquired via SSH using '{cmd}'"
         return Trivial.str_to_float(stdout, what=what)
 
     def _shell_test(self, path: str | Path, opt: str) -> bool:

@@ -96,10 +96,15 @@ def test_time_time(params: CommonTestParamsTypedDict):
     """Test the 'time_time()' method."""
 
     pman = params["pman"]
-    timestamp = pman.time_time()
+    timestamp1 = pman.time_time()
+    timestamp2 = pman.time_time()
 
-    assert isinstance(timestamp, float)
-    assert timestamp > 0
+    assert isinstance(timestamp1, float)
+    assert timestamp1 > 0
+    assert 0 <= timestamp2 - timestamp1 < 1
+
+    # Verify sub-second precision. Both timestamps having a zero fractional part is very unlikely.
+    assert timestamp1 % 1 or timestamp2 % 1
 
 _HELLO_WORLD_START: Final = """-c 'import sys
 print("1: hello")

@@ -2149,7 +2149,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         standard Python 'time.time()' function).
 
         Returns:
-            The current time in seconds since the epoch as a floating-point number.
+            The current time in seconds since the epoch as a floating-point number with sub-second
+            precision.
         """
 
         raise NotImplementedError("ProcessManagerBase.time_time()")

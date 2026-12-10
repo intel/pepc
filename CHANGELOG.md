@@ -16,6 +16,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Make `SSHProcessManager.time_time()` return the time with sub-second
+  precision, like `LocalProcessManager.time_time()`.
+
 ## [2.0.9] - 2026-12-09
 
 ### Fixed
