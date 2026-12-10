@@ -9,6 +9,15 @@
 """
 Provide an API for MSR 0x772 (MSR_HWP_REQUEST_PKG), an architectural MSR available on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'HWPRequestPkg' - read and write the MSR_HWP_REQUEST_PKG features.
+
+Public constants overview.
+
+    - 'MSR_HWP_REQUEST_PKG' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -69,6 +78,8 @@ class HWPRequestPkg(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0x772 (MSR_HWP_REQUEST_PKG), an architectural MSR available on many Intel
     platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_HWP_REQUEST_PKG
