@@ -12,8 +12,6 @@ without loading the entire module, improving import efficiency.
 Public constants overview.
 
     - 'SCOPE_NAMES' - CPU topology scope names, from the smallest to the largest scope.
-    - 'NA' - the CPU, core, or module number for non-compute dies.
-    - 'INVALID' - a topology element number that is never used.
     - 'HYBRID_TYPE_INFO' - hybrid CPU types information.
 """
 
@@ -29,13 +27,6 @@ if typing.TYPE_CHECKING:
 
 # Must be in the order from the smallest to the largest scope.
 SCOPE_NAMES: Final[tuple[ScopeNameType, ...]] = ("CPU", "core", "module", "die", "node", "package")
-
-# 'NA' is used as the CPU/core/module number for non-compute dies, which lack CPUs, cores, or
-# modules.
-NA: Final = 0xFFFFFFFF
-
-# A helpful CPU/core/etc (all scopes) number that is guaranteed to never be used.
-INVALID: Final = NA - 1
 
 # The hybrid CPU information dictionary.
 HYBRID_TYPE_INFO: Final[MappingProxyType[HybridCPUKeyType, HybridCPUKeyInfoType]] = \
