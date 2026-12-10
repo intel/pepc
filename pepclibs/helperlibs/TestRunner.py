@@ -6,7 +6,13 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Antti Laakso <antti.laakso@intel.com>
 
-"""Helper functions for running tools in tests."""
+"""
+Helper functions for running tools in tests.
+
+Public functions overview.
+
+    - 'run_tool()' - run a tool and check that it raises the expected exception, if any.
+"""
 
 from __future__ import annotations
 
