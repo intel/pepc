@@ -816,19 +816,16 @@ CPU_GROUPS: Final = MappingProxyType({
 # - Granite Rapids Xeon
 # - Sierra Forest Xeon
 # - Clearwater Forest Xeon
-MODELS_WITH_HIDDEN_DIES: Final = CPU_GROUPS["GNR"] + \
-                                                  CPU_GROUPS["DARKMONT"] + \
-                                                  CPU_GROUPS["CRESTMONT"]
+MODELS_WITH_HIDDEN_DIES: Final = CPU_GROUPS["GNR"] + CPU_GROUPS["DARKMONT"] + \
+                                  CPU_GROUPS["CRESTMONT"]
 
 # CPU models that have non-compute dies.
 # - Diamond Rapids Xeon
 # - Granite Rapids Xeon
 # - Sierra Forest Xeon
 # - Clearwater Forest Xeon
-MODELS_WITH_NONCOMP_DIES: Final = CPU_GROUPS["DMR"] + \
-                                                   CPU_GROUPS["GNR"] + \
-                                                   CPU_GROUPS["DARKMONT"] + \
-                                                   CPU_GROUPS["CRESTMONT"]
+MODELS_WITH_NONCOMP_DIES: Final = CPU_GROUPS["DMR"] + CPU_GROUPS["GNR"] + \
+                                   CPU_GROUPS["DARKMONT"] + CPU_GROUPS["CRESTMONT"]
 
 def vendor_name_to_id(vendor_name: str) -> int:
     """
