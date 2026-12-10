@@ -8,6 +8,15 @@
 """
 Provide an API for MSR 0x1AD (MSR_TURBO_RATIO_LIMIT) to retrieve turbo ratio information on Intel
 platforms.
+
+Public classes overview.
+
+    - 'TurboRatioLimit' - read the MSR_TURBO_RATIO_LIMIT features.
+
+Public constants overview.
+
+    - 'MSR_TURBO_RATIO_LIMIT' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -101,6 +110,8 @@ class TurboRatioLimit(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0x1AD (MSR_TURBO_RATIO_LIMIT) to retrieve turbo ratio information on
     Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_TURBO_RATIO_LIMIT
