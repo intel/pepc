@@ -12,6 +12,27 @@ Terminology used throughout this module:
   - current release: the latest already-released version.
   - upcoming release: the new version being released now.
   - future release: the version that will follow the upcoming release.
+
+Public functions overview.
+
+    1. Versions.
+        - 'get_current_version()' - return the current release version.
+        - 'get_upcoming_version()' - compute the upcoming release version.
+    2. Checking the repository.
+        - 'check_everything_committed()' - check that there are no uncommitted changes.
+        - 'get_current_branch()' - return the current git branch name.
+        - 'check_remote_branches()' - check that pushes to the standard remotes are fast-forwards.
+    3. Preparing release files.
+        - 'prepare_changelog()' - validate and update 'CHANGELOG.md' for the upcoming release.
+        - 'prepare_pyproject_toml()' - update the project version in 'pyproject.toml'.
+        - 'update_tool_version()' - update the version in a tool source file.
+        - 'restore_files()' - restore files to their last committed state.
+    4. Committing and tagging.
+        - 'commit_release()' - commit the release files.
+        - 'uncommit_release()' - undo the release commit.
+        - 'tag_release()' - create a signed release tag.
+        - 'untag_release()' - delete the release tag.
+        - 'print_push_instructions()' - print the git push commands to publish the release.
 """
 
 from __future__ import annotations
