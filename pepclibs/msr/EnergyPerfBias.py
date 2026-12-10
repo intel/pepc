@@ -8,6 +8,15 @@
 """
 Provide API to MSR 0x1B0 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'EnergyPerfBias' - read and write the MSR_ENERGY_PERF_BIAS features.
+
+Public constants overview.
+
+    - 'MSR_ENERGY_PERF_BIAS' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -52,8 +61,10 @@ FEATURES: Final[dict[str, PartialFeatureTypedDict]] = {
 
 class EnergyPerfBias(_FeaturedMSR.FeaturedMSR):
     """
-    This class provides API to MSR 0x1B0 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found
-    on many Intel platforms.
+    Provide API to MSR 0x1B0 (MSR_ENERGY_PERF_BIAS). This is an architectural MSR found on many
+    Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_ENERGY_PERF_BIAS
