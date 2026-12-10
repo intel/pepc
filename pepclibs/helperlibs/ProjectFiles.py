@@ -5,7 +5,22 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API for finding project files."""
+"""
+Provide API for finding project files.
+
+Public functions overview.
+
+1. Project data.
+    - 'search_project_data()' - yield the paths of the project data found in the search locations.
+    - 'find_project_data()' - return the first found path of the project data.
+    - 'get_project_data_envar()' - return the environment variable name for the data directory.
+    - 'get_project_data_search_descr()' - describe the search locations for the project data.
+2. Project helpers.
+    - 'find_project_helper()' - return the first found path of a project helper program.
+    - 'get_project_helpers_envar()' - return the environment variable name for the helpers
+                                      directory.
+    - 'get_project_helpers_search_descr()' - describe the search locations for project helpers.
+"""
 
 from __future__ import annotations
 
