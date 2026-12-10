@@ -98,13 +98,13 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> \
         mntinfo["options"] = options.split(",")
         yield mntinfo
 
-def mount_debugfs(mnt: Path | None = None,
+def mount_debugfs(mnt: Path | str = "",
                   pman: ProcessManagerType | None = None) -> tuple[Path, bool]:
     """
     Mount the debugfs file system at the specified mount point.
 
     Args:
-        mnt: The mount point path, use 'DEBUGFS_MOUNT_POINT' if not provided.
+        mnt: The mount point path. Use 'DEBUGFS_MOUNT_POINT' if empty.
         pman: The process manager object specifying the host to mount debugfs on. If not provided,
               the local host is used.
 
@@ -121,7 +121,7 @@ def mount_debugfs(mnt: Path | None = None,
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        if mnt is None:
+        if not mnt:
             mount_point = DEBUGFS_MOUNT_POINT
         else:
             try:
