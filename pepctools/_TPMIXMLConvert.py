@@ -6,7 +6,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files."""
+"""
+Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
+
+Public classes overview.
+
+    - 'TPMIXMLConvert' - convert TPMI XML files to pepc TPMI spec files.
+"""
 
 from __future__ import annotations
 
@@ -107,7 +113,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-FEATURES_INFO: Final[MappingProxyType[int, _TPMIFeatureInfoTypedDict]] = MappingProxyType({
+_FEATURES_INFO: Final[MappingProxyType[int, _TPMIFeatureInfoTypedDict]] = MappingProxyType({
     0x0: {
         "name": "rapl",
         "desc": "Running Average Power Limit (RAPL) reporting and control",
@@ -229,7 +235,15 @@ _BITFIELDS_RENAME_TABLE: Final = MappingProxyType({
 })
 
 class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
-    """Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files."""
+    """
+    Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
+
+    Public methods overview.
+
+    - 'convert()' - convert TPMI register descriptions from XML to pepc TPMI spec file format.
+    - 'generate_spec_files()' - generate pepc TPMI spec files for all processed TPMI features.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self, indir: Path):
         """
@@ -248,7 +262,7 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
         self._regs: dict[str, _TPMIRegisterTypedDict] = {}
         self._features: dict[str, _TPMIFeatureTypedDict] = {}
 
-        self._all_feature_names: list[str] = [info["name"] for info in FEATURES_INFO.values()]
+        self._all_feature_names: list[str] = [info["name"] for info in _FEATURES_INFO.values()]
         self._all_feature_names_set: set[str] = set(self._all_feature_names)
 
     def close(self):
@@ -541,18 +555,18 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                              regname, instpath, self._xml_paths["regs"])
             return
 
-        if feature_id not in FEATURES_INFO:
+        if feature_id not in _FEATURES_INFO:
             _LOG.warning("Unknown TPMI feature ID %#x for TPMI register '%s' in TPMI instance file "
                          "'%s'", feature_id, regname, instpath)
             return
 
-        if FEATURES_INFO[feature_id]["name"] not in feature_names_set:
+        if _FEATURES_INFO[feature_id]["name"] not in feature_names_set:
             _LOG.debug("Skipping TPMI register '%s' in TPMI instance file '%s' because its feature "
                        "'%s' is not in the include list",
-                       regname, instpath, FEATURES_INFO[feature_id]["name"])
+                       regname, instpath, _FEATURES_INFO[feature_id]["name"])
             return
 
-        if FEATURES_INFO[feature_id]["ignore"] and not include_nonos:
+        if _FEATURES_INFO[feature_id]["ignore"] and not include_nonos:
             _LOG.debug("Ignoring TPMI register '%s' in TPMI instance file '%s' because its feature "
                        "ID %#x is marked as ignored", regname, instpath, feature_id)
             return
@@ -561,12 +575,12 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
                                   what=f"Address of TPMI register '{regname}' in TPMI instance "
                                        f"file '{instpath}'")
 
-        fname = FEATURES_INFO[feature_id]["name"]
+        fname = _FEATURES_INFO[feature_id]["name"]
 
         if fname not in self._features:
             feature: _TPMIFeatureTypedDict = {}
             feature["name"] = fname
-            feature["desc"] = FEATURES_INFO[feature_id]["desc"]
+            feature["desc"] = _FEATURES_INFO[feature_id]["desc"]
             feature["feature_id"] = feature_id
             feature["registers"] = {}
             self._features[fname] = feature
