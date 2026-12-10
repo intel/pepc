@@ -8,6 +8,30 @@
 """
 Miscellaneous helper functions for converting data between human-readable and machine-readable
 formats.
+
+Public functions overview.
+
+1. Formatting values.
+    - 'bytesize()' - convert a size in bytes into a human-readable string.
+    - 'num2si()' - convert a number into a human-readable string with an SI prefix.
+    - 'duration()' - convert a duration in seconds into a human-readable string.
+2. SI prefixes.
+    - 'separate_si_prefix()' - split an SI prefix from the base unit.
+    - 'scale_si_val()' - scale a value by the SI prefix of a unit.
+3. Parsing user input.
+    - 'parse_human()' - parse a user-provided value with a unit.
+    - 'parse_human_int()' - same as 'parse_human()', but return an integer.
+    - 'parse_human_float()' - same as 'parse_human()', but return a float.
+    - 'parse_human_range()' - parse a user-provided range of values with a unit.
+    - 'parse_human_range_int()' - same as 'parse_human_range()', but return integers.
+    - 'parse_human_range_float()' - same as 'parse_human_range()', but return floats.
+4. Text.
+    - 'capitalize()' - capitalize the first letter of a sentence.
+    - 'uncapitalize()' - uncapitalize the first letter of a sentence, with heuristics.
+
+Public constants overview.
+
+    - 'SUPPORTED_UNITS' - the units this module supports.
 """
 
 from __future__ import annotations
@@ -557,7 +581,7 @@ def parse_human_range(rng: str,
     """
     Convert a user-provided range  'rng' into a pair of an integer or float numbers, taking into
     account the unit. The range is expected to be in the form of two numbers separated by 'sep'.
-    Each number is parsed with 'human_range()'.
+    Each number is parsed with 'parse_human()'.
 
     Args:
         rng: The range string to parse, expected to contain two numbers separated by 'sep'.
