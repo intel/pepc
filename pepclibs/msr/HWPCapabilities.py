@@ -8,6 +8,15 @@
 """
 Provide an API for accessing MSR 0x771 (MSR_HWP_CAPABILITIES), an architectural MSR available on
 many Intel platforms.
+
+Public classes overview.
+
+    - 'HWPCapabilities' - read the MSR_HWP_CAPABILITIES features.
+
+Public constants overview.
+
+    - 'MSR_HWP_CAPABILITIES' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -76,6 +85,8 @@ class HWPCapabilities(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for accessing MSR 0x771 (MSR_HWP_CAPABILITIES), an architectural MSR available on
     many Intel platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_HWP_CAPABILITIES
