@@ -10,6 +10,17 @@ Shared constants and type definitions for emulation data configuration.
 
 This module contains shared definitions used by both the emulation data generator
 (_EmulDataGen.py) and the emulation process manager (EmulProcessManager.py).
+
+Public types overview.
+
+    - 'EDConfTypedDict' - the emulation data configuration file.
+    - 'EDConfMSRTypedDict' - the 'msr' section of the configuration file.
+    - 'EDConfSysfsTypedDict' - the 'sysfs' section of the configuration file.
+    - 'EDConfProcfsTypedDict' - the 'procfs' section of the configuration file.
+
+Public constants overview.
+
+    - 'EMUL_CONFIG_FNAME' - the name of the configuration file in an emulation dataset.
 """
 
 from __future__ import annotations
