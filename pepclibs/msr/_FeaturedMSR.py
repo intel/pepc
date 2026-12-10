@@ -15,6 +15,20 @@ Terminology:
     - MSR feature I/O scope (iosname): The I/O scope of the feature. Typically the same as the
         functional scope, but may be different for some MSRs. More information:
         https://github.com/dedekind/dedekind-share/blob/master/2025/msr-scope.md
+
+Public classes overview.
+
+    - 'FeaturedMSR' - the base class for MSR classes that expose MSR features.
+
+Public functions overview.
+
+    - 'get_clx_ap_adjusted_msr_scope()' - return the "package" MSR scope, adjusted for CLX-AP.
+
+Public types overview.
+
+    - 'FeatureTypedDict' - MSR feature information.
+    - 'PartialFeatureTypedDict' - partially initialized MSR feature information.
+    - 'FeatureValueType' - the type of MSR feature values.
 """
 
 from __future__ import annotations
