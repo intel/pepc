@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API for onlining and offlining CPUs."""
+"""
+Provide API for onlining and offlining CPUs.
+
+Public classes overview.
+
+    - 'CPUOnline' - online and offline CPUs.
+"""
 
 from __future__ import annotations
 
@@ -25,7 +31,16 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class CPUOnline(ClassHelpers.SimpleCloseContext):
-    """Provides API for onlining and offlining CPUs."""
+    """
+    Provide API for onlining and offlining CPUs.
+
+    Public methods overview.
+
+    - 'online()' - bring CPUs online.
+    - 'offline()' - take CPUs offline.
+    - 'is_online()' - check if a CPU is online.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self,
                  loglevel: int | None = None,
