@@ -9,6 +9,10 @@
 """
 Provide 'EPBEmulFile' class to emulate EPB sysfs files, for example
 '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
+
+Public classes overview.
+
+    - 'EPBEmulFile' - an emulated EPB sysfs file.
 """
 
 from __future__ import annotations
@@ -62,6 +66,8 @@ def _epb_emul_file_write(self: IO[str], data: str) -> int:
 class EPBEmulFile(_EmulFileBase.EmulFileBase):
     """
     Emulate EPB sysfs files, for example '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
     """
 
     def open(self, mode: str) -> IO[str]:
