@@ -8,6 +8,15 @@
 """
 Provide an API for MSR 0xCE (MSR_PLATFORM_INFO), a model-specific register present on many Intel
 platforms.
+
+Public classes overview.
+
+    - 'PlatformInfo' - read the MSR_PLATFORM_INFO features.
+
+Public constants overview.
+
+    - 'MSR_PLATFORM_INFO' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -112,6 +121,8 @@ class PlatformInfo(_FeaturedMSR.FeaturedMSR):
     """
     Provide an API for MSR 0xCE (MSR_PLATFORM_INFO), a model-specific register present on many Intel
     platforms.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_PLATFORM_INFO
