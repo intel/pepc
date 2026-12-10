@@ -52,6 +52,8 @@ _COMMON_PKGINFO: Final = MappingProxyType({
     "lscpu":     "util-linux",
     "lspci":     "pciutils",
     "make":      "make",
+    "meson":     "meson",
+    "mkosi":     "mkosi",
     "modprobe":  "kmod",
     "phc2sys":   "linuxptp",
     "pip3":      "python3-pip",
@@ -76,6 +78,7 @@ _FEDORA_PKGINFO: Final = MappingProxyType({
     "pgrep":      "procps-ng",
     "pkill":      "procps-ng",
     "ps":         "procps-ng",
+    "qemu-img":   "qemu-img",
     "sch_etf.ko": "kernel-modules-extra",
     "virtualenv": "python3-virtualenv",
 })
@@ -90,6 +93,7 @@ _RHEL_PKGINFO: Final = MappingProxyType({
     "pgrep":      "procps-ng",
     "pkill":      "procps-ng",
     "ps":         "procps-ng",
+    "qemu-img":   "qemu-img",
     "sch_etf.ko": "kernel-modules-extra",
 })
 
@@ -103,6 +107,7 @@ _UBUNTU_PKGINFO: Final = MappingProxyType({
     "pgrep":      "procps",
     "pkill":      "procps",
     "ps":         "procps",
+    "qemu-img":   "qemu-utils",
     "sch_etf.ko": "linux-modules",
     "virtualenv": "python3-venv",
 })
@@ -117,6 +122,7 @@ _DEBIAN_PKGINFO: Final = MappingProxyType({
     "pgrep":      "procps",
     "pkill":      "procps",
     "ps":         "procps",
+    "qemu-img":   "qemu-utils",
     "sch_etf.ko": "linux-modules",
     "virtualenv": "python3-venv",
 })
