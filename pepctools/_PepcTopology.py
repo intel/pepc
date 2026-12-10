@@ -6,7 +6,21 @@
 # Authors: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Implement the 'pepc topology' command."""
+"""
+Implement the 'pepc topology' command.
+
+Public functions overview.
+
+    - 'topology_info_command()' - implement the 'pepc topology info' command.
+
+Public constants overview.
+
+    - 'COLNAMES' - the topology table column names.
+    - 'HEADERS' - the topology table column headers, in the 'COLNAMES' order.
+    - 'COLNAMES_HEADERS' - the topology table column headers, indexed by column name.
+    - 'OFFLINE_MARKER' - the topology table value for offline CPUs.
+    - 'NA_MARKER' - the topology table value for not applicable elements.
+"""
 
 from __future__ import annotations
 
