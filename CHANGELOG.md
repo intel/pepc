@@ -13,6 +13,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   some log levels, such as errors and warnings.
 - Add the `Dmesg.ERROR_LEVELS` and `Dmesg.WARNING_LEVELS` constants, the kernel
   log levels of errors and of warnings and errors, for the `levels` argument.
+- Add the `wait_exitcode()` detached process method, which waits for the exit
+  code and fails right away if it will never be written.
 
 ### Removed
 
