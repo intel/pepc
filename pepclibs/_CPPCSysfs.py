@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide a capability for reading ACPI CPPC properties via Linux sysfs."""
+"""
+Provide a capability for reading ACPI CPPC properties via Linux sysfs.
+
+Public classes overview.
+
+    - 'CPPCSysfs' - read ACPI CPPC performance levels and frequencies.
+"""
 
 from __future__ import annotations
 
@@ -28,9 +34,9 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-    PerfLevelNameType = Literal["lowest", "lowest_nonlinear", "guaranteed", "nominal", "highest"]
+    _PerfLevelNameType = Literal["lowest", "lowest_nonlinear", "guaranteed", "nominal", "highest"]
 
-_PERF_LEVEL_NAMES: Final[frozenset[PerfLevelNameType]] = frozenset({
+_PERF_LEVEL_NAMES: Final[frozenset[_PerfLevelNameType]] = frozenset({
     "lowest",
     "lowest_nonlinear",
     "guaranteed",
@@ -47,14 +53,16 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    1. Performance level read methods.
-        - 'get_lowest_perf()' - get lowest performance level for CPUs.
-        - 'get_lowest_nonlinear_perf()' - get lowest nonlinear performance level for CPUs.
-        - 'get_guaranteed_perf()' - get guaranteed performance level for CPUs.
-        - 'get_nominal_perf()' - get nominal performance level for CPUs.
-        - 'get_highest_perf()' - get highest performance level for CPUs.
-    2. Frequency read methods.
-        - 'get_nominal_freq()' - get nominal frequency for CPUs.
+    1. Performance levels.
+        - 'get_lowest_perf()' - get the lowest performance level.
+        - 'get_lowest_nonlinear_perf()' - get the lowest nonlinear performance level.
+        - 'get_guaranteed_perf()' - get the guaranteed performance level.
+        - 'get_nominal_perf()' - get the nominal performance level.
+        - 'get_highest_perf()' - get the highest performance level.
+    2. Frequencies.
+        - 'get_nominal_freq()' - get the nominal frequency.
+    3. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
@@ -198,7 +206,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
     def _get_perf_level(self,
-                        plname: PerfLevelNameType,
+                        plname: _PerfLevelNameType,
                         cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
         Retrieve and yield the performance level value for specified CPUs and performance level
@@ -319,7 +327,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
 
     def _get_freq(self,
                   cpus: Sequence[int],
-                  plname: PerfLevelNameType) -> Generator[tuple[int, int], None, None]:
+                  plname: _PerfLevelNameType) -> Generator[tuple[int, int], None, None]:
         """
         Retrieve and yield the frequency for specified CPUs and performance level name.
 
