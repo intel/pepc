@@ -5,7 +5,23 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""This module contains misc. helper functions related to file-system operations."""
+"""
+Provide miscellaneous helper functions for file system operations.
+
+Public functions overview.
+
+    - 'get_mount_points()' - yield mount point information from '/proc/mounts'.
+    - 'mount_debugfs()' - mount debugfs, unless it is already mounted.
+    - 'wait_for_a_file()' - wait for a file or directory to appear.
+
+Public types overview.
+
+    - 'MountInfoTypedDict' - mount point information yielded by 'get_mount_points()'.
+
+Public constants overview.
+
+    - 'DEBUGFS_MOUNT_POINT' - the default debugfs mount point.
+"""
 
 from __future__ import annotations
 
