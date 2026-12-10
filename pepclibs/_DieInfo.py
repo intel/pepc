@@ -32,7 +32,7 @@ Public classes overview.
 
 Public types overview.
 
-    - 'AgentTypes' - a TPMI agent type, such as "core" or "memory".
+    - 'AgentType' - a TPMI agent type, such as "core" or "memory".
     - 'DieInfoTypedDict' - information about a die.
 
 Public constants overview.
@@ -58,7 +58,7 @@ if typing.TYPE_CHECKING:
 
     # TPMI "agent types" for a die. Non-compute dies never have "core" agent type, but it is
     # included here for completeness.
-    AgentTypes = Literal["core", "cache", "io", "memory"]
+    AgentType = Literal["core", "cache", "io", "memory"]
 
     class DieInfoTypedDict(TypedDict, total=False):
         """
@@ -73,12 +73,12 @@ if typing.TYPE_CHECKING:
         """
 
         title: str
-        agent_types: frozenset[AgentTypes]
+        agent_types: frozenset[AgentType]
         addr: str
         instance: int
         cluster: int
 
-AGENT_TYPES: Final[tuple[AgentTypes, ...]] = ("core", "cache", "io", "memory")
+AGENT_TYPES: Final[tuple[AgentType, ...]] = ("core", "cache", "io", "memory")
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -254,7 +254,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         return Trivial.split_csv_line_int(str_of_ranges, what=what)
 
     @staticmethod
-    def _format_die_title(agent_types: frozenset[AgentTypes]) -> str:
+    def _format_die_title(agent_types: frozenset[AgentType]) -> str:
         """
         Format and return a die title based on its agent types.
 

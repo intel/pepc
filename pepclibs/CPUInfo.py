@@ -34,7 +34,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import (
         AbsNumsType,
-        AgentTypes,
+        AgentType,
         DieInfoTypedDict,
         HybridCPUKeyType,
         RelNumsType,

@@ -15,7 +15,7 @@ Public types overview.
     - 'ScopeNameType' - a CPU topology scope name.
     - 'HybridCPUKeyType' - a hybrid CPU type key.
     - 'HybridCPUKeyInfoType' - hybrid CPU type information.
-    - 'AgentTypes' - a TPMI agent type, re-exported from '_DieInfo'.
+    - 'AgentType' - a TPMI agent type, re-exported from '_DieInfo'.
     - 'DieInfoTypedDict' - information about a die, re-exported from '_DieInfo'.
 """
 
@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
     from typing import Literal, TypedDict
 
-    from pepclibs._DieInfo import AgentTypes, DieInfoTypedDict
+    from pepclibs._DieInfo import AgentType, DieInfoTypedDict
 
     # The type for absolute topology numbers: CPU, module, node, package numbers.
     AbsNumsType = Sequence[int]
