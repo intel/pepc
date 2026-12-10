@@ -10,6 +10,10 @@
 """
 Provide 'DevMSREmulFile' class, which emulates '/dev/cpu/*/msr' character device files for reading
 and writing CPU Model Specific Registers (MSRs).
+
+Public classes overview.
+
+    - 'DevMSREmulFile' - an emulated '/dev/cpu/*/msr' character device file.
 """
 
 from __future__ import annotations
@@ -44,6 +48,8 @@ class DevMSREmulFile(_EmulFileBase.EmulFileBase):
     """
     Emulate '/dev/cpu/*/msr' character device files for reading and writing CPU Model Specific
     Registers (MSRs).
+
+    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
     """
 
     def __init__(self,
