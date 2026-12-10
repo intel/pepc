@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API for loading and unloading Linux kernel modules (drivers)."""
+"""
+Provide API for loading and unloading Linux kernel modules (drivers).
+
+Public classes overview.
+
+    - 'KernelModule' - a Linux kernel module that can be loaded and unloaded.
+"""
 
 from __future__ import annotations
 
@@ -20,7 +26,16 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class KernelModule(ClassHelpers.SimpleCloseContext):
-    """Represent a Linux kernel module."""
+    """
+    Represent a Linux kernel module.
+
+    Public methods overview.
+
+    - 'is_loaded()' - check if the module is loaded.
+    - 'load()' - load the module with 'modprobe', optionally unloading it first.
+    - 'unload()' - unload the module if it is loaded.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self,
                  name: str,
