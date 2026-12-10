@@ -8,6 +8,10 @@
 """
 Global variables for the 'CStates' module. This file is separated to allow importing constants
 without loading the entire module, improving import efficiency.
+
+Public constants overview.
+
+    - 'PROPS' - the C-state property descriptions.
 """
 
 from __future__ import annotations

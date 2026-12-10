@@ -8,6 +8,10 @@
 """
 Global variables for the 'PMQoS' module. This file is separated to allow importing constants without
 loading the entire module, improving import efficiency.
+
+Public constants overview.
+
+    - 'PROPS' - the PM QoS property descriptions.
 """
 
 from __future__ import annotations
