@@ -5,7 +5,22 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Logging support."""
+"""
+Logging support.
+
+Public classes overview.
+
+    - 'Logger' - a logger with colors, per-level prefixes, and extra log levels and methods.
+
+Public functions overview.
+
+    - 'getLogger()' - get a logger by name, similar to 'logging.getLogger()'.
+
+Public constants overview.
+
+    - 'DEBUG', 'INFO', 'NOTICE', 'WARNING', 'ERROR', 'ERRINFO', 'CRITICAL' - the log levels.
+    - 'MAIN_LOGGER_NAME' - the name of the main logger.
+"""
 
 from __future__ import annotations
 
@@ -245,10 +260,26 @@ class Logger(logging.Logger):
         - Debug messages with timestamps and file line numbers.
         - Error messages with stack traces.
         - The NOTICE and ERRINFO log levels.
-        - The 'warn_once()' method.
-        - The 'error_out()' method.
-        - The 'print_stacktrace()' method.
-        - The 'debug_print_stacktrace()' method.
+
+    Public methods overview.
+
+    1. Configuration.
+        - 'configure()' - configure the logger.
+        - 'configure_log_file()' - mirror all stdout and stderr messages to a log file.
+        - 'set_prefix()' - set the prefix for log messages.
+    2. Logging messages.
+        - 'notice()' - log a message with the 'NOTICE' level.
+        - 'notice_once()' - log a notice message only once.
+        - 'warn_once()' - log a warning message only once.
+        - 'error_out()' - log an error message and terminate the program.
+    3. Stack traces.
+        - 'print_stacktrace()' - print an exception or stack traceback.
+        - 'debug_print_stacktrace()' - print the stack trace if debugging is enabled.
+    4. Additional output streams.
+        - 'add_info_stream()' - add a stream for 'INFO' messages.
+        - 'add_error_stream()' - add a stream for all messages except 'INFO'.
+        - 'remove_info_stream()' - remove a previously added 'INFO' stream.
+        - 'remove_error_stream()' - remove a previously added error stream.
     """
 
     def __init__(self, name: str = ""):
