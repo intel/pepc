@@ -7,7 +7,17 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide a capability of retrieving and setting P-state related properties."""
+"""
+Provide a capability of retrieving and setting P-state related properties.
+
+Public classes overview.
+
+    - 'PStates' - get and set P-state properties.
+
+Public constants overview.
+
+    - 'PROPS' - the P-state property descriptions.
+"""
 
 from __future__ import annotations
 
@@ -50,8 +60,9 @@ PROPS: Final = PStatesVars.PROPS
 
 class PStates(_PropsClassBase.PropsClassBase):
     """
-    Provide API for managing platform settings related to P-states. Refer to
-    '_PropsClassBase.PropsClassBase' docstring for public methods overview.
+    Provide API for managing platform settings related to P-states.
+
+    Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview.
     """
 
     def __init__(self,
