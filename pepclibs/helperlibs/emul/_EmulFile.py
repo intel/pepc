@@ -12,10 +12,6 @@ Provide the factory function to create emulated file objects.
 Public functions overview.
 
     - 'get_emul_file()' - create an emulated file object for a path.
-
-Public types overview.
-
-    - 'EmulFileType' - the type of emulated file objects.
 """
 
 from __future__ import annotations
@@ -34,20 +30,12 @@ from pepclibs.helperlibs.emul import (
 )
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Union
-
-    EmulFileType = Union[_EmulFileBase.EmulFileBase,
-                         _CPUOnlineEmulFile.CPUOnlineEmulFile,
-                         _GeneralRWSysfsEmulFile.GeneralRWSysfsEmulFile,
-                         _DevMSREmulFile.DevMSREmulFile,
-                         _EPBEmulFile.EPBEmulFile,
-                         _ASPMPolicyEmulFile.ASPMPolicyEmulFile,
-                         _TPMIEmulFile.TPMIEmulFile]
+    from typing import Any
 
 def get_emul_file(path: str,
                   basepath: Path,
                   data: Any = "",
-                  readonly: bool = False) -> EmulFileType:
+                  readonly: bool = False) -> _EmulFileBase.EmulFileBase:
     """
     Create and return an emulated file object for the specified path.
 

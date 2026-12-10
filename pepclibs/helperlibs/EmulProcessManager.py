@@ -44,6 +44,7 @@ if typing.TYPE_CHECKING:
     from typing import IO, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
+    from pepclibs.helperlibs.emul import _EmulFileBase
     from pepclibs.helperlibs.emul.EmulCommon import (
         EDConfMSRTypedDict,
         EDConfProcfsTypedDict,
@@ -58,10 +59,10 @@ if typing.TYPE_CHECKING:
         Attributes:
             files: Dictionary mapping absolute paths of emulated files (e.g.,
                    "/sys/devices/system/cpu/online", "/dev/cpu/0/msr") to corresponding emulated
-                   file objects (e.g., 'EmulFile' instances).
+                   file objects (e.g., 'EmulFileBase' instances).
         """
 
-        files: dict[str, _EmulFile.EmulFileType]
+        files: dict[str, _EmulFileBase.EmulFileBase]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
