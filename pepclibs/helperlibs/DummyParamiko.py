@@ -11,6 +11,14 @@ function correctly on the local host, where 'paramiko' is not required.
 
 Provide dummy implementations of the classes and methods used by the project. All dummy versions
 raise an exception if called.
+
+Public classes overview.
+
+    Each class is a dummy version of the 'paramiko' class with the same name.
+
+    - 'SSHClient', 'SSHConfig', 'SFTPClient' - the SSH client, configuration, and SFTP client.
+    - 'MissingHostKeyPolicy', 'AutoAddPolicy' - the host key policies.
+    - 'AuthenticationException', 'ChannelException', 'ConfigParseError' - the exceptions.
 """
 
 from __future__ import annotations
@@ -83,5 +91,5 @@ class SSHClient:
         raise NotImplementedError("paramiko is not available")
 
     def open_sftp(self) -> SFTPClient:
-        """A dummy version of 'paramiko.SSHConfig.open_sftp()'."""
+        """A dummy version of 'paramiko.SSHClient.open_sftp()'."""
         raise NotImplementedError("paramiko is not available")
