@@ -7,7 +7,13 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide a capability of reading and changing EPP (Energy Performance Preference)."""
+"""
+Provide a capability of reading and changing EPP (Energy Performance Preference).
+
+Public classes overview.
+
+    - 'EPP' - read and change EPP.
+"""
 
 from __future__ import annotations
 
@@ -36,16 +42,7 @@ class EPP(_EPBase.EPBase):
     """
     Provide API for reading and changing EPP (Energy Performance Preference).
 
-    Public methods overview.
-
-    1. Multi-CPU I/O.
-        - 'get_vals()' - read EPP values.
-        - 'set_vals()' - set EPP values.
-    2. Single-CPU I/O.
-        - 'get_cpu_val()' - read EPP value for a single CPU.
-        - 'set_cpu_val()' - set EPP value for a single CPU.
-    3. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+    Refer to '_EPBase.EPBase' docstring for public methods overview.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
