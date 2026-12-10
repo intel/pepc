@@ -9,6 +9,17 @@
 Provide an API for MSR 0x1AE (MSR_TURBO_RATIO_LIMIT1). Depending on the platform, use this MSR to
 retrieve either turbo ratio information or turbo ratio group encoding. In the latter case, refer to
 it as 'MSR_TURBO_GROUP_CORECNT' (for Atom CPUs) or 'MSR_TURBO_RATIO_LIMIT_CORES' (for big cores).
+
+Public classes overview.
+
+    - 'TurboRatioLimit1' - read the MSR_TURBO_RATIO_LIMIT1 features.
+
+Public constants overview.
+
+    - 'MSR_TURBO_RATIO_LIMIT1' - the MSR address.
+    - 'MSR_TURBO_GROUP_CORECNT', 'MSR_TURBO_RATIO_LIMIT_CORES' - the same MSR address, under the
+      alternative MSR names.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -53,6 +64,8 @@ class TurboRatioLimit1(_FeaturedMSR.FeaturedMSR):
     to retrieve either turbo ratio information or turbo ratio group encoding. In the latter case,
     refer to it as 'MSR_TURBO_GROUP_CORECNT' (for Atom CPUs) or 'MSR_TURBO_RATIO_LIMIT_CORES' (for
     big cores).
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_TURBO_RATIO_LIMIT1
