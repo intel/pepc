@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.10] - 2026-12-10
+
+### Fixed
+
 - Fix `run_detached()` commands ignoring SIGINT and SIGQUIT. Commands now start
   with the default action for all signals.
 
@@ -20,8 +30,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   code and fails right away if it will never be written.
 - Add the `ProcHelpers` module, moved from stats-collect: bind processes to
   CPUs, find processes by a regular expression, and signal processes.
-
-### Removed
 
 ### Changed
 
