@@ -13,6 +13,14 @@ MSR I/O Performance Note:
     slower than using 'os.open()' with 'os.pread()'/'os.pwrite()' for MSR operations. The exact
     reason is not fully understood, but is likely related to how the MSR kernel driver handles
     these operations. This module uses 'os.pread()'/'os.pwrite()' for optimal performance.
+
+Public classes overview.
+
+    - 'SimpleMSR' - read and write MSRs, without caching.
+
+Public constants overview.
+
+    - 'CPU_BYTEORDER' - the byte order of MSR values.
 """
 
 from __future__ import annotations
@@ -45,10 +53,27 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
+# The byte order of MSR values.
 CPU_BYTEORDER: Final = "little"
 
 class SimpleMSR(ClassHelpers.SimpleCloseContext):
-    """Provide a capability to read and write CPU Model Specific Registers."""
+    """
+    Provide a capability to read and write CPU Model Specific Registers.
+
+    Public methods overview.
+
+    1. Multi-CPU I/O.
+        - 'cpus_read()' - read an MSR on multiple CPUs.
+        - 'cpus_write()' - write an MSR on multiple CPUs.
+    2. Single-CPU I/O.
+        - 'cpu_read()' - read an MSR on a single CPU.
+        - 'cpu_write()' - write an MSR on a single CPU.
+    3. Miscellaneous.
+        - 'get_bits()' - get a bits range from an MSR value.
+        - 'set_bits()' - set a bits range in an MSR value.
+        - 'format_msr_device_path()' - return the MSR device path for a CPU.
+        - 'close()' - uninitialize the class object.
+    """
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """
