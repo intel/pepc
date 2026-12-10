@@ -1,0 +1,320 @@
+# vim: ts=4 sw=4 tw=100 et ai si
+#
+# Copyright (C) 2026 Intel Corporation
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
+
+"""Tests for the 'ProcHelpers' module."""
+
+from __future__ import annotations
+
+import re
+import signal
+import time
+import typing
+
+import pytest
+
+from pepclibs.helperlibs import ProcHelpers, Trivial
+from pepclibs.helperlibs.Exceptions import Error
+from tests import _Common
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Generator
+    from typing import Final, cast
+
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from tests._Common import CommonTestParamsTypedDict
+
+    class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
+        """
+        Test parameters dictionary for 'ProcHelpers' tests.
+
+        Attributes:
+            next_secs: The 'sleep' duration to use for the next test.
+        """
+
+        next_secs: int
+
+# Maximum time in seconds to wait for the test processes to start or to exit.
+_WAIT_TIMEOUT: Final = 5
+
+def _find_procs(secs: int, pman: ProcessManagerType) -> list[tuple[int, str]]:
+    """
+    Find the test processes, which are the processes that have 'sleep <secs>' in the command line.
+
+    Args:
+        secs: The 'sleep' duration that identifies the test processes.
+        pman: The process manager to search on.
+
+    Returns:
+        The list of '(pid, command_line)' tuples for the test processes.
+    """
+
+    return ProcHelpers.grep_processes(rf"sleep {secs}\b", pman=pman)
+
+def _wait_for_procs(secs: int, count: int, pman: ProcessManagerType) -> list[tuple[int, str]]:
+    """
+    Poll until the number of the test processes is 'count' or '_WAIT_TIMEOUT' seconds elapse.
+
+    Args:
+        secs: The 'sleep' duration that identifies the test processes.
+        count: The expected number of the test processes.
+        pman: The process manager to search on.
+
+    Returns:
+        The list of '(pid, command_line)' tuples for the test processes found by the last poll.
+    """
+
+    start = time.monotonic()
+    while True:
+        procs = _find_procs(secs, pman)
+        if len(procs) == count or time.monotonic() - start > _WAIT_TIMEOUT:
+            return procs
+        time.sleep(0.1)
+
+def _spawn(script: str, secs: int, count: int, pman: ProcessManagerType) -> int:
+    """
+    Run a 'bash' script in the background and wait for the test processes to start.
+
+    Args:
+        script: The script to run. Must not include single quotes.
+        secs: The 'sleep' duration that identifies the test processes.
+        count: The number of the test processes the script is expected to start, including the
+               'bash' process that runs the script.
+        pman: The process manager to run the script with.
+
+    Returns:
+        The PID of the process that runs the script.
+    """
+
+    stdout, _ = pman.run_verify_join(f"nohup bash -c '{script}' >/dev/null 2>&1 & echo $!")
+    pid = Trivial.str_to_int(stdout.strip(), what="background process PID")
+
+    procs = _wait_for_procs(secs, count, pman)
+    assert len(procs) == count, \
+           f"Expected {count} test processes{pman.hostmsg}, but found {len(procs)}: {procs}"
+
+    return pid
+
+@pytest.fixture(name="params", scope="module")
+def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
+    """
+    Create and yield test parameters for the given host.
+
+    Args:
+        hostspec: The host specification to create a process manager for.
+        username: The username to use when connecting to a remote host.
+
+    Yields:
+        A dictionary containing the process manager and the first 'sleep' duration.
+    """
+
+    with _Common.get_pman(hostspec, username=username) as pman:
+        if typing.TYPE_CHECKING:
+            params = cast(_TestParamsTypedDict, _Common.build_params(pman))
+        else:
+            params = _Common.build_params(pman)
+
+        # Make the 'sleep' durations unlikely to match processes of another test run.
+        params["next_secs"] = 100000000 + (Trivial.get_pid() % 100000) * 100
+        yield params
+
+@pytest.fixture(name="secs")
+def get_secs(params: _TestParamsTypedDict) -> Generator[int, None, None]:
+    """
+    Yield a unique 'sleep' duration for a test, and kill the leftover test processes afterwards.
+
+    Args:
+        params: The test parameters.
+
+    Yields:
+        The 'sleep' duration that identifies the processes of the test.
+    """
+
+    secs = params["next_secs"]
+    params["next_secs"] += 1
+
+    yield secs
+
+    # A test process may start a new child while being killed, so try several times.
+    pman = params["pman"]
+    for _ in range(5):
+        procs = _find_procs(secs, pman)
+        if not procs:
+            break
+        pids_str = " ".join(str(pid) for pid, _ in procs)
+        pman.run(f"kill -9 {pids_str}")
+        time.sleep(0.1)
+
+def test_grep_processes(params: _TestParamsTypedDict, secs: int):
+    """Test that 'grep_processes()' finds processes by a string and a compiled regex."""
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    procs = ProcHelpers.grep_processes(f"^sleep {secs}$", pman=pman)
+    assert procs == [(pid, f"sleep {secs}")]
+
+    regex = re.compile(rf"SLEEP {secs}$", re.IGNORECASE)
+    procs = ProcHelpers.grep_processes(regex, pman=pman)
+    assert procs == [(pid, f"sleep {secs}")]
+
+    procs = ProcHelpers.grep_processes(f"^no-such-command {secs}$", pman=pman)
+    assert not procs
+
+def test_bind_pid(params: _TestParamsTypedDict, secs: int):
+    """Test that 'bind_pid()' changes the CPU affinity of a process."""
+
+    def _get_affinity() -> list[int]:
+        """Return the list of CPUs the test process is allowed to run on."""
+
+        stdout, _ = pman.run_verify_join(f"taskset -pc {pid}")
+        cpus_str = stdout.strip().rsplit(":", 1)[1]
+        return Trivial.parse_int_list(cpus_str, what="CPU affinity list")
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    cpu = _get_affinity()[-1]
+    ProcHelpers.bind_pid(pid, [cpu], pman=pman)
+    assert _get_affinity() == [cpu]
+
+    with pytest.raises(Error):
+        ProcHelpers.bind_pid(pid, [1000000], pman=pman)
+
+def test_signal_pids_no_wait(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_pids()' delivers signals when it is not asked to wait."""
+
+    pman = params["pman"]
+
+    for sig in (signal.SIGTERM, signal.SIGKILL, signal.SIGUSR1):
+        pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+        ProcHelpers.signal_pids([pid], pman=pman, sig=sig)
+
+        procs = _wait_for_procs(secs, 0, pman)
+        assert not procs, f"Process survived the signal{pman.hostmsg}: {procs}"
+
+def test_signal_pids_must_die(params: _TestParamsTypedDict, secs: int):
+    """Test that the processes are gone when 'signal_pids()' returns with 'must_die=True'."""
+
+    pman = params["pman"]
+
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+        ProcHelpers.signal_pids([pid], pman=pman, sig=sig, must_die=True)
+
+        procs = _find_procs(secs, pman)
+        assert not procs, f"Process survived the signal{pman.hostmsg}: {procs}"
+
+def test_signal_pids_children(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_pids()' kills children only with 'include_children=True'."""
+
+    pman = params["pman"]
+    script = f"(sleep {secs} & sleep {secs} & wait) & sleep {secs} & wait"
+
+    # The processes are 2 'bash' processes and 3 'sleep' processes.
+    pid = _spawn(script, secs, 5, pman)
+    ProcHelpers.signal_pids([pid], pman=pman, include_children=True, must_die=True)
+
+    procs = _find_procs(secs, pman)
+    assert not procs, f"Processes survived 'SIGTERM'{pman.hostmsg}: {procs}"
+
+    pid = _spawn(script, secs, 5, pman)
+    ProcHelpers.signal_pids([pid], pman=pman, must_die=True)
+
+    procs = _find_procs(secs, pman)
+    pids = [proc_pid for proc_pid, _ in procs]
+
+    assert len(procs) == 4 and pid not in pids, \
+           f"Expected only PID {pid} to exit{pman.hostmsg}, but found these processes: {procs}"
+
+def test_signal_pids_sigterm_ignored(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_pids()' escalates to 'SIGKILL' when processes ignore 'SIGTERM'."""
+
+    pman = params["pman"]
+
+    # The ignored signal disposition is inherited, so both 'bash' and 'sleep' ignore 'SIGTERM'.
+    pid = _spawn(f'trap "" TERM; sleep {secs} & wait', secs, 2, pman)
+
+    ProcHelpers.signal_pids([pid], pman=pman, include_children=True)
+    time.sleep(1)
+
+    procs = _find_procs(secs, pman)
+    assert len(procs) == 2, f"Expected 2 processes to ignore 'SIGTERM'{pman.hostmsg}: {procs}"
+
+    ProcHelpers.signal_pids([pid], pman=pman, include_children=True, must_die=True)
+
+    procs = _find_procs(secs, pman)
+    assert not procs, f"Processes survived 'SIGKILL'{pman.hostmsg}: {procs}"
+
+def test_signal_pids_respawn(params: _TestParamsTypedDict, secs: int):
+    """
+    Test that 'signal_pids()' leaves no orphans when a process that survives 'SIGTERM' restarts
+    the children that were killed.
+    """
+
+    pman = params["pman"]
+
+    # The 'bash' process handles 'SIGTERM' and continues the loop, so it starts a new 'sleep'
+    # process every time the previous one exits.
+    pid = _spawn(f"trap : TERM; while true; do sleep {secs}; done", secs, 2, pman)
+    ProcHelpers.signal_pids([pid], pman=pman, include_children=True, must_die=True)
+
+    # An orphaned 'sleep' process does not exit, so a short wait is enough to tell it from a
+    # process that is exiting.
+    time.sleep(0.5)
+
+    procs = _find_procs(secs, pman)
+    assert not procs, f"Orphaned processes left behind{pman.hostmsg}: {procs}"
+
+def test_signal_pids_exited(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_pids()' accepts an empty PIDs list and PIDs of exited processes."""
+
+    pman = params["pman"]
+
+    ProcHelpers.signal_pids([], pman=pman, must_die=True)
+
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+    ProcHelpers.signal_pids([pid], pman=pman, sig=signal.SIGKILL, must_die=True)
+
+    for sig in (signal.SIGTERM, signal.SIGKILL, signal.SIGUSR1):
+        ProcHelpers.signal_pids([pid], pman=pman, sig=sig)
+
+    ProcHelpers.signal_pids([pid], pman=pman, include_children=True, must_die=True)
+
+def test_signal_pids_bad_args(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_pids()' rejects 'include_children' and 'must_die' for other signals."""
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    with pytest.raises(Error):
+        ProcHelpers.signal_pids([pid], pman=pman, sig=signal.SIGUSR1, must_die=True)
+
+    with pytest.raises(Error):
+        ProcHelpers.signal_pids([pid], pman=pman, sig=signal.SIGUSR1, include_children=True)
+
+    procs = _find_procs(secs, pman)
+    assert len(procs) == 1, f"Expected the process to stay alive{pman.hostmsg}: {procs}"
+
+def test_signal_processes(params: _TestParamsTypedDict, secs: int):
+    """Test that 'signal_processes()' signals the processes that match a regex."""
+
+    pman = params["pman"]
+    regex = rf"sleep {secs}\b"
+
+    procs = ProcHelpers.signal_processes(regex, must_die=True, pman=pman)
+    assert not procs
+
+    # The processes are 1 'bash' process and 2 'sleep' processes.
+    _spawn(f"sleep {secs} & sleep {secs} & wait", secs, 3, pman)
+    expected = _find_procs(secs, pman)
+
+    procs = ProcHelpers.signal_processes(regex, must_die=True, log=True, name="test processes",
+                                         pman=pman)
+    assert sorted(procs) == sorted(expected)
+
+    procs = _find_procs(secs, pman)
+    assert not procs, f"Processes survived 'SIGTERM'{pman.hostmsg}: {procs}"

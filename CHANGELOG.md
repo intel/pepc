@@ -18,6 +18,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   log levels of errors and of warnings and errors, for the `levels` argument.
 - Add the `wait_exitcode()` detached process method, which waits for the exit
   code and fails right away if it will never be written.
+- Add the `ProcHelpers` module, moved from stats-collect: bind processes to
+  CPUs, find processes by a regular expression, and signal processes.
 
 ### Removed
 
