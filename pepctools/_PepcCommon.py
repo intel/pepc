@@ -43,7 +43,7 @@ from pepctools._OpTarget import ErrorNoTarget
 
 if typing.TYPE_CHECKING:
     import argparse
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping
     from typing import TypedDict, Union, cast
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
@@ -252,7 +252,7 @@ def get_cpuinfo(pman: ProcessManagerType, user_vfm: str = "") -> CPUInfo.CPUInfo
 
     return cpuinfo
 
-def expand_subprops(pnames: Iterable[str], props: dict[str, PropertyTypedDict]) -> list[str]:
+def expand_subprops(pnames: Iterable[str], props: Mapping[str, PropertyTypedDict]) -> list[str]:
     """
     Expand a list of property names to include their sub-properties.
 

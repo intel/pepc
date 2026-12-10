@@ -53,7 +53,7 @@ from pepclibs.helperlibs import ClassHelpers, Human, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Generator, Mapping, Sequence
     from typing import Any, Final, Literal, cast
 
     from pepclibs import _SysfsIO
@@ -2316,7 +2316,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         cpu = self._cpuinfo.get_cpus()[0]
         return self._set_prop_cpus_mnames(pname, val, (cpu,), mnames)
 
-    def _init_props_dict(self, props: dict[str, PropertyTypedDict]):
+    def _init_props_dict(self, props: Mapping[str, PropertyTypedDict]):
         """
         Initialize the 'props' and 'mechanisms' dictionaries.
 
@@ -2325,11 +2325,14 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                    from.
         """
 
-        self.props = copy.deepcopy(props)
+        # Convert to 'dict' first, because 'copy.deepcopy()' does not support 'MappingProxyType'.
+        props_dict = dict(props)
+
+        self.props = copy.deepcopy(props_dict)
         if typing.TYPE_CHECKING:
-            self._props = cast(dict[str, _PropertyTypedDict], copy.deepcopy(props))
+            self._props = cast(dict[str, _PropertyTypedDict], copy.deepcopy(props_dict))
         else:
-            self._props = copy.deepcopy(props)
+            self._props = copy.deepcopy(props_dict)
 
         # Initialize the 'ioscope' to the same value as 'scope'. I/O scope may be different to the
         # scope for some MSR-based properties. Please, refer to 'MSR.py' for more information about

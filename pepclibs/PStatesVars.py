@@ -17,6 +17,7 @@ Public constants overview.
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -33,7 +34,7 @@ _SPECIAL_FREQ_VALS: Final = frozenset({"min", "max", "base", "hfm"})
 #
 # Some properties have their scope name set to 'None' because the scope may vary depending on the
 # platform. In such cases, the scope can be determined using 'PStates.get_sname()'.
-PROPS: Final[dict[str, PropertyTypedDict]] = {
+PROPS: Final[MappingProxyType[str, PropertyTypedDict]] = MappingProxyType({
     "turbo": {
         "name": "Turbo",
         "type": "bool",
@@ -241,4 +242,4 @@ PROPS: Final[dict[str, PropertyTypedDict]] = {
         "mnames": ("msr",),
         "writable": True,
     },
-}
+})

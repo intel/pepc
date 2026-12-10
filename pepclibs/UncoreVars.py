@@ -17,6 +17,7 @@ Public constants overview.
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -33,7 +34,7 @@ _SPECIAL_UNCORE_FREQ_VALS: Final = frozenset({"min", "max", "mdl"})
 #
 # Some properties have their scope name set to 'None' because the scope may vary depending on the
 # platform. In such cases, the scope can be determined using 'Uncore.get_sname()'.
-PROPS: Final[dict[str, PropertyTypedDict]] = {
+PROPS: Final[MappingProxyType[str, PropertyTypedDict]] = MappingProxyType({
     "min_freq": {
         "name": "Min. uncore frequency",
         "unit": "Hz",
@@ -110,4 +111,4 @@ PROPS: Final[dict[str, PropertyTypedDict]] = {
         "mnames": ("sysfs", "tpmi"),
         "writable": True,
     },
-}
+})

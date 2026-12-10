@@ -47,7 +47,7 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import types
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from typing import Any, Final, cast
 
     from pepclibs.helperlibs import EmulProcessManager
@@ -218,7 +218,7 @@ def _get_prop_info_subcommand_help_text(prop: PropertyTypedDict) -> str:
 
     return text
 
-def _add_prop_info_subcommand_options(props: dict[str, PropertyTypedDict],
+def _add_prop_info_subcommand_options(props: Mapping[str, PropertyTypedDict],
                                       subpars: ArgParse.ArgsParser):
     """
     Add "info" subcommand command-line options for each property in 'props'.
@@ -267,7 +267,7 @@ def _get_prop_config_subcommand_help_text(prop: PropertyTypedDict) -> str:
 
     return text
 
-def _add_prop_config_subcommand_options(props: dict[str, PropertyTypedDict],
+def _add_prop_config_subcommand_options(props: Mapping[str, PropertyTypedDict],
                                         subpars: ArgParse.ArgsParser):
     """
     Add "config" subcommand command-line options for each property in 'props'.
@@ -1130,7 +1130,7 @@ def _list_mechanisms(args: argparse.Namespace):
         args: Parsed command-line arguments.
     """
 
-    props: dict[str, PropertyTypedDict]
+    props: Mapping[str, PropertyTypedDict]
     fname: str = args.func.__name__
     if fname.startswith("_pstates_"):
         props = PStatesVars.PROPS

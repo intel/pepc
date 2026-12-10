@@ -17,6 +17,7 @@ Public constants overview.
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 # pylint: disable=unused-import
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
@@ -40,7 +41,7 @@ if typing.TYPE_CHECKING:
 #
 # Some properties have scope name set to 'None' because the scope may be different for different
 # systems. In such cases, the scope can be obtained via 'CStates.get_sname()'.
-PROPS: Final[dict[str, PropertyTypedDict]] = {
+PROPS: Final[MappingProxyType[str, PropertyTypedDict]] = MappingProxyType({
     "pkg_cstate_limit": {
         "name": "Package C-state limit",
         "type": "str",
@@ -113,4 +114,4 @@ PROPS: Final[dict[str, PropertyTypedDict]] = {
         "mnames": ("sysfs",),
         "writable": False,
     },
-}
+})
