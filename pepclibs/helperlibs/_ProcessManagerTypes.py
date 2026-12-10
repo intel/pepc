@@ -202,6 +202,10 @@ class DetachedProcessProtocol(Protocol):
         """Refer to 'DetachedProcess.get_exitcode()'."""
         ...
 
+    def wait_exitcode(self, timeout: float) -> int:
+        """Refer to 'DetachedProcess.wait_exitcode()'."""
+        ...
+
     def read_stdout(self) -> str:
         """Refer to 'DetachedProcess.read_stdout()'."""
         ...

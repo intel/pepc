@@ -37,6 +37,7 @@ import re
 import shlex
 import signal
 import threading
+import time
 import typing
 from pathlib import Path
 
@@ -80,6 +81,10 @@ DEFAULT_RSYNC_OPTS: Final = "-rlD"
 
 # The line that tells the child shell of a detached process to run the command.
 _DETACH_GO: Final = "go"
+
+# The first and the longest interval in seconds between exit code checks in 'wait_exitcode()'.
+_WAIT_EXITCODE_MIN_INTERVAL: Final = 0.1
+_WAIT_EXITCODE_MAX_INTERVAL: Final = 2.0
 
 def get_err_prefix(fobj: IO, method_name: str) -> str:
     """
@@ -803,6 +808,7 @@ class DetachedProcess:
         - 'is_running()' - check whether the process is running.
         - 'signal()' - send a signal to the process and its process group.
         - 'get_exitcode()' - return the exit code of the process.
+        - 'wait_exitcode()' - wait for the process to finish and return its exit code.
     2. Process output.
         - 'read_stdout()' - return the standard output of the process.
         - 'read_stderr()' - return the standard error of the process.
@@ -949,6 +955,7 @@ class DetachedProcess:
             - The wrapper shell writes the exit code right after the process exits, so this method
               may return 'None' for a short time after 'is_running()' returns False.
             - The wrapper shell does not write the exit code if a signal from 'signal()' kills it.
+            - Use 'wait_exitcode()' to wait for the exit code.
         """
 
         if not self.exitcode_path:
@@ -966,6 +973,74 @@ class DetachedProcess:
 
         what = f"exit code in '{self.exitcode_path}'{self.pman.hostmsg}"
         return Trivial.str_to_int(text, base=10, what=what)
+
+    def wait_exitcode(self, timeout: float) -> int:
+        """
+        Wait for the process to finish and return its exit code.
+
+        Args:
+            timeout: The maximum time to wait in seconds. If 0, check once, and raise
+                     'ErrorTimeOut' if the process has not finished.
+
+        Returns:
+            The exit code of the process.
+
+        Raises:
+            ErrorTimeOut: The process did not finish, or the wrapper shell did not write the exit
+                          code, within 'timeout'.
+            ErrorBadFormat: The exit code file does not contain an integer.
+
+        Notes:
+            - If the wrapper shell exited without writing the exit code, raise 'Error' right away.
+              The exit code will never be written in this case, so waiting for 'timeout' is
+              pointless. For example, 'signal()' kills the wrapper shell.
+            - Poll the exit code file, starting at 0.1 seconds between checks and doubling the
+              interval up to 2 seconds. So the method may return up to 2 seconds after the process
+              finishes.
+            - Use the 'pman' attribute for every check, so the method keeps working even if 'pman'
+              is replaced.
+        """
+
+        if timeout < 0:
+            raise Error(f"Bad timeout value {timeout}, must be greater than or equal to 0")
+
+        deadline = time.monotonic() + timeout
+        interval = _WAIT_EXITCODE_MIN_INTERVAL
+
+        while True:
+            exitcode = self.get_exitcode()
+            if exitcode is not None:
+                return exitcode
+
+            if not self._is_pid_running(self.pgid, self.wrapper_start_time):
+                # The wrapper shell may have written the exit code and exited after the read.
+                exitcode = self.get_exitcode()
+                if exitcode is not None:
+                    return exitcode
+
+                if self.is_running():
+                    status = "The process runs, but the wrapper shell that waits for it exited"
+                else:
+                    status = "The process and the wrapper shell that waited for it exited"
+                raise Error(f"The exit code of the detached process with PID {self.pid}"
+                            f"{self.pman.hostmsg} will never be available:\n{status} without "
+                            f"writing the exit code, for example because 'signal()' killed the "
+                            f"wrapper shell. The command is:\n  {self.cmd}")
+
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+
+            time.sleep(min(interval, remaining))
+            interval = min(interval * 2, _WAIT_EXITCODE_MAX_INTERVAL)
+
+        if self.is_running():
+            status = "is still running"
+        else:
+            status = "exited, but the wrapper shell has not written its exit code yet"
+        raise ErrorTimeOut(f"The detached process with PID {self.pid}{self.pman.hostmsg} "
+                           f"{status} after {Human.duration(timeout)}. The command is:\n"
+                           f"  {self.cmd}")
 
     def read_stdout(self) -> str:
         """
