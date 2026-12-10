@@ -328,7 +328,7 @@ def _load_sdict(specpath: Path) -> SDictTypedDict:
 
     try:
         try:
-            fobj = specpath.open("r", encoding="utf-8") # pylint: disable=consider-using-with
+            fobj = specpath.open("r", encoding="utf-8")
         except OSError as err:
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to open spec file '{specpath}':\n{msg}") from err
