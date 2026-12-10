@@ -12,7 +12,7 @@ Provide the base class for implementing property classes, such as 'PStates' and 
 
 Terminology:
     - Sub-property: A property that is related to a main property and only exists or is meaningful
-      when he main property is supported by the platform. Sub-properties must be read-only.
+      when the main property is supported by the platform. Sub-properties must be read-only.
 
 Naming conventions:
     - props: A dictionary describing the properties. For example, see 'PROPS' in 'PStates' and
@@ -30,6 +30,17 @@ Naming conventions:
     - module siblings: All CPUs sharing the same module.
     - die siblings: All CPUs sharing the same die.
     - package siblings: All CPUs sharing the same package.
+
+Public classes overview.
+
+    - 'PropsClassBase' - the base class for property classes.
+    - 'ErrorUsePerCPU' - a per-die or per-package "get" method cannot provide a reliable result.
+    - 'ErrorTryAnotherMechanism' - a property is not supported by a mechanism, but other mechanisms
+                                   may support it.
+
+Public constants overview.
+
+    - 'MECHANISMS' - the descriptions of the mechanisms for accessing properties.
 """
 
 from __future__ import annotations
@@ -132,36 +143,37 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     topology: per-CPU, per-core, per-module, per-die, and per-package. Handle property validation,
     mechanism selection, and error reporting.
 
-    Public Methods Overview:
+    Public methods overview.
 
-    Per-CPU Methods:
-        - 'get_prop_cpus()': Yield property values for multiple CPUs.
-        - 'get_prop_cpus_int()': Yield property integer values for multiple CPUs.
-        - 'get_prop_cpus_float()': Yield property float values for multiple CPUs.
-        - 'get_cpu_prop()': Return property value for a single CPU.
-        - 'get_cpu_prop_int()': Return property integer value for a single CPU.
-        - 'get_cpu_prop_float()': Return property float value for a single CPU.
-        - 'set_prop_cpus()': Set property value for multiple CPUs.
-        - 'set_cpu_prop()': Set property value for a single CPU.
-        - 'prop_is_supported_cpu()': Check if a property is supported for a single CPU.
-
-    Per-die Methods:
-        - 'get_prop_dies()': Yield property values for multiple dies.
-        - 'get_die_prop()': Return property value for a single die.
-        - 'set_prop_dies()': Set property value for multiple dies.
-        - 'set_die_prop()': Set property value for a single die.
-        - 'prop_is_supported_die()': Check if a property is supported for a single die.
-
-    Per-package Methods:
-        - 'get_prop_packages()': Yield property values for multiple packages.
-        - 'get_package_prop()': Return property value for a single package.
-        - 'set_prop_packages()': Set property value for multiple packages.
-        - 'set_package_prop()': Set property value for a single package.
-        - 'prop_is_supported_package()': Check if a property is supported for a single package.
-
-    Miscellaneous Methods:
-        - 'get_sname()': Return the scope name for a property.
-        - 'get_mechanism_descr()': Return a description string for a mechanism.
+    1. Per-CPU properties.
+        - 'get_prop_cpus()' - yield property values for multiple CPUs.
+        - 'get_prop_cpus_int()' - yield integer property values for multiple CPUs.
+        - 'get_prop_cpus_float()' - yield float property values for multiple CPUs.
+        - 'get_cpu_prop()' - return the property value for a single CPU.
+        - 'get_cpu_prop_int()' - return the integer property value for a single CPU.
+        - 'get_cpu_prop_float()' - return the float property value for a single CPU.
+        - 'set_prop_cpus()' - set a property for multiple CPUs.
+        - 'set_cpu_prop()' - set a property for a single CPU.
+        - 'prop_is_supported_cpu()' - check if a property is supported for a single CPU.
+    2. Per-die properties.
+        - 'get_prop_dies()' - yield property values for multiple dies.
+        - 'get_die_prop()' - return the property value for a single die.
+        - 'set_prop_dies()' - set a property for multiple dies.
+        - 'set_die_prop()' - set a property for a single die.
+        - 'prop_is_supported_die()' - check if a property is supported for a single die.
+    3. Per-package properties.
+        - 'get_prop_packages()' - yield property values for multiple packages.
+        - 'get_package_prop()' - return the property value for a single package.
+        - 'set_prop_packages()' - set a property for multiple packages.
+        - 'set_package_prop()' - set a property for a single package.
+        - 'prop_is_supported_package()' - check if a property is supported for a single package.
+    4. Global properties.
+        - 'get_prop_global()' - yield the global property value for every CPU.
+        - 'set_prop_global()' - set a global property.
+    5. Miscellaneous.
+        - 'get_sname()' - return the scope name of a property.
+        - 'get_mechanism_descr()' - return the description of a mechanism.
+        - 'close()' - uninitialize the class instance.
     """
 
     def __init__(self,
