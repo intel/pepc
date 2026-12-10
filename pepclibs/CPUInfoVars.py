@@ -8,6 +8,13 @@
 """
 Global variables for the 'CPUInfo' module. This file is separated to allow importing constants
 without loading the entire module, improving import efficiency.
+
+Public constants overview.
+
+    - 'SCOPE_NAMES' - CPU topology scope names, from the smallest to the largest scope.
+    - 'NA' - the CPU, core, or module number for non-compute dies.
+    - 'INVALID' - a topology element number that is never used.
+    - 'HYBRID_TYPE_INFO' - hybrid CPU types information.
 """
 
 from __future__ import annotations
