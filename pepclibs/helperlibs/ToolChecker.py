@@ -364,10 +364,17 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
     def ensure_tools_available(self, tools: Iterable[str]):
         """
-        Ensure that the specified tools are available on the target system.
+        Ensure that the specified tools are available on the target system. Install the OS packages
+        for the missing tools.
 
         Args:
             tools: An iterable of tool names to check for.
+
+        Raises:
+            ErrorNotFound: The OS package for a missing tool is unknown.
+
+        Notes:
+            - The OS packages are installed with superuser privileges.
         """
 
         packages: set[str] = set()
