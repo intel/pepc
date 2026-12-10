@@ -5,7 +5,31 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Common functions for pepc command-line tools."""
+"""
+Common functions for pepc command-line tools.
+
+Public functions overview.
+
+    1. Command-line arguments.
+        - 'get_optar_cmdline_args()' - format the operation target command-line arguments.
+        - 'get_props_cmdline_args()' - format the command-line arguments of a property command.
+        - 'split_config_oargs()' - split 'config' command options into options to set and print.
+        - 'parse_mechanisms()' - parse and validate comma-separated mechanism names.
+    2. Operation target and CPU information.
+        - 'get_optar()' - create an operation target object.
+        - 'get_cpuinfo()' - create a 'CPUInfo' object, optionally overriding the CPU model.
+        - 'override_cpu_model()' - override the CPU model in a 'CPUInfo' object.
+    3. Properties.
+        - 'expand_subprops()' - expand property names to include their sub-properties.
+        - 'get_sname_and_nums()' - return the scope and target numbers for a property operation.
+    4. Miscellaneous.
+        - 'check_tuned_presence()' - warn if the 'tuned' service may override pepc changes.
+
+Public types overview.
+
+    - 'OpTargetCmdlineArgsTypedDict' - the operation target command-line arguments.
+    - 'PropsCmdlineArgsTypedDict' - the command-line arguments of property commands.
+"""
 
 from __future__ import annotations
 
