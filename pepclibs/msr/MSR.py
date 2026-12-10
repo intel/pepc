@@ -9,6 +9,10 @@
 """
 Provide a capability to read and write CPU Model Specific Registers, including write-through caching
 and transactions support.
+
+Public classes overview.
+
+    - 'MSR' - read and write MSRs, with write-through caching and transactions.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from pepclibs.helperlibs.Exceptions import (
 from pepclibs.msr import _SimpleMSR
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Generator, Iterable, Sequence
     from typing import TypedDict, cast
 
     from pepclibs import CPUInfo
@@ -92,6 +96,9 @@ class MSR(_SimpleMSR.SimpleMSR):
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
+        - The class overrides the 'SimpleMSR' I/O methods 'cpus_read()', 'cpu_read()',
+          'cpus_write()' and 'cpu_write()'. The overrides use the cache and transactions, and
+          assume the "CPU" I/O scope.
         - Implementation is not thread-safe, intended for single-threaded applications.
     """
 
@@ -544,10 +551,14 @@ for cpu, cpus_info in transaction_buffer.items():
             if self._cache.is_cached(regaddr, cpu):
                 _LOG.debug("Cached: Read: CPU%d: MSR 0x%x%s", cpu, regaddr, self._pman.hostmsg)
                 regval = self._cache.get(regaddr, cpu)
-            else:
-                regval = super().cpu_read(regaddr, cpu)
+                yield cpu, regval
+                continue
+
+            # Use 'cpus_read()' of the base class, because its 'cpu_read()' calls 'cpus_read()',
+            # which is overridden by this class.
+            for _, regval in super().cpus_read(regaddr, (cpu,)):
                 self._cache.add(regaddr, cpu, regval, sname=iosname)
-            yield cpu, regval
+                yield cpu, regval
 
     def read_cpu(self, regaddr: int, cpu: int, iosname: ScopeNameType = "CPU") -> int:
         """
@@ -760,7 +771,9 @@ for cpu, cpus_info in transaction_buffer.items():
                 continue
 
             if not self._in_transaction:
-                super().cpu_write(regaddr, regval, cpu)
+                # Use 'cpus_write()' of the base class, because its 'cpu_write()' calls
+                # 'cpus_write()', which is overridden by this class.
+                super().cpus_write(regaddr, regval, (cpu,))
             else:
                 self._add_for_transaction(regaddr, regval, cpu, verify, iosname)
                 _LOG.debug("Transaction: Buffered: CPU%d: MSR 0x%x: 0x%x%s",
@@ -889,3 +902,81 @@ for cpu, cpus_info in transaction_buffer.items():
         """
 
         self.write_bits(regaddr, bits, val, (cpu,), iosname=iosname, verify=verify)
+
+    def cpus_read(self,
+                  regaddr: int,
+                  cpus: Iterable[int]) -> Generator[tuple[int, int], None, None]:
+        """
+        Read an MSR from specified CPUs, using the cache. Override 'SimpleMSR.cpus_read()'.
+
+        Args:
+            regaddr: Address of the MSR to read.
+            cpus: CPU numbers to read the MSR from (the caller must validate CPU numbers).
+
+        Yields:
+            Tuple of (cpu, regval):
+                cpu: CPU number from which the MSR was read.
+                regval: Value read from the MSR.
+
+        Raises:
+            ErrorPermissionDenied: No permissions to access the MSR device file.
+            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
+                             information).
+        """
+
+        yield from self.read(regaddr, list(cpus))
+
+    def cpu_read(self, regaddr: int, cpu: int) -> int:
+        """
+        Read an MSR from a specific CPU, using the cache. Override 'SimpleMSR.cpu_read()'.
+
+        Args:
+            regaddr: Address of the MSR to read.
+            cpu: CPU number to read the MSR from (the caller must validate CPU number).
+
+        Returns:
+            The value read from the MSR.
+
+        Raises:
+            ErrorPermissionDenied: No permissions to access the MSR device file.
+            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
+                             information).
+        """
+
+        return self.read_cpu(regaddr, cpu)
+
+    def cpus_write(self, regaddr: int, regval: int, cpus: Iterable[int]):
+        """
+        Write a value to an MSR on specified CPUs, using the cache and transactions. Override
+        'SimpleMSR.cpus_write()'.
+
+        Args:
+            regaddr: The address of the MSR to write to.
+            regval: The value to write to the MSR.
+            cpus: CPU numbers to write the MSR on (the caller must validate CPU numbers).
+
+        Raises:
+            ErrorPermissionDenied: No permissions to access the MSR device file.
+            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
+                             information).
+        """
+
+        self.write(regaddr, regval, list(cpus))
+
+    def cpu_write(self, regaddr: int, regval: int, cpu: int):
+        """
+        Write a value to an MSR on a specific CPU, using the cache and transactions. Override
+        'SimpleMSR.cpu_write()'.
+
+        Args:
+            regaddr: The address of the MSR to write to.
+            regval: The value to write to the MSR.
+            cpu: CPU number to write the MSR on (the caller must validate CPU number).
+
+        Raises:
+            ErrorPermissionDenied: No permissions to access the MSR device file.
+            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
+                             information).
+        """
+
+        self.write_cpu(regaddr, regval, cpu)
