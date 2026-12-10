@@ -9,6 +9,15 @@
 Provide an API for the Software LTR Override MSR 0xA02 (MSR_SW_LTR_OVRD). Use this model-specific
 register to communicate software-defined Latency Tolerance Report (LTR) requirements, as opposed to
 PCIe LTR, from the operating system to the CPU power management unit.
+
+Public classes overview.
+
+    - 'SwLTROvrd' - read and write the MSR_SW_LTR_OVRD features.
+
+Public constants overview.
+
+    - 'MSR_SW_LTR_OVRD' - the MSR address.
+    - 'FEATURES' - the MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -91,6 +100,8 @@ class SwLTROvrd(_FeaturedMSR.FeaturedMSR):
     model-specific register to communicate software-defined Latency Tolerance Report (LTR)
     requirements, as opposed to PCIe LTR, from the operating system to the CPU power management
     unit.
+
+    Refer to '_FeaturedMSR.FeaturedMSR' docstring for public methods overview.
     """
 
     regaddr = MSR_SW_LTR_OVRD
