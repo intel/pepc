@@ -8,6 +8,10 @@
 """
 Provide a capability of reading and changing HWP min/max performance levels in
 'MSR_HWP_REQUEST'.
+
+Public classes overview.
+
+    - 'HWPPerf' - read and change HWP min/max performance levels.
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
 
-    HWPPerfNameType = Literal["min_perf", "max_perf"]
+    _HWPPerfNameType = Literal["min_perf", "max_perf"]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -34,11 +38,15 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
     Provide a capability of reading and changing HWP min/max performance levels from
     'MSR_HWP_REQUEST'.
 
-    Public Methods:
-        - get_min_perf(cpus): Yield (cpu, value) pairs for the minimum performance level.
-        - get_max_perf(cpus): Yield (cpu, value) pairs for the maximum performance level.
-        - set_min_perf(val, cpus): Set the minimum performance level for specified CPUs.
-        - set_max_perf(val, cpus): Set the maximum performance level for specified CPUs.
+    Public methods overview.
+
+    1. Performance levels.
+        - 'get_min_perf()' - get the minimum performance level.
+        - 'get_max_perf()' - get the maximum performance level.
+        - 'set_min_perf()' - set the minimum performance level.
+        - 'set_max_perf()' - set the maximum performance level.
+    2. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. Ensure that provided CPU numbers are valid
@@ -140,7 +148,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         return self._hwpreq_pkg
 
     def _get_perf_remote(self,
-                         fname: HWPPerfNameType,
+                         fname: _HWPPerfNameType,
                          cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
         Implement '_get_perf()' for a remote host, where it is more optimal to read MSRs in bulk.
@@ -184,7 +192,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         for cpu in cpus_list:
             yield cpu, perf_vals[cpu]
 
-    def _read_cpu_perf(self, fname: HWPPerfNameType, cpu: int) -> int:
+    def _read_cpu_perf(self, fname: _HWPPerfNameType, cpu: int) -> int:
         """
         Read the HWP performance level for a specific CPU from MSR.
 
@@ -205,7 +213,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         return hwpreq_union.read_cpu_feature_int(fname, cpu)
 
     def _get_perf(self,
-                  fname: HWPPerfNameType,
+                  fname: _HWPPerfNameType,
                   cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
         Retrieve and yield the HWP performance level for specified CPUs.
@@ -264,7 +272,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_perf("max_perf", cpus)
 
-    def _set_perf_remote(self, fname: HWPPerfNameType, val: int, cpus: Sequence[int]):
+    def _set_perf_remote(self, fname: _HWPPerfNameType, val: int, cpus: Sequence[int]):
         """
         Implement '_set_perf()' for a remote host, where it is more optimal to write MSRs in bulk.
 
@@ -285,7 +293,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             raise type(err)(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
                             f"{err.indent(2)}") from err
 
-    def _write_cpu_perf(self, fname: HWPPerfNameType, val: int, cpu: int):
+    def _write_cpu_perf(self, fname: _HWPPerfNameType, val: int, cpu: int):
         """
         Write the HWP performance level for a specific CPU to MSR.
 
@@ -304,7 +312,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             raise type(err)(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
                             f"{err.indent(2)}") from err
 
-    def _set_perf(self, fname: HWPPerfNameType, val: int, cpus: Sequence[int]):
+    def _set_perf(self, fname: _HWPPerfNameType, val: int, cpus: Sequence[int]):
         """
         Set the HWP performance level for specified CPUs.
 
