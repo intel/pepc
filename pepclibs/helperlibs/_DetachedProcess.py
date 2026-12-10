@@ -85,7 +85,8 @@ class DetachedProcess:
     In process manager terms, the detached process has its standard input from '/dev/null', its
     standard output goes to a file, and its standard error goes to the same file or to a separate
     file. A wrapper shell waits for the detached process, and optionally writes its exit code to an
-    exit code file, because 'wait()' is not available.
+    exit code file, because 'wait()' is not available. The detached process leads its own process
+    group, and the processes it starts are in that group too, but the wrapper shell is not.
 
     Public methods overview.
 
@@ -112,8 +113,8 @@ class DetachedProcess:
                  pman: ProcessManagerProtocol,
                  cmd: str,
                  pid: int,
-                 pgid: int,
                  start_time: int,
+                 wrapper_pid: int,
                  wrapper_start_time: int,
                  stdout_path: Path,
                  stderr_path: Path | None,
@@ -126,13 +127,12 @@ class DetachedProcess:
         Args:
             pman: The process manager to use for operations on the process.
             cmd: The command that the process runs.
-            pid: The PID of the process.
-            pgid: The ID of the process group of the process, which is the PID of the wrapper
-                  shell that waits for the process. The process group also includes the processes
-                  that the process starts.
+            pid: The PID of the process. The process leads its own process group, so the process
+                 group ID is also 'pid'.
             start_time: The process start time in clock ticks since boot, from field 22 of
                         '/proc/<pid>/stat'. Must be read when the process is known to run,
                         because a later read may find a different process with the same PID.
+            wrapper_pid: The PID of the wrapper shell that waits for the process.
             wrapper_start_time: The start time of the wrapper shell, the same way as 'start_time'.
             stdout_path: Path to the file with the process standard output, and with the standard
                          error if 'stderr_path' is 'None'.
@@ -146,8 +146,9 @@ class DetachedProcess:
         self.pman = pman
         self.cmd = cmd
         self.pid = pid
-        self.pgid = pgid
+        self.pgid = pid
         self.start_time = start_time
+        self.wrapper_pid = wrapper_pid
         self.wrapper_start_time = wrapper_start_time
         self.stdout_path = stdout_path
         self.stderr_path = stderr_path
@@ -209,6 +210,12 @@ class DetachedProcess:
 
         Returns:
             True if the signal was sent, False if the process is not running.
+
+        Notes:
+            - The signal does not reach the wrapper shell, so the wrapper shell writes the exit code
+              even if the signal kills the process, including SIGKILL.
+            - The signal does not reach processes that left the process group, for example by
+              calling 'setsid()'.
         """
 
         if not self.is_running():
@@ -239,7 +246,7 @@ class DetachedProcess:
         Notes:
             - The wrapper shell writes the exit code right after the process exits, so this method
               may return 'None' for a short time after 'is_running()' returns False.
-            - The wrapper shell does not write the exit code if a signal from 'signal()' kills it.
+            - The wrapper shell does not write the exit code if it is killed.
             - Use 'wait_exitcode()' to wait for the exit code.
         """
 
@@ -278,7 +285,7 @@ class DetachedProcess:
         Notes:
             - If the wrapper shell exited without writing the exit code, raise 'Error' right away.
               The exit code will never be written in this case, so waiting for 'timeout' is
-              pointless. For example, 'signal()' kills the wrapper shell.
+              pointless. For example, the wrapper shell was killed.
             - Poll the exit code file, starting at 0.1 seconds between checks and doubling the
               interval up to 2 seconds. So the method may return up to 2 seconds after the process
               finishes.
@@ -297,7 +304,7 @@ class DetachedProcess:
             if exitcode is not None:
                 return exitcode
 
-            if not self._is_pid_running(self.pgid, self.wrapper_start_time):
+            if not self._is_pid_running(self.wrapper_pid, self.wrapper_start_time):
                 # The wrapper shell may have written the exit code and exited after the read.
                 exitcode = self.get_exitcode()
                 if exitcode is not None:
@@ -309,8 +316,8 @@ class DetachedProcess:
                     status = "The process and the wrapper shell that waited for it exited"
                 raise Error(f"The exit code of the detached process with PID {self.pid}"
                             f"{self.pman.hostmsg} will never be available:\n{status} without "
-                            f"writing the exit code, for example because 'signal()' killed the "
-                            f"wrapper shell. The command is:\n  {self.cmd}")
+                            f"writing the exit code, for example because it was killed. The "
+                            f"command is:\n  {self.cmd}")
 
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -421,10 +428,9 @@ def format_start_cmd(cmd: str,
     #   - The '{ ... }' braces limit '&' to the 'setsid' command. Without them, '&' would put
     #     the whole '&&' list in the background, including the files part, and a bad path
     #     would not fail the start command.
-    #   - 'setsid' runs the wrapper shell in a new session and process group. The process group
-    #     lets 'DetachedProcess.signal()' reach the detached process and its children, and the
-    #     new session prevents terminal signals, such as SIGINT from Ctrl-C or SIGHUP, from
-    #     reaching them.
+    #   - 'setsid' runs the wrapper shell in a new session. The new session prevents terminal
+    #     signals, such as SIGINT from Ctrl-C or SIGHUP, from reaching the wrapper shell and the
+    #     detached process.
     #   - '| cat' keeps the start command running until the child shell (described below) reads
     #     "go". An SSH server closes the standard input of a command when the command exits.
     #     Without 'cat', the start command would exit right after starting the wrapper shell,
@@ -447,24 +453,27 @@ def format_start_cmd(cmd: str,
     # shell exits. The child shell talks to the caller and then becomes the detached process.
     # The wrapper shell command is:
     #
-    #   cat /proc/$$/stat >&3; sh -c '<child shell command>' & exec 3>&- 4<&-;
+    #   cat /proc/$$/stat >&3; setsid sh -c '<child shell command>' & exec 3>&- 4<&-;
     #   wait $![; echo $? > 'exitcode_path']
     #
     #   - 'cat /proc/$$/stat >&3' prints the wrapper shell '/proc/<pid>/stat' line to the
     #     caller. The caller uses its start time to check later whether the wrapper shell still
     #     runs. The wrapper shell prints the line before starting the child shell, so the line
     #     comes before the child shell line.
-    #   - 'sh -c ... &' starts the child shell in the background. The child shell inherits
-    #     file descriptors 3 and 4.
+    #   - 'setsid sh -c ... &' starts the child shell in the background, in a new session and
+    #     process group. The child shell inherits file descriptors 3 and 4.
     #   - 'exec 3>&- 4<&-' closes the wrapper shell copies of file descriptors 3 and 4 right
     #     away, so that only the child shell holds them.
     #   - 'wait $!' waits for the child shell. With 'exitcode_path', 'echo $?' then writes the
     #     child shell exit code, which is the exit code of 'cmd'. The wrapper shell can do this
     #     only because it stays after 'cmd' exits.
     #
-    # 'setsid' makes the wrapper shell the leader of a new process group, so the process group
-    # ID is the wrapper shell PID. The child shell inherits the process group, but has its own
-    # PID, so the detached process PID always differs from the process group ID.
+    # The child shell gets its own process group, so that 'DetachedProcess.signal()' reaches the
+    # detached process and the processes it starts, but not the wrapper shell. This way, the
+    # wrapper shell writes the exit code even if a signal kills the detached process. The shell
+    # forks before running 'setsid', so 'setsid' is not a process group leader. In this case,
+    # 'setsid' does not fork again, and the child shell keeps the PID from '$!'. The child shell
+    # becomes the leader of the new process group, so the process group ID is its PID.
     #
     # The child shell uses file descriptors 3 and 4 for communicating with the caller. The
     # child shell command has three parts:
@@ -524,7 +533,7 @@ def format_start_cmd(cmd: str,
     run_part = f"exec env --default-signal sh -c {shlex.quote(cmd)}"
 
     child_cmd_q = shlex.quote(handshake_part + setup_part + run_part)
-    wrapper_cmd = f"cat /proc/$$/stat >&3; sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
+    wrapper_cmd = f"cat /proc/$$/stat >&3; setsid sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
     if exitcode_path:
         wrapper_cmd += f"; echo $? > {exitcode_path_q}"
 

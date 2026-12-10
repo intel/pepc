@@ -1365,15 +1365,15 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
                 what = "the detached process '/proc/<pid>/stat'"
                 pid, _, pgid, start_time = _DetachedProcess.parse_proc_stat(stats[1], what)
+                if pgid != pid:
+                    raise Error(f"BUG: The detached process with PID {pid} is not the leader of "
+                                f"its process group {pgid}")
 
                 what = "the wrapper shell '/proc/<pid>/stat'"
                 wrapper_stat = _DetachedProcess.parse_proc_stat(stats[0], what)
                 wrapper_pid, _, _, wrapper_start_time = wrapper_stat
-                if wrapper_pid != pgid:
-                    raise Error(f"BUG: The wrapper shell PID {wrapper_pid} is not the process "
-                                f"group ID {pgid} of the detached process")
 
-                dproc = _DetachedProcess.DetachedProcess(self, cmd, pid, pgid, start_time,
+                dproc = _DetachedProcess.DetachedProcess(self, cmd, pid, start_time, wrapper_pid,
                                                          wrapper_start_time, stdout_fpath,
                                                          stderr_fpath, exitcode_fpath, su)
             except BaseException:

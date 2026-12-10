@@ -111,10 +111,13 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         dproc.pman = pman
         assert dproc.is_running()
 
-        # The wrapper shell waits for the detached process even without the exit code file.
-        assert dproc.pgid != dproc.pid
-        wrapper_stat = pman.read_file(f"/proc/{dproc.pgid}/stat")
-        _, _, _, wrapper_start_time = _DetachedProcess.parse_proc_stat(wrapper_stat, "stat")
+        # The wrapper shell waits for the detached process even without the exit code file. The
+        # detached process leads its own process group, and the wrapper shell is not in it.
+        assert dproc.pgid == dproc.pid
+        wrapper_stat = pman.read_file(f"/proc/{dproc.wrapper_pid}/stat")
+        _, _, wrapper_pgid, wrapper_start_time = _DetachedProcess.parse_proc_stat(wrapper_stat,
+                                                                                  "stat")
+        assert wrapper_pgid != dproc.pgid
         assert wrapper_start_time == dproc.wrapper_start_time
         assert dproc.wrapper_start_time <= dproc.start_time
 
@@ -194,36 +197,35 @@ def test_run_detached_stderr(params: CommonTestParamsTypedDict):
         _cleanup_detached(pman, dprocs, tmpdir)
 
 def test_run_detached_signal(params: CommonTestParamsTypedDict):
-    """Test that 'signal()' kills the detached process and the processes it started."""
+    """
+    Test that 'signal()' kills the detached process and the processes it started, and that the exit
+    code of the detached process is still available.
+    """
 
     pman = params["pman"]
     tmpdir = pman.mkdtemp()
     dprocs: list[DetachedProcessType] = []
 
     try:
-        # Start a child process and print its PID to the log.
-        cmd = "sleep 30 & echo $!; wait"
-        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
-        dprocs.append(dproc)
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            # Start a child process and print its PID to the log.
+            cmd = "sleep 30 & echo $!; wait"
+            dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+            dprocs.append(dproc)
 
-        start_time = time.monotonic()
-        while not dproc.read_stdout() and time.monotonic() - start_time < _TIMEOUT:
-            time.sleep(0.1)
+            start_time = time.monotonic()
+            while not dproc.read_stdout() and time.monotonic() - start_time < _TIMEOUT:
+                time.sleep(0.1)
 
-        child_pid = Trivial.str_to_int(dproc.read_stdout().strip(), base=10, what="child PID")
-        assert pman.exists(f"/proc/{child_pid}")
+            child_pid = Trivial.str_to_int(dproc.read_stdout().strip(), base=10, what="child PID")
+            assert pman.exists(f"/proc/{child_pid}")
 
-        assert dproc.signal()
-        _wait_for_detached(dproc)
+            assert dproc.signal(sig)
 
-        start_time = time.monotonic()
-        while pman.exists(f"/proc/{child_pid}") and time.monotonic() - start_time < _TIMEOUT:
-            time.sleep(0.1)
-        assert not pman.exists(f"/proc/{child_pid}")
-
-        # A 'signal()' kills the wrapper shell, so it does not write the exit code.
-        assert dproc.get_exitcode() is None
-        assert not dproc.signal()
+            # The signal does not reach the wrapper shell, so it writes the exit code.
+            assert dproc.wait_exitcode(_TIMEOUT) == 128 + sig
+            _wait_for_pid_exit(pman, child_pid)
+            assert not dproc.signal()
     finally:
         _cleanup_detached(pman, dprocs, tmpdir)
 
@@ -378,10 +380,11 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
             with pytest.raises(KeyboardInterrupt):
                 pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=exitcode_path)
 
-            # The detached process and its process group, including the wrapper shell, are killed.
-            pid, _, pgid, _ = stats[0]
+            # The detached process is killed, and then the wrapper shell exits.
+            pid = stats[0][0]
+            wrapper_pid = stats[1][0]
             _wait_for_pid_exit(pman, pid)
-            _wait_for_pid_exit(pman, pgid)
+            _wait_for_pid_exit(pman, wrapper_pid)
     finally:
         pman.rmtree(tmpdir)
 
@@ -506,9 +509,9 @@ def test_run_detached_default_signals(params: CommonTestParamsTypedDict,
         _wait_for_detached(dproc, exited=False)
         assert dproc.read_stdout() == "SigIgn:\t0000000000000000\n"
 
-        # A command that handles SIGINT gets it.
+        # A command that handles SIGINT gets it, and its exit code is available.
         cmd = "trap 'echo got SIGINT; exit 7' INT; echo ready; while :; do sleep 0.1; done"
-        dproc = pman.run_detached(cmd, tmpdir / "stdout")
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
 
         start_time = time.monotonic()
@@ -516,7 +519,7 @@ def test_run_detached_default_signals(params: CommonTestParamsTypedDict,
             time.sleep(0.1)
 
         assert dproc.signal(signal.SIGINT)
-        _wait_for_detached(dproc)
+        assert dproc.wait_exitcode(_TIMEOUT) == 7
         assert dproc.read_stdout() == "ready\ngot SIGINT\n"
 
         monkeypatch.setattr(pman, "_env_default_signal", False)
@@ -546,7 +549,7 @@ def test_wait_exitcode_finish(params: CommonTestParamsTypedDict, hostspec: str, 
         # The process and the wrapper shell exited before the wait.
         dproc = pman.run_detached("exit 4", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
-        _wait_for_pid_exit(pman, dproc.pgid)
+        _wait_for_pid_exit(pman, dproc.wrapper_pid)
         assert dproc.wait_exitcode(0) == 4
 
         with pytest.raises(Error):
@@ -603,19 +606,18 @@ def test_wait_exitcode_never(params: CommonTestParamsTypedDict):
     dprocs: list[DetachedProcessType] = []
 
     try:
-        # A 'signal()' kills the process and the wrapper shell.
-        dproc = pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
-        dprocs.append(dproc)
-        assert dproc.signal(signal.SIGKILL)
-        _check_exitcode_never_available(dproc)
-
         # Only the wrapper shell is killed, and the process keeps running.
         dproc = pman.run_detached("sleep 30", tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
         dprocs.append(dproc)
-        pman.run_verify(f"kill -9 {dproc.pgid}")
-        _wait_for_pid_exit(pman, dproc.pgid)
+        pman.run_verify(f"kill -9 {dproc.wrapper_pid}")
+        _wait_for_pid_exit(pman, dproc.wrapper_pid)
         _check_exitcode_never_available(dproc)
         assert dproc.is_running()
+
+        # Then the process is killed too.
+        assert dproc.signal(signal.SIGKILL)
+        _wait_for_detached(dproc)
+        _check_exitcode_never_available(dproc)
 
         # The process was started without an exit code file.
         dproc = pman.run_detached("sleep 30", tmpdir / "stdout")

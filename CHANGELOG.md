@@ -25,6 +25,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Make `SSHProcessManager.time_time()` return the time with sub-second
   precision, like `LocalProcessManager.time_time()`.
+- Keep the exit code of a detached process stopped with `signal()`, including
+  SIGKILL. The detached process now leads its own process group.
 
 ## [2.0.9] - 2026-12-09
 
