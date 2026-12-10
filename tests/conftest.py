@@ -85,6 +85,7 @@ _HOST_INDEPENDENT_MODULES: Final = frozenset({
 
 # Real-host-only host-dependent tests.
 _REAL_HOST_ONLY_MODULES: Final = frozenset({
+    "tests.test_detached_process",
     "tests.test_process_manager",
     "tests.test_python_prj_installer"
 })
