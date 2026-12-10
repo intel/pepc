@@ -7,7 +7,13 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide the base class for 'EPP' and 'EPB' modules."""
+"""
+Provide the base class for 'EPP' and 'EPB' modules.
+
+Public classes overview.
+
+    - 'EPBase' - the base class for EPP and EPB classes.
+"""
 
 from __future__ import annotations
 
@@ -41,6 +47,17 @@ _MNAMES: Final = ("sysfs", "msr")
 class EPBase(ClassHelpers.SimpleCloseContext):
     """
     Base class for 'EPP' and 'EPB' modules.
+
+    Public methods overview.
+
+    1. Multi-CPU I/O.
+        - 'get_vals()' - read EPP or EPB values.
+        - 'set_vals()' - set EPP or EPB values.
+    2. Single-CPU I/O.
+        - 'get_cpu_val()' - read the EPP or EPB value for a single CPU.
+        - 'set_cpu_val()' - set the EPP or EPB value for a single CPU.
+    3. Miscellaneous.
+        - 'close()' - uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
