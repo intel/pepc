@@ -5,7 +5,15 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Types for users of property modules (e.g., 'PStates') for property module users."""
+"""
+Types for users of property modules (e.g., 'PStates').
+
+Public types overview.
+
+    - 'PropsClassType' - a property class, such as 'PStates.PStates'.
+
+    All types of the '_PropsTypes' module are re-exported as well.
+"""
 
 from __future__ import annotations
 
