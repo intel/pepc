@@ -7,7 +7,20 @@
 #          Antti Laakso <antti.laakso@intel.com>
 #          Niklas Neronin <niklas.neronin@intel.com>
 
-"""Provide API for printing properties."""
+"""
+Provide API for printing properties.
+
+Public classes overview.
+
+    - 'PStatesPrinter' - print P-state properties.
+    - 'UncorePrinter' - print uncore properties.
+    - 'PMQoSPrinter' - print PM QoS properties.
+    - 'CStatesPrinter' - print C-state properties and requestable C-states.
+
+Public types overview.
+
+    - 'PrintFormatType' - an output format name, "human" or "yaml".
+"""
 
 from __future__ import annotations
 
@@ -139,10 +152,18 @@ _UNSUPPORTED_PROP: Final = "not supported"
 # A special property value indicating that permission is denied to access the property.
 _PERMISSION_DENIED: Final = "permission denied"
 
-SUPPORTED_PRINT_FORMATS: Final = frozenset({"human", "yaml"})
+_SUPPORTED_PRINT_FORMATS: Final = frozenset({"human", "yaml"})
 
 class _PropsPrinter(ClassHelpers.SimpleCloseContext):
-    """Provide API for printing properties."""
+    """
+    Provide API for printing properties.
+
+    Public methods overview.
+
+    - 'print_props()' - print properties.
+    - 'print_props_info()' - print properties for an 'info' command.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self,
                  pobj: PropsClassType,
@@ -165,8 +186,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         self._fobj = fobj
         self._fmt = fmt
 
-        if self._fmt not in SUPPORTED_PRINT_FORMATS:
-            formats = ", ".join(SUPPORTED_PRINT_FORMATS)
+        if self._fmt not in _SUPPORTED_PRINT_FORMATS:
+            formats = ", ".join(_SUPPORTED_PRINT_FORMATS)
             raise Error(f"Unsupported format '{self._fmt}', supported formats are: {formats}")
 
     def close(self):
@@ -1046,7 +1067,11 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         return self.print_props(pnames, optar, mnames=mnames)
 
 class PStatesPrinter(_PropsPrinter):
-    """Provide API for printing P-states information."""
+    """
+    Provide API for printing P-states information.
+
+    Refer to '_PropsPrinter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pobj: PStates.PStates,
@@ -1060,7 +1085,11 @@ class PStatesPrinter(_PropsPrinter):
         self._pobj: PStates.PStates
 
 class UncorePrinter(_PropsPrinter):
-    """Provide API for printing uncore information."""
+    """
+    Provide API for printing uncore information.
+
+    Refer to '_PropsPrinter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pobj: Uncore.Uncore,
@@ -1074,7 +1103,11 @@ class UncorePrinter(_PropsPrinter):
         self._pobj: Uncore.Uncore
 
 class PMQoSPrinter(_PropsPrinter):
-    """Provide API for printing PM QoS information."""
+    """
+    Provide API for printing PM QoS information.
+
+    Refer to '_PropsPrinter' docstring for public methods overview.
+    """
 
     def __init__(self,
                  pobj: PMQoS.PMQoS,
@@ -1114,7 +1147,14 @@ class PMQoSPrinter(_PropsPrinter):
         return super()._format_value_human(pname, prop, val)
 
 class CStatesPrinter(_PropsPrinter):
-    """Provide API for printing C-states information."""
+    """
+    Provide API for printing C-states information.
+
+    Refer to '_PropsPrinter' docstring for public methods overview. In addition to the base class
+    methods, provide the following public methods.
+
+    - 'print_cstates()' - print information about requestable C-states.
+    """
 
     def __init__(self,
                  pobj: CStates.CStates,
