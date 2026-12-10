@@ -99,19 +99,20 @@ def get_pgid(pid: int) -> int:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to get process group ID for PID {pid}:\n{errmsg}") from None
 
-def get_username(uid: int | None = None) -> str:
+def get_username(uid: int = -1) -> str:
     """
     Return the username of the current process or by UID.
 
     Args:
-        uid: The user ID to return the username for. Defaults to the UID of the current process.
+        uid: The user ID to return the username for. Use the UID of the current process if
+             negative.
 
     Returns:
         The username of the specified UID.
     """
 
     try:
-        if uid is None:
+        if uid < 0:
             uid = os.getuid()
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
@@ -123,20 +124,20 @@ def get_username(uid: int | None = None) -> str:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to get username for UID {uid}:\n{errmsg}") from None
 
-def get_groupname(gid: int | None = None) -> str:
+def get_groupname(gid: int = -1) -> str:
     """
     Return the group name for a given group ID (GID) or for the current process.
 
     Args:
-        gid: The group ID to get the group name for. If None, the GID of the current process is
-             used.
+        gid: The group ID to get the group name for. Use the GID of the current process if
+             negative.
 
     Returns:
         The name of the group associated with the specified GID or the GID of the current process.
     """
 
     try:
-        if gid is None:
+        if gid < 0:
             gid = os.getgid()
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
