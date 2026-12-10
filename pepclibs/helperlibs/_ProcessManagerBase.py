@@ -54,6 +54,7 @@ from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
     ErrorNotFound,
+    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -1163,6 +1164,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         # If True, the process manager can execute commands with 'sudo' without a password.
         self._passwdless_sudo: bool | None = None
 
+        # If True, the 'env' tool supports the '--default-signal' option.
+        self._env_default_signal: bool | None = None
+
     def _check_passwdless_sudo(self) -> bool:
         """
         Check if the process manager can execute commands with 'sudo' without a password.
@@ -1190,6 +1194,31 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         if self._passwdless_sudo is None:
             self._passwdless_sudo = self._check_passwdless_sudo()
         return self._passwdless_sudo
+
+    def _check_env_default_signal(self):
+        """
+        Check that the 'env' tool supports the '--default-signal' option.
+
+        Raises:
+            ErrorNotSupported: The 'env' tool does not support the '--default-signal' option.
+        """
+
+        # The '--default-signal' option needs GNU coreutils 8.31 or newer. A shell cannot reset
+        # signals ignored at its start. If older hosts have to be supported, use Python 3.8+:
+        #
+        #   exec python3 -c 'import os, signal, sys; [signal.signal(s, signal.SIG_DFL) for s in
+        #   signal.valid_signals() - {signal.SIGKILL, signal.SIGSTOP}];
+        #   os.execvp("sh", ["sh", "-c", sys.argv[1]])' '<cmd>'
+        #
+        # Resetting all signals matters, because Python ignores SIGPIPE and SIGXFSZ at start.
+        if self._env_default_signal is None:
+            _, _, exitcode = self.run("env --default-signal true", timeout=32)
+            self._env_default_signal = exitcode == 0
+
+        if not self._env_default_signal:
+            raise ErrorNotSupported(f"The 'env' tool{self.hostmsg} does not support the "
+                                    f"'--default-signal' option, which needs GNU coreutils 8.31 "
+                                    f"or newer")
 
     def _check_is_root(self) -> bool:
         """
@@ -1699,11 +1728,21 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         #
         # The run part runs 'cmd':
         #
-        #   exec sh -c '<cmd>'
+        #   exec env --default-signal sh -c '<cmd>'
         #
         # 'exec' replaces the child shell with 'cmd' in the same process, so the child shell
         # becomes the detached process. The detached process keeps the PID and the start time, so
         # the '/proc/<pid>/stat' line from the handshake part identifies the detached process.
+        #
+        # 'env --default-signal' makes 'cmd' handle signals the same way as a command started
+        # normally, so that, for example, SIGINT from 'DetachedProcess.signal()' stops it. Terminal
+        # signals, such as SIGINT from Ctrl-C, still do not reach 'cmd', because it runs in a new
+        # session without a controlling terminal.
+        #
+        # Without 'env --default-signal', 'cmd' would ignore SIGINT and SIGQUIT: a shell without job
+        # control starts background commands with these signals ignored, both shells are background
+        # commands, and ignored signals are inherited. 'env --default-signal' resets all signals to
+        # the default action before 'cmd' starts, and 'cmd' may then set up its own signal handling.
 
         stdout_path_q = shlex.quote(str(stdout_path))
         stderr_path_q = shlex.quote(str(stderr_path)) if stderr_path else ""
@@ -1719,7 +1758,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         if cwd:
             setup_part += f"cd {shlex.quote(str(cwd))} && "
 
-        run_part = f"exec sh -c {shlex.quote(cmd)}"
+        run_part = f"exec env --default-signal sh -c {shlex.quote(cmd)}"
 
         child_cmd_q = shlex.quote(handshake_part + setup_part + run_part)
         wrapper_cmd = f"cat /proc/$$/stat >&3; sh -c {child_cmd_q} & exec 3>&- 4<&-; wait $!"
@@ -1783,11 +1822,14 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
             ErrorPermissionDenied: The command cannot be executed with superuser privileges.
             ErrorNotFound: The 'setsid' tool is not installed.
+            ErrorNotSupported: The 'env' tool does not support the '--default-signal' option.
             ErrorTimeOut: Starting the command timed out.
 
         Notes:
             - The detached process is the command. A wrapper shell waits for the command, and with
               'exitcode_path' writes its exit code.
+            - The command starts with the default action for all signals, as a command started
+              normally, even though the detached process starts in the background.
         """
 
         cmd = self._cmd_to_str(cmd)
@@ -1797,8 +1839,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         exitcode_fpath = Path(exitcode_path) if exitcode_path else None
 
         # The start command reports a missing 'setsid' only to the standard error file of the
-        # detached process, so check for it here to give a clear error.
+        # detached process, so check for it here to give a clear error. The same applies to
+        # 'env --default-signal'.
         self.which("setsid")
+        self._check_env_default_signal()
 
         start_cmd = self._format_detached_cmd(cmd, stdout_fpath, stderr_fpath, exitcode_fpath,
                                               cwd, env)

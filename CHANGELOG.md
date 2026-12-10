@@ -7,6 +7,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix `run_detached()` commands ignoring SIGINT and SIGQUIT. Commands now start
+  with the default action for all signals.
+
 ### Added
 
 - Add the `levels` argument to `Dmesg`, to get only the kernel log messages of

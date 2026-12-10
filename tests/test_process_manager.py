@@ -27,6 +27,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
+    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -2132,6 +2133,44 @@ def test_run_detached_su(params: CommonTestParamsTypedDict):
         _wait_for_detached(dproc)
     finally:
         # The directory belongs to the user, so the user can remove the files created by root.
+        _cleanup_detached(pman, dprocs, tmpdir)
+
+def test_run_detached_default_signals(params: CommonTestParamsTypedDict,
+                                      monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a detached command starts with the default action for all signals, and gets the
+    signals it handles.
+    """
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+    dprocs: list[DetachedProcessType] = []
+
+    try:
+        # The shell runs 'grep' directly, so '/proc/self' is the 'grep' process.
+        cmd = "grep SigIgn /proc/self/status"
+        dproc = pman.run_detached(cmd, tmpdir / "stdout", exitcode_path=tmpdir / "exitcode")
+        dprocs.append(dproc)
+        _wait_for_detached(dproc, exited=False)
+        assert dproc.read_stdout() == "SigIgn:\t0000000000000000\n"
+
+        # A command that handles SIGINT gets it.
+        cmd = "trap 'echo got SIGINT; exit 7' INT; echo ready; while :; do sleep 0.1; done"
+        dproc = pman.run_detached(cmd, tmpdir / "stdout")
+        dprocs.append(dproc)
+
+        start_time = time.monotonic()
+        while dproc.read_stdout() != "ready\n" and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+
+        assert dproc.signal(signal.SIGINT)
+        _wait_for_detached(dproc)
+        assert dproc.read_stdout() == "ready\ngot SIGINT\n"
+
+        monkeypatch.setattr(pman, "_env_default_signal", False)
+        with pytest.raises(ErrorNotSupported):
+            pman.run_detached("true", tmpdir / "stdout")
+    finally:
         _cleanup_detached(pman, dprocs, tmpdir)
 
 def test_wait_exitcode_finish(params: CommonTestParamsTypedDict, hostspec: str, username: str):
