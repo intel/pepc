@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide 'LoggerFile', a write-only file-like object that routes written data to the logger."""
+"""
+Provide 'LoggerFile', a write-only file-like object that routes written data to the logger.
+
+Public classes overview.
+
+    - 'LoggerFile' - a write-only file-like object that routes written data to the logger.
+"""
 
 from __future__ import annotations
 
@@ -27,6 +33,16 @@ class LoggerFile(IO[str]):
 
     The intended use case is to capture output of a command run via a process manager and route it
     through the logging system.
+
+    Public methods overview.
+
+    - 'write()' - log the complete lines and buffer the incomplete last line.
+    - 'writelines()' - write a list of lines.
+    - 'flush()' - flush the logger handlers.
+    - 'close()' - log the buffered data and flush the logger handlers.
+
+    The other methods exist to satisfy the 'IO' interface. The read, seek, 'tell()', 'truncate()',
+    and 'fileno()' methods raise 'io.UnsupportedOperation'.
 
     Examples:
         - Route command stdout to the logger at INFO level and stderr at WARNING level:
