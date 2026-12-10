@@ -23,8 +23,11 @@ from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
+    from typing import Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+
+    DmesgLevelType = Literal["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -39,7 +42,9 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
     - 'close()' - uninitialize the class instance.
     """
 
-    def __init__(self, pman: ProcessManagerType | None = None, levels: Sequence[str] = ()):
+    def __init__(self,
+                 pman: ProcessManagerType | None = None,
+                 levels: Sequence[DmesgLevelType] = ()):
         """
         Initialize a class instance.
 
