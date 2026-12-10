@@ -5,7 +5,24 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide functions for obtaining, splitting and comparing Linux kernel version numbers."""
+"""
+Provide functions for obtaining, splitting and comparing Linux kernel version numbers.
+
+Public functions overview.
+
+1. Obtaining kernel versions.
+    - 'get_kver()' - return the version of the running kernel.
+    - 'get_kver_ktree()' - return the kernel version of a configured kernel source tree.
+    - 'get_kver_bin()' - return the kernel version of a compiled kernel binary.
+2. Splitting and comparing kernel versions.
+    - 'split_kver()' - split a kernel version string into its components.
+    - 'kver_lt()' - check if one kernel version is less than another.
+    - 'kver_ge()' - check if one kernel version is greater than or equal to another.
+
+Public types overview.
+
+    - 'SplitKernelVersionTypedDict' - kernel version components returned by 'split_kver()'.
+"""
 
 from __future__ import annotations
 
