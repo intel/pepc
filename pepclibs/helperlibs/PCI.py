@@ -6,7 +6,21 @@
 # Authors: Antti Laakso <antti.laakso@intel.com>
 #          Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Provide API for Linux PCI devices control and discovery."""
+"""
+Provide API for Linux PCI devices control and discovery.
+
+Public classes overview.
+
+    - 'LsPCI' - list PCI devices.
+
+Public functions overview.
+
+    - 'get_basic_info()' - get basic information about a PCI device.
+
+Public types overview.
+
+    - 'PCIInfoTypedDict' - basic PCI device information.
+"""
 
 from __future__ import annotations
 
@@ -76,7 +90,14 @@ def get_basic_info(addr: str, pman: ProcessManagerType | None = None) -> PCIInfo
     return info
 
 class LsPCI(ClassHelpers.SimpleCloseContext):
-    """List PCI devices."""
+    """
+    List PCI devices.
+
+    Public methods overview.
+
+    - 'lspci()' - yield basic information for every PCI device on the host.
+    - 'close()' - uninitialize the class instance.
+    """
 
     def __init__(self, pman: ProcessManagerType | None = None):
         """
