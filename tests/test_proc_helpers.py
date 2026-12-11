@@ -16,12 +16,13 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs import ProcHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs import LocalProcessManager, ProcHelpers, Trivial
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from pathlib import Path
     from typing import Final, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
@@ -318,3 +319,40 @@ def test_signal_processes(params: _TestParamsTypedDict, secs: int):
 
     procs = _find_procs(secs, pman)
     assert not procs, f"Processes survived 'SIGTERM'{pman.hostmsg}: {procs}"
+
+class _FakeCmdlineProcessManager(LocalProcessManager.LocalProcessManager):
+    """A local process manager that reads files from a dictionary instead of the file system."""
+
+    def __init__(self, files: dict[str, str]):
+        """
+        Initialize a class instance.
+
+        Args:
+            files: The file contents to return, indexed by the file path.
+        """
+
+        super().__init__()
+        self._files = files
+
+    def read_file(self, path: Path | str) -> str:
+        """Return the contents of file 'path' from the dictionary."""
+
+        path = str(path)
+        if path not in self._files:
+            raise ErrorNotFound(f"File '{path}' does not exist{self.hostmsg}")
+        return self._files[path]
+
+def test_get_argv():
+    """Test that 'get_argv()' splits '/proc/<pid>/cmdline' into arguments."""
+
+    files = {"/proc/1/cmdline": "qemu\0-name\0guest one\0\0",
+             "/proc/2/cmdline": "renamed\0title with spaces",
+             "/proc/3/cmdline": ""}
+
+    with _FakeCmdlineProcessManager(files) as pman:
+        assert ProcHelpers.get_argv(1, pman=pman) == ["qemu", "-name", "guest one", ""]
+        assert ProcHelpers.get_argv(2, pman=pman) == ["renamed", "title with spaces"]
+        assert ProcHelpers.get_argv(3, pman=pman) == []
+
+        with pytest.raises(ErrorNotFound):
+            ProcHelpers.get_argv(4, pman=pman)

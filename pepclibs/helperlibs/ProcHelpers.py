@@ -14,6 +14,7 @@ Public functions overview.
     - 'signal_pids()' - send a signal to processes with the specified PIDs.
     - 'grep_processes()' - find processes matching a regular expression.
     - 'signal_processes()' - send a signal to processes matching a regular expression.
+    - 'get_argv()' - return the command line arguments of a process.
 """
 
 from __future__ import annotations
@@ -380,3 +381,33 @@ def signal_processes(regex: str | re.Pattern[str],
                     must_die=must_die, interval=interval, su=su)
 
         return procs
+
+def get_argv(pid: int, pman: ProcessManagerType | None = None) -> list[str]:
+    """
+    Return the command line arguments of a process.
+
+    Args:
+        pid: The process PID.
+        pman: The process manager object for the host the process runs on. Use the local host by
+              default.
+
+    Returns:
+        The arguments, or an empty list for a kernel thread or a zombie process.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+
+    Notes:
+        - Unlike the 'ps' output, the arguments stay separate even when they contain spaces.
+    """
+
+    with ProcessManager.pman_or_local(pman) as wpman:
+        cmdline = wpman.read_file(f"/proc/{pid}/cmdline")
+
+    if not cmdline:
+        return []
+
+    # The arguments are separated and terminated by NUL bytes. A process that rewrites its command
+    # line, for example with 'setproctitle()', may leave out the terminating NUL byte.
+    cmdline = cmdline.removesuffix("\0")
+    return cmdline.split("\0")
