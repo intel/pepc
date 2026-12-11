@@ -1221,7 +1221,7 @@ def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
     assert stdout == "jump\n"
 
     # Nothing listens on port 1, the error must name the jump host.
-    with pytest.raises(ErrorConnect, match=f"via {pman.hostname}"):
+    with pytest.raises(ErrorConnect, match=f"via '{pman.hostname}'"):
         _get_tunnelled_pman(pman, pman, port=1)
 
     # After the jump host connection is closed, the tunnelled process manager must fail, not hang.
