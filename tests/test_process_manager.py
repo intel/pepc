@@ -169,8 +169,8 @@ def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Pa
     stderr_path = tmp_path / "stderr.txt"
     with stdout_path.open("w+", encoding="utf-8") as stdout_fobj, \
          stderr_path.open("w+", encoding="utf-8") as stderr_fobj:
-        stdout, stderr = pman.run_verify_join(cmd, timeout=_TIMEOUT, mix_output=False,
-                                              output_fobjs=(stdout_fobj, stderr_fobj))
+        stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, mix_output=False,
+                                         output_fobjs=(stdout_fobj, stderr_fobj))
         assert stdout == "1: hello\n2: world\n"
         assert stderr == "1: hello-x\n2: world-x\n"
 
@@ -187,8 +187,8 @@ def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Pa
         stderr_fobj.seek(0)
         stderr_fobj.truncate(0)
 
-        _stdout, _stderr = pman.run_verify_nojoin(cmd, timeout=_TIMEOUT, mix_output=True,
-                                                  output_fobjs=(stdout_fobj, stderr_fobj))
+        _stdout, _stderr = pman.run_verify(cmd, timeout=_TIMEOUT, mix_output=True, join=False,
+                                           output_fobjs=(stdout_fobj, stderr_fobj))
 
         assert sorted(_stdout) == ["1: hello\n", "1: hello-x\n",
                                    "2: world\n", "2: world-x\n"]
@@ -294,14 +294,13 @@ def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     # Note, in case of a remote host, the 'newgrp' argument is useless, and the PGID of the remote
     # process will always be different from the PGID of the local process.
     for intsh in (True, False):
-        stdout, stderr = pman.run_verify_join("ps -o pgid= -p $$",
-                                              timeout=_TIMEOUT, newgrp=False, intsh=intsh)
+        stdout, stderr = pman.run_verify("ps -o pgid= -p $$", timeout=_TIMEOUT, newgrp=False,
+                                         intsh=intsh)
         if not pman.is_remote:
             assert stdout.strip() == str(pgid)
             assert stderr == ""
 
-        stdout, _ = pman.run_verify_join("ps -o pgid= -p $$",
-                                         timeout=_TIMEOUT, newgrp=True, intsh=intsh)
+        stdout, _ = pman.run_verify("ps -o pgid= -p $$", timeout=_TIMEOUT, newgrp=True, intsh=intsh)
         if not pman.is_remote:
             assert stdout.strip() != str(pgid)
 
@@ -1541,7 +1540,7 @@ def test_abspath(params: CommonTestParamsTypedDict):
         pman.abspath(bogus_path)
 
 def test_no_trailing_newline(params: CommonTestParamsTypedDict):
-    """Test that 'run_verify_nojoin()' captures the last line when it has no trailing newline."""
+    """Test that 'run_verify(join=False)' captures the last line without a trailing newline."""
 
     pman = params["pman"]
 
@@ -1560,8 +1559,8 @@ def test_no_trailing_newline(params: CommonTestParamsTypedDict):
             if su and not have_su:
                 continue
 
-            stdout, _ = pman.run_verify_nojoin(f"cat {test_file}", timeout=_TIMEOUT,
-                                               intsh=intsh, su=su)
+            stdout, _ = pman.run_verify(f"cat {test_file}", timeout=_TIMEOUT, join=False,
+                                        intsh=intsh, su=su)
 
             assert stdout == ["line1\n", "line2\n", "no newline here"], \
                    f"Last line without newline was lost or mangled (intsh={intsh}, su={su})"
@@ -1609,7 +1608,7 @@ def test_su_available(params: CommonTestParamsTypedDict):
     if not pman.is_remote and Trivial.is_root():
         su_must_work = True
     elif pman.is_remote:
-        stdout, _, _ = pman.run_join("id -u")
+        stdout, _, _ = pman.run("id -u")
         su_must_work = stdout.strip() == "0"
     else:
         su_must_work = False
@@ -1621,32 +1620,32 @@ def test_su_available(params: CommonTestParamsTypedDict):
     if not su_must_work:
         pytest.skip("No root access or passwordless sudo available")
 
-    stdout, stderr = pman.run_verify_join("id -u", su=True)
+    stdout, stderr = pman.run_verify("id -u", su=True)
     assert stdout.strip() == "0"
     assert stderr == ""
 
 def test_run_verify_su(params: CommonTestParamsTypedDict):
-    """Test the 'su' argument of the 'run_verify_nojoin()' method."""
+    """Test the 'su' argument of the 'run_verify()' method."""
 
     pman = params["pman"]
 
     # 'su=False' should always succeed. Verify both stdout and stderr are captured correctly.
     cmd = "sh -c 'echo out; echo err >&2'"
-    stdout, stderr = pman.run_verify_join(cmd, su=False)
+    stdout, stderr = pman.run_verify(cmd, su=False)
     assert stdout == "out\n"
     assert stderr == "err\n"
 
     # 'su=True' requires root access or passwordless sudo. If neither is available,
     # 'ErrorPermissionDenied' is raised. If it succeeds, the process must run as root (UID 0).
     try:
-        stdout, stderr = pman.run_verify_join("id -u", su=True)
+        stdout, stderr = pman.run_verify("id -u", su=True)
         assert stdout.strip() == "0"
         assert stderr == ""
     except ErrorPermissionDenied as err:
         pytest.skip(str(err))
 
     cmd = "sh -c 'echo out; echo err >&2'"
-    stdout, stderr = pman.run_verify_join(cmd, su=True)
+    stdout, stderr = pman.run_verify(cmd, su=True)
     assert stdout == "out\n"
     assert stderr == "err\n"
 
@@ -1734,7 +1733,7 @@ def test_open_su(params: CommonTestParamsTypedDict):
 
     # Skip the test if 'su=True' is not available.
     try:
-        pman.run_verify_join("true", su=True)
+        pman.run_verify("true", su=True)
     except ErrorPermissionDenied as err:
         pytest.skip(str(err))
 

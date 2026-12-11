@@ -2070,7 +2070,7 @@ for ent in entries:
 print(json.dumps(result))"""
         cmd = f"{python_path} -c {shlex.quote(script)}"
 
-        stdout, stderr, exitcode = self.run_join(cmd, su=su)
+        stdout, stderr, exitcode = self.run(cmd, su=su)
 
         if exitcode == 2:
             raise ErrorNotFound(f"Directory '{path}' does not exist{self.hostmsg}") from None

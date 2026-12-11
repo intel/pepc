@@ -330,7 +330,7 @@ for cpu, cpus_info in transaction_buffer.items():
 
         regex = re.compile(r"ERROR: (Permission|Write): CPU: (\d+): Path: (.+): Error: (.+)")
 
-        stdout, _ = self._pman.run_verify_join(cmd, su=su)
+        stdout, _ = self._pman.run_verify(cmd, su=su)
         for line in stdout.splitlines():
             if not line.startswith("ERROR: "):
                 continue

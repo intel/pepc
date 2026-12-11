@@ -71,7 +71,7 @@ def _get_procs_info(pman: ProcessManagerType) -> tuple[dict[int, str], dict[int,
     """
 
     cmd = "ps -e -o pid=,ppid=,stat="
-    lines, _ = pman.run_verify_nojoin(cmd)
+    lines, _ = pman.run_verify(cmd, join=False)
 
     states: dict[int, str] = {}
     children: dict[int, list[int]] = {}
@@ -282,7 +282,7 @@ def signal_pids(pids: Iterable[int],
 
         # Something refused to die, find out what.
         pids_comma = ",".join(str(p) for p in pids_list)
-        msg, _ = wpman.run_verify_join(f"ps -ww -fp {pids_comma} --no-headers")
+        msg, _ = wpman.run_verify(f"ps -ww -fp {pids_comma} --no-headers")
         if not msg:
             msg = "PIDs " + ", ".join(str(p) for p in pids_list)
 
@@ -309,7 +309,7 @@ def grep_processes(regex: str | re.Pattern[str],
     cmd = "ps -ww axo pid,args"
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        stdout, stderr = wpman.run_verify_nojoin(cmd)
+        stdout, stderr = wpman.run_verify(cmd, join=False)
 
         if len(stdout) < 2:
             stdout_str = "".join(stdout)

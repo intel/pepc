@@ -449,7 +449,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
 '"""
 
         try:
-            stdout, stderr = self._pman.run_verify_join(cmd, su=su)
+            stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             errmsg = err.indent(2)
             raise type(err)(f"Failed to write sysfs files{self._pman.hostmsg}:\n"
@@ -772,7 +772,7 @@ for path in paths:
 '"""
 
             try:
-                stdout, stderr = self._pman.run_verify_nojoin(cmd, su=su)
+                stdout, stderr = self._pman.run_verify(cmd, join=False, su=su)
             except Error as err:
                 errmsg = err.indent(2)
                 raise type(err)(f"Failed to read sysfs files{self._pman.hostmsg}:\n"
@@ -1145,7 +1145,7 @@ for path in paths:
 '"""
 
         try:
-            stdout, stderr = self._pman.run_verify_join(cmd, su=su)
+            stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             what = "" if not what else f" {what}"
             errmsg = err.indent(2)

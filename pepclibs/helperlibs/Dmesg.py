@@ -100,7 +100,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             The output of the 'dmesg' command as a list of lines.
         """
 
-        output, _ = self._pman.run_verify_nojoin(self._cmd)
+        output, _ = self._pman.run_verify(self._cmd, join=False)
 
         if capture:
             self.captured = output

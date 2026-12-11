@@ -70,7 +70,7 @@ def list_listening(pman: ProcessManagerType | None = None) -> dict[int, list[tup
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        stdout, _ = wpman.run_verify_join("ss -Hltnp")
+        stdout, _ = wpman.run_verify("ss -Hltnp")
 
     listening: dict[int, list[tuple[str, int]]] = {}
     for line in stdout.splitlines():
@@ -100,7 +100,7 @@ def list_established(address: str = "", pman: ProcessManagerType | None = None) 
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        stdout, _ = wpman.run_verify_join("ss -Htn state established")
+        stdout, _ = wpman.run_verify("ss -Htn state established")
 
     ports: set[int] = set()
     for line in stdout.splitlines():

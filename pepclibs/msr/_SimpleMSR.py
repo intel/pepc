@@ -317,7 +317,7 @@ for cpu in cpus:
 '"""
 
         try:
-            stdout, stderr = self._pman.run_verify_join(cmd, su=su)
+            stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             raise type(err)(f"Failed to read MSR '{regaddr:#x}' on CPUs {cpus_str}"
                             f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
@@ -555,7 +555,7 @@ for cpu in cpus:
                    regaddr, regval, self._pman.hostmsg)
 
         try:
-            stdout, stderr = self._pman.run_verify_join(cmd, su=su)
+            stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             errmsg = err.indent(2)
             raise type(err)(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' on CPUs "

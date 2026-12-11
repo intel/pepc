@@ -43,7 +43,7 @@ def _mock_ss(monkeypatch: pytest.MonkeyPatch,
         stdout: The command output.
     """
 
-    monkeypatch.setattr(lpman, "run_verify_join", lambda cmd: (stdout, ""))
+    monkeypatch.setattr(lpman, "run_verify", lambda cmd: (stdout, ""))
 
 def test_list_listening(monkeypatch: pytest.MonkeyPatch,
                         lpman: LocalProcessManager.LocalProcessManager):

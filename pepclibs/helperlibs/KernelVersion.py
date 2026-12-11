@@ -273,7 +273,7 @@ def get_kver_ktree(ktree: Path, pman: ProcessManagerType | None = None, makecmd:
         cmd = makecmd + " --quiet -- kernelrelease"
 
         try:
-            kver = wpman.run_verify_join(cmd)[0].strip()
+            kver = wpman.run_verify(cmd)[0].strip()
         except Error as err:
             raise type(err)(f"Cannot detect kernel version in '{ktree}':\n{err.indent(2)}\n"
                             f"Make sure kernel sources are configured.") from err
@@ -296,7 +296,7 @@ def get_kver_bin(path: Path, pman: ProcessManagerType | None = None) -> str:
     cmd = f"file -- {shlex.quote(str(path))}"
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        stdout = wpman.run_verify_join(cmd)[0].strip()
+        stdout = wpman.run_verify(cmd)[0].strip()
 
         msg = f"Ran this command: {cmd}, got output:\n{stdout}"
 

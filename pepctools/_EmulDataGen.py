@@ -290,7 +290,7 @@ def _copy_file(pman: ProcessManagerType, src: Path, outdir: Path):
         raise Error(f"Failed to create directory '{dst.parent}':\n{errmsg}") from err
 
     # In some cases '/proc/cpuinfo' is not fully copied when using 'scp' or 'rsync'.
-    res = pman.run_join(f"cat -- '{src}'")
+    res = pman.run(f"cat -- '{src}'")
     if res.exitcode != 0:
         _LOG.notice("'cat %s' exited with code %d", src, res.exitcode)
 
@@ -417,7 +417,7 @@ def _copy_tpmi_dir(pman: ProcessManagerType, srcdir: Path, dstdir: Path):
         if stat.S_ISDIR(entry["mode"]):
             _copy_tpmi_dir(pman, entry["path"], dst)
         elif stat.S_ISREG(entry["mode"]):
-            result = pman.run_join(f"cat -- '{entry['path']}'")
+            result = pman.run(f"cat -- '{entry['path']}'")
             if result.exitcode != 0:
                 raise Error(f"Failed to read '{entry['path']}'{pman.hostmsg}:\n"
                             f"{result.stderr.strip()}")
@@ -483,7 +483,7 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
             fobj.write("# Format: <ro|rw>|<sysfs_path>|<value>\n")
 
             for entry in _SYSFS_INLINE_CMDS:
-                res = pman.run_join(entry["command"])
+                res = pman.run(entry["command"])
                 if res.exitcode != 0:
                     _LOG.notice("Command '%s' exited with code %d",
                                 entry["command"], res.exitcode)

@@ -217,7 +217,7 @@ def install_pepc(pman: ProcessManagerType,
 
     if min_version:
         pepc_bin = installer.install_path / "bin" / "pepc"
-        stdout, _ = pman.run_verify_join(f"'{pepc_bin}' --version")
+        stdout, _ = pman.run_verify(f"'{pepc_bin}' --version")
         installed_version = stdout.strip()
         what = "pepc version component"
         installed_nums = Trivial.split_csv_line(installed_version, sep=".")

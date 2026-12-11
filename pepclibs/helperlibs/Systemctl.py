@@ -127,7 +127,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
             # The error path: unit state did not change.
             status = ""
             try:
-                status, _ = self._pman.run_verify_join(f"{self._systemctl_path} status -- '{unit}'")
+                status, _ = self._pman.run_verify(f"{self._systemctl_path} status -- '{unit}'")
             except Error:
                 pass
 
@@ -200,7 +200,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
             True if the unit's state matches the specified state, False otherwise.
         """
 
-        output, _, _ = self._pman.run_join(f"{self._systemctl_path} is-{what} -- '{unit}'")
+        output, _, _ = self._pman.run(f"{self._systemctl_path} is-{what} -- '{unit}'")
         output = output.strip()
 
         return output == what
@@ -275,7 +275,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
 
         cmd = f"{self._systemctl_path} list-timers"
         timers = []
-        for part in self._pman.run_verify_join(cmd)[0].split():
+        for part in self._pman.run_verify(cmd)[0].split():
             if part.endswith(".timer"):
                 timers.append(part)
         if timers:

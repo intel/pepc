@@ -108,7 +108,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
         _LOG.debug(f"Reading from file '{path}' with size {size} and mode '{self._mode}' via sudo"
                    f"{self._pman.hostmsg}")
 
-        stdout, _ = self._pman.run_verify_join(f"cat {shlex.quote(path)}", su=True)
+        stdout, _ = self._pman.run_verify(f"cat {shlex.quote(path)}", su=True)
         data = stdout[self._offset:]
         if size is not None:
             data = data[:size]
@@ -161,7 +161,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
             #
             # Read the current content, insert the new data at the current offset, and write the
             # full modified content back.
-            stdout, _ = self._pman.run_verify_join(f"cat {path_quoted}", su=True)
+            stdout, _ = self._pman.run_verify(f"cat {path_quoted}", su=True)
             end = self._offset + write_len
             file_content = stdout[:self._offset] + str_data + stdout[end:]
             cmd = f"printf '%s' {shlex.quote(file_content)} > {path_quoted}"
@@ -208,7 +208,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
             raise Error(f"Truncating sysfs files is not supported, file '{path}'"
                         f"{self._pman.hostmsg}")
 
-        stdout, _ = self._pman.run_verify_join(f"cat {path_quoted}", su=True)
+        stdout, _ = self._pman.run_verify(f"cat {path_quoted}", su=True)
 
         if size > len(stdout):
             raise Error(f"Extending file size is not supported: Requested size {size}, current "

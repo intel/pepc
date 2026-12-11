@@ -342,7 +342,7 @@ except Exception as err:
 '"""
 
         try:
-            stdout, stderr = self._pman.run_verify_nojoin(cmd)
+            stdout, stderr = self._pman.run_verify(cmd, join=False)
         except Error as err:
             errmsg = err.indent(2)
             raise type(err)(f"Failed to list C-state directories{self._pman.hostmsg}:\n"

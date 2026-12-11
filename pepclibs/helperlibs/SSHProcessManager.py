@@ -531,7 +531,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         self._dbg("SSHProcess._read_pid(): Reading PID for the following command: %s", self.cmd)
 
-        stdout, stderr, _ = self.wait_nojoin(timeout=32, lines=(1, -1))
+        stdout, stderr, _ = self.wait(timeout=32, lines=(1, -1), join=False)
 
         msg = f"\nThe command{self.hostmsg} was:\n{self.cmd}" \
               f"\nThe actual (real) command was:\n{self.real_cmd}"
@@ -1329,7 +1329,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         timeout = 32
         with self._do_run_async("id -u", intsh=True) as proc:
-            result = proc.wait_join(timeout=timeout, capture_output=True)
+            result = proc.wait(timeout=timeout, capture_output=True)
 
         if result.exitcode is None:
             msg = self.get_cmd_failure_msg("id -u", result.stdout, result.stderr,
@@ -1559,7 +1559,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         with lpman:
             if self._scp_has_sftp is not False:
                 cmd = _format_cmd(True)
-                stdout, stderr, exitcode = lpman.run_join(cmd)
+                stdout, stderr, exitcode = lpman.run(cmd)
                 if exitcode == 0:
                     self._scp_has_sftp = True
                     return
@@ -1808,7 +1808,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         # Note, '%N' requires GNU 'date'. Some implementations, such as older busybox versions, print
         # a literal 'N', and parsing fails with an error.
         cmd = "date +%s.%N"
-        stdout, _ = self.run_verify_join(cmd)
+        stdout, _ = self.run_verify(cmd)
         what = f"current time{self.hostmsg} acquired via SSH using '{cmd}'"
         return Trivial.str_to_float(stdout, what=what)
 
@@ -1943,7 +1943,7 @@ except OSError as err:
         script = f"import os; print(os.stat({str(path)!r}).st_mtime)"
         cmd = f"{python_path} -c {shlex.quote(script)}"
         try:
-            stdout, _ = self.run_verify_join(cmd)
+            stdout, _ = self.run_verify(cmd)
         except Error as err:
             if "FileNotFoundError" in str(err):
                 raise ErrorNotFound(f"'{path}' does not exist{self.hostmsg}") from err
@@ -1970,7 +1970,7 @@ except OSError as err:
         python_path = self.get_python_path()
         script = f"from pathlib import Path; print(Path({str(path)!r}).resolve())"
         cmd = f"{python_path} -c {shlex.quote(script)}"
-        stdout, _ = self.run_verify_join(cmd)
+        stdout, _ = self.run_verify(cmd)
 
         rpath = stdout.strip()
 
@@ -1986,7 +1986,7 @@ except OSError as err:
         if basedir:
             cmd += f" -p {shlex.quote(str(basedir))}"
 
-        stdout, _ = self.run_verify_join(cmd)
+        stdout, _ = self.run_verify(cmd)
         path = stdout.strip()
         if not path:
             raise Error(f"Cannot create a temporary directory{self.hostmsg}, the following command "
@@ -1999,10 +1999,10 @@ except OSError as err:
         """Refer to 'ProcessManagerBase.get_envar()'."""
 
         try:
-            stdout, _ = self.run_verify_join(f"echo ${envar}")
+            stdout, _ = self.run_verify(f"echo ${envar}")
         except ErrorNotFound:
             # See commentaries in '_shell_test()', this is a similar case.
-            stdout, _ = self.run_verify_join(f"sh -c -l \"echo ${envar}\"")
+            stdout, _ = self.run_verify(f"sh -c -l \"echo ${envar}\"")
 
         result = stdout.strip()
         if result:
@@ -2021,7 +2021,7 @@ except OSError as err:
         for which_cmd in which_cmds:
             cmd = f"{which_cmd} -- {shlex.quote(str(program))}"
             try:
-                res = self.run_nojoin(cmd)
+                res = self.run(cmd, join=False)
             except ErrorNotFound:
                 if which_cmd != which_cmds[-1]:
                     # We have more commands to try.

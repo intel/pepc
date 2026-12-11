@@ -90,7 +90,7 @@ def _spawn(script: str, secs: int, count: int, pman: ProcessManagerType) -> int:
         The PID of the process that runs the script.
     """
 
-    stdout, _ = pman.run_verify_join(f"nohup bash -c '{script}' >/dev/null 2>&1 & echo $!")
+    stdout, _ = pman.run_verify(f"nohup bash -c '{script}' >/dev/null 2>&1 & echo $!")
     pid = Trivial.str_to_int(stdout.strip(), what="background process PID")
 
     procs = _wait_for_procs(secs, count, pman)
@@ -171,7 +171,7 @@ def test_bind_pid(params: _TestParamsTypedDict, secs: int):
     def _get_affinity() -> list[int]:
         """Return the list of CPUs the test process is allowed to run on."""
 
-        stdout, _ = pman.run_verify_join(f"taskset -pc {pid}")
+        stdout, _ = pman.run_verify(f"taskset -pc {pid}")
         cpus_str = stdout.strip().rsplit(":", 1)[1]
         return Trivial.parse_int_list(cpus_str, what="CPU affinity list")
 
