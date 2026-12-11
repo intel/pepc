@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import typing
 
+import pytest
+
 from pepclibs.helperlibs import Human
 from pepclibs.helperlibs.Exceptions import Error
 
@@ -370,6 +372,24 @@ def test_parse_human():
         assert result == expected, \
                f"Bad result of parse_human('{hval}', '{unit}', target_unit='{target_unit}', " \
                f"integer={integer}):\nexpected '{expected}', got '{result}'"
+
+def test_parse_human_int():
+    """Test the 'parse_human_int()' function."""
+
+    # Each value is a whole number in the target unit, but converting it with floats gives a
+    # non-integer. For example, "15ns" is 15 * 1e-9 seconds, and dividing by 1e-9 gives
+    # 15.000000000000002, and "1us" in nanoseconds gives 999.9999999999999.
+    good = (("15ns", "s", "ns", 15), ("31us", "s", "us", 31), ("1us", "s", "ns", 1000),
+            ("1ms", "s", "us", 1000), ("0.1us", "s", "ns", 100))
+    for hval, unit, target_unit, expected in good:
+        result = Human.parse_human_int(hval, unit, target_unit=target_unit)
+        assert result == expected, \
+               f"Bad result of parse_human_int('{hval}', '{unit}', " \
+               f"target_unit='{target_unit}'):\nexpected '{expected}', got '{result}'"
+
+    for hval in ("1.5ns", "0.1ns", "inf", "nan"):
+        with pytest.raises(Error):
+            Human.parse_human_int(hval, "s", target_unit="ns")
 
 _PARSE_HUMAN_RANGE: Final[tuple[_ParseHumanRangeTestDataType, ...]] = (
     {"hval": "1,2", "unit": "s", "target_unit": "s", "integer": True, "sep": ",",

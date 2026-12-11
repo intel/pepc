@@ -35,6 +35,7 @@ Public constants overview.
 from __future__ import annotations
 
 import typing
+from fractions import Fraction
 from types import MappingProxyType
 
 from pepclibs.helperlibs import Logging, Trivial
@@ -341,10 +342,10 @@ def duration(seconds: float, s: bool = True) -> str:
 def _tokenize(hval: str,
               specs: dict[str, str],
               what: str = "",
-              multiple: bool = True) -> dict[str, int | float]:
+              multiple: bool = True) -> dict[str, Fraction]:
     """
     Split a human-provided value string into tokens based on unit names specified in the 'specs'
-    dictionary.
+    dictionary. Return the amounts as exact fractions, so that "0.1" is exactly one tenth.
 
     Args:
         hval: The human-provided value string to be tokenized.
@@ -361,14 +362,14 @@ def _tokenize(hval: str,
         >>> hval = "1d 4m 1s"
         >>> specs = {"d": "days", "m": "minutes", "s": "seconds"}
         >>> _tokenize(hval, specs)
-        {'d': 1, 'm': 4, 's': 1}
+        {'d': Fraction(1, 1), 'm': Fraction(4, 1), 's': Fraction(1, 1)}
     """
 
     if what:
         what = f" {what}"
 
     tokens_str: dict[str, str] = {}
-    tokens: dict[str, int | float] = {}
+    tokens: dict[str, Fraction] = {}
     rest = hval
 
     for spec in specs:
@@ -389,24 +390,35 @@ def _tokenize(hval: str,
         if idx < len(tokens_str) - 1:
             # This is not the last element, it must be an integer.
             try:
-                tokens[spec] = int(val)
+                tokens[spec] = Fraction(int(val))
             except ValueError:
                 raise Error(f"Failed to parse{what} value '{hval}': Non-integer amount of "
                             f"{specs[spec]}") from None
         else:
             # This is the last element. It can be a floating point or integer.
             try:
-                tokens[spec] = float(val)
+                tokens[spec] = Fraction(val)
             except ValueError:
                 raise Error(f"Failed to parse{what} value '{hval}': Non-numeric amount of "
                             f"{specs[spec]}") from None
 
-            if Trivial.is_int(val):
-                tokens[spec] = int(val)
-
     return tokens
 
-def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float], bool]:
+def _exact(scaler: float) -> Fraction:
+    """
+    Return a scaling factor as an exact fraction.
+
+    Args:
+        scaler: The scaling factor, for example 1000 or 0.001.
+
+    Returns:
+        The exact fraction, for example 1/1000 for 0.001.
+    """
+
+    # 'Fraction(0.001)' is the binary approximation of 0.001, but 'str(0.001)' is "0.001".
+    return Fraction(str(scaler))
+
+def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, Fraction], bool]:
     """
     Prepare for tokenizing a human-oriented value which has unit 'unit'.
 
@@ -417,7 +429,7 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
         A tuple containing:
             specs: The specifiers dictionary, suitable for passing to the '_tokenize()' function.
             scalers: The scalers dictionary, with keys being the specifiers from 'specs' and values
-                     being the corresponding scaling factors.
+                     being the corresponding exact scaling factors.
             multiple: Whether multiple specifiers can be used, such as in "1d 5h" for time.
     """
 
@@ -469,7 +481,11 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
     specs[unit] = fullname
     scalers[unit] = 1
 
-    return specs, scalers, multiple
+    exact_scalers: dict[str, Fraction] = {}
+    for spec, scaler in scalers.items():
+        exact_scalers[spec] = _exact(scaler)
+
+    return specs, exact_scalers, multiple
 
 @typing.overload
 def parse_human(hval: str | float,
@@ -553,17 +569,17 @@ def parse_human(hval: str | float,
     specs, scalers, multiple = _tokenize_prepare(base_unit)
     tokens = _tokenize(hval, specs, what=what, multiple=multiple)
 
-    result = 0.0
+    result = Fraction(0)
     for base_unit, val in tokens.items():
         result += val * scalers[base_unit]
 
     if target_sipfx:
-        result /= _SIPFX_SCALERS[target_sipfx]
+        result /= _exact(_SIPFX_SCALERS[target_sipfx])
 
     if integer:
-        result = round(result)
+        return round(result)
 
-    return result
+    return float(result)
 
 def parse_human_int(hval: str | float,
                     unit: str,
