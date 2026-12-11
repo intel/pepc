@@ -683,17 +683,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         if ipaddr:
             connhost = ipaddr
-            self._vhostname: str = f"{hostname} ({ipaddr})"
         else:
-            name = self._get_ssh_cfg_host_opt(hostname, "HostName")
-            if name:
-                connhost = name
-                self._vhostname = f"{hostname} ({connhost})"
-            else:
-                self._vhostname = connhost = hostname
+            connhost = self._get_ssh_cfg_host_opt(hostname, "HostName") or hostname
 
-        if jump_pman:
-            self._vhostname = f"{hostname} ({connhost}:{self.port} via {jump_pman._vhostname})"
+        # The host name or IP address the connection is opened to, see '_connect()'.
+        self._connhost = connhost
+        # The text appended to connection messages to name 'connhost', empty if it is 'hostname'.
+        self._connhostmsg = f" ({connhost})" if connhost != hostname else ""
 
         if not self.privkeypaths:
             try:
@@ -718,8 +714,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise Error(f"Private SSH key at '{path}' permissions are too wide: "
                             f"Make sure 'others' cannot read/write/execute it")
 
-        # The host name or IP address the connection is opened to, see '_connect()'.
-        self._connhost = connhost
         self._connect(connhost, keepalive)
 
     def _open_jump_chan(self, connhost: str) -> paramiko.Channel:
@@ -741,8 +735,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         transport = self._jump_pman.ssh.get_transport()
         if not transport or not transport.is_active():
-            raise ErrorConnect(f"Cannot connect to {self._vhostname}: The jump host connection is "
-                               f"closed")
+            raise ErrorConnect(f"Cannot connect to the SSH server{self.hostmsg}"
+                               f"{self._connhostmsg}: The jump host connection is closed")
 
         dest_addr = (connhost, self.port)
         src_addr = ("127.0.0.1", 0)
@@ -751,12 +745,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             return transport.open_channel("direct-tcpip", dest_addr=dest_addr, src_addr=src_addr,
                                           timeout=self.connection_timeout)
         except paramiko.ChannelException as err:
-            raise ErrorConnect(f"Cannot open a tunnel to {self._vhostname}: The jump host "
-                               f"reported: {err.text}") from err
+            raise ErrorConnect(f"Cannot open a tunnel to the SSH server{self.hostmsg}"
+                               f"{self._connhostmsg}: The jump host reported: {err.text}") from err
         except BaseException as err:
             msg = Error(str(err)).indent(2)
-            raise ErrorConnect(f"Cannot open a tunnel to {self._vhostname} with "
-                               f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
+            raise ErrorConnect(f"Cannot open a tunnel to the SSH server{self.hostmsg}"
+                               f"{self._connhostmsg} with {self.connection_timeout:g} secs "
+                               f"time-out:\n{msg}") from err
 
     def _close_jump_chan(self):
         """Close the jump host channel, if any. The jump host process manager stays open."""
@@ -781,10 +776,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         look_for_keys = not self.privkeypaths
 
-        _LOG.debug("Establishing SSH connection to %s, port %d, username '%s', timeout '%s', "
-                   "password '%s', priv. keys '%s', look_for_keys '%s'",
-                   self._vhostname, self.port, self.username, self.connection_timeout,
-                   self.password, self.privkeypaths, look_for_keys)
+        _LOG.debug("Establishing SSH connection to '%s' (%s), port %d, username '%s', timeout "
+                   "'%s', password '%s', priv. keys '%s', look_for_keys '%s'",
+                   self.hostname, self._connhost, self.port, self.username,
+                   self.connection_timeout, self.password, self.privkeypaths, look_for_keys)
 
         if self._jump_pman:
             self._jump_chan = self._open_jump_chan(connhost)
@@ -816,13 +811,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except paramiko.AuthenticationException as err:
             self._close_jump_chan()
             msg = Error(str(err)).indent(2)
-            raise ErrorConnect(f"SSH authentication failed when connecting to {self._vhostname} as "
-                               f"'{self.username}':\n{msg}") from err
+            raise ErrorConnect(f"SSH authentication as '{self.username}' failed for the SSH "
+                               f"server{self.hostmsg}{self._connhostmsg}:\n{msg}") from err
         except BaseException as err:
             self._close_jump_chan()
             msg = Error(str(err)).indent(2)
             conntype = "SSH" if self._jump_pman else "TCP"
-            raise ErrorConnect(f"Cannot establish {conntype} connection to {self._vhostname} with "
+            raise ErrorConnect(f"Cannot establish {conntype} connection to the SSH "
+                               f"server{self.hostmsg}{self._connhostmsg} with "
                                f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
 
         if keepalive < 0:
@@ -861,8 +857,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def close(self):
         """Close the SSH connection."""
 
-        _LOG.debug("Closing SSH connection to %s (port %d, username '%s', priv. keys '%s')",
-                   self._vhostname, self.port, self.username, self.privkeypaths)
+        _LOG.debug("Closing SSH connection to '%s' (%s), port %d, username '%s', priv. keys '%s'",
+                   self.hostname, self._connhost, self.port, self.username, self.privkeypaths)
 
         self._drop_intsh()
 
@@ -1134,8 +1130,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException as err:
             msg = Error(str(err)).indent(2)
             if self._is_conn_lost(err):
-                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
-                                   f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
+                raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot run the following "
+                                   f"command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot create a new SSH session for running the following "
                         f"command{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
@@ -1147,8 +1143,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise ErrorTimeOut(f"Cannot execute the following command in a new SSH session"
                                    f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
             if self._is_conn_lost(err):
-                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
-                                   f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
+                raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot run the following "
+                                   f"command:\n  {cmd}\nThe error is:\n{msg}") from err
             raise Error(f"Cannot execute the following command in a new SSH session"
                         f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
@@ -1669,8 +1665,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise ErrorTimeOut(f"Failed to establish SFTP session{self.hostmsg}:\n"
                                    f"{msg}") from err
             if self._is_conn_lost(err):
-                raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot establish "
-                                   f"SFTP session:\n{msg}") from err
+                raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot establish SFTP "
+                                   f"session:\n{msg}") from err
             raise Error(f"Failed to establish SFTP session{self.hostmsg}:\n{msg}") from err
 
         self._sftp = sftp
