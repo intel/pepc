@@ -235,15 +235,16 @@ def close(cls_obj: Any,
                      these attributes to 'None'.
 
     Notes:
-        - Skip attributes that are 'None'. Warn about attributes that do not exist.
+        - Skip attributes that are 'None'. An attribute that does not exist, for example because of
+          a typo in its name, is a bug.
     """
 
-    for attr in close_attrs:
+    for attr in (*close_attrs, *unref_attrs):
         if not hasattr(cls_obj, attr):
-            _LOG.warning("close(close_attrs=<attrs>): Non-existing attribute '%s' in '%s'",
-                         attr, cls_obj)
+            raise Error(f"BUG: Attribute '{attr}' does not exist in '{cls_obj}'")
 
-        obj = getattr(cls_obj, attr, None)
+    for attr in close_attrs:
+        obj = getattr(cls_obj, attr)
         if not obj:
             continue
 
@@ -261,10 +262,5 @@ def close(cls_obj: Any,
         setattr(cls_obj, attr, None)
 
     for attr in unref_attrs:
-        if not hasattr(cls_obj, attr):
-            _LOG.warning("close(unref_attrs=<list>): Non-existing attribute '%s' in '%s'",
-                         attr, cls_obj)
-
-        obj = getattr(cls_obj, attr, None)
-        if obj:
+        if getattr(cls_obj, attr):
             setattr(cls_obj, attr, None)

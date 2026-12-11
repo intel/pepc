@@ -9,7 +9,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from pepclibs.helperlibs import ClassHelpers
+from pepclibs.helperlibs.Exceptions import Error
 
 
 class _Closable:
@@ -71,4 +74,23 @@ def test_unref():
     ClassHelpers.close(owner, unref_attrs=("obj",))
 
     assert owner.obj is None
+    assert not obj.closed
+
+def test_close_bad_attr():
+    """Test that 'close()' reports an attribute that does not exist as a bug."""
+
+    owner = _Owner()
+
+    with pytest.raises(Error, match="BUG: .*'no_obj'"):
+        ClassHelpers.close(owner, close_attrs=("no_obj",))
+    with pytest.raises(Error, match="BUG: .*'no_obj'"):
+        ClassHelpers.close(owner, close_attrs={"no_obj": True})
+    with pytest.raises(Error, match="BUG: .*'no_obj'"):
+        ClassHelpers.close(owner, unref_attrs=("no_obj",))
+
+    # Nothing is closed if an attribute does not exist.
+    obj = owner.obj
+    assert obj is not None
+    with pytest.raises(Error, match="BUG: .*'no_obj'"):
+        ClassHelpers.close(owner, close_attrs=("obj", "no_obj"))
     assert not obj.closed
