@@ -34,6 +34,22 @@ def test_hostmsg_default(tmp_path: Path):
     with _SSHServer.SSHServer() as server, _SSHServer.get_ssh_pman(server, tmp_path) as pman:
         assert pman.hostmsg == " on host '127.0.0.1'"
 
+def _write_privkey(tmp_path: Path) -> Path:
+    """
+    Write a private key file, so that the process manager does not look up the user keys.
+
+    Args:
+        tmp_path: The temporary directory for the private key file.
+
+    Returns:
+        The path to the private key file.
+    """
+
+    keypath = tmp_path / "hostmsg_id_rsa"
+    paramiko.RSAKey.generate(2048).write_private_key_file(str(keypath))
+    keypath.chmod(0o600)
+    return keypath
+
 def test_hostmsg_connect(tmp_path: Path):
     """Test that a custom 'hostmsg' and the address are used in the errors about connecting."""
 
@@ -41,11 +57,7 @@ def test_hostmsg_connect(tmp_path: Path):
     with socket.create_server(("127.0.0.1", 0)) as sock:
         port = sock.getsockname()[1]
 
-    # Provide a private key, so that the process manager does not look up the user keys.
-    keypath = tmp_path / "id_rsa"
-    paramiko.RSAKey.generate(2048).write_private_key_file(str(keypath))
-    keypath.chmod(0o600)
-
+    keypath = _write_privkey(tmp_path)
     with pytest.raises(ErrorConnect) as excinfo:
         SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.1", port=port,
                                             username="test", password="test", privkeypath=keypath,
@@ -54,6 +66,23 @@ def test_hostmsg_connect(tmp_path: Path):
     errmsg = str(excinfo.value)
     assert f"Cannot establish TCP connection to the SSH server{_HOSTMSG} (127.0.0.1)" in errmsg
     assert "node1-td0" not in errmsg
+
+def test_hostmsg_jump_host(tmp_path: Path):
+    """Test that the default 'hostmsg' names the jump host."""
+
+    keypath = _write_privkey(tmp_path)
+
+    # The test SSH server refuses tunnel channels, so opening the tunnel fails.
+    with _SSHServer.SSHServer() as server, \
+         _SSHServer.get_ssh_pman(server, tmp_path) as jump_pman, \
+         pytest.raises(ErrorConnect) as excinfo:
+        SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.2", username="test",
+                                            password="test", privkeypath=keypath, timeout=1,
+                                            jump_pman=jump_pman)
+
+    errmsg = str(excinfo.value)
+    assert "Cannot open a tunnel to the SSH server on host 'node1-td0' via '127.0.0.1' " \
+           "(127.0.0.2): The jump host reported" in errmsg
 
 def test_hostmsg_read_file(tmp_path: Path):
     """Test that a custom 'hostmsg' is used in the error for reading a missing file."""

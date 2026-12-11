@@ -612,7 +612,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             default_timeout: The initial default timeout, refer to
                              'ProcessManagerBase.set_default_timeout()'.
             hostmsg: The text appended to messages to name the host. Must start with a space, for
-                     example " in guest 'td0' on host 'node1'". Defaults to " on host '<hostname>'".
+                     example " in guest 'td0' on host 'node1'". Defaults to " on host '<hostname>'",
+                     with " via '<jump host name>'" appended if 'jump_pman' is provided.
 
         Raises:
             ErrorBadFormat: 'default_timeout' is not a positive number.
@@ -637,6 +638,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             self.hostmsg = hostmsg
         else:
             self.hostmsg = f" on host '{hostname}'"
+            if jump_pman:
+                self.hostmsg += f" via '{jump_pman.hostname}'"
 
         self._jump_pman = jump_pman
         self._jump_chan: paramiko.Channel | None = None
