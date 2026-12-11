@@ -20,11 +20,9 @@ Public functions overview.
     - 'scale_si_val()' - scale a value by the SI prefix of a unit.
 3. Parsing user input.
     - 'parse_human()' - parse a user-provided value with a unit.
-    - 'parse_human_int()' - same as 'parse_human()', but return an integer.
-    - 'parse_human_float()' - same as 'parse_human()', but return a float.
+    - 'parse_human_int()' - same as 'parse_human()', but reject non-integer values.
     - 'parse_human_range()' - parse a user-provided range of values with a unit.
-    - 'parse_human_range_int()' - same as 'parse_human_range()', but return integers.
-    - 'parse_human_range_float()' - same as 'parse_human_range()', but return floats.
+    - 'parse_human_range_int()' - same as 'parse_human_range()', but reject non-integer values.
 4. Text.
     - 'capitalize()' - capitalize the first letter of a sentence.
     - 'uncapitalize()' - uncapitalize the first letter of a sentence, with heuristics.
@@ -43,7 +41,7 @@ from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Final, cast
+    from typing import Final, Literal
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -473,6 +471,31 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, int | float]
 
     return specs, scalers, multiple
 
+@typing.overload
+def parse_human(hval: str | float,
+                unit: str,
+                target_unit: str = ...,
+                integer: Literal[True] = ...,
+                what: str = ...) -> int:
+    ...
+
+@typing.overload
+def parse_human(hval: str | float,
+                unit: str,
+                target_unit: str = ...,
+                *,
+                integer: Literal[False],
+                what: str = ...) -> float:
+    ...
+
+@typing.overload
+def parse_human(hval: str | float,
+                unit: str,
+                target_unit: str = ...,
+                integer: bool = ...,
+                what: str = ...) -> int | float:
+    ...
+
 def parse_human(hval: str | float,
                 unit: str,
                 target_unit: str = "",
@@ -559,17 +582,36 @@ def parse_human_int(hval: str | float,
 
     return int(result)
 
-def parse_human_float(hval: str | float,
+@typing.overload
+def parse_human_range(rng: str,
                       unit: str,
-                      target_unit: str = "",
-                      what: str = "") -> float:
-    """Same as 'parse_human()', but returns the result as a float."""
+                      target_unit: str = ...,
+                      integer: Literal[True] = ...,
+                      sep: str = ...,
+                      what: str = ...,
+                      allow_equal: bool = ...) -> tuple[int, int]:
+    ...
 
-    result = parse_human(hval, unit, target_unit=target_unit, integer=False, what=what)
+@typing.overload
+def parse_human_range(rng: str,
+                      unit: str,
+                      target_unit: str = ...,
+                      *,
+                      integer: Literal[False],
+                      sep: str = ...,
+                      what: str = ...,
+                      allow_equal: bool = ...) -> tuple[float, float]:
+    ...
 
-    if typing.TYPE_CHECKING:
-        return cast(float, result)
-    return result
+@typing.overload
+def parse_human_range(rng: str,
+                      unit: str,
+                      target_unit: str = ...,
+                      integer: bool = ...,
+                      sep: str = ...,
+                      what: str = ...,
+                      allow_equal: bool = ...) -> tuple[int | float, int | float]:
+    ...
 
 def parse_human_range(rng: str,
                       unit: str,
@@ -600,8 +642,8 @@ def parse_human_range(rng: str,
     Examples:
         >>> parse_human_range("1m, 2m", unit="s", target_unit="s", integer=True)
         (60, 120)
-        >>> parse_human_range("500us - 1ms", unit="s", target_unit="ms", sep="-", integer=True)
-        (0.5, 1)
+        >>> parse_human_range("500us - 1ms", unit="s", target_unit="ms", sep="-", integer=False)
+        (0.5, 1.0)
     """
 
     what_str = f" {what}" if what else ""
@@ -647,21 +689,6 @@ def parse_human_range_int(rng: str,
         raise Error(f"Bad{what_str} range '{rng}': Must be integers")
 
     return int(result[0]), int(result[1])
-
-def parse_human_range_float(rng: str,
-                            unit: str,
-                            target_unit: str = "",
-                            sep: str = ",",
-                            what: str = "",
-                            allow_equal: bool = False) -> tuple[float, float]:
-    """Same as 'parse_human_range()', but returns the resulting tuple as floats."""
-
-    result = parse_human_range(rng, unit, target_unit=target_unit, integer=False, sep=sep,
-                               what=what, allow_equal=allow_equal)
-
-    if typing.TYPE_CHECKING:
-        return cast(tuple[float, float], result)
-    return result
 
 def capitalize(sentence: str) -> str:
     """
