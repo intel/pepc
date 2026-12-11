@@ -141,22 +141,22 @@ def test_run_verify_join_capture_output(params: CommonTestParamsTypedDict):
     assert stdout == "1: hello\n2: world\n"
     assert stderr == "1: hello-x\n2: world-x\n"
 
-    stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=True)
-    assert stdout == ["1: hello\n", "2: world\n"]
-    assert stderr == ["1: hello-x\n", "2: world-x\n"]
+    outlines, errlines = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=True)
+    assert outlines == ["1: hello\n", "2: world\n"]
+    assert errlines == ["1: hello-x\n", "2: world-x\n"]
 
     stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, join=True, capture_output=False)
     assert stdout == ""
     assert stderr == ""
 
-    stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=False)
-    assert stdout == []
-    assert stderr == []
+    outlines, errlines = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=False)
+    assert outlines == []
+    assert errlines == []
 
-    stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=True,
-                                     mix_output=True)
-    assert sorted(stdout) == ["1: hello\n", "1: hello-x\n", "2: world\n", "2: world-x\n"]
-    assert stderr == []
+    outlines, errlines = pman.run_verify(cmd, timeout=_TIMEOUT, join=False, capture_output=True,
+                                         mix_output=True)
+    assert sorted(outlines) == ["1: hello\n", "1: hello-x\n", "2: world\n", "2: world-x\n"]
+    assert errlines == []
 
 def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'output_fobjs' argument of the 'run_verify()' method."""
@@ -370,15 +370,15 @@ def test_run_fail(params: CommonTestParamsTypedDict):
     assert errmsg.startswith("Test\n")
 
     # And do the same with "join=False".
-    stdout, stderr, exitcode = pman.run(cmd, timeout=_TIMEOUT, join=False)
-    assert stdout == ["1: hello\n", "2: world\n"]
-    assert stderr == ["1: hello-x\n", "2: world-x\n"]
+    outlines, errlines, exitcode = pman.run(cmd, timeout=_TIMEOUT, join=False)
+    assert outlines == ["1: hello\n", "2: world\n"]
+    assert errlines == ["1: hello-x\n", "2: world-x\n"]
     assert exitcode == 7
 
-    errmsg = pman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode, startmsg="Test_")
+    errmsg = pman.get_cmd_failure_msg(cmd, outlines, errlines, exitcode, startmsg="Test_")
     assert errmsg.startswith("Test_\n")
 
-    errmsg = pman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode)
+    errmsg = pman.get_cmd_failure_msg(cmd, outlines, errlines, exitcode)
     assert "hello-x" in errmsg
 
 def test_default_timeout(params: CommonTestParamsTypedDict):
@@ -493,22 +493,22 @@ def test_run_async_wait(params: CommonTestParamsTypedDict):
         proc = pman.run_async(cmd, intsh=intsh)
 
         stdouts: list[str] = []
-        res = proc.wait(timeout=_TIMEOUT, lines=(0, 1), join=False)
-        stdouts += res.stdout
-        assert res.stderr == ["1: hello-x\n"]
+        lres = proc.wait(timeout=_TIMEOUT, lines=(0, 1), join=False)
+        stdouts += lres.stdout
+        assert lres.stderr == ["1: hello-x\n"]
         if len(stdouts) < 2:
-            assert res.exitcode is None
+            assert lres.exitcode is None
 
-        res = proc.wait(timeout=_TIMEOUT, lines=(0, 1), join=False)
-        stdouts += res.stdout
-        assert res.stderr == ["2: world-x\n"]
+        lres = proc.wait(timeout=_TIMEOUT, lines=(0, 1), join=False)
+        stdouts += lres.stdout
+        assert lres.stderr == ["2: world-x\n"]
         if len(stdouts) < 2:
-            assert res.exitcode is None
+            assert lres.exitcode is None
 
-        res = proc.wait(timeout=_TIMEOUT, join=False)
-        stdouts += res.stdout
-        assert res.stderr == []
-        assert res.exitcode == 0
+        lres = proc.wait(timeout=_TIMEOUT, join=False)
+        stdouts += lres.stdout
+        assert lres.stderr == []
+        assert lres.exitcode == 0
 
         assert stdouts == ["1: hello\n", "2: world\n"]
 
@@ -522,9 +522,9 @@ def test_run_async_wait(params: CommonTestParamsTypedDict):
     assert res.stderr == "1: hello-x\n"
     assert res.exitcode is None
 
-    res = proc2.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
-    assert res.stdout == ["1: hello\n"]
-    assert res.exitcode is None
+    lres = proc2.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+    assert lres.stdout == ["1: hello\n"]
+    assert lres.exitcode is None
 
     res = proc3.wait(timeout=_TIMEOUT, lines=(0, 1))
     assert res.stderr == "1: hello-x\n"

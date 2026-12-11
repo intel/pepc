@@ -21,7 +21,7 @@ Public types overview.
     - 'ProcessManagerType' - the type of process manager objects.
     - 'ProcessType' - the type of process objects.
     - 'DetachedProcessType' - the type of detached process objects.
-    - 'ProcWaitResultType' - the type of the 'wait()' method result.
+    - 'ProcWaitResultType' - the type of the 'run()' and 'wait()' method results.
     - 'LsdirTypedDict' - the type of directory entries yielded by 'lsdir()'.
     - 'LsdirSortbyType' - the type of the 'sort_by' argument of 'lsdir()'.
 

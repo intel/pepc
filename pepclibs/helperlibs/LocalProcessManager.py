@@ -331,19 +331,19 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         return self._run_async(command, cwd=cwd, stdin=popen_stdin, stdout=popen_stdout,
                                stderr=popen_stderr, env=env, newgrp=newgrp, su=su)
 
-    def run(self,
-            cmd: str | Path,
-            timeout: float | None = None,
-            capture_output: bool = True,
-            mix_output: bool = False,
-            join: bool = True,
-            output_fobjs: Sequence[IO[str] | None] = (None, None),
-            cwd: str | Path | None = None,
-            intsh: bool | None = None,
-            env: dict[str, str] | None = None,
-            newgrp: bool = False,
-            su: bool = False) -> ProcWaitResultType:
-        """Refer to 'ProcessManagerBase.run()'."""
+    def _run(self,
+             cmd: str | Path,
+             timeout: float | None = None,
+             capture_output: bool = True,
+             mix_output: bool = False,
+             join: bool = True,
+             output_fobjs: Sequence[IO[str] | None] = (None, None),
+             cwd: str | Path | None = None,
+             intsh: bool = True,
+             env: dict[str, str] | None = None,
+             newgrp: bool = False,
+             su: bool = False) -> ProcWaitResultType:
+        """Refer to 'ProcessManagerBase._run()'."""
 
         cmd = self._cmd_to_str(cmd)
 
@@ -365,30 +365,6 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise ErrorTimeOut(msg)
 
         return result
-
-    def run_verify(self,
-                   cmd: str | Path,
-                   timeout: float | None = None,
-                   capture_output: bool = True,
-                   mix_output: bool = False,
-                   join: bool = True,
-                   output_fobjs: Sequence[IO[str] | None] = (None, None),
-                   cwd: str | Path | None = None,
-                   intsh: bool | None = None,
-                   env: dict[str, str] | None = None,
-                   newgrp: bool = False,
-                   su: bool = False) -> tuple[str | list[str], str | list[str]]:
-        """Refer to 'ProcessManagerBase.run_verify()'."""
-
-        result = self.run(cmd, timeout=timeout, capture_output=capture_output,
-                          mix_output=mix_output, join=join, output_fobjs=output_fobjs,
-                          cwd=cwd, intsh=intsh, env=env, newgrp=newgrp, su=su)
-        if result.exitcode == 0:
-            return (result.stdout, result.stderr)
-
-        msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode,
-                                       timeout=timeout)
-        raise Error(msg)
 
     def rsync(self,
               src: str | Path,

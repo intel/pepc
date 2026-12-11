@@ -16,9 +16,9 @@ Public classes overview.
 
 Public types overview.
 
-    - 'ProcWaitResultJoinType' - the result of 'run_join()' and 'wait_join()'.
-    - 'ProcWaitResultNoJoinType' - the result of 'run_nojoin()' and 'wait_nojoin()'.
-    - 'ProcWaitResultType' - the result of 'wait()'.
+    - 'ProcWaitResultJoinType' - the result of 'run()' and 'wait()' with joined output.
+    - 'ProcWaitResultNoJoinType' - the result of 'run()' and 'wait()' with output lines.
+    - 'ProcWaitResultType' - the result of 'run()' and 'wait()' with either output form.
     - 'LsdirTypedDict' - a directory entry yielded by 'lsdir()'.
     - 'LsdirSortbyType' - the 'sort_by' argument of 'lsdir()'.
 """
@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import typing
 from pathlib import Path
-from typing import NamedTuple, Protocol
+from typing import NamedTuple, Protocol, Union
 
 if typing.TYPE_CHECKING:
     import signal
@@ -57,7 +57,7 @@ if typing.TYPE_CHECKING:
 
 class ProcWaitResultJoinType(NamedTuple):
     """
-    The result of the 'run_join()' and 'wait_join()' methods for a process with joined output.
+    The result of the 'run()' and 'wait()' methods for a process with joined output.
 
     Attributes:
         stdout: The standard output of the process as a single string. The trailing newline is
@@ -73,8 +73,7 @@ class ProcWaitResultJoinType(NamedTuple):
 
 class ProcWaitResultNoJoinType(NamedTuple):
     """
-    The result of the 'run_nojoin()' and 'wait_nojoin()' methods for a process with non-joined
-    output lines.
+    The result of the 'run()' and 'wait()' methods for a process with non-joined output lines.
 
     Attributes:
         stdout: The standard output of the process as a list of strings lines. The tailing
@@ -88,22 +87,7 @@ class ProcWaitResultNoJoinType(NamedTuple):
     stderr: list[str]
     exitcode: int | None
 
-class ProcWaitResultType(NamedTuple):
-    """
-    The result of the 'wait()' method for a process.
-
-    Attributes:
-        stdout: The standard output of the process. Can be a single string or a list of strings
-                lines. The trailing newline is not stripped.
-        stderr: The standard error of the process. Can be a single string or a list of strings
-                lines. The trailing newline is not stripped.
-        exitcode: The exit code of the process. Can be an integer or None if the process is still
-                  running.
-    """
-
-    stdout: str | list[str]
-    stderr: str | list[str]
-    exitcode: int | None
+ProcWaitResultType = Union[ProcWaitResultJoinType, ProcWaitResultNoJoinType]
 
 # Protocol methods require '...' after docstrings to satisfy Pylance. But Pylint flags this as
 # unnecessary '...', so disable the "unnecessary-ellipsis" warning for the entire file.
@@ -120,6 +104,34 @@ class ProcessProtocol(Protocol):
     exitcode: int | None
     cmd: str
     real_cmd: str
+
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             join: Literal[True] = ...) -> ProcWaitResultJoinType:
+        ...
+
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             *,
+             join: Literal[False]) -> ProcWaitResultNoJoinType:
+        ...
+
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             join: bool = ...) -> ProcWaitResultType:
+        ...
 
     def wait(self,
              timeout: float | None = ...,
@@ -240,6 +252,52 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.run_async()'."""
         ...
 
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            join: Literal[True] = ...,
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultJoinType:
+        ...
+
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            *,
+            join: Literal[False],
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultNoJoinType:
+        ...
+
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            join: bool = ...,
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultType:
+        ...
+
     def run(self,
             cmd: str | Path,
             timeout: float | None = ...,
@@ -283,6 +341,38 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.run_nojoin()'."""
         ...
 
+    @typing.overload
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   join: Literal[True] = ...,
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[str, str]:
+        ...
+
+    @typing.overload
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   *,
+                   join: Literal[False],
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[list[str], list[str]]:
+        ...
+
+    @typing.overload
     def run_verify(self,
                    cmd: str | Path,
                    timeout: float | None = ...,
@@ -294,7 +384,21 @@ class ProcessManagerProtocol(Protocol):
                    intsh: bool = ...,
                    env: dict[str, str] | None = ...,
                    newgrp: bool = ...,
-                   su: bool = ...) -> tuple[str | list[str], str | list[str]]:
+                   su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
+        ...
+
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   join: bool = ...,
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
         """Refer to 'ProcessManagerBase.run_verify()'."""
         ...
 

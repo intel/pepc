@@ -60,7 +60,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import IO, Any, Final, cast
+    from typing import IO, Any, Final, Literal, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -482,6 +482,34 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessBase._wait()")
 
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             join: Literal[True] = ...) -> ProcWaitResultJoinType:
+        ...
+
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             *,
+             join: Literal[False]) -> ProcWaitResultNoJoinType:
+        ...
+
+    @typing.overload
+    def wait(self,
+             timeout: float | None = ...,
+             capture_output: bool = ...,
+             output_fobjs: Sequence[IO[str] | None] = ...,
+             lines: tuple[int, int] = ...,
+             join: bool = ...) -> ProcWaitResultType:
+        ...
+
     def wait(self,
              timeout: float | None = None,
              capture_output: bool = True,
@@ -517,11 +545,12 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                   list of strings (trailing newlines are preserved in this case).
 
         Returns:
-            A 'ProcWaitResultType' named tuple containing:
+            A 'ProcWaitResultJoinType' named tuple if 'join' is True, or a
+            'ProcWaitResultNoJoinType' named tuple if 'join' is False. The named tuple contains:
                 - stdout: Captured stdout output as a string or list of strings (depending on
-                  'join'). Empty list of strings if 'capture_output' is 'False'.
+                  'join'). Empty if 'capture_output' is 'False'.
                 - stderr: Captured stderr output as a string or list of strings (depending on
-                  'join'). Empty list of strings if 'capture_output' is 'False'.
+                  'join'). Empty if 'capture_output' is 'False'.
                 - exitcode: Exit code of the process, or 'None' if the process did not exit.
         """
 
@@ -547,16 +576,12 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             raise Error(f"The process (PID {self.pid}) has 'threads_exit' flag set and cannot "
                         f"be used")
 
-        stdout: str | list[str]
-        stderr: str | list[str]
-        if join:
-            stdout = stderr = ""
-        else:
-            stdout = stderr = []
-
         if self._process_is_done():
-            return _ProcessManagerTypes.ProcWaitResultType(stdout=stdout, stderr=stderr,
-                                                           exitcode=self.exitcode)
+            if join:
+                return _ProcessManagerTypes.ProcWaitResultJoinType(stdout="", stderr="",
+                                                                   exitcode=self.exitcode)
+            return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=[], stderr=[],
+                                                                 exitcode=self.exitcode)
 
         if not self._queue:
             self._queue = queue.Queue()
@@ -600,23 +625,18 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         else:
             exitcode = None
 
-        if output[0]:
-            stdout = output[0]
-            if join:
-                stdout = "".join(stdout)
-        if output[1]:
-            stderr = output[1]
-            if join:
-                stderr = "".join(stderr)
-
         if self.debug:
             sout = "".join(output[0])
             serr = "".join(output[1])
             self._dbg("ProcessBase.wait(): Returning: exitcode %s, stdout:\n%s\nstderr:\n%s",
                       str(exitcode), repr(sout), repr(serr))
 
-        return _ProcessManagerTypes.ProcWaitResultType(stdout=stdout, stderr=stderr,
-                                                       exitcode=exitcode)
+        if join:
+            return _ProcessManagerTypes.ProcWaitResultJoinType(stdout="".join(output[0]),
+                                                               stderr="".join(output[1]),
+                                                               exitcode=exitcode)
+        return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=output[0], stderr=output[1],
+                                                             exitcode=exitcode)
 
     def wait_join(self,
                   timeout: float | None = None,
@@ -630,15 +650,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         res = self.wait(timeout=timeout, capture_output=capture_output, output_fobjs=output_fobjs,
                         lines=lines, join=True)
 
-        if typing.TYPE_CHECKING:
-            stdout = cast(str, res.stdout)
-            stderr = cast(str, res.stderr)
-        else:
-            stdout = res.stdout
-            stderr = res.stderr
-
-        return _ProcessManagerTypes.ProcWaitResultJoinType(stdout=stdout, stderr=stderr,
-                                                           exitcode=res.exitcode)
+        return res
 
     def wait_nojoin(self,
                     timeout: float | None = None,
@@ -652,15 +664,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         res = self.wait(timeout=timeout, capture_output=capture_output, output_fobjs=output_fobjs,
                         lines=lines, join=False)
 
-        if typing.TYPE_CHECKING:
-            stdout = cast(list[str], res.stdout)
-            stderr = cast(list[str], res.stderr)
-        else:
-            stdout = res.stdout
-            stderr = res.stderr
-
-        return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr,
-                                                             exitcode=res.exitcode)
+        return res
 
     def get_cmd_failure_msg(self,
                             stdout: str | list[str],
@@ -1095,6 +1099,70 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.run_async()")
 
+    def _run(self,
+             cmd: str | Path,
+             timeout: float | None = None,
+             capture_output: bool = True,
+             mix_output: bool = False,
+             join: bool = True,
+             output_fobjs: Sequence[IO[str] | None] = (None, None),
+             cwd: str | Path | None = None,
+             intsh: bool = True,
+             env: dict[str, str] | None = None,
+             newgrp: bool = False,
+             su: bool = False) -> ProcWaitResultType:
+        """
+        Implement 'run()'. Arguments, return value, and exceptions are the same as in 'run()'.
+        """
+
+        raise NotImplementedError("ProcessManagerBase._run()")
+
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            join: Literal[True] = ...,
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultJoinType:
+        ...
+
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            *,
+            join: Literal[False],
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultNoJoinType:
+        ...
+
+    @typing.overload
+    def run(self,
+            cmd: str | Path,
+            timeout: float | None = ...,
+            capture_output: bool = ...,
+            mix_output: bool = ...,
+            join: bool = ...,
+            output_fobjs: Sequence[IO[str] | None] = ...,
+            cwd: str | Path | None = ...,
+            intsh: bool = ...,
+            env: dict[str, str] | None = ...,
+            newgrp: bool = ...,
+            su: bool = ...) -> ProcWaitResultType:
+        ...
+
     def run(self,
             cmd: str | Path,
             timeout: float | None = None,
@@ -1134,7 +1202,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             su: If True, execute the command with superuser privileges.
 
         Returns:
-            A 'ProcWaitResultType' named tuple with the following elements:
+            A 'ProcWaitResultJoinType' named tuple if 'join' is True, or a
+            'ProcWaitResultNoJoinType' named tuple if 'join' is False. The named tuple contains:
                 - exitcode: The exit code of the executed command.
                 - stdout: The standard output of the executed command (either a string or a list of
                           line, depending on 'join').
@@ -1153,7 +1222,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               empty strings or lists.
         """
 
-        raise NotImplementedError("ProcessManagerBase.run()")
+        return self._run(cmd, timeout=timeout, capture_output=capture_output,
+                         mix_output=mix_output, join=join, output_fobjs=output_fobjs, cwd=cwd,
+                         intsh=intsh, env=env, newgrp=newgrp, su=su)
 
     def run_join(self,
                  cmd: str | Path,
@@ -1179,15 +1250,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                        mix_output=mix_output, join=True, output_fobjs=output_fobjs, cwd=cwd,
                        intsh=intsh, env=env, newgrp=newgrp, su=su)
 
-        if typing.TYPE_CHECKING:
-            stdout = cast(str, res.stdout)
-            stderr = cast(str, res.stderr)
-        else:
-            stdout = res.stdout
-            stderr = res.stderr
-
-        return _ProcessManagerTypes.ProcWaitResultJoinType(stdout=stdout, stderr=stderr,
-                                                           exitcode=res.exitcode)
+        return res
 
     def run_nojoin(self,
                    cmd: str | Path,
@@ -1213,15 +1276,53 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                        mix_output=mix_output, join=False, output_fobjs=output_fobjs, cwd=cwd,
                        intsh=intsh, env=env, newgrp=newgrp, su=su)
 
-        if typing.TYPE_CHECKING:
-            stdout = cast(list[str], res.stdout)
-            stderr = cast(list[str], res.stderr)
-        else:
-            stdout = res.stdout
-            stderr = res.stderr
+        return res
 
-        return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=stdout, stderr=stderr,
-                                                             exitcode=res.exitcode)
+    @typing.overload
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   join: Literal[True] = ...,
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[str, str]:
+        ...
+
+    @typing.overload
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   *,
+                   join: Literal[False],
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[list[str], list[str]]:
+        ...
+
+    @typing.overload
+    def run_verify(self,
+                   cmd: str | Path,
+                   timeout: float | None = ...,
+                   capture_output: bool = ...,
+                   mix_output: bool = ...,
+                   join: bool = ...,
+                   output_fobjs: Sequence[IO[str] | None] = ...,
+                   cwd: str | Path | None = ...,
+                   intsh: bool = ...,
+                   env: dict[str, str] | None = ...,
+                   newgrp: bool = ...,
+                   su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
+        ...
 
     def run_verify(self,
                    cmd: str | Path,
@@ -1234,7 +1335,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    intsh: bool = True,
                    env: dict[str, str] | None = None,
                    newgrp: bool = False,
-                   su: bool = False) -> tuple[str | list[str], str | list[str]]:
+                   su: bool = False) -> tuple[str, str] | tuple[list[str], list[str]]:
         """
         Execute a command and wait for it to finish and verify its success. Similar to 'run()', but
         it with a verification step. Refer to the 'run()' method for a more verbose argument
@@ -1272,7 +1373,15 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             ErrorTimeOut: The timeout expired before the command completed.
         """
 
-        raise NotImplementedError("ProcessManagerBase.run_verify()")
+        result = self.run(cmd, timeout=timeout, capture_output=capture_output,
+                          mix_output=mix_output, join=join, output_fobjs=output_fobjs, cwd=cwd,
+                          intsh=intsh, env=env, newgrp=newgrp, su=su)
+        if result.exitcode == 0:
+            return result[:2]
+
+        msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode,
+                                       timeout=timeout)
+        raise Error(msg)
 
     def run_verify_join(self,
                         cmd: str | Path,
@@ -1298,8 +1407,6 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         res = self.run_verify(cmd, timeout=timeout, capture_output=capture_output,
                               mix_output=mix_output, join=True, output_fobjs=output_fobjs,
                               cwd=cwd, intsh=intsh, env=env, newgrp=newgrp, su=su)
-        if typing.TYPE_CHECKING:
-            return cast(tuple[str, str], res)
         return res
 
     def run_verify_nojoin(self,
@@ -1326,8 +1433,6 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         res = self.run_verify(cmd, timeout=timeout, capture_output=capture_output,
                               mix_output=mix_output, join=False, output_fobjs=output_fobjs,
                               cwd=cwd, intsh=intsh, env=env, newgrp=newgrp, su=su)
-        if typing.TYPE_CHECKING:
-            return cast(tuple[list[str], list[str]], res)
         return res
 
     def run_detached(self,
@@ -1402,13 +1507,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         with self.run_async(start_cmd, intsh=False, su=su) as proc:
             try:
-                stdout, stderr, exitcode = proc.wait(lines=(2, 0), join=False)
-                stats = [line.strip() for line in stdout if line.strip()]
+                outlines, errlines, exitcode = proc.wait(lines=(2, 0), join=False)
+                stats = [line.strip() for line in outlines if line.strip()]
                 if len(stats) < 2:
                     if exitcode is None:
-                        raise ErrorTimeOut(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                        raise ErrorTimeOut(proc.get_cmd_failure_msg(outlines, errlines, exitcode))
                     if exitcode != 0:
-                        raise Error(proc.get_cmd_failure_msg(stdout, stderr, exitcode))
+                        raise Error(proc.get_cmd_failure_msg(outlines, errlines, exitcode))
                     errlog_fpath = stderr_fpath or stdout_fpath
                     raise Error(f"Failed to start the following command detached"
                                 f"{self.hostmsg}:\n  {cmd}\nCheck '{errlog_fpath}'")

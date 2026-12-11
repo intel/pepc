@@ -1406,19 +1406,19 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         return self._run_async(cmd, cwd=cwd, intsh=intsh, env=env, su=su)
 
-    def run(self,
-            cmd: str | Path,
-            timeout: float | None = None,
-            capture_output: bool = True,
-            mix_output: bool = False,
-            join: bool = True,
-            output_fobjs: Sequence[IO[str] | None] = (None, None),
-            cwd: str | Path | None = None,
-            intsh: bool = True,
-            env: dict[str, str] | None = None,
-            newgrp: bool = False,
-            su: bool = False) -> ProcWaitResultType:
-        """Refer to 'ProcessManagerBase.run()'."""
+    def _run(self,
+             cmd: str | Path,
+             timeout: float | None = None,
+             capture_output: bool = True,
+             mix_output: bool = False,
+             join: bool = True,
+             output_fobjs: Sequence[IO[str] | None] = (None, None),
+             cwd: str | Path | None = None,
+             intsh: bool = True,
+             env: dict[str, str] | None = None,
+             newgrp: bool = False,
+             su: bool = False) -> ProcWaitResultType:
+        """Refer to 'ProcessManagerBase._run()'."""
 
         # Execute the command on the remote host.
         with self._run_async(cmd, cwd=cwd, intsh=intsh, env=env, mix_output=mix_output,
@@ -1433,30 +1433,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise ErrorTimeOut(msg)
 
         return result
-
-    def run_verify(self,
-                   cmd: str | Path,
-                   timeout: float | None = None,
-                   capture_output: bool = True,
-                   mix_output: bool = False,
-                   join: bool = True,
-                   output_fobjs: Sequence[IO[str] | None] = (None, None),
-                   cwd: str | Path | None = None,
-                   intsh: bool = True,
-                   env: dict[str, str] | None = None,
-                   newgrp: bool = False,
-                   su: bool = False) -> tuple[str | list[str], str | list[str]]:
-        """Refer to 'ProcessManagerBase.run_verify()'."""
-
-        result = self.run(cmd, timeout=timeout, capture_output=capture_output,
-                          mix_output=mix_output, join=join, output_fobjs=output_fobjs, cwd=cwd,
-                          intsh=intsh, env=env, su=su)
-        if result.exitcode == 0:
-            return (result.stdout, result.stderr)
-
-        msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode,
-                                       timeout=timeout)
-        raise Error(msg)
 
     def _get_ssh_args(self) -> list[str]:
         """Same as 'get_ssh_opts()', but return the options as a list of individual arguments."""
