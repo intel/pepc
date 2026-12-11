@@ -55,7 +55,8 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
     def __init__(self,
                  pman: ProcessManagerType | None = None,
-                 levels: Sequence[DmesgLevelType] = ()):
+                 levels: Sequence[DmesgLevelType] = (),
+                 captured: Sequence[str] = ()):
         """
         Initialize a class instance.
 
@@ -65,6 +66,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             levels: Kernel log levels of the messages to include, such as 'err' and 'warn', the
                     'dmesg --level' option values. Include messages of all levels if empty. Use
                     'ERROR_LEVELS' or 'WARNING_LEVELS' to include errors or warnings and errors.
+            captured: The initial capture, refer to 'get_new_messages()'.
         """
 
         self._close_pman = pman is None
@@ -75,7 +77,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
         else:
             self._pman = pman
 
-        self.captured: list[str] = []
+        self.captured: list[str] = list(captured)
 
         self._cmd = "dmesg"
         if levels:
@@ -92,8 +94,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
         Args:
             strip: If True, strip leading and trailing whitespace from each line.
-            capture: If True, save the output in the 'captured' attribute for later use (e.g.,
-                     generating diffs).
+            capture: If True, replace the capture with the output, refer to 'get_new_messages()'.
 
         Returns:
             The output of the 'dmesg' command as a list of lines.
@@ -122,11 +123,12 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
     def get_new_messages(self, join: bool = True, strip: bool = False) -> str | list[str]:
         """
-        Run the 'dmesg' command and return new log messages since the last capture.
+        Run the 'dmesg' command and return the new lines.
 
-        Compare the current output of 'dmesg' to the previously captured output, and extract lines
-        that are present in the latest output but absent from the previous one. This helps identify
-        new kernel messages.
+        The capture is a list of 'dmesg' output lines in the 'captured' attribute. The 'captured'
+        argument of the constructor sets it, and 'run(capture=True)' replaces it. Compare the
+        'dmesg' output to the capture with a line diff, and return the lines that the output adds.
+        If the capture is empty, all lines are new.
 
         Args:
             join: If True, join the new lines into a single string. If False, return a list of
