@@ -207,6 +207,27 @@ def test_yaml_load_nested_include(tmp_path: Path):
     with pytest.raises(Error, match=r"Failed to parse YAML file .*/sub/file3\.yaml"):
         YAML.load(tmp_path / "file1.yaml")
 
+def test_yaml_load_include_twice(tmp_path: Path):
+    """
+    Test that a YAML file may be included more than once, but not by itself.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    (tmp_path / "file1.yaml").write_text("include: file2.yaml\ninclude: file3.yaml\n",
+                                         encoding="utf-8")
+    (tmp_path / "file2.yaml").write_text("b: 2\ninclude: file4.yaml\n", encoding="utf-8")
+    (tmp_path / "file3.yaml").write_text("c: 3\ninclude: file4.yaml\n", encoding="utf-8")
+    (tmp_path / "file4.yaml").write_text("d: 4\n", encoding="utf-8")
+
+    yaml_dict = YAML.load(tmp_path / "file1.yaml")
+    assert yaml_dict == {"b": 2, "c": 3, "d": 4}
+
+    (tmp_path / "file4.yaml").write_text("include: file2.yaml\n", encoding="utf-8")
+    with pytest.raises(Error, match="Circular dependency found"):
+        YAML.load(tmp_path / "file1.yaml")
+
 def _check_load_error(yaml_str: str, pattern: str):
     """
     Verify that loading a YAML string fails with an error message matching a pattern.

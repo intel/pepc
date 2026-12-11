@@ -262,9 +262,9 @@ def _load(fobj: IO[str],
         fobj: The file-like object to read the YAML content from.
         path: The path to the YAML file, used for error messages and resolving relative "include"
               paths. Not used for reading the contents.
-        included: A dictionary with keys being file paths that have already been included, and
-                  values being the paths to the YAML files that included them. This dictionary is
-                  used to track included files and prevent circular dependencies.
+        included: A dictionary with keys being the paths of the YAML files in the current chain of
+                  "include" statements, and values being the paths to the YAML files that included
+                  them. This dictionary is used to detect circular dependencies.
         render: Optional dictionary containing a rendering function and its arguments. If provided,
                 the rendering function is used to preprocess the file contents before parsing.
 
@@ -347,6 +347,9 @@ def _load(fobj: IO[str],
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to open included YAML file '{incl_path}':\n"
                         f"{errmsg}") from None
+
+        # A file may be included more than once, as long as it does not include itself.
+        del included[incl_path]
         _merge_dicts(result, contents)
 
     return result
