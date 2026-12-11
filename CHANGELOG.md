@@ -16,6 +16,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc uncore info --dies-info` ignoring the `--cpus`, `--cores`,
   `--modules`, `--core-siblings`, `--module-siblings`, and
   `--override-cpu-model` options.
+- Fix `pepc` failing on remote hosts without L2 cache topology information in
+  sysfs, such as some virtual machines, when it needs CPU module numbers.
 
 ### Added
 

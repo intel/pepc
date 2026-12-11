@@ -294,14 +294,16 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             id_paths.append(cache_path / "id")
             shared_paths.append(cache_path / "shared_cpu_list")
 
-        # Read module IDs and shared CPU lists in bulk.
-        modules_iter = sysfs_io.read_paths_int(id_paths, what="module number",
-                                               val_if_not_found=None)
-        siblings_iter = sysfs_io.read_paths(shared_paths, what="shared CPU list")
+        # Read module IDs and shared CPU lists in bulk. A missing file is read as an empty string,
+        # which means that the CPU has no cache topology info.
+        modules_iter = sysfs_io.read_paths(id_paths, what="module number", val_if_not_found="")
+        siblings_iter = sysfs_io.read_paths(shared_paths, what="shared CPU list",
+                                            val_if_not_found="")
 
-        for cpu, (path, module), (_, siblings_str) in zip(cpus_to_read, modules_iter,
-                                                          siblings_iter):
-            if module is None:
+        for cpu, (id_path, module_str), (shared_path, siblings_str) in zip(cpus_to_read,
+                                                                           modules_iter,
+                                                                           siblings_iter):
+            if not module_str:
                 if cpu != cpus_to_read[0]:
                     # Cache topology info was found for some CPUs but not this one.
                     raise Error(f"CPU cache topology info is inconsistent{self._pman.hostmsg}: "
@@ -314,7 +316,10 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                     cpu_tdict[cpu]["module"] = cpu_tdict[cpu]["core"]
                 return
 
-            what = f"contents of file at '{path}'{self._pman.hostmsg}"
+            what = f"contents of file at '{id_path}'{self._pman.hostmsg}"
+            module = Trivial.str_to_int(module_str, what=what)
+
+            what = f"contents of file at '{shared_path}'{self._pman.hostmsg}"
             siblings = Trivial.split_csv_line_int(siblings_str.strip(), what=what)
 
             for sibling in siblings:
