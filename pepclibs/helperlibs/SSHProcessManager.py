@@ -163,7 +163,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             if self.exitcode is None:
                 # The rest of the command output and the marker would be read as the output of the
                 # next interactive shell command, so close the shell instead of reusing it.
-                self.pman._close_intsh()
+                self.pman._drop_intsh()
             else:
                 self.pman._mark_intsh_idle(command=self.cmd)
         else:
@@ -826,7 +826,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             _LOG.debug("Setting SSH keepalive interval to %d seconds", keepalive)
             transport.set_keepalive(keepalive)
 
-    def _close_intsh(self):
+    def _drop_intsh(self):
         """
         Close the interactive shell and kill the command that runs in it, if any. The next
         interactive shell command starts a new shell.
@@ -854,7 +854,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         _LOG.debug("Closing SSH connection to %s (port %d, username '%s', priv. keys '%s')",
                    self._vhostname, self.port, self.username, self.privkeypaths)
 
-        self._close_intsh()
+        self._drop_intsh()
 
         close_attrs = ("_sftp", "ssh")
         ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_jump_pman",))
@@ -1312,7 +1312,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             _LOG.warning("Failed to run the following command in an interactive shell: %s\n"
                          "The error was:\n%s", command, msg)
 
-            self._close_intsh()
+            self._drop_intsh()
             return self._run_in_new_session(command, cwd=cwd, env=env, mix_output=mix_output)
 
     def _check_is_root(self) -> bool:
@@ -1667,7 +1667,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self._sftp_chan = sftp_chan
         return sftp, sftp_chan
 
-    def _close_sftp(self, chan: paramiko.Channel):
+    def _drop_sftp(self, chan: paramiko.Channel):
         """
         Close an SFTP session, so that the next '_get_sftp()' call establishes a new one.
 
@@ -1767,7 +1767,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             """
 
             # The remote host may reply later, and the late reply would break the SFTP session.
-            self._close_sftp(chan)
+            self._drop_sftp(chan)
 
             errmsg = get_err_prefix(fobj, method)
             return ErrorTimeOut(f"{errmsg}{self.hostmsg}: No reply within "
@@ -1795,7 +1795,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         try:
             fobj = sftp.file(path, mode)
         except socket.timeout as err:
-            self._close_sftp(chan)
+            self._drop_sftp(chan)
             raise ErrorTimeOut(f"{errmsg}No reply within {self._default_timeout:g} seconds") \
                   from err
         except BaseException as err:
