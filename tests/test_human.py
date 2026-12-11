@@ -218,6 +218,13 @@ _NUM2SI_TEST_DATA: Final[tuple[_Num2SiTestDataType, ...]] = (
      "unit": "mW", "decp": 1, "sep": " ", "strip_zeroes": True, "result": "500 mW"},
     {"value": 999.0,
      "unit": "mW", "decp": 0, "sep": " ", "strip_zeroes": False, "result": "999 mW"},
+    # Values that scale into the [1, 500] range must lose the original SI prefix.
+    {"value": 0.5,
+     "unit": "kHz", "decp": 1, "sep": "", "strip_zeroes": False, "result": "500.0Hz"},
+    {"value": 0.1,
+     "unit": "kHz", "decp": 1, "sep": "", "strip_zeroes": False, "result": "100.0Hz"},
+    {"value": 1000,
+     "unit": "ms", "decp": 1, "sep": "", "strip_zeroes": False, "result": "1.0s"},
 )
 
 def test_num2si():

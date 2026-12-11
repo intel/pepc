@@ -228,12 +228,12 @@ def num2si(value: float,
             result = result.rstrip("0").rstrip(".")
         return f"{result}{sep}{base_unit}"
 
-    if sipfx:
-        factor = _SIPFX_SCALERS[sipfx]
-        if abs(value) >= 500 or abs(value) < 1:
-            value *= factor
+    pfx = sipfx
+    if sipfx and (abs(value) >= 500 or abs(value) < 1):
+        # Convert the value to base units, it gets a new SI prefix below.
+        value *= _SIPFX_SCALERS[sipfx]
+        pfx = None
 
-    pfx = None
     if abs(value) > 500:
         for pfx in _SIPFX_LARGE:
             value /= 1000.0
@@ -244,8 +244,6 @@ def num2si(value: float,
             value *= 1000.0
             if abs(value) >= 1:
                 break
-    else:
-        pfx = sipfx
 
     result = f"{value:.{decp}f}"
     if strip_zeroes and "." in result:
