@@ -48,6 +48,9 @@ The command line options map to execution targets as follows.
 - No option: Use the default execution target and dataset selection policy. This is the safest
   choice when you do not need to force a specific real host or dataset selection.
 
+Parallel test runs with pytest-xdist ('-n') are supported only on emulation. Tests on a real host
+change the host state, for example take CPUs offline, so they must run serially.
+
 The "no option" behavior and '-D all' differ as follows.
 
 - '-D all': Emulation-capable host-dependent tests run on all emulation datasets.
@@ -259,6 +262,7 @@ def pytest_configure(config: pytest.Config):
 
     Raises:
         pytest.exit: The specified dataset does not exist.
+        pytest.UsageError: Parallel test run on a real host was requested.
     """
 
     # Configure the pepc logger. Read the log level from the pytest config so that
@@ -276,6 +280,13 @@ def pytest_configure(config: pytest.Config):
 
     assert isinstance(hostname, str)
     assert isinstance(dataset, str)
+
+    # Tests change the real host state, for example take CPUs offline, so tests running in
+    # parallel on the same real host break each other.
+    numprocesses = getattr(config.option, "numprocesses", None)
+    if hostname != "emulation" and numprocesses:
+        raise pytest.UsageError(f"Parallel test runs are not supported on a real host: "
+                                f"'-H {hostname}' cannot be used with '-n {numprocesses}'")
 
     if hostname == "emulation" and dataset not in (_NO_DATASET, _ALL_DATASETS):
         path = Path(__file__).parent.resolve() / "emul-data" / dataset
