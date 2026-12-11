@@ -222,7 +222,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("Closing MSR %s (0x%x)", self.regname, self.regaddr)
 
-        close_attrs = ("_msr", "_pman",)
+        close_attrs = {"_msr": self._close_msr, "_pman": self._close_pman}
         unref_attrs = ("_cpuinfo",)
         ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=unref_attrs)
 

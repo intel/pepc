@@ -132,8 +132,7 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_pman",)
-        ClassHelpers.close(self, close_attrs=close_attrs)
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     @staticmethod
     def _classify_src(src: str) -> tuple[Path | None, str]:

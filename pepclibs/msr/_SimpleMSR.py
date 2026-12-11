@@ -127,7 +127,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
             except Error as err:
                 _LOG.warning("Failed to unload the previously loaded MSR driver: %s", err.indent(2))
 
-        close_attrs = ("_pman", "_msr_drv")
+        close_attrs = {"_pman": self._close_pman, "_msr_drv": True}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     @staticmethod
