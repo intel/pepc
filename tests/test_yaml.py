@@ -13,7 +13,10 @@ import io
 import typing
 from pathlib import Path
 
+import pytest
+
 from pepclibs.helperlibs import YAML
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO, Any
@@ -181,3 +184,39 @@ include: "{tmp_path}/file3.yaml"
             }
         },
     }
+
+def _check_load_error(yaml_str: str, pattern: str):
+    """
+    Verify that loading a YAML string fails with an error message matching a pattern.
+
+    Args:
+        yaml_str: The YAML contents to load.
+        pattern: The regular expression the error message must match.
+    """
+
+    fobj = io.StringIO(yaml_str)
+    with pytest.raises(Error, match=pattern):
+        YAML.load(Path("/tmp/fake/dup.yaml"), fobj=fobj)
+
+def test_yaml_load_duplicate_keys(tmp_path: Path):
+    """
+    Test that the YAML load function rejects duplicate keys, except for 'include' keys.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    _check_load_error("a: 1\nb: 2\na: 3\n",
+                      r"(?s)/tmp/fake/dup\.yaml.*Duplicate key 'a' at line 3, first defined at "
+                      r"line 1")
+    _check_load_error("a: 1\nb:\n  c: 2\n  c: 3\n",
+                      r"(?s)/tmp/fake/dup\.yaml.*Duplicate key 'c' at line 4, first defined at "
+                      r"line 3")
+
+    (tmp_path / "file2.yaml").write_text("b: 2\n", encoding="utf-8")
+    (tmp_path / "file3.yaml").write_text("c: 3\n", encoding="utf-8")
+    (tmp_path / "file1.yaml").write_text("a: 1\ninclude: file2.yaml\ninclude: file3.yaml\n",
+                                         encoding="utf-8")
+
+    yaml_dict = YAML.load(tmp_path / "file1.yaml")
+    assert yaml_dict == {"a": 1, "b": 2, "c": 3}

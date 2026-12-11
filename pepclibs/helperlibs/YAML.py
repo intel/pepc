@@ -186,7 +186,8 @@ def dump(data: Mapping[Any, Any],
 
 def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
     """
-    Process a YAML mapping node and rename 'include' keys to ensure uniqueness.
+    Process a YAML mapping node, reject duplicate keys, and rename 'include' keys to ensure
+    uniqueness.
 
     Args:
         loader: The YAML loader instance.
@@ -198,14 +199,27 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
 
     # Rename 'include' keys to be unique so they don't overwrite each other in the dictionary.
     includes = 0
+    seen: dict[Any, int] = {}
     pairs = loader.construct_pairs(node)
     for idx, pair in enumerate(pairs):
         if pair[0] == "include":
             pairs[idx] = (f"__include_{includes}", pair[1])
             includes += 1
-        elif str(pair[0]).startswith("__include_"):
+            continue
+
+        if str(pair[0]).startswith("__include_"):
             raise Error(f"Illegal key '{pair[0]}', keys beginning with '__include_' are reserved "
                         f"for internal functions")
+
+        # The 'node.value' list holds '(key_node, value_node)' pairs in the same order as 'pairs'.
+        # The 'start_mark' attribute of a node is the position in the YAML stream where the node
+        # starts, and its 'line' attribute is the 0-based line number.
+        line = node.value[idx][0].start_mark.line + 1
+        if pair[0] in seen:
+            raise Error(f"Duplicate key '{pair[0]}' at line {line}, first defined at line "
+                        f"{seen[pair[0]]}")
+        seen[pair[0]] = line
+
     return dict(pairs)
 
 def _path_constructor(_, node: yaml.ScalarNode) -> Path:
@@ -283,7 +297,7 @@ def _load(fobj: IO[str],
 
     try:
         loaded: dict[str, Any] = yaml.safe_load(fobj)
-    except (TypeError, ValueError, yaml.YAMLError) as err:
+    except (Error, TypeError, ValueError, yaml.YAMLError) as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to parse YAML file {path}:\n{errmsg}") from None
     except OSError as err:
