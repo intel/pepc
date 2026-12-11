@@ -571,7 +571,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  privkeypath: str | Path = "",
                  timeout: float = -1,
                  keepalive: int = -1,
-                 jump_pman: SSHProcessManager | None = None):
+                 jump_pman: SSHProcessManager | None = None,
+                 default_timeout: float = _ProcessManagerBase.TIMEOUT):
         """
         Initialize a class instance and establish SSH connection to a remote host.
 
@@ -596,8 +597,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                        defined for 'hostname', otherwise do not send keepalive messages.
             jump_pman: An SSH process manager for the jump host to connect through. If provided,
                        the connection to the host is established from the jump host.
+            default_timeout: The initial default timeout, refer to
+                             'ProcessManagerBase.set_default_timeout()'.
 
         Raises:
+            ErrorBadFormat: 'default_timeout' is not a positive number.
             ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
 
         Notes:
@@ -610,7 +614,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               'scp', and 'rsync' commands.
         """
 
-        super().__init__()
+        super().__init__(default_timeout=default_timeout)
 
         self.is_remote = True
         self.hostname = hostname

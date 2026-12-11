@@ -74,6 +74,7 @@ if typing.TYPE_CHECKING:
 
 # Host-independent tests.
 _HOST_INDEPENDENT_MODULES: Final = frozenset({
+    "tests.test_default_timeout",
     "tests.test_human",
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",

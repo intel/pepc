@@ -27,6 +27,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorExists,
     ErrorNotFound,
     ErrorPermissionDenied,
+    ErrorTimeOut,
 )
 from tests import _Common
 
@@ -371,6 +372,45 @@ def test_run_fail(params: CommonTestParamsTypedDict):
 
     errmsg = pman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode)
     assert "hello-x" in errmsg
+
+def test_default_timeout(params: CommonTestParamsTypedDict):
+    """Test the default timeout, the timeout of commands without an explicit one."""
+
+    pman = params["pman"]
+    saved_default_timeout = pman.get_default_timeout()
+
+    try:
+        pman.set_default_timeout(1)
+        assert pman.get_default_timeout() == 1
+
+        start_time = time.monotonic()
+        with pytest.raises(ErrorTimeOut) as excinfo:
+            pman.run("sleep 10")
+        assert time.monotonic() - start_time < 8
+
+        errmsg = str(excinfo.value)
+        assert "sleep 10" in errmsg
+        assert "within 1 seconds" in errmsg
+        if pman.is_remote:
+            assert pman.hostname in errmsg
+
+        # An explicit timeout overrides a short default.
+        pman.run_verify("sleep 2", timeout=_TIMEOUT)
+
+        # An explicit timeout overrides a long default.
+        pman.set_default_timeout(_TIMEOUT)
+        start_time = time.monotonic()
+        with pytest.raises(ErrorTimeOut):
+            pman.run_verify("sleep 10", timeout=1)
+        assert time.monotonic() - start_time < 8
+
+        # A bad value does not replace the current default.
+        for bad_timeout in (0, -1):
+            with pytest.raises(ErrorBadFormat):
+                pman.set_default_timeout(bad_timeout)
+        assert pman.get_default_timeout() == _TIMEOUT
+    finally:
+        pman.set_default_timeout(saved_default_timeout)
 
 def test_run_async_wait(params: CommonTestParamsTypedDict):
     """Test the 'run_async()', 'poll()' and 'wait()' methods."""

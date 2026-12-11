@@ -494,9 +494,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Args:
             timeout: The maximum time in seconds to wait for the process to exit. If the process
                      does not exit within the timeout, return 'None' as the exit code. Must be a
-                     positive floating-point number. Defaults to 'TIMEOUT'. If 0, check the process
-                     status, possibly grab the available output, and return immediately. Save the
-                     used timeout in 'self.timeout'.
+                     positive floating-point number. If 'None', use the process manager default
+                     timeout. If 0, check the process status, possibly grab the available output,
+                     and return immediately. Save the used timeout in 'self.timeout'.
             capture_output: Determine whether to capture the process output. If False, discard the
                             output and return empty strings for stdout and stderr.
             output_fobjs: A tuple of two file-like objects to echo the process stdout and stderr
@@ -526,7 +526,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
 
         if timeout is None:
-            timeout = TIMEOUT
+            timeout = self.pman.get_default_timeout()
 
         if timeout < 0:
             raise Error(f"Bad timeout value {timeout}, must be greater than or equal to 0")
@@ -805,6 +805,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         - 'which()' - find the full path of a program in 'PATH'.
         - 'which_or_none()' - same as 'which()', but return None if the program is not found.
     6. Miscellaneous.
+        - 'get_default_timeout()' - return the default timeout.
+        - 'set_default_timeout()' - set the default timeout.
         - 'has_passwdless_sudo()' - check if 'sudo' works without a password.
         - 'is_superuser()' - check if operations run as a superuser.
         - 'get_python_path()' - return the path to the Python interpreter.
@@ -823,10 +825,25 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
           'env' values. They do not change the command itself.
         - The 'env' variables are added to the environment of the process and do not replace it.
           The 'env' names must be valid shell variable names.
+        - The default timeout is the timeout in seconds for every command that runs without an
+          explicit timeout, including the commands that methods without a 'timeout' argument run,
+          such as 'exists()'.
     """
 
-    def __init__(self):
-        """Initialize the class instance."""
+    def __init__(self, default_timeout: float = TIMEOUT):
+        """
+        Initialize the class instance.
+
+        Args:
+            default_timeout: The initial default timeout, refer to 'set_default_timeout()'.
+
+        Raises:
+            ErrorBadFormat: 'default_timeout' is not a positive number.
+        """
+
+        # The timeout in seconds for commands that run without an explicit timeout.
+        self._default_timeout: float = TIMEOUT
+        self.set_default_timeout(default_timeout)
 
         # Whether the process manager is managing a remote host.
         self.is_remote = False
@@ -851,6 +868,32 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         # If True, the 'env' tool supports the '--default-signal' option.
         self._env_default_signal: bool | None = None
+
+    def get_default_timeout(self) -> float:
+        """
+        Return the default timeout.
+
+        Returns:
+            The timeout in seconds for commands that run without an explicit timeout.
+        """
+
+        return self._default_timeout
+
+    def set_default_timeout(self, timeout: float):
+        """
+        Set the default timeout.
+
+        Args:
+            timeout: The timeout in seconds for commands that run without an explicit timeout.
+
+        Raises:
+            ErrorBadFormat: 'timeout' is not a positive number.
+        """
+
+        if timeout <= 0:
+            raise ErrorBadFormat(f"Bad default timeout {timeout}, must be greater than 0")
+
+        self._default_timeout = timeout
 
     def _check_passwdless_sudo(self) -> bool:
         """
@@ -1067,7 +1110,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             cmd: The command to execute. A string is a shell command line, and the caller quotes its
                  arguments. A 'pathlib.Path' is the file to execute.
             timeout: Maximum amount of seconds to wait for the command to complete. Raises
-                     'ErrorTimeOut' if the command exceeds this time. Defaults to 'TIMEOUT'.
+                     'ErrorTimeOut' if the command exceeds this time. If 'None', use the default
+                     timeout, refer to 'set_default_timeout()'.
             capture_output: If True, capture and return the process stdout and stderr.
             mix_output: If True, combine standard output and error streams into stdout.
             join: Return captured output as a single string if True, or as a list of lines if False.
@@ -1195,7 +1239,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Args:
             cmd: The command to execute. A string is a shell command line, and the caller quotes its
                  arguments. A 'pathlib.Path' is the file to execute.
-            timeout: The maximum time to wait for the command to complete.
+            timeout: The maximum time to wait for the command to complete. If 'None', use the
+                     default timeout.
             capture_output: Whether to capture the command output.
             mix_output: Whether to merge stdout and stderr into a single stream.
             join: Whether to join the output streams
@@ -1332,6 +1377,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               'exitcode_path' writes its exit code.
             - The command starts with the default action for all signals, as a command started
               normally, even though the detached process starts in the background.
+            - The default timeout limits starting the command, but not the detached process.
         """
 
         cmd = self._cmd_to_str(cmd)
@@ -1578,7 +1624,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdout: Standard output of the command.
             stderr: Standard error of the command.
             exitcode: Exit code of the command.
-            timeout: Timeout value for the command execution. Defaults to 'TIMEOUT'.
+            timeout: Timeout value for the command execution. If 'None', use the default timeout.
             startmsg: Optional starting message to include in the resulting message.
             failed: Whether the command failed or just exited.
 
@@ -1587,7 +1633,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         """
 
         if timeout is None:
-            timeout = TIMEOUT
+            timeout = self._default_timeout
 
         if exitcode is None:
             human_tout = Human.duration(timeout)

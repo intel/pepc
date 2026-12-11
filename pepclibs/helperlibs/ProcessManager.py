@@ -70,7 +70,8 @@ def get_pman(hostname: str,
              username: str = "",
              privkeypath: str | Path = "",
              timeout: float = -1,
-             keepalive: int = -1) -> ProcessManagerType:
+             keepalive: int = -1,
+             default_timeout: float = _ProcessManagerBase.TIMEOUT) -> ProcessManagerType:
     """
     Create and return a process manager object for the specified host.
 
@@ -96,6 +97,8 @@ def get_pman(hostname: str,
                      'SSHProcessManager'.
         timeout: The SSH connection timeout in seconds. Only used for 'SSHProcessManager'.
         keepalive: The SSH keepalive interval in seconds. Only used for 'SSHProcessManager'.
+        default_timeout: The timeout in seconds for commands that run without an explicit
+                         timeout. Not used for 'EmulProcessManager', which does not run commands.
 
     Returns:
         An instance of the appropriate process manager class.
@@ -112,12 +115,12 @@ def get_pman(hostname: str,
     """
 
     if hostname == "localhost" and not username:
-        return LocalProcessManager.LocalProcessManager()
+        return LocalProcessManager.LocalProcessManager(default_timeout=default_timeout)
     if hostname.startswith("emulation"):
         return EmulProcessManager.EmulProcessManager(hostname=hostname)
     return SSHProcessManager.SSHProcessManager(hostname, username=username,
                                                privkeypath=privkeypath, timeout=timeout,
-                                               keepalive=keepalive)
+                                               keepalive=keepalive, default_timeout=default_timeout)
 
 def pman_or_local(pman: ProcessManagerType | None) -> ProcessManagerType:
     """

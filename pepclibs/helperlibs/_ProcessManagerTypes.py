@@ -337,6 +337,14 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.run_detached()'."""
         ...
 
+    def get_default_timeout(self) -> float:
+        """Refer to 'ProcessManagerBase.get_default_timeout()'."""
+        ...
+
+    def set_default_timeout(self, timeout: float):
+        """Refer to 'ProcessManagerBase.set_default_timeout()'."""
+        ...
+
     def is_superuser(self) -> bool:
         """Refer to 'ProcessManagerBase.is_superuser()'."""
         ...
