@@ -93,7 +93,3 @@ class SSHClient:
     def get_transport(self):
         """A dummy version of 'paramiko.SSHClient.get_transport()'."""
         raise NotImplementedError("paramiko is not available")
-
-    def open_sftp(self) -> SFTPClient:
-        """A dummy version of 'paramiko.SSHClient.open_sftp()'."""
-        raise NotImplementedError("paramiko is not available")
