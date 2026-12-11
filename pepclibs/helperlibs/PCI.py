@@ -118,7 +118,8 @@ class LsPCI(ClassHelpers.SimpleCloseContext):
 
     def close(self):
         """Uninitialize the class instance."""
-        ClassHelpers.close(self, close_attrs=("_pman",))
+
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     def lspci(self) -> Generator[PCIInfoTypedDict, None, None]:
         """

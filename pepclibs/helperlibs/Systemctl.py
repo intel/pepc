@@ -92,7 +92,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class object."""
 
-        ClassHelpers.close(self, close_attrs=("_pman",))
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     def _run_action(self, units: str | Iterable[str], action: _UnitActions, save: bool = False):
         """

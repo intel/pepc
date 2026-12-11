@@ -86,7 +86,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class object."""
 
-        ClassHelpers.close(self, close_attrs=("_pman",))
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     def run(self, strip: bool = False, capture: bool = False) -> list[str]:
         """

@@ -89,7 +89,9 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
 
     def close(self):
         """Uninitialize the class instance."""
-        ClassHelpers.close(self, close_attrs=("_dmesg_obj", "_pman",))
+
+        close_attrs = {"_dmesg_obj": self._close_dmesg_obj, "_pman": self._close_pman}
+        ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_usage_count(self) -> int:
         """
