@@ -567,6 +567,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     addition to the base class methods, provide the following public methods.
 
     - 'get_ssh_opts()' - return the options for the 'ssh' tool, quoted for use in a shell command.
+
+    Attributes:
+        hostmsg: The text appended to messages to name the host, starting with a space, for
+                 example " on host 'node1'".
     """
 
     def __init__(self,
@@ -579,7 +583,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  timeout: float = -1,
                  keepalive: int = -1,
                  jump_pman: SSHProcessManager | None = None,
-                 default_timeout: float = _ProcessManagerBase.TIMEOUT):
+                 default_timeout: float = _ProcessManagerBase.TIMEOUT,
+                 hostmsg: str = ""):
         """
         Initialize a class instance and establish SSH connection to a remote host.
 
@@ -606,6 +611,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                        the connection to the host is established from the jump host.
             default_timeout: The initial default timeout, refer to
                              'ProcessManagerBase.set_default_timeout()'.
+            hostmsg: The text appended to messages to name the host. Must start with a space, for
+                     example " in guest 'td0' on host 'node1'". Defaults to " on host '<hostname>'".
 
         Raises:
             ErrorBadFormat: 'default_timeout' is not a positive number.
@@ -626,7 +633,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self.is_remote = True
         self.hostname = hostname
         self.ipaddr = ipaddr
-        self.hostmsg = f" on host '{hostname}'"
+        if hostmsg:
+            self.hostmsg = hostmsg
+        else:
+            self.hostmsg = f" on host '{hostname}'"
 
         self._jump_pman = jump_pman
         self._jump_chan: paramiko.Channel | None = None
@@ -1656,12 +1666,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
             msg = Error(str(err)).indent(2)
             if isinstance(err, (ErrorTimeOut, socket.timeout)):
-                raise ErrorTimeOut(f"Failed to establish SFTP session with {self.hostname}:\n"
+                raise ErrorTimeOut(f"Failed to establish SFTP session{self.hostmsg}:\n"
                                    f"{msg}") from err
             if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot establish "
                                    f"SFTP session:\n{msg}") from err
-            raise Error(f"Failed to establish SFTP session with {self.hostname}:\n{msg}") from err
+            raise Error(f"Failed to establish SFTP session{self.hostmsg}:\n{msg}") from err
 
         self._sftp = sftp
         self._sftp_chan = sftp_chan
@@ -1791,7 +1801,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         path = str(path)
         sftp, chan = self._get_sftp()
 
-        errmsg = f"Failed to open file '{path}' with mode '{mode}' on {self.hostname} via SFTP: "
+        errmsg = f"Failed to open file '{path}' with mode '{mode}'{self.hostmsg} via SFTP: "
         try:
             fobj = sftp.file(path, mode)
         except socket.timeout as err:
@@ -1824,7 +1834,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         # a literal 'N', and parsing fails with an error.
         cmd = "date +%s.%N"
         stdout, _ = self.run_verify_join(cmd)
-        what = f"current time on {self.hostname} acquired via SSH using '{cmd}'"
+        what = f"current time{self.hostmsg} acquired via SSH using '{cmd}'"
         return Trivial.str_to_float(stdout, what=what)
 
     def _shell_test(self, path: str | Path, opt: str) -> bool:

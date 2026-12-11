@@ -7,7 +7,8 @@
 
 """
 An SSH server with an SFTP server, which runs in the test process. The SFTP server provides test
-files, some of which freeze like a frozen host.
+files, some of which freeze like a frozen host. The SSH server does not run commands, it replies
+to every command with a fake PID and exit code 1.
 
 Public classes overview.
 
@@ -29,7 +30,7 @@ import threading
 import typing
 
 import paramiko
-from paramiko import common
+from paramiko import common, sftp
 
 from pepclibs.helperlibs import ClassHelpers, SSHProcessManager
 
@@ -69,6 +70,7 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
         - '/hello': A file with the 'HELLO_DATA' contents.
         - '/frozen-read': A file that freezes on read.
         - '/frozen-open': A file that freezes on open.
+        - '/missing': A file that does not exist.
     """
 
     def __init__(self, server: paramiko.ServerInterface, unfreeze: threading.Event):
@@ -84,9 +86,14 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
 
         self._unfreeze = unfreeze
 
-    def open(self, path: str, flags: int, attr: paramiko.SFTPAttributes) -> paramiko.SFTPHandle:
+    def open(self,
+             path: str,
+             flags: int,
+             attr: paramiko.SFTPAttributes) -> paramiko.SFTPHandle | int:
         """Open one of the test files."""
 
+        if path == "/missing":
+            return sftp.SFTP_NO_SUCH_FILE
         if path == "/frozen-open":
             self._unfreeze.wait()
         if path == "/frozen-read":
@@ -94,7 +101,10 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
         return _SFTPHandle(HELLO_DATA, None)
 
 class _ServerInterface(paramiko.ServerInterface):
-    """The test SSH server interface, which accepts any password and allows SFTP."""
+    """
+    The test SSH server interface, which accepts any password, allows SFTP, and fakes command
+    execution.
+    """
 
     def __init__(self, unfreeze: threading.Event | None):
         """
@@ -123,6 +133,22 @@ class _ServerInterface(paramiko.ServerInterface):
         if kind == "session":
             return common.OPEN_SUCCEEDED
         return common.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
+
+    def check_channel_exec_request(self, channel: paramiko.Channel, command: bytes) -> bool:
+        """
+        Fake running a command: print a fake PID and an error message, and exit with code 1.
+
+        Notes:
+            - Send the output, the exit status, and EOF before accepting the request, but do not
+              close the channel. The client buffers them until it gets the reply. If the channel
+              closed before the reply, the client would fail the request.
+        """
+
+        channel.sendall(b"1\n")
+        channel.sendall_stderr(b"The test SSH server does not run commands\n")
+        channel.send_exit_status(1)
+        channel.shutdown_write()
+        return True
 
     def check_channel_subsystem_request(self, channel: paramiko.Channel, name: str) -> bool:
         """Start the SFTP subsystem."""
@@ -179,13 +205,16 @@ class SSHServer(ClassHelpers.SimpleCloseContext):
         unfreeze = self.unfreeze if self._freeze_subsystem else None
         transport.start_server(server=_ServerInterface(unfreeze))
 
-def get_ssh_pman(server: SSHServer, tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
+def get_ssh_pman(server: SSHServer,
+                 tmp_path: Path,
+                 hostmsg: str = "") -> SSHProcessManager.SSHProcessManager:
     """
     Connect to the test SSH server with a 1 second connection timeout and default timeout.
 
     Args:
         server: The test SSH server.
         tmp_path: The temporary directory for the private key file.
+        hostmsg: Same as in 'SSHProcessManager.SSHProcessManager()'.
 
     Returns:
         The SSH process manager.
@@ -199,4 +228,4 @@ def get_ssh_pman(server: SSHServer, tmp_path: Path) -> SSHProcessManager.SSHProc
 
     return SSHProcessManager.SSHProcessManager("127.0.0.1", port=server.port, username="test",
                                                password="test", privkeypath=keypath, timeout=1,
-                                               default_timeout=1)
+                                               default_timeout=1, hostmsg=hostmsg)

@@ -81,6 +81,7 @@ _HOST_INDEPENDENT_MODULES: Final = frozenset({
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",
     "tests.test_ssh_close",
+    "tests.test_ssh_hostmsg",
     "tests.test_tcp_ports",
     "tests.test_tpmi_nohost",
     "tests.test_trivial",

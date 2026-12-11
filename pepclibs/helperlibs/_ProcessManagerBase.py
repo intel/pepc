@@ -814,6 +814,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         - 'get_envar()' - return the value of an environment variable.
         - 'close()' - uninitialize the class instance.
 
+    Attributes:
+        hostmsg: The text appended to messages to name the host, starting with a space, for
+                 example " on host 'node1'". An empty string for the local host.
+
     Notes:
         - The run methods pass a string command to a shell, which interprets it once, as if it were
           typed in a shell. Shell syntax, such as pipes, ';', and '$VAR', works. The caller must
@@ -1657,8 +1661,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             startmsg += "\n"
 
         if self.is_remote:
-            startmsg += f"Ran the following command on host '{self.hostname}', but it " \
-                        f"{exitcode_msg}:"
+            startmsg += f"Ran the following command{self.hostmsg}, but it {exitcode_msg}:"
         else:
             startmsg += f"The following command {exitcode_msg}:"
 
