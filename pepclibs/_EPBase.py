@@ -116,7 +116,8 @@ class EPBase(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_msr", "_cpuinfo", "_pman", "_sysfs_io")
+        close_attrs = {"_msr": self._close_msr, "_cpuinfo": self._close_cpuinfo,
+                       "_pman": self._close_pman, "_sysfs_io": self._close_sysfs_io}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _build_supported_dict(self) -> dict[int, bool]:

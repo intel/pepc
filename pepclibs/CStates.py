@@ -83,7 +83,7 @@ class CStates(_PropsClassBase.PropsClassBase):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_pcstatectl", "_powerctl", "_cpuidle")
+        close_attrs = {"_pcstatectl": True, "_powerctl": True, "_cpuidle": self._close_cpuidle}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
         super().close()

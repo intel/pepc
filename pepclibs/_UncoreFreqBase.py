@@ -157,7 +157,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_pman",)
+        close_attrs = {"_pman": self._close_pman}
         unref_attrs = ("_cpuinfo",)
         ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=unref_attrs)
 

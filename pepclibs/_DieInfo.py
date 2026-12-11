@@ -168,7 +168,9 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         """Uninitialize the class instance."""
 
         _LOG.debug("Closing the '%s' class object", self.__class__.__name__)
-        ClassHelpers.close(self, close_attrs=("_tpmi", "_pman"), unref_attrs=("_proc_cpuinfo",))
+
+        close_attrs = {"_tpmi": self._close_tpmi, "_pman": self._close_pman}
+        ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_proc_cpuinfo",))
 
     def _get_proc_cpuinfo(self) -> ProcCpuinfoTypedDict:
         """

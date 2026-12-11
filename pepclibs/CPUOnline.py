@@ -78,7 +78,8 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        ClassHelpers.close(self, close_attrs=("_cpuinfo", "_pman",))
+        close_attrs = {"_cpuinfo": self._close_cpuinfo, "_pman": self._close_pman}
+        ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_cpuinfo(self) -> CPUInfo.CPUInfo:
         """

@@ -101,7 +101,8 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_pmenable", "_hwpcap", "_cpuinfo", "_pman")
+        close_attrs = {"_pmenable": True, "_hwpcap": True, "_cpuinfo": self._close_cpuinfo,
+                       "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_msr(self) -> MSR.MSR:

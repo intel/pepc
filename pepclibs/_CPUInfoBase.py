@@ -152,7 +152,9 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("Closing the '%s' class object", self.__class__.__name__)
 
-        ClassHelpers.close(self, close_attrs=("_sysfs_io", "_dieinfo", "_pman"))
+        close_attrs = {"_sysfs_io": True, "_dieinfo": self._close_dieinfo,
+                       "_pman": self._close_pman}
+        ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _validate_sname(self, sname: ScopeNameType, name: str = "scope name"):
         """

@@ -72,7 +72,8 @@ class ASPM(ClassHelpers.SimpleCloseContext):
 
     def close(self):
         """Uninitialize the class object."""
-        ClassHelpers.close(self, close_attrs=("_pman",))
+
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     def _get_policies(self, strip: bool = True) -> list[str]:
         """

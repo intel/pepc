@@ -244,7 +244,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_sysfs_io", "_msr", "_cpuinfo", "_pman")
+        close_attrs = {"_sysfs_io": self._close_sysfs_io, "_msr": self._close_msr,
+                       "_cpuinfo": self._close_cpuinfo, "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def get_mechanism_descr(self, mname: MechanismNameType) -> str:

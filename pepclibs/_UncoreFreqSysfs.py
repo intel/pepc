@@ -184,7 +184,7 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
             assert self._drv is not None
             self._drv.unload()
 
-        close_attrs = ("_sysfs_io", "_drv")
+        close_attrs = {"_sysfs_io": self._close_sysfs_io, "_drv": True}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
         self._path_cache = {}

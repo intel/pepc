@@ -97,7 +97,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class object."""
 
-        close_attrs = ("_sysfs_io", "_pman")
+        close_attrs = {"_sysfs_io": self._close_sysfs_io, "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_latency_limit_sysfs_path(self, cpu: int) -> Path:

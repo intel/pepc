@@ -94,7 +94,8 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_hwpreq", "_hwpreq_pkg", "_cpuinfo", "_pman")
+        close_attrs = {"_hwpreq": True, "_hwpreq_pkg": True, "_cpuinfo": self._close_cpuinfo,
+                       "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_msr(self) -> MSR.MSR:

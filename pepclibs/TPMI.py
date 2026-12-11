@@ -815,7 +815,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             with contextlib.suppress(Error):
                 self._pman.run(f"umount {self._debugfs_mnt}")
 
-        ClassHelpers.close(self, close_attrs=("_pman",))
+        ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
 
     def _get_debugfs_tpmi_dirs(self) -> list[Path]:
         """
