@@ -184,7 +184,7 @@ def dump(data: Mapping[Any, Any],
         msg = Error(str(err)).indent(2)
         raise Error(f"Failed to write YAML file '{path}':\n{msg}") from err
 
-def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
+def _dict_constructor(loader: yaml.SafeLoader, node: yaml.Node) -> dict[str, Any]:
     """
     Process a YAML mapping node, reject duplicate keys, rename 'include' keys to ensure
     uniqueness, and apply merge keys ('<<').
@@ -277,6 +277,14 @@ def _path_constructor(_, node: yaml.ScalarNode) -> Path:
 
     return Path(node.value)
 
+class _SafeLoader(yaml.SafeLoader): # pylint: disable=too-many-ancestors
+    """
+    A safe YAML loader with duplicate key checks, merge keys, "include" keys, and the '!path' tag.
+    """
+
+_SafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _dict_constructor)
+_SafeLoader.add_constructor("!path", _path_constructor)
+
 def _check_no_include(data: Any, path: Path, keypath: str):
     """
     Raise an error if any mapping in 'data' contains an "include" statement.
@@ -351,10 +359,6 @@ def _load(fobj: IO[str],
 
     _LOG.debug("Loading YAML file at '%s'", path)
 
-    yaml.SafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
-                                    _dict_constructor)
-    yaml.SafeLoader.add_constructor("!path", _path_constructor)
-
     close_fobj = False
 
     if render:
@@ -373,7 +377,7 @@ def _load(fobj: IO[str],
             fobj = rendered_fobj
 
     try:
-        loaded: dict[str, Any] = yaml.safe_load(fobj)
+        loaded: dict[str, Any] = yaml.load(fobj, Loader=_SafeLoader)
     except (Error, TypeError, ValueError, yaml.YAMLError) as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to parse YAML file {path}:\n{errmsg}") from None

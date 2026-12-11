@@ -14,6 +14,7 @@ import typing
 from pathlib import Path
 
 import pytest
+import yaml
 
 from pepclibs.helperlibs import YAML
 from pepclibs.helperlibs.Exceptions import Error
@@ -306,4 +307,13 @@ alias: *n
     _check_load_error("b: &b {x: 1}\nd:\n  <<: *b\n  <<: *b\n",
                       r"(?s)Duplicate key '<<' at line 4, first defined at line 3")
     _check_load_error("d:\n  <<: 1\n",
-                      r"(?s)Bad merge key value at line 2: Expected a mapping or a list of mappings")
+                      r"(?s)Bad merge key value at line 2: Expected a mapping or a list of "
+                      r"mappings")
+
+def test_yaml_load_global_loader():
+    """Test that the YAML load function does not change the global 'yaml.SafeLoader'."""
+
+    fobj = io.StringIO("a: 1\n")
+    YAML.load(Path("/tmp/fake/global.yaml"), fobj=fobj)
+
+    assert yaml.safe_load("a: 1\na: 2\ninclude: x\n") == {"a": 2, "include": "x"}
