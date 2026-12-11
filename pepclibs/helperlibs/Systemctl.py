@@ -86,7 +86,8 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
 
         self._saved_timers: list[str] = []
         self._saved_ntp_services: list[str] = []
-        self._saved_units: dict[str, str] = {}
+        # Whether each saved unit was active before the first action that saved it.
+        self._saved_units: dict[str, bool] = {}
 
     def close(self):
         """Uninitialize the class object."""
@@ -100,7 +101,8 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
         Args:
             units: A single systemd unit name or an iterable of unit names to run the action on.
             action: The action to run on the unit(s), such as 'start', 'stop', or 'restart'.
-            save: Whether to save the action run for each unit.
+            save: Whether to save the state of each unit before the action, unless the state is
+                  already saved.
         """
 
         unit_names: Iterable[str]
@@ -113,16 +115,13 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
             unit_names = units
 
         for unit in unit_names:
+            if save and unit not in self._saved_units:
+                self._saved_units[unit] = self.is_active(unit)
+
             self._pman.run_verify(f"{self._systemctl_path} {action} -- '{unit}'")
 
             started = action in ("start", "restart")
             if self.is_active(unit) == started:
-                if save:
-                    if unit not in self._saved_units:
-                        self._saved_units[unit] = action
-                    elif self._saved_units[unit] != action:
-                        _LOG.warning("Systemd unit '%s' state is already saved as '%s'",
-                                     unit, self._saved_units[unit])
                 continue
 
             # The error path: unit state did not change.
@@ -172,17 +171,22 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
         self._run_action(units, "restart", save=False)
 
     def restore(self) -> None:
-        """Restore the previously saved state of systemd units."""
+        """Restore the saved state of systemd units and forget the saved state."""
 
         if not self._saved_units:
             _LOG.debug("Nothing to restore")
             return
 
-        for unit, action in self._saved_units.items():
-            if action == "stop":
+        for unit, was_active in self._saved_units.items():
+            if was_active == self.is_active(unit):
+                continue
+
+            if was_active:
                 self.start(unit)
             else:
                 self.stop(unit)
+
+        self._saved_units = {}
 
     def _is_in_state(self, unit: str, what: str) -> bool:
         """
