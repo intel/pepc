@@ -183,6 +183,10 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     if test_name in _HOST_INDEPENDENT_MODULES:
         return
 
+    # Tests that do not use 'hostspec' do not depend on the target host. Run them only once.
+    if "hostspec" not in metafunc.fixturenames:
+        return
+
     hostname = metafunc.config.getoption("hostname")
     username = metafunc.config.getoption("username")
     dataset = metafunc.config.getoption("dataset")
