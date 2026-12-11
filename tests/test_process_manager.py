@@ -13,7 +13,9 @@ import json
 import os
 import shlex
 import stat
+import threading
 import time
+import types
 import typing
 from pathlib import Path
 
@@ -1088,6 +1090,63 @@ def test_ssh_copy_default_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     with pytest.raises(ErrorTimeOut):
         pman.put(src, tmp_path / "dst")
     assert time.monotonic() - start_time < 8
+
+class _HangingChannel:
+    """A fake paramiko channel that does not reply to requests until it is closed."""
+
+    def __init__(self):
+        """Initialize a class instance."""
+
+        self.closed = threading.Event()
+
+    def exec_command(self, _: str):
+        """Wait for the channel to close, like paramiko does when the remote host freezes."""
+
+        self.closed.wait()
+        raise EOFError("Channel closed")
+
+    def close(self):
+        """Close the channel."""
+
+        self.closed.set()
+
+class _HangingTransport:
+    """A fake paramiko transport that opens '_HangingChannel' channels."""
+
+    def __init__(self):
+        """Initialize a class instance."""
+
+        self.chan = _HangingChannel()
+
+    def open_session(self, timeout: float) -> _HangingChannel:
+        """Return the hanging channel."""
+
+        assert timeout > 0
+        return self.chan
+
+    def is_active(self) -> bool:
+        """Return True, the connection is active."""
+
+        return True
+
+@pytest.mark.usefixtures("params")
+def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SSHProcessManager' does not wait forever for a reply to a command request."""
+
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman.hostmsg = " on host 'testhost'"
+    pman.connection_timeout = 1
+
+    transport = _HangingTransport()
+    monkeypatch.setattr(pman, "ssh", types.SimpleNamespace(get_transport=lambda: transport),
+                        raising=False)
+
+    start_time = time.monotonic()
+    with pytest.raises(ErrorTimeOut) as excinfo:
+        pman.run("true", intsh=False)
+    assert time.monotonic() - start_time < 8
+    assert transport.chan.closed.is_set()
+    assert "testhost" in str(excinfo.value)
 
 def _get_tunnelled_pman(pman: SSHProcessManager.SSHProcessManager,
                         jump_pman: SSHProcessManager.SSHProcessManager,

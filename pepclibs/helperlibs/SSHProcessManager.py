@@ -1018,6 +1018,50 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             prefix += f" cd {shlex.quote(str(cwd))} &&"
         return prefix + " exec sh -c " + shlex.quote(cmd)
 
+    def _send_chan_request(self, chan: paramiko.Channel, request: Callable[[], None]):
+        """
+        Send a channel request, such as 'exec_command()', and wait for the reply with a timeout.
+
+        Paramiko waits for the reply to a channel request without a timeout. Close the channel if
+        the reply does not arrive within the connection timeout, which makes the request fail.
+
+        Args:
+            chan: The channel to send the request on.
+            request: A callable that sends the request on 'chan' and waits for the reply.
+
+        Raises:
+            ErrorTimeOut: The reply did not arrive within the connection timeout.
+        """
+
+        expired = threading.Event()
+
+        def _expire():
+            """Mark the request as timed out and close the channel."""
+
+            expired.set()
+            chan.close()
+
+        timer = threading.Timer(self.connection_timeout, _expire)
+        timer.daemon = True
+        timer.start()
+
+        msg = f"No reply{self.hostmsg} within {self.connection_timeout:g} seconds"
+        try:
+            try:
+                request()
+            finally:
+                timer.cancel()
+                # Wait for '_expire()' if it already started, so that 'expired' is final.
+                timer.join()
+        except BaseException as err:
+            if expired.is_set():
+                raise ErrorTimeOut(msg) from err
+            raise
+
+        if expired.is_set():
+            # The timer closed the channel right after the request succeeded.
+            raise ErrorTimeOut(msg)
+
     def _run_in_new_session(self,
                             command: str,
                             cwd: str | Path | None = None,
@@ -1037,6 +1081,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Raises:
             ErrorConnect: The SSH connection to the remote host is lost.
+            ErrorTimeOut: The remote host did not reply to the command execution request within
+                          the connection timeout.
         """
 
         cmd = self._format_cmd(command, cwd=cwd, env=env)
@@ -1055,9 +1101,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                         f"command{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
         try:
-            chan.exec_command(cmd)
+            self._send_chan_request(chan, lambda: chan.exec_command(cmd))
         except BaseException as err:
             msg = Error(str(err)).indent(2)
+            if isinstance(err, ErrorTimeOut):
+                raise ErrorTimeOut(f"Cannot execute the following command in a new SSH session"
+                                   f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
             if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot run the "
                                    f"following command:\n  {cmd}\nThe error is:\n{msg}") from err
