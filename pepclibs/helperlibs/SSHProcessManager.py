@@ -153,13 +153,19 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self._dbg("SSHProcess.close()")
 
         if self._marker:
-            # Intsh process: kill only the command PID (not the interactive shell), then release
-            # the intsh lock so the shell remains usable. Do not call 'super().close()', the
-            # channel belongs to the interactive shell and must stay open.
-            if self.exitcode is None and self.pid != -1:
-                self._kill()
+            # Intsh process: do not call 'super().close()', the channel belongs to the interactive
+            # shell.
             # pylint: disable=protected-access
-            self.pman._mark_intsh_idle(command=self.cmd)
+            if self is not self.pman._intsh:
+                # The interactive shell is closed already.
+                return
+
+            if self.exitcode is None:
+                # The rest of the command output and the marker would be read as the output of the
+                # next interactive shell command, so close the shell instead of reusing it.
+                self.pman._close_intsh()
+            else:
+                self.pman._mark_intsh_idle(command=self.cmd)
         else:
             super().close()
 

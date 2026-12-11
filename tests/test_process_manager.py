@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shlex
 import stat
@@ -418,6 +419,21 @@ def test_default_timeout(params: CommonTestParamsTypedDict):
         assert pman.get_default_timeout() == _TIMEOUT
     finally:
         pman.set_default_timeout(saved_default_timeout)
+
+def test_intsh_after_timeout(params: CommonTestParamsTypedDict, caplog: pytest.LogCaptureFixture):
+    """Test that an interactive shell command that timed out does not affect the next one."""
+
+    pman = params["pman"]
+
+    with pytest.raises(ErrorTimeOut):
+        pman.run_verify("echo first; sleep 10; echo late", intsh=True, timeout=1)
+
+    with caplog.at_level(logging.WARNING):
+        stdout, stderr = pman.run_verify("echo second", intsh=True)
+
+    assert stdout == "second\n"
+    assert not stderr
+    assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
 
 def test_run_async_wait(params: CommonTestParamsTypedDict):
     """Test the 'run_async()', 'poll()' and 'wait()' methods."""
