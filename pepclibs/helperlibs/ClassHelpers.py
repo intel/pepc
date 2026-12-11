@@ -236,7 +236,8 @@ def close(cls_obj: Any, close_attrs: Iterable[str] = (), unref_attrs: Iterable[s
            exists and is not 'None', determine whether to close the object by checking for an
            additional attribute named '_close_{attr}'. If '_close_{attr}' exists and is 'True', call
            the 'close()' method of the object (if available) and set the attribute to 'None'. If
-           '_close_{attr}' does not exist, assume the object should be closed.
+           '_close_{attr}' does not exist, assume the object should be closed. A '_close_{attr}'
+           attribute that is not a boolean, such as a method, is a bug.
         2. For attributes in 'unref_attrs', check if the attribute exists in the class object. If it
            exists and is not 'None', set the attribute to 'None' to remove the reference.
     """
@@ -255,14 +256,10 @@ def close(cls_obj: Any, close_attrs: Iterable[str] = (), unref_attrs: Iterable[s
         else:
             name = f"_close_{attr}"
 
-        run_close = True
-        if hasattr(cls_obj, name):
-            run_close = getattr(cls_obj, name)
-            if run_close not in (True, False):
-                _LOG.warning("Bad value of attribute '%s' in '%s'", attr, cls_obj)
-                _LOG.debug_print_stacktrace()
-                setattr(cls_obj, attr, None)
-                continue
+        run_close = getattr(cls_obj, name, True)
+        if not isinstance(run_close, bool):
+            raise Error(f"BUG: Attribute '{name}' in '{cls_obj}' is the flag for closing "
+                        f"'{attr}', but it is not a boolean: {run_close!r}")
 
         if run_close:
             if hasattr(obj, "close"):
