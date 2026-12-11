@@ -1459,7 +1459,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             ssh_cmd = " ".join('"' + arg.replace('"', '""') + '"' for arg in ssh_args)
             cmd = (f"rsync {opts}{exclude_opts} --protect-args -e {shlex.quote(ssh_cmd)} -- "
                    f"{shlex.quote(src)} {shlex.quote(dst)}")
-            result = LocalProcessManager.LocalProcessManager().run(cmd, output_fobjs=output_fobjs)
+            lpman = LocalProcessManager.LocalProcessManager(default_timeout=self._default_timeout)
+            with lpman:
+                result = lpman.run(cmd, output_fobjs=output_fobjs)
             is_local = True
 
         if result.exitcode == 0:
@@ -1504,7 +1506,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             sftp_opt = " -s" if sftp else ""
             return f"scp -r{sftp_opt} {self.get_ssh_opts()} -- {shlex.join(paths)}"
 
-        with LocalProcessManager.LocalProcessManager() as lpman:
+        lpman = LocalProcessManager.LocalProcessManager(default_timeout=self._default_timeout)
+        with lpman:
             if self._scp_has_sftp is not False:
                 cmd = _format_cmd(True)
                 stdout, stderr, exitcode = lpman.run_join(cmd)

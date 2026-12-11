@@ -19,7 +19,12 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
+from pepclibs.helperlibs import (
+    LocalProcessManager,
+    SSHProcessManager,
+    Trivial,
+    _ProcessManagerBase,
+)
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -893,6 +898,7 @@ def _get_fake_ssh_pman(tmp_path: Path,
         pman.port = 7000
     pman.username = "testuser"
     pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    pman.set_default_timeout(_ProcessManagerBase.TIMEOUT)
     return pman
 
 def _get_proxy_cmd(ssh_args: Sequence[str]) -> list[str]:
@@ -1055,6 +1061,33 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     args = json.loads(args_path.read_text(encoding="utf-8"))
     assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
     assert pman._scp_has_sftp is False  # pylint: disable=protected-access
+
+@pytest.mark.usefixtures("params")
+def test_ssh_copy_default_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that the local 'rsync' and 'scp' of 'SSHProcessManager' honor the default timeout."""
+
+    # Fake 'ssh' and 'scp' tools that hang, like when the remote host freezes.
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    for tool in ("ssh", "scp"):
+        path = bindir / tool
+        path.write_text("#!/bin/sh\nexec sleep 10\n", encoding="utf-8")
+        path.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+    pman.set_default_timeout(1)
+
+    src = tmp_path / "src"
+    src.mkdir()
+
+    start_time = time.monotonic()
+    with pytest.raises(ErrorTimeOut):
+        pman.rsync(str(src) + "/", tmp_path / "dst", remotedst=True)
+    with pytest.raises(ErrorTimeOut):
+        pman.put(src, tmp_path / "dst")
+    assert time.monotonic() - start_time < 8
 
 def _get_tunnelled_pman(pman: SSHProcessManager.SSHProcessManager,
                         jump_pman: SSHProcessManager.SSHProcessManager,
