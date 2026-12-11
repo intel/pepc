@@ -263,3 +263,17 @@ def test_yaml_load_duplicate_keys(tmp_path: Path):
 
     yaml_dict = YAML.load(tmp_path / "file1.yaml")
     assert yaml_dict == {"a": 1, "b": 2, "c": 3}
+
+def test_yaml_load_include_not_top_level():
+    """Test that the YAML load function rejects 'include' statements below the top level."""
+
+    pattern = r"(?s)Bad 'include' statement under key 'a/b' in YAML file '/tmp/fake/dup\.yaml'"
+    _check_load_error("a:\n  b:\n    include: foo.yaml\n", pattern)
+
+    pattern = r"(?s)Bad 'include' statement under key 'a/1' in YAML file"
+    _check_load_error("a:\n  - x\n  - include: foo.yaml\n", pattern)
+
+    # A list that contains itself through an alias must not cause infinite recursion.
+    fobj = io.StringIO("a: &x\n  - *x\n")
+    yaml_dict = YAML.load(Path("/tmp/fake/alias.yaml"), fobj=fobj)
+    assert yaml_dict["a"][0] is yaml_dict["a"]

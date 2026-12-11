@@ -236,6 +236,42 @@ def _path_constructor(_, node: yaml.ScalarNode) -> Path:
 
     return Path(node.value)
 
+def _check_no_include(data: Any, path: Path, keypath: str):
+    """
+    Raise an error if any mapping in 'data' contains an "include" statement.
+
+    Args:
+        data: The loaded YAML data to check.
+        path: The path to the YAML file, used for error messages.
+        keypath: The '/'-separated keys leading to 'data', used for error messages.
+    """
+
+    # YAML anchors and aliases may make a mapping or a list contain itself, so remember the
+    # visited ones to avoid infinite recursion.
+    visited: set[int] = set()
+
+    def _check(data: Any, keypath: str):
+        """
+        Check 'data' and everything it contains. Arguments are the same as in
+        '_check_no_include()'.
+        """
+
+        if not isinstance(data, (dict, list)) or id(data) in visited:
+            return
+        visited.add(id(data))
+
+        if isinstance(data, dict):
+            for key, val in data.items():
+                if str(key).startswith("__include_"):
+                    raise Error(f"Bad 'include' statement under key '{keypath}' in YAML file "
+                                f"'{path}': Only top-level 'include' statements are supported")
+                _check(val, f"{keypath}/{key}")
+        elif isinstance(data, list):
+            for idx, val in enumerate(data):
+                _check(val, f"{keypath}/{idx}")
+
+    _check(data, keypath)
+
 def _merge_dicts(dict1: dict[str, Any], dict2: dict[str, Any]):
     """
     Merge two dictionaries recursively.
@@ -316,6 +352,7 @@ def _load(fobj: IO[str],
         # Keep in mind that "include" keys are renamed to "__include_0", "__include_1", etc, because
         # there may be multiple of them in the same file.
         if not str(key).startswith("__include_"):
+            _check_no_include(value, path, str(key))
             result[key] = value
             continue
 
