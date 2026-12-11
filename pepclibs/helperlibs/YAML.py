@@ -342,7 +342,7 @@ def _load(fobj: IO[str],
         included[incl_path] = path
         try:
             with open(incl_path, "r", encoding="utf-8") as incl_fobj:
-                contents = _load(incl_fobj, path, included, render=render)
+                contents = _load(incl_fobj, incl_path, included, render=render)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to open included YAML file '{incl_path}':\n"

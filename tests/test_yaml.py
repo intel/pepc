@@ -185,6 +185,28 @@ include: "{tmp_path}/file3.yaml"
         },
     }
 
+def test_yaml_load_nested_include(tmp_path: Path):
+    """
+    Test that an included YAML file resolves its own relative 'include' paths and is named in
+    error messages.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    subdir = tmp_path / "sub"
+    subdir.mkdir()
+    (tmp_path / "file1.yaml").write_text("a: 1\ninclude: sub/file2.yaml\n", encoding="utf-8")
+    (subdir / "file2.yaml").write_text("b: 2\ninclude: file3.yaml\n", encoding="utf-8")
+    (subdir / "file3.yaml").write_text("c: 3\n", encoding="utf-8")
+
+    yaml_dict = YAML.load(tmp_path / "file1.yaml")
+    assert yaml_dict == {"a": 1, "b": 2, "c": 3}
+
+    (subdir / "file3.yaml").write_text("c: 3\nc: 4\n", encoding="utf-8")
+    with pytest.raises(Error, match=r"Failed to parse YAML file .*/sub/file3\.yaml"):
+        YAML.load(tmp_path / "file1.yaml")
+
 def _check_load_error(yaml_str: str, pattern: str):
     """
     Verify that loading a YAML string fails with an error message matching a pattern.
