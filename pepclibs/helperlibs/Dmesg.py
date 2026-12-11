@@ -108,6 +108,18 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             return [line.strip() for line in output]
         return output
 
+    @typing.overload
+    def get_new_messages(self, join: Literal[True] = ..., strip: bool = ...) -> str:
+        ...
+
+    @typing.overload
+    def get_new_messages(self, join: Literal[False], strip: bool = ...) -> list[str]:
+        ...
+
+    @typing.overload
+    def get_new_messages(self, join: bool = ..., strip: bool = ...) -> str | list[str]:
+        ...
+
     def get_new_messages(self, join: bool = True, strip: bool = False) -> str | list[str]:
         """
         Run the 'dmesg' command and return new log messages since the last capture.
