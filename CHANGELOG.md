@@ -11,6 +11,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   for package 0 on a system without TPMI devices in package 0 printed nothing
   instead of an "Invalid package number" error.
 - Fix `pepc cstates info --cstates all` failing with "Bad C-state name 'ALL'".
+- Fix `msr-ioscope` finding no MSRs to test when run outside the pepc source
+  directory.
 
 ### Added
 

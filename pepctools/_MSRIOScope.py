@@ -31,6 +31,7 @@ except ImportError:
     # We can live without argcomplete, we only lose tab completions.
     argcomplete = None
 
+import pepclibs.msr
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import ArgParse, Logging, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
@@ -280,7 +281,7 @@ def _get_featured_msr_modules() -> Generator[tuple[str, ModuleType], None, None]
 
     modname = ""
     try:
-        for modinfo in pkgutil.iter_modules(path=["pepclibs/msr"]):
+        for modinfo in pkgutil.iter_modules(path=pepclibs.msr.__path__):
             if modinfo.ispkg:
                 continue
 
