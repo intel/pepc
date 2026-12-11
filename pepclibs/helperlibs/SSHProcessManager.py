@@ -1805,8 +1805,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""
 
-        # Note, '%N' requires GNU 'date'. Some implementations, such as older busybox versions, print
-        # a literal 'N', and parsing fails with an error.
+        # Note, '%N' requires GNU 'date'. Some implementations, such as older busybox versions,
+        # print a literal 'N', and parsing fails with an error.
         cmd = "date +%s.%N"
         stdout, _ = self.run_verify(cmd)
         what = f"current time{self.hostmsg} acquired via SSH using '{cmd}'"
