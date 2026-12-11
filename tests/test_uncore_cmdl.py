@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import re
 import typing
 from types import MappingProxyType
 
@@ -101,6 +102,47 @@ def test_uncore_info(params: PropsCmdlTestParamsTypedDict):
 
     # Cover '--list-mechanisms'.
     _PropsCommonCmdl.run_pepc("uncore info --list-mechanisms", pman)
+
+def test_uncore_dies_info(params: PropsCmdlTestParamsTypedDict):
+    """
+    Test that 'pepc uncore info --dies-info' prints only the compute dies of the target CPUs.
+
+    Args:
+        params: The test parameters dictionary.
+    """
+
+    pman = params["pman"]
+    cpuinfo = params["cpuinfo"]
+
+    compute_dies = cpuinfo.get_compute_dies()
+    pkg = params["packages"][0]
+    die = compute_dies[pkg][0]
+
+    cpus = cpuinfo.dies_to_cpus(dies=(die,), packages=(pkg,))
+    cpus_str = Trivial.rangify(cpus)
+
+    cmd = f"uncore info --dies-info --cpus {cpus_str}"
+    stdout, _ = _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE, capture_output=True)
+    if not stdout:
+        pytest.skip("Uncore frequency scaling is not supported")
+
+    # The output has a "Package <pkg>:" line followed by a "- Die <die> (<title>):" line per die.
+    printed: list[tuple[int, int]] = []
+    printed_pkg = -1
+    for line in stdout.splitlines():
+        match = re.match(r"^Package (\d+):$", line)
+        if match:
+            printed_pkg = int(match.group(1))
+            continue
+
+        match = re.match(r"^\s+- Die (\d+) ", line)
+        if match:
+            printed_die = int(match.group(1))
+            if printed_die in compute_dies.get(printed_pkg, ()):
+                printed.append((printed_pkg, printed_die))
+
+    assert printed == [(pkg, die)], \
+           f"'{cmd}' printed compute dies {printed}, expected only die {die} of package {pkg}"
 
 def _get_good_config_opts() -> Generator[str, None, None]:
     """

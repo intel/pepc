@@ -13,6 +13,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc cstates info --cstates all` failing with "Bad C-state name 'ALL'".
 - Fix `msr-ioscope` finding no MSRs to test when run outside the pepc source
   directory.
+- Fix `pepc uncore info --dies-info` ignoring the `--cpus`, `--cores`,
+  `--modules`, `--core-siblings`, `--module-siblings`, and
+  `--override-cpu-model` options.
 
 ### Added
 

@@ -24,7 +24,7 @@ from pepclibs import CPUInfo, Uncore, _SysfsIO
 from pepclibs.helperlibs import YAML, Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.msr import MSR
-from pepctools import _OpTarget, _PepcCommon, _PepcPrinter, _PepcSetter
+from pepctools import _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
     import argparse
@@ -76,8 +76,7 @@ def _display_dies_info(cmdl: _CmdlineArgsTypedDict,
         cpuinfo: 'CPUInfo' object for retrieving CPU topology information.
     """
 
-    with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, dies=cmdl["dies"],
-                            packages=cmdl["packages"]) as optar:
+    with _PepcCommon.get_optar(pman, cpuinfo, cmdl) as optar:
         target_dies = optar.get_all_dies(strict=True)
 
     with Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
@@ -137,12 +136,12 @@ def uncore_info_command(args: argparse.Namespace, pman: ProcessManagerType) -> N
         cpuinfo = CPUInfo.CPUInfo(pman=pman)
         stack.enter_context(cpuinfo)
 
+        if cmdl["override_cpu_model"]:
+            _PepcCommon.override_cpu_model(cpuinfo, cmdl["override_cpu_model"])
+
         if cmdl["dies_info"]:
             _display_dies_info(cmdl, pman, cpuinfo)
             return
-
-        if cmdl["override_cpu_model"]:
-            _PepcCommon.override_cpu_model(cpuinfo, cmdl["override_cpu_model"])
 
         pobj = Uncore.Uncore(pman=pman, cpuinfo=cpuinfo)
         stack.enter_context(pobj)
