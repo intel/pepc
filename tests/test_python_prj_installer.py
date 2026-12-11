@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from pepclibs.helperlibs.Exceptions import Error
 from pepctools import InstallPepc, PythonPrjInstaller
 from tests import _Common
 
@@ -40,6 +41,9 @@ if typing.TYPE_CHECKING:
 # Path to the TPMI debugfs dump used for data-file verification tests.
 _TPMI_DEBUGFS_DUMP: Final = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
+# Messages that pip prints when it cannot connect to the package index or to the proxy.
+_PIP_NETWORK_ERRORS: Final = ("ConnectTimeoutError", "NewConnectionError", "ProxyError")
+
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
     """
@@ -60,7 +64,14 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
             inst = PythonPrjInstaller.PythonPrjInstaller("pepc", str(_Common.get_prj_src_path()),
                                                          pman=pman, install_path=install_path,
                                                          logging=True)
-            inst.install(exclude=InstallPepc.PEPC_COPY_EXCLUDE)
+            try:
+                inst.install(exclude=InstallPepc.PEPC_COPY_EXCLUDE)
+            except Error as err:
+                if any(pattern in str(err) for pattern in _PIP_NETWORK_ERRORS):
+                    pytest.skip(f"Cannot reach the Python package index{pman.hostmsg}:\n"
+                                f"{err.indent(2)}")
+                raise
+
             inst.create_rc_file()
 
             if pman.is_remote:
