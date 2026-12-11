@@ -67,6 +67,24 @@ def test_yaml_dump(tmp_path: Path):
     YAML.dump(yaml_dict, fobj, float_format="%2.2f", skip_none=True)
     _assert(fobj, "key: 1.24")
 
+def test_yaml_dump_formats_do_not_leak():
+    """
+    Test that the number formats of a YAML dump call do not affect later calls or the global
+    'yaml.Dumper'.
+    """
+
+    yaml_dict: dict[str, Any] = {"float": 1.238, "int": 10, "none": None}
+
+    fobj = io.StringIO()
+    YAML.dump(yaml_dict, fobj, float_format="%.1f", int_format="%#x")
+    _assert(fobj, "float: 1.2\nint: 0xa\nnone:")
+
+    fobj = io.StringIO()
+    YAML.dump(yaml_dict, fobj)
+    _assert(fobj, "float: 1.238\nint: 10\nnone:")
+
+    assert yaml.dump(yaml_dict, sort_keys=False).strip() == "float: 1.238\nint: 10\nnone: null"
+
 def test_yaml_load(tmp_path: Path):
     """
     Test the YAML load function with and without a custom render function.

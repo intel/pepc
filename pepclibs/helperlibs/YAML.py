@@ -109,6 +109,12 @@ def _represent_posixpath(dumper: yaml.Dumper, value: PosixPath) -> yaml.ScalarNo
 
     return dumper.represent_scalar("tag:yaml.org,2002:str", str(value))
 
+class _Dumper(yaml.Dumper): # pylint: disable=too-many-ancestors
+    """A YAML dumper that writes 'None' as an empty value and 'PosixPath' objects as strings."""
+
+_Dumper.add_representer(type(None), _represent_none)
+_Dumper.add_representer(PosixPath, _represent_posixpath)
+
 def dump(data: Mapping[Any, Any],
          path: Path | IO[str],
          float_format: str = "",
@@ -162,22 +168,25 @@ def dump(data: Mapping[Any, Any],
     if skip_none:
         data = _drop_none(data)
 
-    yaml.add_representer(type(None), _represent_none)
-    yaml.add_representer(PosixPath, _represent_posixpath)
+    class _FormatDumper(_Dumper): # pylint: disable=too-many-ancestors
+        """A '_Dumper' that writes numbers using the formats of this 'dump()' call."""
 
     if float_format:
-        yaml.add_representer(float, _represent_float)
+        _FormatDumper.add_representer(float, _represent_float)
 
     if int_format:
-        yaml.add_representer(int, _represent_int)
+        _FormatDumper.add_representer(int, _represent_int)
 
     try:
         if isinstance(path, Path):
             with open(path, "w", encoding="utf-8") as fobj:
-                yaml.dump(data, fobj, default_flow_style=False, sort_keys=False)
+                yaml.dump(data, fobj, Dumper=_FormatDumper, default_flow_style=False,
+                          sort_keys=False)
+
             _LOG.debug("Wrote YAML file at '%s'", path)
         else:
-            yaml.dump(data, path, default_flow_style=False, sort_keys=False)
+            yaml.dump(data, path, Dumper=_FormatDumper, default_flow_style=False,
+                      sort_keys=False)
             if hasattr(path, "name"):
                 _LOG.debug("Wrote YAML file at '%s'", path.name)
     except OSError as err:
