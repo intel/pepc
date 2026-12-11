@@ -410,13 +410,9 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.run_async()'."""
         raise NotImplementedError("EmulProcessManager.run_async()")
 
-    def run(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run()'."""
-        raise NotImplementedError("EmulProcessManager.run()")
-
-    def run_verify(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run_verify()'."""
-        raise NotImplementedError("EmulProcessManager.run_verify()")
+    def _run(self, *args, **kwargs):
+        """Refer to 'ProcessManagerBase._run()'."""
+        raise NotImplementedError("EmulProcessManager._run()")
 
     def run_detached(self, *args, **kwargs):
         """Refer to 'ProcessManagerBase.run_detached()'."""
