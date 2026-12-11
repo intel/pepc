@@ -16,6 +16,14 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed
 
+- Remove the `run_join()`, `run_nojoin()`, `run_verify_join()`,
+  `run_verify_nojoin()`, `wait_join()`, and `wait_nojoin()` process manager
+  methods. Use `run()`, `run_verify()`, and `wait()` with the `join` argument,
+  the return type now follows its value.
+- Remove `Human.parse_human_float()` and `Human.parse_human_range_float()`. Use
+  `parse_human()` and `parse_human_range()` with `integer=False`, the return
+  type now follows its value.
+
 ### Changed
 
 ## [2.0.10] - 2026-12-10

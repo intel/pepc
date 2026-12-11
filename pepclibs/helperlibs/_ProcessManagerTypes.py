@@ -142,22 +142,6 @@ class ProcessProtocol(Protocol):
         """Refer to 'ProcessBase.wait()'."""
         ...
 
-    def wait_join(self,
-                  timeout: float | None = ...,
-                  capture_output: bool = ...,
-                  output_fobjs: Sequence[IO[str] | None] = ...,
-                  lines: tuple[int, int] = ...) -> ProcWaitResultJoinType:
-        """Refer to 'ProcessBase.wait_join()'."""
-        ...
-
-    def wait_nojoin(self,
-                    timeout: float | None = ...,
-                    capture_output: bool = ...,
-                    output_fobjs: Sequence[IO[str] | None] = ...,
-                    lines: tuple[int, int] = ...) -> ProcWaitResultNoJoinType:
-        """Refer to 'ProcessBase.wait_nojoin()'."""
-        ...
-
     def poll(self) -> int | None:
         """Refer to 'ProcessBase.poll()'."""
         ...
@@ -313,34 +297,6 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.run()'."""
         ...
 
-    def run_join(self,
-                 cmd: str | Path,
-                 timeout: float | None = ...,
-                 capture_output: bool = ...,
-                 mix_output: bool = ...,
-                 output_fobjs: Sequence[IO[str] | None] = ...,
-                 cwd: str | Path | None = ...,
-                 intsh: bool = ...,
-                 env: dict[str, str] | None = ...,
-                 newgrp: bool = ...,
-                 su: bool = ...) -> ProcWaitResultJoinType:
-        """Refer to 'ProcessManagerBase.run_join()'."""
-        ...
-
-    def run_nojoin(self,
-                   cmd: str | Path,
-                   timeout: float | None = ...,
-                   capture_output: bool = ...,
-                   mix_output: bool = ...,
-                   output_fobjs: Sequence[IO[str] | None] = ...,
-                   cwd: str | Path | None = ...,
-                   intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
-                   newgrp: bool = ...,
-                   su: bool = ...) -> ProcWaitResultNoJoinType:
-        """Refer to 'ProcessManagerBase.run_nojoin()'."""
-        ...
-
     @typing.overload
     def run_verify(self,
                    cmd: str | Path,
@@ -400,34 +356,6 @@ class ProcessManagerProtocol(Protocol):
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
         """Refer to 'ProcessManagerBase.run_verify()'."""
-        ...
-
-    def run_verify_join(self,
-                        cmd: str | Path,
-                        timeout: float | None = ...,
-                        capture_output: bool = ...,
-                        mix_output: bool = ...,
-                        output_fobjs: Sequence[IO[str] | None] = ...,
-                        cwd: str | Path | None = ...,
-                        intsh: bool = ...,
-                        env: dict[str, str] | None = ...,
-                        newgrp: bool = ...,
-                        su: bool = ...) -> tuple[str, str]:
-        """Refer to 'ProcessManagerBase.run_verify_join()'."""
-        ...
-
-    def run_verify_nojoin(self,
-                          cmd: str | Path,
-                          timeout: float | None = ...,
-                          capture_output: bool = ...,
-                          mix_output: bool = ...,
-                          output_fobjs: Sequence[IO[str] | None] = ...,
-                          cwd: str | Path | None = ...,
-                          intsh: bool = ...,
-                          env: dict[str, str] | None = ...,
-                          newgrp: bool = ...,
-                          su: bool = ...) -> tuple[list[str], list[str]]:
-        """Refer to 'ProcessManagerBase.run_verify_nojoin()'."""
         ...
 
     def run_detached(self,

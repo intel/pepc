@@ -105,8 +105,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
     1. Waiting for the process.
         - 'poll()' - check if the process is still running.
         - 'wait()' - wait for the process to exit or produce output.
-        - 'wait_join()' - same as 'wait(join=True)'.
-        - 'wait_nojoin()' - same as 'wait(join=False)'.
     2. Miscellaneous.
         - 'get_cmd_failure_msg()' - format a message describing that the command exited or failed.
         - 'close()' - uninitialize the class instance.
@@ -638,34 +636,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=output[0], stderr=output[1],
                                                              exitcode=exitcode)
 
-    def wait_join(self,
-                  timeout: float | None = None,
-                  capture_output: bool = True,
-                  output_fobjs: Sequence[IO[str] | None] = (None, None),
-                  lines: tuple[int, int] = (0, 0)) -> ProcWaitResultJoinType:
-        """
-        Same as 'wait(join=True)', provided for convenience and more deterministic return type.
-        """
-
-        res = self.wait(timeout=timeout, capture_output=capture_output, output_fobjs=output_fobjs,
-                        lines=lines, join=True)
-
-        return res
-
-    def wait_nojoin(self,
-                    timeout: float | None = None,
-                    capture_output: bool = True,
-                    output_fobjs: Sequence[IO[str] | None] = (None, None),
-                    lines: tuple[int, int] = (0, 0)) -> ProcWaitResultNoJoinType:
-        """
-        Same as 'wait(join=False)', provided for convenience and more deterministic return type.
-        """
-
-        res = self.wait(timeout=timeout, capture_output=capture_output, output_fobjs=output_fobjs,
-                        lines=lines, join=False)
-
-        return res
-
     def get_cmd_failure_msg(self,
                             stdout: str | list[str],
                             stderr: str | list[str],
@@ -773,11 +743,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     1. Running commands.
         - 'run_async()' - run a command without waiting for it to finish.
         - 'run()' - run a command and wait for it to finish.
-        - 'run_join()' - same as 'run(join=True)'.
-        - 'run_nojoin()' - same as 'run(join=False)'.
         - 'run_verify()' - run a command, wait for it to finish, and verify its success.
-        - 'run_verify_join()' - same as 'run_verify(join=True)'.
-        - 'run_verify_nojoin()' - same as 'run_verify(join=False)'.
         - 'run_detached()' - run a command detached from the process manager.
         - 'get_cmd_failure_msg()' - format a message describing that the command exited or failed.
     2. Copying files.
@@ -1226,58 +1192,6 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                          mix_output=mix_output, join=join, output_fobjs=output_fobjs, cwd=cwd,
                          intsh=intsh, env=env, newgrp=newgrp, su=su)
 
-    def run_join(self,
-                 cmd: str | Path,
-                 timeout: float | None = None,
-                 capture_output: bool = True,
-                 mix_output: bool = False,
-                 output_fobjs: Sequence[IO[str] | None] = (None, None),
-                 cwd: str | Path | None = None,
-                 intsh: bool = True,
-                 env: dict[str, str] | None = None,
-                 newgrp: bool = False,
-                 su: bool = False) -> ProcWaitResultJoinType:
-        """
-        Same as 'run(join=True)', provided for convenience and more deterministic return type.
-
-        Raises:
-            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
-            ErrorPermissionDenied: The command cannot be executed with superuser privileges.
-            ErrorTimeOut: The timeout expired before the command completed.
-        """
-
-        res = self.run(cmd, timeout=timeout, capture_output=capture_output,
-                       mix_output=mix_output, join=True, output_fobjs=output_fobjs, cwd=cwd,
-                       intsh=intsh, env=env, newgrp=newgrp, su=su)
-
-        return res
-
-    def run_nojoin(self,
-                   cmd: str | Path,
-                   timeout: float | None = None,
-                   capture_output: bool = True,
-                   mix_output: bool = False,
-                   output_fobjs: Sequence[IO[str] | None] = (None, None),
-                   cwd: str | Path | None = None,
-                   intsh: bool = True,
-                   env: dict[str, str] | None = None,
-                   newgrp: bool = False,
-                   su: bool = False) -> ProcWaitResultNoJoinType:
-        """
-        Same as 'run(join=False)', provided for convenience and more deterministic return type.
-
-        Raises:
-            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
-            ErrorPermissionDenied: The command cannot be executed with superuser privileges.
-            ErrorTimeOut: The timeout expired before the command completed.
-        """
-
-        res = self.run(cmd, timeout=timeout, capture_output=capture_output,
-                       mix_output=mix_output, join=False, output_fobjs=output_fobjs, cwd=cwd,
-                       intsh=intsh, env=env, newgrp=newgrp, su=su)
-
-        return res
-
     @typing.overload
     def run_verify(self,
                    cmd: str | Path,
@@ -1382,58 +1296,6 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         msg = self.get_cmd_failure_msg(cmd, result.stdout, result.stderr, result.exitcode,
                                        timeout=timeout)
         raise Error(msg)
-
-    def run_verify_join(self,
-                        cmd: str | Path,
-                        timeout: float | None = None,
-                        capture_output: bool = True,
-                        mix_output: bool = False,
-                        output_fobjs: Sequence[IO[str] | None] = (None, None),
-                        cwd: str | Path | None = None,
-                        intsh: bool = True,
-                        env: dict[str, str] | None = None,
-                        newgrp: bool = False,
-                        su: bool = False) -> tuple[str, str]:
-        """
-        Same as 'run_verify(join=True)', provided for convenience and more deterministic return
-        type.
-
-        Raises:
-            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
-            ErrorPermissionDenied: The command cannot be executed with superuser privileges.
-            ErrorTimeOut: The timeout expired before the command completed.
-        """
-
-        res = self.run_verify(cmd, timeout=timeout, capture_output=capture_output,
-                              mix_output=mix_output, join=True, output_fobjs=output_fobjs,
-                              cwd=cwd, intsh=intsh, env=env, newgrp=newgrp, su=su)
-        return res
-
-    def run_verify_nojoin(self,
-                          cmd: str | Path,
-                          timeout: float | None = None,
-                          capture_output: bool = True,
-                          mix_output: bool = False,
-                          output_fobjs: Sequence[IO[str] | None] = (None, None),
-                          cwd: str | Path | None = None,
-                          intsh: bool = True,
-                          env: dict[str, str] | None = None,
-                          newgrp: bool = False,
-                          su: bool = False) -> tuple[list[str], list[str]]:
-        """
-        Same as 'run_verify(join=False)', provided for convenience and more deterministic return
-        type.
-
-        Raises:
-            ErrorBadFormat: An 'env' variable name is not a valid shell variable name.
-            ErrorPermissionDenied: The command cannot be executed with superuser privileges.
-            ErrorTimeOut: The timeout expired before the command completed.
-        """
-
-        res = self.run_verify(cmd, timeout=timeout, capture_output=capture_output,
-                              mix_output=mix_output, join=False, output_fobjs=output_fobjs,
-                              cwd=cwd, intsh=intsh, env=env, newgrp=newgrp, su=su)
-        return res
 
     def run_detached(self,
                      cmd: str | Path,

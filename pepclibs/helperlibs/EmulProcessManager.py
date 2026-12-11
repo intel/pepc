@@ -414,25 +414,9 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.run()'."""
         raise NotImplementedError("EmulProcessManager.run()")
 
-    def run_join(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run_join()'."""
-        raise NotImplementedError("EmulProcessManager.run_join()")
-
-    def run_nojoin(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run_nojoin()'."""
-        raise NotImplementedError("EmulProcessManager.run_nojoin()")
-
     def run_verify(self, *args, **kwargs):
         """Refer to 'ProcessManagerBase.run_verify()'."""
         raise NotImplementedError("EmulProcessManager.run_verify()")
-
-    def run_verify_join(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run_verify_join()'."""
-        raise NotImplementedError("EmulProcessManager.run_verify_join()")
-
-    def run_verify_nojoin(self, *args, **kwargs):
-        """Refer to 'ProcessManagerBase.run_verify_nojoin()'."""
-        raise NotImplementedError("EmulProcessManager.run_verify_nojoin()")
 
     def run_detached(self, *args, **kwargs):
         """Refer to 'ProcessManagerBase.run_detached()'."""
