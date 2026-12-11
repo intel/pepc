@@ -9,10 +9,7 @@
 
 from __future__ import annotations
 
-import pytest
-
 from pepclibs.helperlibs import ClassHelpers
-from pepclibs.helperlibs.Exceptions import Error
 
 
 class _Closable:
@@ -31,46 +28,47 @@ class _Closable:
 class _Owner:
     """An object that refers to a closable object."""
 
-    def __init__(self, close_obj: bool):
-        """
-        Initialize the instance.
-
-        Args:
-            close_obj: The value of the '_close_obj' flag.
-        """
-
-        self._obj: _Closable | None = _Closable()
-        self._close_obj = close_obj
-
-class _ClashingOwner:
-    """An object with a '_close_obj()' method, which clashes with the '_close_obj' flag."""
-
     def __init__(self):
         """Initialize the instance."""
 
-        self._obj: _Closable | None = _Closable()
+        self.obj: _Closable | None = _Closable()
 
-    def _close_obj(self):
-        """A method with the name of the '_close_obj' flag."""
+        # 'ClassHelpers.close()' must not take this attribute as a flag for closing 'obj'.
+        self._close_obj = False
 
-def test_close_flag():
-    """Test that the '_close_<attr>' flag controls closing the attribute."""
+def test_close_names():
+    """Test that 'close()' closes the objects of a 'close_attrs' iterable."""
+
+    owner = _Owner()
+    obj = owner.obj
+    assert obj is not None
+
+    ClassHelpers.close(owner, close_attrs=("obj",))
+
+    assert owner.obj is None
+    assert obj.closed
+
+def test_close_mapping():
+    """Test that a 'close_attrs' mapping controls which objects 'close()' closes."""
 
     for close_obj in (True, False):
-        owner = _Owner(close_obj)
-        # pylint: disable-next=protected-access
-        obj = owner._obj
+        owner = _Owner()
+        obj = owner.obj
         assert obj is not None
 
-        ClassHelpers.close(owner, close_attrs=("_obj",))
+        ClassHelpers.close(owner, close_attrs={"obj": close_obj})
 
-        # pylint: disable-next=protected-access
-        assert owner._obj is None
+        assert owner.obj is None
         assert obj.closed == close_obj
 
-def test_close_bad_flag():
-    """Test that a '_close_<attr>' attribute that is not a boolean is reported as a bug."""
+def test_unref():
+    """Test that 'close()' does not close the objects of 'unref_attrs'."""
 
-    owner = _ClashingOwner()
-    with pytest.raises(Error, match="BUG: .*'_close_obj'"):
-        ClassHelpers.close(owner, close_attrs=("_obj",))
+    owner = _Owner()
+    obj = owner.obj
+    assert obj is not None
+
+    ClassHelpers.close(owner, unref_attrs=("obj",))
+
+    assert owner.obj is None
+    assert not obj.closed

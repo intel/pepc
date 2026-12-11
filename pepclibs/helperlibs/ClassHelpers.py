@@ -21,6 +21,7 @@ Public functions overview.
 from __future__ import annotations
 
 import typing
+from collections.abc import Mapping
 
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
@@ -218,28 +219,23 @@ class WrapExceptions:
         method = getattr(self._iterable, name)
         return self._get_wrapper(name, method)()
 
-def close(cls_obj: Any, close_attrs: Iterable[str] = (), unref_attrs: Iterable[str] = ()):
+def close(cls_obj: Any,
+          close_attrs: Iterable[str] | Mapping[str, bool] = (),
+          unref_attrs: Iterable[str] = ()):
     """
     Uninitialize a class object by freeing objects referred to by its attributes.
 
     Args:
         cls_obj: The class object to uninitialize.
-        close_attrs: Attribute names referring to objects created by the class object. These objects
-                     will be closed by calling their 'close()' method, and then set to 'None' to
-                     remove references. Note, calling the 'close()' can be influenced by an
-                     additional attribute named '_close_{attr}' in the class object.
-        unref_attrs: Attribute names referring to objects created outside the class object. These
-                     attributes will be set to 'None' to remove references.
+        close_attrs: Attributes referring to objects that the class object may own. Close an owned
+                     object by calling its 'close()' method, and set every attribute to 'None'. A
+                     mapping gives for each attribute name whether the object is owned. An iterable
+                     of names means that all the objects are owned.
+        unref_attrs: Attribute names referring to objects that the class object does not own. Set
+                     these attributes to 'None'.
 
     Notes:
-        1. For attributes in 'close_attrs', check if the attribute exists in the class object. If it
-           exists and is not 'None', determine whether to close the object by checking for an
-           additional attribute named '_close_{attr}'. If '_close_{attr}' exists and is 'True', call
-           the 'close()' method of the object (if available) and set the attribute to 'None'. If
-           '_close_{attr}' does not exist, assume the object should be closed. A '_close_{attr}'
-           attribute that is not a boolean, such as a method, is a bug.
-        2. For attributes in 'unref_attrs', check if the attribute exists in the class object. If it
-           exists and is not 'None', set the attribute to 'None' to remove the reference.
+        - Skip attributes that are 'None'. Warn about attributes that do not exist.
     """
 
     for attr in close_attrs:
@@ -251,15 +247,9 @@ def close(cls_obj: Any, close_attrs: Iterable[str] = (), unref_attrs: Iterable[s
         if not obj:
             continue
 
-        if attr.startswith("_"):
-            name = f"_close{attr}"
-        else:
-            name = f"_close_{attr}"
-
-        run_close = getattr(cls_obj, name, True)
-        if not isinstance(run_close, bool):
-            raise Error(f"BUG: Attribute '{name}' in '{cls_obj}' is the flag for closing "
-                        f"'{attr}', but it is not a boolean: {run_close!r}")
+        run_close = True
+        if isinstance(close_attrs, Mapping):
+            run_close = close_attrs[attr]
 
         if run_close:
             if hasattr(obj, "close"):
