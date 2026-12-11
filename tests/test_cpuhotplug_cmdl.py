@@ -465,7 +465,14 @@ def _test_cpuhotplug_offline_all(params: _TestParamsTypedDict):
 
     # '--cpus all' uses 'skip_unsupported=True' internally, so CPU 0 is silently skipped and
     # remains online even though it is included in the target set.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug offline --cpus all", pman)
+    try:
+        _PropsCommonCmdl.run_pepc("cpu-hotplug offline --cpus all", pman, re_raise=True)
+    except Error as err:
+        # A real host kernel may refuse to offline the last CPUs, for example when the remaining
+        # online CPUs do not have enough free IRQ vectors.
+        if pman.is_emulated:
+            raise
+        pytest.skip(f"Failed to offline all CPUs{pman.hostmsg}:\n{err.indent(2)}")
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
