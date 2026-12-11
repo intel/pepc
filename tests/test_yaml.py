@@ -255,6 +255,8 @@ def test_yaml_load_duplicate_keys(tmp_path: Path):
     _check_load_error("a: 1\nb:\n  c: 2\n  c: 3\n",
                       r"(?s)/tmp/fake/dup\.yaml.*Duplicate key 'c' at line 4, first defined at "
                       r"line 3")
+    _check_load_error("1: a\ntrue: b\n",
+                      r"(?s)Duplicate key 'true' at line 2, equal to key '1' at line 1")
 
     (tmp_path / "file2.yaml").write_text("b: 2\n", encoding="utf-8")
     (tmp_path / "file3.yaml").write_text("c: 3\n", encoding="utf-8")

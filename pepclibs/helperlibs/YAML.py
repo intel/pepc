@@ -205,7 +205,8 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
     merged: dict[Any, Any] = {}
     pairs: list[tuple[Any, Any]] = []
     includes = 0
-    seen: dict[Any, int] = {}
+    # Map keys to their line number and the way they are written in the YAML stream.
+    seen: dict[Any, tuple[int, str]] = {}
 
     # The 'node.value' list holds '(key_node, value_node)' pairs. The 'start_mark' attribute of a
     # node is the position in the YAML stream where the node starts, and its 'line' attribute is
@@ -221,10 +222,20 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
 
         # The 'include' key may repeat.
         if key != "include":
+            if isinstance(key_node, yaml.ScalarNode):
+                text = key_node.value
+            else:
+                text = str(key)
+
+            # Python treats some different YAML keys as equal, for example '1' and 'true'.
             if key in seen:
-                raise Error(f"Duplicate key '{key}' at line {line}, first defined at line "
-                            f"{seen[key]}")
-            seen[key] = line
+                first_line, first_text = seen[key]
+                if text == first_text:
+                    raise Error(f"Duplicate key '{text}' at line {line}, first defined at line "
+                                f"{first_line}")
+                raise Error(f"Duplicate key '{text}' at line {line}, equal to key '{first_text}' "
+                            f"at line {first_line}")
+            seen[key] = (line, text)
 
         if key_node.tag == "tag:yaml.org,2002:merge":
             # Construct the value fully, because lists are otherwise filled in later.
