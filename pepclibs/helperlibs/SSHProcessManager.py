@@ -820,17 +820,37 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             _LOG.debug("Setting SSH keepalive interval to %d seconds", keepalive)
             transport.set_keepalive(keepalive)
 
+    def _close_intsh(self):
+        """
+        Close the interactive shell and kill the command that runs in it, if any. The next
+        interactive shell command starts a new shell.
+        """
+
+        intsh = self._intsh
+        if not intsh:
+            return
+
+        self._intsh = None
+
+        # pylint: disable=protected-access
+        if intsh.exitcode is None and intsh.pid != -1:
+            intsh._kill()
+
+        # Closing the channel also makes the stream fetcher threads exit.
+        with contextlib.suppress(BaseException):
+            intsh.pobj.close()
+
+        self._mark_intsh_idle()
+
     def close(self):
         """Close the SSH connection."""
 
         _LOG.debug("Closing SSH connection to %s (port %d, username '%s', priv. keys '%s')",
                    self._vhostname, self.port, self.username, self.privkeypaths)
 
-        if self._intsh:
-            with contextlib.suppress(BaseException):
-                self._intsh.pobj.send(b"exit\n")
+        self._close_intsh()
 
-        close_attrs = ("_sftp", "_intsh", "ssh")
+        close_attrs = ("_sftp", "ssh")
         ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_jump_pman",))
         self._close_jump_chan()
 
@@ -1286,21 +1306,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             _LOG.warning("Failed to run the following command in an interactive shell: %s\n"
                          "The error was:\n%s", command, msg)
 
-            # Close the interactive shell and try to run in a new session.
-            with contextlib.suppress(BaseException):
-                acquired = self._acquire_intsh_lock(command=command)
-
-            if acquired:
-                self._intsh_busy = False
-                self._intsh_lock.release()
-                if self._intsh:
-                    with contextlib.suppress(BaseException):
-                        self._intsh.pobj.send(b"exit\n")
-                        self._intsh.close()
-                    self._intsh = None
-            else:
-                _LOG.warning("Failed to acquire the interactive shell process lock")
-
+            self._close_intsh()
             return self._run_in_new_session(command, cwd=cwd, env=env, mix_output=mix_output)
 
     def _check_is_root(self) -> bool:
