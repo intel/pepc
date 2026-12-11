@@ -7,6 +7,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix `pepc tpmi read` and `pepc tpmi write` not validating package 0. Asking
+  for package 0 on a system without TPMI devices in package 0 printed nothing
+  instead of an "Invalid package number" error.
+
 ### Added
 
 ### Removed

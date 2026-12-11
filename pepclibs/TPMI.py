@@ -1856,7 +1856,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         for addr in _addrs:
             for package in _packages:
-                if addr or package:
+                if addr or package is not None:
                     self._validate_addr(fname, addr=addr, package=package)
 
     def _validate_regname(self, fname: str, regname: str, bfname: str = ""):
