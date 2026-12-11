@@ -1,0 +1,202 @@
+# vim: ts=4 sw=4 tw=100 et ai si
+#
+# Copyright (C) 2026 Intel Corporation
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
+
+"""
+An SSH server with an SFTP server, which runs in the test process. The SFTP server provides test
+files, some of which freeze like a frozen host.
+
+Public classes overview.
+
+    - 'SSHServer' - an SSH server with the test SFTP server.
+
+Public functions overview.
+
+    - 'get_ssh_pman()' - connect to the test SSH server.
+
+Public constants overview.
+
+    - 'HELLO_DATA' - the contents of the '/hello' file of the test SFTP server.
+"""
+
+from __future__ import annotations
+
+import socket
+import threading
+import typing
+
+import paramiko
+from paramiko import common
+
+from pepclibs.helperlibs import ClassHelpers, SSHProcessManager
+
+if typing.TYPE_CHECKING:
+    from pathlib import Path
+    from typing import Final
+
+HELLO_DATA: Final = b"hello"
+
+class _SFTPHandle(paramiko.SFTPHandle):
+    """An SFTP file handle of the test SFTP server."""
+
+    def __init__(self, data: bytes, unfreeze: threading.Event | None):
+        """
+        Initialize a class instance.
+
+        Args:
+            data: The contents of the file.
+            unfreeze: If not 'None', 'read()' waits for this event, like a frozen host.
+        """
+
+        super().__init__()
+
+        self._data = data
+        self._unfreeze = unfreeze
+
+    def read(self, offset: int, length: int) -> bytes:
+        """Return 'length' bytes of the file contents at 'offset'."""
+
+        if self._unfreeze:
+            self._unfreeze.wait()
+        return self._data[offset:offset + length]
+
+class _SFTPInterface(paramiko.SFTPServerInterface):
+    """
+    The test SFTP server interface. Provide the following files:
+        - '/hello': A file with the 'HELLO_DATA' contents.
+        - '/frozen-read': A file that freezes on read.
+        - '/frozen-open': A file that freezes on open.
+    """
+
+    def __init__(self, server: paramiko.ServerInterface, unfreeze: threading.Event):
+        """
+        Initialize a class instance.
+
+        Args:
+            server: The SSH server interface.
+            unfreeze: The event that ends the freezes.
+        """
+
+        super().__init__(server)
+
+        self._unfreeze = unfreeze
+
+    def open(self, path: str, flags: int, attr: paramiko.SFTPAttributes) -> paramiko.SFTPHandle:
+        """Open one of the test files."""
+
+        if path == "/frozen-open":
+            self._unfreeze.wait()
+        if path == "/frozen-read":
+            return _SFTPHandle(b"", self._unfreeze)
+        return _SFTPHandle(HELLO_DATA, None)
+
+class _ServerInterface(paramiko.ServerInterface):
+    """The test SSH server interface, which accepts any password and allows SFTP."""
+
+    def __init__(self, unfreeze: threading.Event | None):
+        """
+        Initialize a class instance.
+
+        Args:
+            unfreeze: If not 'None', SFTP subsystem requests wait for this event, like a frozen
+                      host.
+        """
+
+        self._unfreeze = unfreeze
+
+    def get_allowed_auths(self, username: str) -> str:
+        """Allow only password authentication."""
+
+        return "password"
+
+    def check_auth_password(self, username: str, password: str) -> int:
+        """Accept any password."""
+
+        return common.AUTH_SUCCESSFUL
+
+    def check_channel_request(self, kind: str, chanid: int) -> int:
+        """Allow session channels."""
+
+        if kind == "session":
+            return common.OPEN_SUCCEEDED
+        return common.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
+
+    def check_channel_subsystem_request(self, channel: paramiko.Channel, name: str) -> bool:
+        """Start the SFTP subsystem."""
+
+        if self._unfreeze:
+            self._unfreeze.wait()
+        return super().check_channel_subsystem_request(channel, name)
+
+class SSHServer(ClassHelpers.SimpleCloseContext):
+    """An SSH server with the test SFTP server, which runs in the test process."""
+
+    def __init__(self, freeze_subsystem: bool = False):
+        """
+        Initialize a class instance and start the server on a free port of the loopback interface.
+
+        Args:
+            freeze_subsystem: If True, SFTP subsystem requests freeze.
+        """
+
+        # The event that ends all freezes.
+        self.unfreeze = threading.Event()
+
+        self._freeze_subsystem = freeze_subsystem
+        self._transport: paramiko.Transport | None = None
+        self._key = paramiko.RSAKey.generate(2048)
+
+        self._listener = socket.create_server(("127.0.0.1", 0))
+        self._listener.settimeout(30)
+        self.port: int = self._listener.getsockname()[1]
+
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+        self._thread.start()
+
+    def close(self):
+        """End the freezes and stop the server."""
+
+        self.unfreeze.set()
+        if self._transport:
+            self._transport.close()
+        self._listener.close()
+        self._thread.join(timeout=10)
+
+    def _serve(self):
+        """Accept one connection and serve it."""
+
+        sock, _ = self._listener.accept()
+
+        transport = paramiko.Transport(sock)
+        transport.add_server_key(self._key)
+        transport.set_subsystem_handler("sftp", paramiko.SFTPServer, _SFTPInterface,
+                                        self.unfreeze)
+        self._transport = transport
+
+        unfreeze = self.unfreeze if self._freeze_subsystem else None
+        transport.start_server(server=_ServerInterface(unfreeze))
+
+def get_ssh_pman(server: SSHServer, tmp_path: Path) -> SSHProcessManager.SSHProcessManager:
+    """
+    Connect to the test SSH server with a 1 second connection timeout and default timeout.
+
+    Args:
+        server: The test SSH server.
+        tmp_path: The temporary directory for the private key file.
+
+    Returns:
+        The SSH process manager.
+    """
+
+    # Provide a private key, so that the process manager does not look up the user keys. The
+    # server rejects the key and accepts the password.
+    keypath = tmp_path / "id_rsa"
+    paramiko.RSAKey.generate(2048).write_private_key_file(str(keypath))
+    keypath.chmod(0o600)
+
+    return SSHProcessManager.SSHProcessManager("127.0.0.1", port=server.port, username="test",
+                                               password="test", privkeypath=keypath, timeout=1,
+                                               default_timeout=1)
