@@ -42,6 +42,10 @@ class ConfigParseError(Exception):
 class SFTPClient:
     """A dummy version of 'paramiko.SFTPClient'."""
 
+    def __init__(self, _: Any):
+        """A dummy version of 'paramiko.SFTPClient.__init__()'."""
+        raise NotImplementedError("paramiko is not available")
+
     def file(self, path: str, mode: str) -> IO:
         """A dummy version of 'paramiko.SFTPClient.file()'."""
         raise NotImplementedError("paramiko is not available")

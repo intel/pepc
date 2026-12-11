@@ -28,6 +28,7 @@ import os
 import random
 import re
 import shlex
+import socket
 import stat
 import threading
 import time
@@ -645,6 +646,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self._which_cmd: str | None = None
 
         self._sftp: paramiko.SFTPClient | DummyParamiko.SFTPClient | None = None
+        # The channel of the '_sftp' SFTP session.
+        self._sftp_chan: paramiko.Channel | None = None
 
         # Whether the local 'scp' supports the '-s' option ('None' if not checked yet).
         self._scp_has_sftp: bool | None = None
@@ -1602,31 +1605,70 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         self._scp(str(src), str(dst), False)
 
-    def _get_sftp(self) -> paramiko.SFTPClient | DummyParamiko.SFTPClient:
+    def _get_sftp(self) -> tuple[paramiko.SFTPClient | DummyParamiko.SFTPClient, paramiko.Channel]:
         """
         Get an SFTP server object. If an SFTP session is already established, return the existing
         session. Otherwise, create a new SFTP session using the SSH connection.
 
         Returns:
-            An 'SFTPClient' object representing the SFTP session.
+            A tuple of the 'SFTPClient' object representing the SFTP session and the channel of the
+            session. The channel timeout is the default timeout, so that no SFTP operation waits
+            for the remote host longer than that.
 
         Raises:
             ErrorConnect: The SSH connection to the remote host is lost.
+            ErrorTimeOut: The remote host did not reply while establishing the SFTP session.
         """
 
-        if self._sftp:
-            return self._sftp
+        if self._sftp and self._sftp_chan:
+            self._sftp_chan.settimeout(self._default_timeout)
+            return self._sftp, self._sftp_chan
 
+        chan: paramiko.Channel | None = None
         try:
-            self._sftp = self.ssh.open_sftp()
+            transport = self.ssh.get_transport()
+            if not transport:
+                raise Error(f"SSH transport is not available{self.hostmsg}")
+
+            # Do not use 'open_sftp()', because it waits for the remote host without a timeout.
+            chan = transport.open_session(timeout=self.connection_timeout)
+            sftp_chan = chan
+            self._send_chan_request(sftp_chan, lambda: sftp_chan.invoke_subsystem("sftp"))
+
+            sftp_chan.settimeout(self._default_timeout)
+            sftp = paramiko.SFTPClient(sftp_chan)
         except BaseException as err:
+            if chan:
+                with contextlib.suppress(BaseException):
+                    chan.close()
+
             msg = Error(str(err)).indent(2)
+            if isinstance(err, (ErrorTimeOut, socket.timeout)):
+                raise ErrorTimeOut(f"Failed to establish SFTP session with {self.hostname}:\n"
+                                   f"{msg}") from err
             if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection to {self._vhostname}, cannot establish "
                                    f"SFTP session:\n{msg}") from err
             raise Error(f"Failed to establish SFTP session with {self.hostname}:\n{msg}") from err
 
-        return self._sftp
+        self._sftp = sftp
+        self._sftp_chan = sftp_chan
+        return sftp, sftp_chan
+
+    def _close_sftp(self, chan: paramiko.Channel):
+        """
+        Close an SFTP session, so that the next '_get_sftp()' call establishes a new one.
+
+        Args:
+            chan: The channel of the SFTP session to close.
+        """
+
+        with contextlib.suppress(BaseException):
+            chan.close()
+
+        if chan is self._sftp_chan:
+            self._sftp = None
+            self._sftp_chan = None
 
     def _open(self, path: str | Path, mode: str) -> IO:
         """Refer to 'ProcessManagerBase._open()'."""
@@ -1647,7 +1689,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             orig_fread = getattr(fobj, "_orig_fread_")  # noqa: B009
 
             # Paramiko SFTP file objects support only binary mode, and the "b" flag is ignored.
-            data: bytes = orig_fread(size=size)
+            chan.settimeout(self._default_timeout)
+            try:
+                data: bytes = orig_fread(size=size)
+            except socket.timeout as err:
+                raise get_timeout_error(fobj, "read") from err
 
             orig_fmode = getattr(fobj, "_orig_fmode_")  # noqa: B009
             if "b" not in orig_fmode:
@@ -1690,7 +1736,30 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                                 f"{msg}") from err
 
             orig_fwrite = getattr(fobj, "_orig_fwrite_")  # noqa: B009
-            return orig_fwrite(data)
+            chan.settimeout(self._default_timeout)
+            try:
+                return orig_fwrite(data)
+            except socket.timeout as err:
+                raise get_timeout_error(fobj, "write") from err
+
+        def get_timeout_error(fobj: IO, method: str) -> ErrorTimeOut:
+            """
+            Close the SFTP session after a timeout and return the exception to raise.
+
+            Args:
+                fobj: The file object associated with the timed out operation.
+                method: The name of the method that timed out.
+
+            Returns:
+                The 'ErrorTimeOut' exception object.
+            """
+
+            # The remote host may reply later, and the late reply would break the SFTP session.
+            self._close_sftp(chan)
+
+            errmsg = get_err_prefix(fobj, method)
+            return ErrorTimeOut(f"{errmsg}{self.hostmsg}: No reply within "
+                                f"{self._default_timeout:g} seconds")
 
         def get_err_prefix(fobj: IO, method: str) -> str:
             """
@@ -1708,11 +1777,15 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             return f"Method '{method}()' failed for file '{orig_fpath}'"
 
         path = str(path)
-        sftp = self._get_sftp()
+        sftp, chan = self._get_sftp()
 
         errmsg = f"Failed to open file '{path}' with mode '{mode}' on {self.hostname} via SFTP: "
         try:
             fobj = sftp.file(path, mode)
+        except socket.timeout as err:
+            self._close_sftp(chan)
+            raise ErrorTimeOut(f"{errmsg}No reply within {self._default_timeout:g} seconds") \
+                  from err
         except BaseException as err:
             raise self._get_open_error(err, errmsg) from err
 
