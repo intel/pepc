@@ -186,8 +186,8 @@ def dump(data: Mapping[Any, Any],
 
 def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
     """
-    Process a YAML mapping node, reject duplicate keys, and rename 'include' keys to ensure
-    uniqueness.
+    Process a YAML mapping node, reject duplicate keys, rename 'include' keys to ensure
+    uniqueness, and apply merge keys ('<<').
 
     Args:
         loader: The YAML loader instance.
@@ -195,32 +195,62 @@ def _dict_constructor(loader: yaml.Loader, node: yaml.Node) -> dict[str, Any]:
 
     Returns:
         A dictionary with modified "include" keys.
+
+    Notes:
+        - The value of a merge key is a mapping or a list of mappings. Keys of the mapping take
+          precedence over merged keys, and earlier mappings in the list take precedence over
+          later ones.
     """
 
-    # Rename 'include' keys to be unique so they don't overwrite each other in the dictionary.
+    merged: dict[Any, Any] = {}
+    pairs: list[tuple[Any, Any]] = []
     includes = 0
     seen: dict[Any, int] = {}
-    pairs = loader.construct_pairs(node)
-    for idx, pair in enumerate(pairs):
-        if pair[0] == "include":
-            pairs[idx] = (f"__include_{includes}", pair[1])
-            includes += 1
+
+    # The 'node.value' list holds '(key_node, value_node)' pairs. The 'start_mark' attribute of a
+    # node is the position in the YAML stream where the node starts, and its 'line' attribute is
+    # the 0-based line number.
+    for key_node, value_node in node.value:
+        line = key_node.start_mark.line + 1
+
+        # The merge key has a tag without a constructor, so handle it before constructing keys.
+        if key_node.tag == "tag:yaml.org,2002:merge":
+            key: Any = "<<"
+        else:
+            key = loader.construct_object(key_node)
+
+        # The 'include' key may repeat.
+        if key != "include":
+            if key in seen:
+                raise Error(f"Duplicate key '{key}' at line {line}, first defined at line "
+                            f"{seen[key]}")
+            seen[key] = line
+
+        if key_node.tag == "tag:yaml.org,2002:merge":
+            # Construct the value fully, because lists are otherwise filled in later.
+            value = loader.construct_object(value_node, deep=True)
+            sources = value if isinstance(value, list) else [value]
+            for source in reversed(sources):
+                if not isinstance(source, dict):
+                    raise Error(f"Bad merge key value at line {line}: Expected a mapping or a "
+                                f"list of mappings")
+                merged.update(source)
             continue
 
-        if str(pair[0]).startswith("__include_"):
-            raise Error(f"Illegal key '{pair[0]}', keys beginning with '__include_' are reserved "
+        value = loader.construct_object(value_node)
+
+        # Rename 'include' keys to be unique so they don't overwrite each other in the dictionary.
+        if key == "include":
+            key = f"__include_{includes}"
+            includes += 1
+        elif str(key).startswith("__include_"):
+            raise Error(f"Illegal key '{key}', keys beginning with '__include_' are reserved "
                         f"for internal functions")
 
-        # The 'node.value' list holds '(key_node, value_node)' pairs in the same order as 'pairs'.
-        # The 'start_mark' attribute of a node is the position in the YAML stream where the node
-        # starts, and its 'line' attribute is the 0-based line number.
-        line = node.value[idx][0].start_mark.line + 1
-        if pair[0] in seen:
-            raise Error(f"Duplicate key '{pair[0]}' at line {line}, first defined at line "
-                        f"{seen[pair[0]]}")
-        seen[pair[0]] = line
+        pairs.append((key, value))
 
-    return dict(pairs)
+    merged.update(pairs)
+    return merged
 
 def _path_constructor(_, node: yaml.ScalarNode) -> Path:
     """

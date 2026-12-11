@@ -277,3 +277,31 @@ def test_yaml_load_include_not_top_level():
     fobj = io.StringIO("a: &x\n  - *x\n")
     yaml_dict = YAML.load(Path("/tmp/fake/alias.yaml"), fobj=fobj)
     assert yaml_dict["a"][0] is yaml_dict["a"]
+
+def test_yaml_load_merge_key():
+    """Test that the YAML load function supports merge keys ('<<')."""
+
+    yaml_str = """base1: &b1 {x: 1, y: 1}
+base2: &b2 {x: 2, y: 2, z: 2}
+single:
+  <<: *b1
+  y: 3
+multi:
+  <<: [*b1, *b2]
+nested: &n
+  <<: *b1
+  x: 4
+alias: *n
+"""
+
+    fobj = io.StringIO(yaml_str)
+    yaml_dict = YAML.load(Path("/tmp/fake/merge.yaml"), fobj=fobj)
+    assert yaml_dict["single"] == {"x": 1, "y": 3}
+    assert yaml_dict["multi"] == {"x": 1, "y": 1, "z": 2}
+    assert yaml_dict["nested"] == {"x": 4, "y": 1}
+    assert yaml_dict["alias"] == {"x": 4, "y": 1}
+
+    _check_load_error("b: &b {x: 1}\nd:\n  <<: *b\n  <<: *b\n",
+                      r"(?s)Duplicate key '<<' at line 4, first defined at line 3")
+    _check_load_error("d:\n  <<: 1\n",
+                      r"(?s)Bad merge key value at line 2: Expected a mapping or a list of mappings")
