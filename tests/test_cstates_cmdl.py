@@ -107,6 +107,8 @@ def test_cstates_info(params: TestParamsTypedDict):
     for cstate in params["cstates"]:
         _PropsCommonCmdl.run_pepc(f"cstates info --cpus 0 --cstates {cstate}", pman)
 
+    _PropsCommonCmdl.run_pepc("cstates info --cpus 0 --cstates all", pman)
+
     # Cover '--list-mechanisms'.
     _PropsCommonCmdl.run_pepc("cstates info --list-mechanisms", pman)
 

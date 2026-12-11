@@ -61,7 +61,7 @@ def _get_info_cmdline_args(args: argparse.Namespace) -> _InfoCmdlineArgsTypedDic
 
     # 'args.csname' is "default" if '--csnames' option was not specified, and 'None' if it was
     # specified, but without an argument.
-    if not args.csnames:
+    if not args.csnames or args.csnames == "all":
         csnames = "all"
     elif args.csnames == "default":
         csnames = []
