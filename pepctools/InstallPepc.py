@@ -72,7 +72,7 @@ _VERSION: Final = "0.1"
 _TOOLNAME: Final = "install-pepc"
 
 # Note, logger name is the project name, not the tool name.
-_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
 # The upstream 'pepc' project Git URL and branch.
 PEPC_GIT_INSTALL_SRC: Final = "git+https://github.com/intel/pepc.git@release"
@@ -263,6 +263,8 @@ def main() -> int:
     Returns:
         The program exit code.
     """
+
+    _LOG.configure(prefix=_TOOLNAME)
 
     try:
         args = _parse_arguments()
