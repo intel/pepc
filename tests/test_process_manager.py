@@ -1150,7 +1150,7 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Test that 'SSHProcessManager' does not wait forever for a reply to a command request."""
 
     pman = _get_fake_ssh_pman(tmp_path)
-    pman.hostmsg = " on host 'testhost'"
+    pman.hostmsg = " on host testhost"
     pman.connection_timeout = 1
 
     transport = _HangingTransport()
@@ -1221,7 +1221,7 @@ def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
     assert stdout == "jump\n"
 
     # Nothing listens on port 1, the error must name the jump host.
-    with pytest.raises(ErrorConnect, match=f"via '{pman.hostname}'"):
+    with pytest.raises(ErrorConnect, match=f"via {pman.hostname}"):
         _get_tunnelled_pman(pman, pman, port=1)
 
     # After the jump host connection is closed, the tunnelled process manager must fail, not hang.

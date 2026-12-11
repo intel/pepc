@@ -100,7 +100,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         super().__init__()
 
         self.hostname = hostname
-        self.hostmsg = f" on '{self.hostname}'"
+        self.hostmsg = f" on {self.hostname}"
         self.is_remote = False
         self.is_emulated = True
 

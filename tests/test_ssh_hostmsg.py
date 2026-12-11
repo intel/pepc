@@ -26,13 +26,13 @@ if typing.TYPE_CHECKING:
     from pathlib import Path
     from typing import Final
 
-_HOSTMSG: Final = " in guest 'td0' on host 'node1'"
+_HOSTMSG: Final = " in guest td0 on host node1"
 
 def test_hostmsg_default(tmp_path: Path):
     """Test that the default 'hostmsg' names the host."""
 
     with _SSHServer.SSHServer() as server, _SSHServer.get_ssh_pman(server, tmp_path) as pman:
-        assert pman.hostmsg == " on host '127.0.0.1'"
+        assert pman.hostmsg == " on host 127.0.0.1"
 
 def _write_privkey(tmp_path: Path) -> Path:
     """
@@ -81,7 +81,7 @@ def test_hostmsg_jump_host(tmp_path: Path):
                                             jump_pman=jump_pman)
 
     errmsg = str(excinfo.value)
-    assert "Cannot open a tunnel to the SSH server on host 'node1-td0' via '127.0.0.1' " \
+    assert "Cannot open a tunnel to the SSH server on host node1-td0 via 127.0.0.1 " \
            "(127.0.0.2): The jump host reported" in errmsg
 
 def test_hostmsg_read_file(tmp_path: Path):

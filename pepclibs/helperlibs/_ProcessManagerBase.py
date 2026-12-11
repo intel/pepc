@@ -816,7 +816,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     Attributes:
         hostmsg: The text appended to messages to name the host, starting with a space, for
-                 example " on host 'node1'". An empty string for the local host.
+                 example " on host node1". An empty string for the local host.
 
     Notes:
         - The run methods pass a string command to a shell, which interprets it once, as if it were
