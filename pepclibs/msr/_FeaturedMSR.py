@@ -34,7 +34,7 @@ import typing
 
 from pepclibs import CPUInfoVars, CPUModels
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotSupported
 from pepclibs.msr import MSR
 
 if typing.TYPE_CHECKING:
@@ -539,6 +539,35 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
 
         return CPUInfoVars.SCOPE_NAMES[min_granularity]
 
+    def _intval_to_val(self, fname: str, intval: int, cpu: int) -> FeatureValueType:
+        """
+        Convert a feature value read from the MSR to the user-friendly value, if the feature has
+        one.
+
+        Args:
+            fname: Name of the feature.
+            intval: The feature value read from the MSR.
+            cpu: The CPU number the value was read from, for the error message.
+
+        Returns:
+            The user-friendly value, or 'intval' if the feature has no user-friendly values.
+
+        Raises:
+            ErrorBadFormat: The feature has user-friendly values, but none for 'intval'.
+        """
+
+        finfo = self._features[fname]
+        if "rvals" not in finfo:
+            return intval
+
+        if intval not in finfo["rvals"]:
+            known = ", ".join(f"{name} ({code})" for code, name in finfo["rvals"].items())
+            raise ErrorBadFormat(f"Unknown value {intval} of feature '{fname}' "
+                                 f"({self.msr_bits_str(fname)}) on CPU {cpu}"
+                                 f"{self._pman.hostmsg}, the known values are {known}")
+
+        return finfo["rvals"][intval]
+
     def read_features(self, fnames: Sequence[str], cpus: Sequence[int]) -> \
                                     Generator[tuple[int, dict[str, FeatureValueType]], None, None]:
         """
@@ -552,6 +581,10 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
             Tuples of (cpu, values), where 'cpu' is the CPU number and 'values' is a dictionary
             mapping feature names to their values for that CPU. The keys in 'values' are ordered
             according to the order of feature names in 'fnames'.
+
+        Raises:
+            ErrorBadFormat: A feature has user-friendly values, but none for the value read from
+                            the MSR.
         """
 
         for fname in fnames:
@@ -574,14 +607,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
                 regval = msr_values[cpu]
                 bits = self._features[fname]["bits"]
                 intval = self._msr.get_bits(regval, bits)
-
-                # Convert to user-friendly value if mapping exists.
-                val: FeatureValueType
-                if "rvals" in self._features[fname]:
-                    val = self._features[fname]["rvals"][intval]
-                else:
-                    val = intval
-                vals[fname] = val
+                vals[fname] = self._intval_to_val(fname, intval, cpu)
 
             yield cpu, vals
 
@@ -599,6 +625,10 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         Yields:
             Tuples of (cpu, val), where 'cpu' is the CPU number and 'val' is the value of the
             feature read from that CPU.
+
+        Raises:
+            ErrorBadFormat: The feature has user-friendly values, but none for the value read
+                            from the MSR.
         """
 
         self.validate_feature_supported(fname, cpus)
@@ -609,10 +639,7 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
         bits = self._features[fname]["bits"]
         for cpu, intval in self._msr.read_bits(self.regaddr, bits, cpus,
                                                iosname=self._features[fname]["iosname"]):
-            val: FeatureValueType = intval
-            if "rvals" in self._features[fname]:
-                val = self._features[fname]["rvals"][intval]
-            yield cpu, val
+            yield cpu, self._intval_to_val(fname, intval, cpu)
 
     def read_feature_int(self,
                          fname: str,

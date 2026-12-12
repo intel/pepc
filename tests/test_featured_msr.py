@@ -15,9 +15,10 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.msr import MSR
-from tests import _MSRCommon
+from pepclibs import CPUInfo
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
+from pepclibs.msr import MSR, PCStateConfigCtl
+from tests import _Common, _MSRCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
@@ -429,3 +430,29 @@ def test_msr_validate_feature_supported_bad(params: FeaturedMSRTestParamsTypedDi
         for name in _get_bad_feature_names():
             with pytest.raises(Error):
                 fmsr.is_feature_supported(name, params["cpus"])
+
+def test_msr_read_unknown_value():
+    """
+    Test that reading a feature value that has no user-friendly name fails with 'ErrorBadFormat',
+    not with 'ErrorNotSupported', which would show the feature as not supported.
+    """
+
+    fname = "pkg_cstate_limit"
+
+    with _Common.get_pman("emulation:cpx0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         MSR.MSR(cpuinfo, pman=pman) as msr, \
+         PCStateConfigCtl.PCStateConfigCtl(cpuinfo, pman=pman, msr=msr) as pcstatectl:
+        finfo = pcstatectl.features[fname]
+        bits = finfo["bits"]
+        assert finfo["vals"], f"Feature '{fname}' has no user-friendly values"
+
+        # Find a value that fits the feature bits, but has no user-friendly name.
+        known = set(finfo["vals"].values())
+        unknown = min(set(range(2 ** (bits[0] - bits[1] + 1))) - known)
+        msr.write_bits(pcstatectl.regaddr, bits, unknown, [0])
+
+        with pytest.raises(ErrorBadFormat):
+            list(pcstatectl.read_feature(fname, [0]))
+        with pytest.raises(ErrorBadFormat):
+            list(pcstatectl.read_features([fname], [0]))
