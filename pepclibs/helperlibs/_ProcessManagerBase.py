@@ -148,6 +148,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         # Exit code of the process ('None' if it is still running).
         self.exitcode: int | None = None
 
+        # Kill the process in 'close()' if it is still running.
+        self.kill_on_close = True
+
         # The stdout and stderr streams.
         self._streams = [streams[1], streams[2]]
 
@@ -212,8 +215,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
         Free allocated resources.
 
-        If the process is still running, kill it before freeing resources. Delegates to
-        'self._kill()', which must be implemented by the subclass.
+        If the process is still running and 'kill_on_close' is 'True', kill it before freeing
+        resources. Delegates to 'self._kill()', which must be implemented by the subclass.
         """
 
         self._dbg("ProcessBase.close()")
@@ -222,7 +225,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             # Make sure the threads exit before killing the process.
             self._threads_exit = True
 
-        if self.exitcode is None and self.pid != -1:
+        if self.exitcode is None and self.pid != -1 and self.kill_on_close:
             self._kill()
 
         unref_attrs = ("pman", "pobj", "_streams", "stdin", "_threads")
@@ -237,6 +240,29 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
 
         raise NotImplementedError("ProcessBase._kill()")
+
+    def _run_kill_cmd(self, cmd: str, su: bool = False) -> None:
+        """
+        Run a command that kills the process and wait for the command to finish. Do not kill the
+        command if it does not finish, because killing it would run another kill command, which can
+        hang the same way.
+
+        Args:
+            cmd: The command that kills the process.
+            su: If 'True', run the command with superuser privileges.
+        """
+
+        try:
+            with self.pman.run_async(cmd, intsh=False, su=su) as kproc:
+                kproc.kill_on_close = False
+                result = kproc.wait()
+        except Error as err:
+            self._dbg("ProcessBase._run_kill_cmd(): Failed to kill PID %d: %s", self.pid, err)
+            return
+
+        if result.exitcode is None:
+            self._dbg("ProcessBase._run_kill_cmd(): The kill command for PID %d did not finish",
+                      self.pid)
 
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """

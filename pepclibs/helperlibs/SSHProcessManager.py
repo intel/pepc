@@ -227,11 +227,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             cmd = f"pkill -9 -g $(ps -o pgid= -p {self.pid})"
 
         self._dbg("SSHProcess._kill(): %s", cmd)
-
-        try:
-            self.pman.run(cmd, su=self.sudo, intsh=False)
-        except Error as err:
-            self._dbg("SSHProcess._kill(): Failed to kill PID %d: %s", self.pid, err)
+        self._run_kill_cmd(cmd, su=self.sudo)
 
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """Fetch up to 'size' bytes from stdout or stderr of the process."""

@@ -8,7 +8,8 @@
 """
 A fake SSH server with an SFTP server, which runs in the test process. The SFTP server provides
 test files, some of which freeze like a frozen host. The SSH server does not run commands, it
-replies to every command with a fake PID and exit code 1, or with a fake PID and a signal.
+replies to every command with a fake PID and exit code 1, or with a fake PID and a signal. The
+first commands can also hang, like on a frozen host.
 
 Public classes overview.
 
@@ -106,18 +107,26 @@ class _ServerInterface(paramiko.ServerInterface):
     execution.
     """
 
-    def __init__(self, unfreeze: threading.Event | None, exit_signal: str = ""):
+    def __init__(self,
+                 unfreeze: threading.Event | None,
+                 exec_cmds: list[str],
+                 exit_signal: str = "",
+                 hang_cmds: int = 0):
         """
         Initialize a class instance.
 
         Args:
             unfreeze: If not 'None', SFTP subsystem requests wait for this event, like a frozen
                       host.
+            exec_cmds: The list to append the commands of the exec requests to.
             exit_signal: Same as in 'FakeSSHServer.__init__()'.
+            hang_cmds: Same as in 'FakeSSHServer.__init__()'.
         """
 
         self._unfreeze = unfreeze
+        self._exec_cmds = exec_cmds
         self._exit_signal = exit_signal
+        self._hang_cmds = hang_cmds
 
     def get_allowed_auths(self, username: str) -> str:
         """Allow only password authentication."""
@@ -167,7 +176,8 @@ class _ServerInterface(paramiko.ServerInterface):
     def check_channel_exec_request(self, channel: paramiko.Channel, command: bytes) -> bool:
         """
         Fake running a command: print a fake PID and an error message, and exit with code 1. If
-        'exit_signal' was given, report that the signal killed the command instead.
+        'exit_signal' was given, report that the signal killed the command instead. The first
+        'hang_cmds' commands print only the fake PID and never exit.
 
         Notes:
             - Send the output, the exit status, and EOF before accepting the request, but do not
@@ -179,7 +189,12 @@ class _ServerInterface(paramiko.ServerInterface):
               closes.
         """
 
+        self._exec_cmds.append(command.decode())
         channel.sendall(b"1\n")
+
+        if len(self._exec_cmds) <= self._hang_cmds:
+            return True
+
         channel.sendall_stderr(b"The fake SSH server does not run commands\n")
 
         if self._exit_signal:
@@ -203,7 +218,7 @@ class _ServerInterface(paramiko.ServerInterface):
 class FakeSSHServer(ClassHelpers.SimpleCloseContext):
     """A fake SSH server with the test SFTP server, which runs in the test process."""
 
-    def __init__(self, freeze_subsystem: bool = False, exit_signal: str = ""):
+    def __init__(self, freeze_subsystem: bool = False, exit_signal: str = "", hang_cmds: int = 0):
         """
         Initialize a class instance and start the server on a free port of the loopback interface.
 
@@ -211,13 +226,17 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
             freeze_subsystem: If True, SFTP subsystem requests freeze.
             exit_signal: If not empty, report that this signal killed every command, instead of
                          exit code 1. The signal name has no "SIG" prefix, for example "KILL".
+            hang_cmds: The number of first commands that hang, never sending an exit status.
         """
 
         # The event that ends all freezes.
         self.unfreeze = threading.Event()
+        # The commands of the exec requests, in the order the server got them.
+        self.exec_cmds: list[str] = []
 
         self._freeze_subsystem = freeze_subsystem
         self._exit_signal = exit_signal
+        self._hang_cmds = hang_cmds
         self._transport: paramiko.Transport | None = None
         self._key = paramiko.RSAKey.generate(2048)
 
@@ -249,7 +268,9 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self._transport = transport
 
         unfreeze = self.unfreeze if self._freeze_subsystem else None
-        transport.start_server(server=_ServerInterface(unfreeze, exit_signal=self._exit_signal))
+        server = _ServerInterface(unfreeze, self.exec_cmds, exit_signal=self._exit_signal,
+                                  hang_cmds=self._hang_cmds)
+        transport.start_server(server=server)
 
 def get_ssh_pman(server: FakeSSHServer,
                  tmp_path: Path,

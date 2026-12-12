@@ -343,3 +343,21 @@ def test_ssh_exit_signal(tmp_path: Path):
         exitcode = pman.run("true", intsh=False).exitcode
         assert exitcode == -1, \
                f"Bad exit code {exitcode} of a command killed by an unknown signal, expected -1"
+
+def test_ssh_hung_kill(tmp_path: Path):
+    """
+    Test that a hung command and a hung kill command of the command do not make 'SSHProcessManager'
+    run kill commands without end.
+    """
+
+    # The command and its kill command hang. Without the fix, the kill command of the hung kill
+    # command, and so on, would hang too, until the server runs out of hanging commands.
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=10) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with pytest.raises(ErrorTimeOut):
+            pman.run("sleep 100", intsh=False)
+
+        cmds = "\n".join(server.exec_cmds)
+        assert len(server.exec_cmds) == 2, \
+               f"Expected the command and one kill command, the server got:\n{cmds}"
+        assert "kill" in server.exec_cmds[1], f"Not a kill command: {server.exec_cmds[1]}"

@@ -129,12 +129,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 cmd = f"kill -9 {self.pid}"
 
             self._dbg("LocalProcess._kill(): sudo: %s", cmd)
-
-            try:
-                self.pman.run(cmd, su=True, intsh=False)
-            except Error as err:
-                self._dbg("LocalProcess._kill(): Failed to kill PID %d with sudo: %s",
-                          self.pid, err)
+            self._run_kill_cmd(cmd, su=True)
 
     def _wait_timeout(self, timeout: float) -> int | None:
         """
