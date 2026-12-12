@@ -18,6 +18,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `--override-cpu-model` options.
 - Fix `pepc` failing on remote hosts without L2 cache topology information in
   sysfs, such as some virtual machines, when it needs CPU module numbers.
+- Fix `pepc` failing with `KeyError: 'die'` on Granite Rapids and similar CPUs
+  when MSR access is not available. It now reports why the compute dies cannot
+  be discovered.
+- Fix die information being silently empty after a failed die discovery, for
+  example because of a permission error. Later attempts now report the error.
 
 ### Added
 

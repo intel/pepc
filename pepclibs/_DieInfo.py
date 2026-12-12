@@ -132,11 +132,12 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             self._pman = LocalProcessManager.LocalProcessManager()
 
         self._tpmi = tpmi
-        self._tpmi_errmsg = ""
+        self._tpmi_err: Error | None = None
 
         self._proc_cpuinfo = proc_cpuinfo
 
         self._compute_discovered = False
+        self._compute_err: Error | None = None
 
         # {package: [die1, die2, ...]}.
         self._compute_dies: dict[int, list[int]] = {}
@@ -148,6 +149,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         self._compute_dies_info: dict[int, dict[int, DieInfoTypedDict]] = {}
 
         self._noncomp_discovered = False
+        self._noncomp_err: Error | None = None
 
         # {package: [die1, die2, ...]}.
         self._noncomp_dies: dict[int, list[int]] = {}
@@ -197,13 +199,17 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: TPMI is not supported on the target system.
+
+        Notes:
+            If creating the 'TPMI.TPMI' object fails, later calls raise an error of the same type
+            with the same message, without trying again.
         """
 
         if self._tpmi:
             return self._tpmi
 
-        if self._tpmi_errmsg:
-            raise ErrorNotSupported(self._tpmi_errmsg)
+        if self._tpmi_err:
+            raise type(self._tpmi_err)(str(self._tpmi_err))
 
         _LOG.debug("Creating an instance of 'TPMI.TPMI'")
 
@@ -214,9 +220,9 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         try:
             self._tpmi = TPMI.TPMI(pman=self._pman, vfm=proc_cpuinfo["vfm"])
-        except Exception as err:
-            self._tpmi_errmsg = str(err)
-            _LOG.debug(self._tpmi_errmsg)
+        except Error as err:
+            self._tpmi_err = err
+            _LOG.debug("%s", err)
             raise
 
         return self._tpmi
@@ -599,7 +605,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             _LOG.debug("Discovered compute dies via sysfs:")
             self._print_dies_cpus(self._compute_dies_cpus, Logging.DEBUG)
 
-    def _discover_compute_dies_msr(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict) -> None:
+    def _discover_compute_dies_msr(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict):
         """
         Discover compute dies via MSR 0x54 and build the internal data structures.
 
@@ -621,11 +627,8 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         try:
             msr = _SimpleMSR.SimpleMSR(pman=self._pman)
         except Error as err:
-            _LOG.warning("Failed to initialize MSR access for 'MSR_PM_LOGICAL_ID'%s:\n%s",
-                         self._pman.hostmsg, err.indent(2))
-            _LOG.warning("Die information will not be available")
-            self._compute_dies = {}
-            return
+            raise type(err)(f"Cannot discover compute dies via 'MSR_PM_LOGICAL_ID'"
+                            f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
 
         cpu2package: dict[int, int] = {}
         for package, cores in proc_percpuinfo["topology"].items():
@@ -657,33 +660,59 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             _LOG.debug("Discovered compute dies via MSR:")
             self._print_dies_cpus(self._compute_dies_cpus, Logging.DEBUG)
 
+    def _reset_dies(self):
+        """Clear all discovered die information, but keep the die discovery errors."""
+
+        self._compute_discovered = False
+        self._compute_dies = {}
+        self._compute_dies_cpus = {}
+        self._compute_dies_info = {}
+        self._noncomp_discovered = False
+        self._noncomp_dies = {}
+        self._noncomp_dies_info = {}
+        self._all_dies = {}
+        self._all_dies_info = {}
+
     def _discover_compute_dies(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict):
         """
         Discover compute dies and build the internal data structures.
 
         Args:
             proc_percpuinfo: The per-CPU '/proc/cpuinfo' topology information dictionary.
+
+        Notes:
+            On failure, clear all discovered die information. Later calls raise an error of the
+            same type with the same message, without trying again.
         """
 
-        self._compute_discovered = True
-
-        if self._use_domain_ids_for_compute_dies():
-            self._discover_compute_dies_msr(proc_percpuinfo)
-        else:
-            self._discover_compute_dies_sysfs(proc_percpuinfo)
+        if self._compute_err:
+            raise type(self._compute_err)(str(self._compute_err))
 
         try:
-            self.get_tpmi()
-        except ErrorNotSupported as err:
-            _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
-            self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
-        except ErrorPermissionDenied as err:
-            _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
-            self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
-        else:
-            _LOG.debug("Building compute dies info via TPMI")
-            if not self._compute_dies_info:
-                self._init_die_info_tpmi()
+            if self._use_domain_ids_for_compute_dies():
+                self._discover_compute_dies_msr(proc_percpuinfo)
+            else:
+                self._discover_compute_dies_sysfs(proc_percpuinfo)
+
+            try:
+                self.get_tpmi()
+            except ErrorNotSupported as err:
+                _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
+                self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
+            except ErrorPermissionDenied as err:
+                _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
+                self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
+            else:
+                _LOG.debug("Building compute dies info via TPMI")
+                if not self._compute_dies_info:
+                    self._init_die_info_tpmi()
+        except BaseException as err:
+            self._reset_dies()
+            if isinstance(err, Error):
+                self._compute_err = err
+            raise
+
+        self._compute_discovered = True
 
     def _discover_noncomp_dies(self, proc_percpuinfo: ProcCpuinfoPerCPUTypedDict) -> None:
         """
@@ -691,39 +720,53 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         Args:
             proc_percpuinfo: The per-CPU '/proc/cpuinfo' topology information dictionary.
+
+        Notes:
+            On failure, clear all discovered die information. Later calls raise an error of the
+            same type with the same message, without trying again.
         """
 
-        self._noncomp_discovered = True
+        if self._noncomp_err:
+            raise type(self._noncomp_err)(str(self._noncomp_err))
 
         try:
             self.get_tpmi()
         except ErrorNotSupported:
             _LOG.debug("TPMI is not supported on the target system, cannot discover "
                        "non-compute dies")
+            self._noncomp_discovered = True
             return
 
-        # Discover compute dies first in order to avoid non-compute die IDs overlapping with compute
-        # die IDs.
-        if not self._compute_discovered:
-            self._discover_compute_dies(proc_percpuinfo)
+        try:
+            # Discover compute dies first in order to avoid non-compute die IDs overlapping with
+            # compute die IDs.
+            if not self._compute_discovered:
+                self._discover_compute_dies(proc_percpuinfo)
 
-        if not self._noncomp_dies_info:
-            self._init_die_info_tpmi()
-        if not self._noncomp_dies:
-            for pkg, dies in self._noncomp_dies_info.items():
-                self._noncomp_dies.setdefault(pkg, []).extend(sorted(dies))
+            if not self._noncomp_dies_info:
+                self._init_die_info_tpmi()
+            if not self._noncomp_dies:
+                for pkg, dies in self._noncomp_dies_info.items():
+                    self._noncomp_dies.setdefault(pkg, []).extend(sorted(dies))
 
-        # Self-check: verify that non-compute die IDs do not overlap with compute die IDs.
-        for package, pkg_dies in self._noncomp_dies.items():
-            if package not in self._compute_dies:
-                # All CPUs from this package could be offline, so there are no compute dies.
-                _LOG.debug("Package %d has no compute dies, skipping overlap check", package)
-                continue
-            compute_dies_set = set(self._compute_dies[package])
-            for die in pkg_dies:
-                if die in compute_dies_set:
-                    raise Error(f"BUG: Non-compute die ID {die} in package {package} overlaps "
-                                f"with a compute die ID")
+            # Self-check: verify that non-compute die IDs do not overlap with compute die IDs.
+            for package, pkg_dies in self._noncomp_dies.items():
+                if package not in self._compute_dies:
+                    # All CPUs from this package could be offline, so there are no compute dies.
+                    _LOG.debug("Package %d has no compute dies, skipping overlap check", package)
+                    continue
+                compute_dies_set = set(self._compute_dies[package])
+                for die in pkg_dies:
+                    if die in compute_dies_set:
+                        raise Error(f"BUG: Non-compute die ID {die} in package {package} "
+                                    f"overlaps with a compute die ID")
+        except BaseException as err:
+            self._reset_dies()
+            if isinstance(err, Error):
+                self._noncomp_err = err
+            raise
+
+        self._noncomp_discovered = True
 
     def get_compute_dies_cpus(self,
                               proc_percpuinfo: ProcCpuinfoPerCPUTypedDict) -> \
@@ -880,18 +923,13 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         Handle CPU hotplug events by resetting cached die information.
 
         Notes:
-            This is a coarse-grained implementation that clears all cached die information.
-            Ideally, only the affected parts should be updated.
+            - This is a coarse-grained implementation that clears all cached die information.
+              Ideally, only the affected parts should be updated.
+            - Clear die discovery errors as well, so that the next call discovers the dies again.
         """
 
         _LOG.debug("Clearing cached die information")
 
-        self._compute_discovered = False
-        self._compute_dies = {}
-        self._compute_dies_cpus = {}
-        self._compute_dies_info = {}
-        self._noncomp_discovered = False
-        self._noncomp_dies = {}
-        self._noncomp_dies_info = {}
-        self._all_dies = {}
-        self._all_dies_info = {}
+        self._reset_dies()
+        self._compute_err = None
+        self._noncomp_err = None

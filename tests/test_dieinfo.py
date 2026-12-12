@@ -14,12 +14,16 @@ import typing
 
 import pytest
 
-from pepclibs import CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
+from pepclibs import TPMI, CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
+from pepclibs.helperlibs import EmulProcessManager
+from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
+from pepclibs.msr import _SimpleMSR
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import cast
+    from pathlib import Path
+    from typing import Any, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestsCommon import CommonTestParamsTypedDict
@@ -122,3 +126,98 @@ def test_get_noncomp_dies_info(params: _TestParamsTypedDict):
         assert list(noncomp_dies[package]) == dies, \
                f"The die numbers for package {package} returned by 'get_noncomp_dies()' and " \
                f"'get_noncomp_dies_info()' do not match"
+
+def test_compute_dies_discovery_error():
+    """
+    Test that after a failed compute die discovery, later calls raise the same error instead of
+    returning empty die information, and that 'cpus_hotplugged()' makes the next call discover the
+    dies again.
+    """
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(_TestsCommon.get_emul_data_path("spr1"))
+        proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
+
+        with _DieInfo.DieInfo(pman) as dieinfo:
+            expected = dieinfo.get_compute_dies(proc_percpuinfo)
+        assert expected, "No compute dies found in the 'spr1' dataset"
+
+        read_file = pman.read_file
+        fail = True
+
+        def _read_file(path: Path | str, *args: Any, **kwargs: Any) -> str:
+            """Fail reading the die ID files while 'fail' is 'True'."""
+
+            if fail and str(path).endswith("/die_id"):
+                raise ErrorPermissionDenied(f"Permission denied: {path}")
+            return read_file(path, *args, **kwargs)
+
+        with _DieInfo.DieInfo(pman) as dieinfo, \
+             pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setattr(pman, "read_file", _read_file)
+
+            with pytest.raises(ErrorPermissionDenied):
+                dieinfo.get_compute_dies(proc_percpuinfo)
+
+            # The cause of the failure is gone, but the error is cached.
+            fail = False
+            with pytest.raises(ErrorPermissionDenied):
+                dieinfo.get_compute_dies_cpus(proc_percpuinfo)
+
+            dieinfo.cpus_hotplugged()
+            compute_dies = dieinfo.get_compute_dies(proc_percpuinfo)
+            assert compute_dies == expected, \
+                   f"Compute dies after 'cpus_hotplugged()' are {compute_dies}, expected " \
+                   f"{expected}"
+
+def test_noncomp_dies_tpmi_error(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a TPMI initialization error is reported on every non-compute die discovery attempt,
+    with the original error type.
+    """
+
+    def _tpmi_init(*args: Any, **kwargs: Any):
+        """Fail as if TPMI debugfs files are not accessible."""
+
+        raise ErrorPermissionDenied("Permission denied: TPMI debugfs")
+
+    monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
+
+        with _DieInfo.DieInfo(pman) as dieinfo:
+            for _ in range(2):
+                with pytest.raises(ErrorPermissionDenied):
+                    dieinfo.get_noncomp_dies(proc_percpuinfo)
+
+def test_compute_dies_msr_error(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a failure to access MSRs on a CPU that enumerates compute dies via
+    'MSR_PM_LOGICAL_ID' is reported with the original error type.
+    """
+
+    class _FailingSimpleMSR(_SimpleMSR.SimpleMSR):
+        """A 'SimpleMSR' class that fails as if the MSR device files are not accessible."""
+
+        # pylint: disable-next=super-init-not-called
+        def __init__(self, *args: Any, **kwargs: Any):
+            """Raise 'ErrorPermissionDenied'."""
+
+            raise ErrorPermissionDenied("Permission denied: MSR device")
+
+    # Replace the class, not with a function, because the 'MSR' module sub-classes 'SimpleMSR'.
+    monkeypatch.setattr(_SimpleMSR, "SimpleMSR", _FailingSimpleMSR)
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+
+        with CPUInfo.CPUInfo(pman=pman) as cpuinfo:
+            proc_cpuinfo = cpuinfo.get_proc_cpuinfo()
+            assert proc_cpuinfo["vfm"] in CPUModels.MODELS_WITH_HIDDEN_DIES, \
+                   "The 'gnr0' dataset CPU does not enumerate compute dies via MSR"
+
+            for _ in range(2):
+                with pytest.raises(ErrorPermissionDenied):
+                    cpuinfo.get_compute_dies()
