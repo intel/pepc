@@ -149,39 +149,40 @@ class EPP(_EPBase.EPBase):
             cpu: CPU number.
 
         Returns:
-            List of available EPP policy names.
+            List of available EPP policy names, or an empty list if reading the policies failed.
+
+        Notes:
+            - Only a successful read is cached. Reading the policies fails, for example, for an
+              inactive cpufreq policy, so a later call may succeed for another CPU.
         """
 
-        if not self._epp_policies:
-            try:
-                with self._pman.open(self._sysfs_epp_policies_path % cpu, "r") as fobj:
-                    line: str = fobj.read()
-                    line = line.strip()
+        if self._epp_policies:
+            return self._epp_policies
 
-                self._epp_policies = Trivial.split_csv_line(line, sep=" ")
-            except Error:
-                self._epp_policies = []
+        try:
+            with self._pman.open(self._sysfs_epp_policies_path % cpu, "r") as fobj:
+                line: str = fobj.read()
+                line = line.strip()
+        except Error as err:
+            _LOG.debug("Failed to read EPP policies for CPU %d%s:\n%s",
+                       cpu, self._pman.hostmsg, err.indent(2))
+            return []
 
+        self._epp_policies = Trivial.split_csv_line(line, sep=" ")
         return self._epp_policies
 
     def _validate_value(self, val: str | int, policy_ok: bool = False):
-        """Refer to '_EPBase._validate_value()'."""
+        """
+        Refer to '_EPBase._validate_value()'.
+
+        Notes:
+            - Accept any policy name, because the available policies depend on the CPU.
+        """
 
         if Trivial.is_int(val):
             Trivial.str_to_int_in_range(val, _EPP_MIN, _EPP_MAX, what="EPP value")
         elif not policy_ok:
             raise ErrorNotSupported(f"EPP value must be an integer within [{_EPP_MIN},{_EPP_MAX}]")
-        else:
-            policies = self._get_available_policies(0)
-            if not policies:
-                raise ErrorNotSupported(f"No EPP policies supported{self._pman.hostmsg}, please "
-                                        f"use instead an integer within [{_EPP_MIN},{_EPP_MAX}]")
-
-            if val not in policies:
-                policies_str = ", ".join(policies)
-                raise ErrorNotSupported(f"EPP value must be one of the following EPP policies: "
-                                        f"{policies_str}, or integer within "
-                                        f"[{_EPP_MIN},{_EPP_MAX}]")
 
     def _fetch_from_msr_remote(self, cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
@@ -340,6 +341,19 @@ class EPP(_EPBase.EPBase):
         """Refer to '_EPBase._do_write_to_sysfs()'."""
 
         val_str = str(val).strip()
+
+        if not Trivial.is_int(val_str):
+            policies = self._get_available_policies(cpus[0])
+            if not policies:
+                raise ErrorNotSupported(f"No EPP policies supported for CPU {cpus[0]}"
+                                        f"{self._pman.hostmsg}, please use instead an integer "
+                                        f"within [{_EPP_MIN},{_EPP_MAX}]")
+
+            if val_str not in policies:
+                policies_str = ", ".join(policies)
+                raise ErrorNotSupported(f"EPP value must be one of the following EPP policies: "
+                                        f"{policies_str}, or integer within "
+                                        f"[{_EPP_MIN},{_EPP_MAX}]")
 
         # AMD CPUs support only policy names, not numeric EPP values. Check upfront.
         proc_cpuinfo = self._cpuinfo.get_proc_cpuinfo()

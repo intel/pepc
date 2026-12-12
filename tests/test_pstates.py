@@ -16,12 +16,13 @@ import typing
 
 import pytest
 
-from pepclibs import CPUInfo, PStates, _CPUFreqSysfs
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepclibs import EPP, CPUInfo, PStates, _CPUFreqSysfs
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from pathlib import Path
     from typing import cast
 
     from tests._PropsCommon import PropsTestParamsTypedDict
@@ -371,3 +372,33 @@ def test_sysfs_props_without_msr():
         for pname in ("driver", "governor", "min_freq", "max_freq", "frequencies"):
             pvinfo = pobj.get_cpu_prop(pname, 0)
             assert pvinfo["val"] is not None, f"Property '{pname}' is not supported without MSR"
+
+def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that setting an EPP policy name does not depend on CPU 0. Reading the EPP policies of an
+    inactive cpufreq policy, such as the one of an offline CPU 0, fails.
+    """
+
+    policy0_path = "/sys/devices/system/cpu/cpufreq/policy0/" \
+                   "energy_performance_available_preferences"
+
+    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         EPP.EPP(pman=pman, cpuinfo=cpuinfo) as epp:
+        orig_open = pman.open
+
+        def _open(path: str | Path, mode: str, su: bool = False):
+            """Fail to open the EPP policies file of CPU 0."""
+
+            if str(path) == policy0_path:
+                raise Error(f"Cannot read '{path}': Device or resource busy")
+            return orig_open(path, mode, su=su)
+
+        monkeypatch.setattr(pman, "open", _open)
+
+        with pytest.raises(ErrorNotSupported):
+            epp.set_vals("power", [0], mnames=("sysfs",))
+
+        assert epp.set_vals("power", [1], mnames=("sysfs",)) == "sysfs"
+        for cpu, val, _ in epp.get_vals([1], mnames=("sysfs",)):
+            assert (cpu, val) == (1, "power"), f"Unexpected EPP of CPU {cpu}: {val}"

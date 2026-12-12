@@ -15,6 +15,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates` and `pepc cstates config` failing on systems without MSR
   access, even for properties that do not use MSRs, such as `min_freq` and
   `governor`.
+- Fix `pepc pstates config --epp <policy>` failing with "No EPP policies
+  supported" when CPU 0 is offline. Check the policy name against the policies
+  of the CPUs being configured.
 
 ### Added
 
