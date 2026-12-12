@@ -184,12 +184,14 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("LocalProcess._wait(): Process exited with status %d", self.exitcode)
                 break
 
+            wait_time = self._get_wait_time(timeout, start_time)
+
             if not self._threads[0] and not self._threads[1]:
                 # Both streams closed in an earlier call, before the process exited.
-                self.exitcode = self._wait_timeout(timeout)
+                self.exitcode = self._wait_timeout(wait_time)
                 break
 
-            streamid, data = self._get_next_queue_item(timeout=timeout)
+            streamid, data = self._get_next_queue_item(timeout=wait_time)
             if streamid == -1:
                 self._dbg("LocalProcess._wait(): Nothing in the queue for %d seconds", timeout)
                 break
@@ -210,7 +212,8 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("LocalProcess._wait(): Both streams closed")
-                    self.exitcode = self._wait_timeout(timeout)
+                    wait_time = self._get_wait_time(timeout, start_time)
+                    self.exitcode = self._wait_timeout(wait_time)
                     break
 
             if not timeout:

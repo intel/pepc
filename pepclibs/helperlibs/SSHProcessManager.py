@@ -420,7 +420,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 # The queue is not empty, which is an error/bug condition, because the process has
                 # received both markers. Keep draining the queue, the code below will handle it.
 
-            streamid, data = self._get_next_queue_item(timeout=timeout)
+            wait_time = self._get_wait_time(timeout, start_time)
+            streamid, data = self._get_next_queue_item(timeout=wait_time)
             if streamid == -1:
                 # Timeout: nothing arrived in the queue within the timeout period. 'data' is 'None'
                 # in this case.
@@ -489,12 +490,14 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                           self.exitcode)
                 break
 
+            wait_time = self._get_wait_time(timeout, start_time)
+
             if not self._threads[0] and not self._threads[1]:
                 # Both streams closed in an earlier call, before the exit status arrived.
-                self._wait_exitcode(timeout)
+                self._wait_exitcode(wait_time)
                 break
 
-            streamid, data = self._get_next_queue_item(timeout=timeout)
+            streamid, data = self._get_next_queue_item(timeout=wait_time)
             self._dbg("SSHProcess._wait_nointsh(): _get_next_queue_item() returned: stream %d, "
                       "data:\n%s", streamid, repr(data))
             if streamid == -1:
@@ -513,7 +516,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
-                    self._wait_exitcode(timeout)
+                    wait_time = self._get_wait_time(timeout, start_time)
+                    self._wait_exitcode(wait_time)
                     break
 
             if not timeout:

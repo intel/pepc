@@ -559,6 +559,23 @@ def test_run_async_wait(params: CommonTestParamsTypedDict):
     assert res.stderr == ""
     assert res.exitcode == 0
 
+def test_wait_timeout_with_output(params: CommonTestParamsTypedDict):
+    """Test that 'wait()' does not overrun its timeout when the process prints output."""
+
+    pman = params["pman"]
+
+    # The second line arrives shortly before the timeout expires. Waiting the full timeout again
+    # after that line would make 'wait()' take about 2.5 seconds.
+    for intsh in (True, False):
+        with pman.run_async("echo x; sleep 1; echo y; sleep 30", intsh=intsh) as proc:
+            start_time = time.monotonic()
+            res = proc.wait(timeout=1.5)
+            elapsed = time.monotonic() - start_time
+
+            assert res.exitcode is None
+            assert res.stdout == "x\ny\n"
+            assert elapsed < 2.2, f"'wait(timeout=1.5)' took {elapsed:.1f} seconds"
+
 def test_wait_after_streams_closed(params: CommonTestParamsTypedDict):
     """
     Test that 'wait()' returns the exit code of a process that closed its output streams in an

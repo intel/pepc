@@ -36,6 +36,7 @@ import re
 import shlex
 import signal
 import threading
+import time
 import typing
 from pathlib import Path
 
@@ -309,7 +310,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Retrieve a data item from the stream fetcher queue.
 
         Args:
-            timeout: Maximum amount of seconds to wait for an item. If 0, wait indefinitely.
+            timeout: Maximum amount of seconds to wait for an item. If 0, do not wait.
 
         Returns:
             The data item as a tuple in the format (streamid, data):
@@ -326,6 +327,22 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             return self._queue.get(block=False)
         except queue.Empty:
             return (-1, None)
+
+    @staticmethod
+    def _get_wait_time(timeout: float, start_time: float) -> float:
+        """
+        Return how long to wait so that a wait which started at 'start_time' stays within
+        'timeout'.
+
+        Args:
+            timeout: The timeout in seconds.
+            start_time: The 'time.monotonic()' value at the start of the wait.
+
+        Returns:
+            The wait time in seconds, or 0 if the timeout already expired.
+        """
+
+        return max(timeout - (time.monotonic() - start_time), 0)
 
     def _handle_queue_item(self,
                            streamid: int,
