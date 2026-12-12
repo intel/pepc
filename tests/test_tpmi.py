@@ -20,12 +20,13 @@ from pathlib import Path
 import pytest
 
 from pepclibs import TPMI, CPUInfo
+from pepclibs.helperlibs import FSHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Final, cast
+    from typing import Any, Final, cast
 
     from tests._TestsCommon import CommonTestParamsTypedDict
 
@@ -758,3 +759,48 @@ def test_bitfield_value_out_of_range(params: _TestParamsTypedDict):
         with pytest.raises(Error):
             tpmi.write_register_cluster(-1, fname, addr, instance, cluster, regname, bfname=bfname)
         break
+
+@pytest.mark.parametrize("umount_fails", (False, True))
+def test_debugfs_unmounted_on_failure(monkeypatch: pytest.MonkeyPatch, umount_fails: bool):
+    """
+    Test that 'TPMI()' unmounts the debugfs it mounted when the constructor fails later, and
+    reports a failure to unmount it.
+    """
+
+    mnt = Path("/sys/kernel/debug")
+
+    def _mount_debugfs(*_args: Any, **_kwargs: Any) -> tuple[Path, bool]:
+        """Pretend that debugfs was mounted at 'mnt'."""
+
+        return mnt, True
+
+    def _get_debugfs_tpmi_dirs(*_args: Any, **_kwargs: Any) -> list[Path]:
+        """Fail as if there are no TPMI devices."""
+
+        raise ErrorNotSupported("No TPMI devices found")
+
+    monkeypatch.setattr(FSHelpers, "mount_debugfs", _mount_debugfs)
+    monkeypatch.setattr(TPMI.TPMI, "_get_debugfs_tpmi_dirs", _get_debugfs_tpmi_dirs)
+
+    with _TestsCommon.get_pman("emulation:gnr0") as pman:
+        commands: list[str] = []
+
+        def _run_verify(cmd: str, *_args: Any, **_kwargs: Any):
+            """Record the command, and fail if 'umount_fails' is 'True'."""
+
+            commands.append(cmd)
+            if umount_fails:
+                raise Error(f"Fake failure of '{cmd}'")
+
+        monkeypatch.setattr(pman, "run_verify", _run_verify)
+
+        with pytest.raises(ErrorNotSupported) as excinfo:
+            TPMI.TPMI(pman=pman)
+
+        expected = [f"umount {mnt}"]
+        assert commands == expected, f"Expected commands {expected}, got {commands}"
+
+        errmsg = str(excinfo.value)
+        if umount_fails:
+            assert "Also failed to unmount debugfs" in errmsg, \
+                   f"The error message does not mention the unmount failure:\n{errmsg}"

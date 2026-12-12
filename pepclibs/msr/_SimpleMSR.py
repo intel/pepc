@@ -176,11 +176,24 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
         try:
             self._msr_drv.load()
-            FSHelpers.wait_for_a_file(dev_path, timeout=1, pman=self._pman)
         except Error as err:
             self._msr_drv.close()
             self._msr_drv = None
             raise type(err)(f"{msg}\n{err.indent(2)}") from err
+
+        try:
+            FSHelpers.wait_for_a_file(dev_path, timeout=1, pman=self._pman)
+        except Error as err:
+            errmsg = f"{msg}\n{err.indent(2)}"
+            try:
+                self._msr_drv.unload()
+            except Error as unload_err:
+                errmsg += f"\nAlso failed to unload the '{drvname}' driver:\n" \
+                          f"{unload_err.indent(2)}"
+
+            self._msr_drv.close()
+            self._msr_drv = None
+            raise type(err)(errmsg) from err
 
     def _normalize_bits(self, bits: Sequence[int]) -> tuple[int, int]:
         """

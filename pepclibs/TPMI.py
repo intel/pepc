@@ -98,6 +98,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re
+import shlex
 import stat
 import typing
 from pathlib import Path
@@ -743,31 +744,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         # root.
         self._use_su = not self.base
 
-        # The debugfs mount point.
-        self._debugfs_mnt: Path
-
-        # Whether debugfs should be unmounted on 'close()'.
-        self._unmount_debugfs: bool
-
-        if not self.base:
-            try:
-                self._debugfs_mnt, self._unmount_debugfs = FSHelpers.mount_debugfs(pman=self._pman)
-            except ErrorNotFound as err:
-                raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: The debugfs "
-                                        f"mount point was not found.\n{err.indent(2)}") from err
-        else:
-            # The base path plays the role of debugfs mount point when accessing a debugfs dump.
-            self._debugfs_mnt = self.base
-            self._unmount_debugfs = False
-
         # TPMI-related sub-directories in 'self._debugfs_mnt' (one per TPMI PCI device).
         self._tpmi_pci_paths: list[Path] = []
-        self._tpmi_pci_paths = self._get_debugfs_tpmi_dirs()
-
-        if _LOG.getEffectiveLevel() == Logging.DEBUG:
-            _LOG.debug("Found TPMI-related debugfs directories:")
-            for path in self._tpmi_pci_paths:
-                _LOG.debug("- %s", path)
 
         # The spec file dictionaries (sdicts) for all known features.
         self.sdicts: dict[str, SDictTypedDict] = {}
@@ -775,19 +753,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         # The scanned spec directory dictionaries (sdds) for all spec directories.
         self.sdds: dict[Path, SDDTypedDict] = {}
 
-        # Scan the spec directories and build sdicts, which are partially loaded spec file
-        # dictionaries.
-        self.sdicts, self.sdds = _get_features(specdirs=specdirs, vfm=self.vfm)
-
-        if _LOG.getEffectiveLevel() == Logging.DEBUG:
-            _LOG.debug("Found TPMI spec files for the following features:")
-            for fname, sdict in self.sdicts.items():
-                _LOG.debug("- %s (ID: %#04x) from '%s'", fname, sdict["feature_id"], sdict["path"])
-
         # The feature ID -> feature name dictionary (supported features only).
         self._fid2fname: dict[int, str] = {}
-        for fname, sdict in self.sdicts.items():
-            self._fid2fname[sdict["feature_id"]] = fname
 
         # Feature maps: {feature_name: {addr: _AddrMDMapTypedDict}}.
         self._fmaps: dict[str, dict[str, _AddrMDMapTypedDict]] = {}
@@ -806,16 +773,73 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         #   {feature_name: {addr: {instance: (major, minor)}}}.
         self._version_cache: dict[str, dict[str, dict[int, tuple[int, int]]]] = {}
 
-        self._build_fmaps()
+        # The debugfs mount point.
+        self._debugfs_mnt: Path
+
+        # Whether debugfs should be unmounted on 'close()'.
+        self._unmount_debugfs = False
+
+        if not self.base:
+            try:
+                self._debugfs_mnt, self._unmount_debugfs = FSHelpers.mount_debugfs(pman=self._pman)
+            except ErrorNotFound as err:
+                raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: The debugfs "
+                                        f"mount point was not found.\n{err.indent(2)}") from err
+        else:
+            # The base path plays the role of debugfs mount point when accessing a debugfs dump.
+            self._debugfs_mnt = self.base
+
+        try:
+            self._tpmi_pci_paths = self._get_debugfs_tpmi_dirs()
+
+            if _LOG.getEffectiveLevel() == Logging.DEBUG:
+                _LOG.debug("Found TPMI-related debugfs directories:")
+                for path in self._tpmi_pci_paths:
+                    _LOG.debug("- %s", path)
+
+            # Scan the spec directories and build sdicts, which are partially loaded spec file
+            # dictionaries.
+            self.sdicts, self.sdds = _get_features(specdirs=specdirs, vfm=self.vfm)
+
+            if _LOG.getEffectiveLevel() == Logging.DEBUG:
+                _LOG.debug("Found TPMI spec files for the following features:")
+                for fname, sdict in self.sdicts.items():
+                    _LOG.debug("- %s (ID: %#04x) from '%s'",
+                               fname, sdict["feature_id"], sdict["path"])
+
+            for fname, sdict in self.sdicts.items():
+                self._fid2fname[sdict["feature_id"]] = fname
+
+            self._build_fmaps()
+        except BaseException as err:
+            umount_errmsg = ""
+            if self._unmount_debugfs:
+                try:
+                    self._umount_debugfs()
+                except Error as umount_err:
+                    umount_errmsg = umount_err.indent(2)
+
+            self.close()
+
+            if umount_errmsg and isinstance(err, Error):
+                raise type(err)(f"{err}\nAlso failed to unmount debugfs:\n{umount_errmsg}") \
+                      from err
+            raise
 
     def close(self):
         """Uninitialize the class instance."""
 
         if self._unmount_debugfs:
             with contextlib.suppress(Error):
-                self._pman.run(f"umount {self._debugfs_mnt}")
+                self._umount_debugfs()
 
         ClassHelpers.close(self, close_attrs={"_pman": self._close_pman})
+
+    def _umount_debugfs(self):
+        """Unmount debugfs, which was mounted when the class instance was created."""
+
+        self._unmount_debugfs = False
+        self._pman.run_verify(f"umount {shlex.quote(str(self._debugfs_mnt))}")
 
     def _get_debugfs_tpmi_dirs(self) -> list[Path]:
         """

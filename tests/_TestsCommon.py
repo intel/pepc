@@ -15,11 +15,14 @@ import typing
 from pathlib import Path
 
 from pepclibs import CPUInfo, CPUOnline
-from pepclibs.helperlibs import EmulProcessManager, ProcessManager
+from pepclibs.helperlibs import EmulProcessManager, FSHelpers, KernelModule, ProcessManager
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import TypedDict, cast
+    from typing import Any, TypedDict, cast
+
+    import pytest
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
@@ -124,6 +127,64 @@ def build_params(pman: ProcessManagerType) -> CommonTestParamsTypedDict:
     """
 
     return {"hostname": pman.hostname, "pman": pman}
+
+def fake_driver_without_path(monkeypatch: pytest.MonkeyPatch,
+                             pman: ProcessManagerType,
+                             path: Path,
+                             unload_fails: bool = False) -> list[str]:
+    """
+    Make every kernel driver look not loaded, and make 'path' never appear after a driver is
+    loaded.
+
+    Args:
+        monkeypatch: The pytest monkeypatch object to patch with.
+        pman: The process manager object that defines the target host.
+        path: The path that does not exist and does not appear after loading a driver.
+        unload_fails: Make unloading a driver fail if 'True'.
+
+    Returns:
+        A list that records "load" and "unload" for every driver load and unload attempt.
+    """
+
+    calls: list[str] = []
+    exists = pman.exists
+
+    def _is_loaded(*_args: Any, **_kwargs: Any) -> bool:
+        """Report that the driver is not loaded."""
+
+        return False
+
+    def _load(*_args: Any, **_kwargs: Any):
+        """Record a driver load attempt."""
+
+        calls.append("load")
+
+    def _unload(*_args: Any, **_kwargs: Any):
+        """Record a driver unload attempt, and fail if 'unload_fails' is 'True'."""
+
+        calls.append("unload")
+        if unload_fails:
+            raise Error("Fake driver unload failure")
+
+    def _exists(fpath: Path | str) -> bool:
+        """Report that 'path' does not exist."""
+
+        if Path(fpath) == path:
+            return False
+        return exists(fpath)
+
+    def _wait_for_a_file(fpath: Path, *_args: Any, **_kwargs: Any):
+        """Fail as if 'fpath' did not appear."""
+
+        raise Error(f"File '{fpath}' did not appear")
+
+    monkeypatch.setattr(KernelModule.KernelModule, "is_loaded", _is_loaded)
+    monkeypatch.setattr(KernelModule.KernelModule, "load", _load)
+    monkeypatch.setattr(KernelModule.KernelModule, "unload", _unload)
+    monkeypatch.setattr(pman, "exists", _exists)
+    monkeypatch.setattr(FSHelpers, "wait_for_a_file", _wait_for_a_file)
+
+    return calls
 
 def get_cpuinfo_params(hostspec: str,
                        username: str) -> Generator[CommonTestParamsAndCPUInfoTypedDict, None, None]:

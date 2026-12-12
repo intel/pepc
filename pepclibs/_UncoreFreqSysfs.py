@@ -869,6 +869,15 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
                 _LOG.debug("%s\n%s.", err, msg)
                 errmsg = msg
 
+                if self._unload_drv:
+                    assert self._drv is not None
+                    self._unload_drv = False
+                    try:
+                        self._drv.unload()
+                    except Error as unload_err:
+                        errmsg += f"\nAlso failed to unload the '{drvname}' driver:\n" \
+                                  f"{unload_err.indent(2)}"
+
         if errmsg:
             raise ErrorNotSupported(errmsg)
 

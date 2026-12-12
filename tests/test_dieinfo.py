@@ -176,7 +176,7 @@ def test_noncomp_dies_tpmi_error(monkeypatch: pytest.MonkeyPatch):
     with the original error type.
     """
 
-    def _tpmi_init(*args: Any, **kwargs: Any):
+    def _tpmi_init(*_args: Any, **_kwargs: Any):
         """Fail as if TPMI debugfs files are not accessible."""
 
         raise ErrorPermissionDenied("Permission denied: TPMI debugfs")
@@ -202,7 +202,7 @@ def test_compute_dies_msr_error(monkeypatch: pytest.MonkeyPatch):
         """A 'SimpleMSR' class that fails as if the MSR device files are not accessible."""
 
         # pylint: disable-next=super-init-not-called
-        def __init__(self, *args: Any, **kwargs: Any):
+        def __init__(self, *_args: Any, **_kwargs: Any):
             """Raise 'ErrorPermissionDenied'."""
 
             raise ErrorPermissionDenied("Permission denied: MSR device")
@@ -221,3 +221,41 @@ def test_compute_dies_msr_error(monkeypatch: pytest.MonkeyPatch):
             for _ in range(2):
                 with pytest.raises(ErrorPermissionDenied):
                     cpuinfo.get_compute_dies()
+
+def test_compute_dies_msr_closed(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that compute die discovery via 'MSR_PM_LOGICAL_ID' closes the MSR access object, so that
+    an 'msr' driver loaded by the object does not stay loaded.
+    """
+
+    msrs: list[_RecordingSimpleMSR] = []
+
+    class _RecordingSimpleMSR(_SimpleMSR.SimpleMSR):
+        """A 'SimpleMSR' class that records its instances and whether they are closed."""
+
+        def __init__(self, *args: Any, **kwargs: Any):
+            """Initialize the instance and record it."""
+
+            super().__init__(*args, **kwargs)
+            self.closed = False
+            msrs.append(self)
+
+        def close(self):
+            """Record closing and close the instance."""
+
+            self.closed = True
+            super().close()
+
+    monkeypatch.setattr(_SimpleMSR, "SimpleMSR", _RecordingSimpleMSR)
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
+
+        with _DieInfo.DieInfo(pman) as dieinfo:
+            compute_dies = dieinfo.get_compute_dies(proc_percpuinfo)
+            assert compute_dies, "No compute dies found in the 'gnr0' dataset"
+
+            assert msrs, "Compute die discovery did not use 'SimpleMSR'"
+            for msr in msrs:
+                assert msr.closed, "Compute die discovery did not close the 'SimpleMSR' object"

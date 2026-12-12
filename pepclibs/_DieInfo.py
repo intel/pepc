@@ -624,12 +624,6 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         # pylint: disable=import-outside-toplevel
         from pepclibs.msr import PMLogicalId, _SimpleMSR
 
-        try:
-            msr = _SimpleMSR.SimpleMSR(pman=self._pman)
-        except Error as err:
-            raise type(err)(f"Cannot discover compute dies via 'MSR_PM_LOGICAL_ID'"
-                            f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
-
         cpu2package: dict[int, int] = {}
         for package, cores in proc_percpuinfo["topology"].items():
             for cpus in cores.values():
@@ -641,14 +635,21 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         if typing.TYPE_CHECKING:
             assert bits is not None
 
+        try:
+            msr = _SimpleMSR.SimpleMSR(pman=self._pman)
+        except Error as err:
+            raise type(err)(f"Cannot discover compute dies via 'MSR_PM_LOGICAL_ID'"
+                            f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+
         # {package: {die: set(cpu1, cpu2, ...)}}
         compute_dies_cpus_sets: dict[int, dict[int, set[int]]] = {}
         cpus = sorted(cpu2package)
-        for cpu, regval in msr.cpus_read(regaddr, cpus):
-            die = msr.get_bits(regval, bits)
-            package = cpu2package[cpu]
-            compute_dies_cpus_sets.setdefault(package, {})
-            compute_dies_cpus_sets[package].setdefault(die, set()).add(cpu)
+        with msr:
+            for cpu, regval in msr.cpus_read(regaddr, cpus):
+                die = msr.get_bits(regval, bits)
+                package = cpu2package[cpu]
+                compute_dies_cpus_sets.setdefault(package, {})
+                compute_dies_cpus_sets[package].setdefault(die, set()).add(cpu)
 
         for package, compute_dies_set in compute_dies_cpus_sets.items():
             self._compute_dies[package] = sorted(compute_dies_set)

@@ -15,9 +15,9 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.msr import TurboRatioLimit, TurboRatioLimit1
-from tests import _MSRCommon
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.msr import TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
+from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
@@ -365,3 +365,26 @@ def test_msr_write_cpu_bits_bad(params: FeaturedMSRTestParamsTypedDict):
             # Repeating this negative test for every CPU is an overkill.
             break
         break
+
+@pytest.mark.parametrize("unload_fails", (False, True))
+def test_msr_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unload_fails: bool):
+    """
+    Test that 'SimpleMSR()' unloads the 'msr' driver it loaded when the MSR device node does not
+    appear, and reports a failure to unload it.
+    """
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman:
+        dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
+        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path,
+                                                      unload_fails=unload_fails)
+
+        with pytest.raises(ErrorNotSupported) as excinfo:
+            _SimpleMSR.SimpleMSR(pman=pman)
+
+        assert calls == ["load", "unload"], \
+               f"Expected the 'msr' driver to be loaded and unloaded, got calls {calls}"
+
+        errmsg = str(excinfo.value)
+        if unload_fails:
+            assert "Also failed to unload the 'msr' driver" in errmsg, \
+                   f"The error message does not mention the unload failure:\n{errmsg}"

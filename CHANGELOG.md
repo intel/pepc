@@ -23,6 +23,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   be discovered.
 - Fix die information being silently empty after a failed die discovery, for
   example because of a permission error. Later attempts now report the error.
+- Fix `pepc` leaving debugfs mounted on Intel systems without TPMI when debugfs
+  was not mounted before. Also fix leaving the `msr` or uncore frequency driver
+  loaded when the driver does not create its device files.
 
 ### Added
 

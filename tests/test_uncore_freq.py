@@ -10,10 +10,11 @@
 from __future__ import annotations
 
 import typing
+from pathlib import Path
 
 import pytest
 
-from pepclibs import _UncoreFreqSysfs, _UncoreFreqTPMI
+from pepclibs import CPUInfo, _UncoreFreqSysfs, _UncoreFreqTPMI
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
 from tests import _TestsCommon
 
@@ -686,3 +687,27 @@ def test_freq_cross_mechanisms(params: _TestParamsTypedDict):
                     assert rd_freq == min_freq, \
                            f"Set min. uncore frequency to {min_freq} for ({package}, {die}) via " \
                            f"{uncfreq_obj0.mname} but got {rd_freq} via {uncfreq_obj1.mname}"
+
+@pytest.mark.parametrize("unload_fails", (False, True))
+def test_sysfs_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unload_fails: bool):
+    """
+    Test that 'UncoreFreqSysfs()' unloads the uncore frequency driver it loaded when the sysfs
+    directory does not appear, and reports a failure to unload it.
+    """
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo:
+        sysfs_base = Path("/sys/devices/system/cpu/intel_uncore_frequency")
+        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, sysfs_base,
+                                                      unload_fails=unload_fails)
+
+        with pytest.raises(ErrorNotSupported) as excinfo:
+            _UncoreFreqSysfs.UncoreFreqSysfs(cpuinfo, pman=pman)
+
+        assert calls == ["load", "unload"], \
+               f"Expected the uncore frequency driver to be loaded and unloaded, got calls {calls}"
+
+        errmsg = str(excinfo.value)
+        if unload_fails:
+            assert "Also failed to unload the 'intel_uncore_frequency" in errmsg, \
+                   f"The error message does not mention the unload failure:\n{errmsg}"
