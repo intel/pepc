@@ -356,3 +356,18 @@ def test_frequencies_use_limits():
                f"The first frequency is {first} Hz, expected the min. limit {min_limit} Hz"
         assert max_limit - bclk < last <= max_limit, \
                f"The last frequency is {last} Hz, expected close to the max. limit {max_limit} Hz"
+
+def test_sysfs_props_without_msr():
+    """
+    Test that sysfs P-state properties work on a host without MSR access. The 'genoa0' dataset
+    has no MSR data.
+    """
+
+    with _TestsCommon.get_pman("emulation:genoa0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        assert not pman.exists("/dev/cpu/0/msr"), "The 'genoa0' dataset unexpectedly has MSR data"
+
+        for pname in ("driver", "governor", "min_freq", "max_freq", "frequencies"):
+            pvinfo = pobj.get_cpu_prop(pname, 0)
+            assert pvinfo["val"] is not None, f"Property '{pname}' is not supported without MSR"

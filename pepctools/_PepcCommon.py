@@ -19,6 +19,7 @@ Public functions overview.
         - 'get_optar()' - create an operation target object.
         - 'get_cpuinfo()' - create a 'CPUInfo' object, optionally overriding the CPU model.
         - 'override_cpu_model()' - override the CPU model in a 'CPUInfo' object.
+        - 'get_msr()' - create an 'MSR' object, if MSR access is available.
     3. Properties.
         - 'expand_subprops()' - expand property names to include their sub-properties.
         - 'get_sname_and_nums()' - return the scope and target numbers for a property operation.
@@ -37,7 +38,7 @@ import typing
 
 from pepclibs import CPUInfo, CPUModels
 from pepclibs.helperlibs import Logging, Systemctl, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 from pepctools import _OpTarget
 from pepctools._OpTarget import ErrorNoTarget
 
@@ -48,6 +49,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
+    from pepclibs.msr import MSR
     from pepclibs.PropsTypes import MechanismNameType, PropertyTypedDict, PropsClassType
     from pepctools._PepcSetter import PropSetInfoTypedDict
 
@@ -251,6 +253,27 @@ def get_cpuinfo(pman: ProcessManagerType, user_vfm: str = "") -> CPUInfo.CPUInfo
             raise
 
     return cpuinfo
+
+def get_msr(cpuinfo: CPUInfo.CPUInfo, pman: ProcessManagerType) -> MSR.MSR | None:
+    """
+    Create an 'MSR' object, if MSR access is available on the target host.
+
+    Args:
+        cpuinfo: The CPU information object.
+        pman: Process manager object for the target host.
+
+    Returns:
+        The created 'MSR' object, or 'None' if MSR access is not available.
+    """
+
+    # pylint: disable-next=import-outside-toplevel
+    from pepclibs.msr import MSR
+
+    try:
+        return MSR.MSR(cpuinfo, pman=pman)
+    except (ErrorNotSupported, ErrorPermissionDenied) as err:
+        _LOG.debug("MSR access is not available%s:\n%s", pman.hostmsg, err.indent(2))
+        return None
 
 def expand_subprops(pnames: Iterable[str], props: Mapping[str, PropertyTypedDict]) -> list[str]:
     """

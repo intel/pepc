@@ -22,7 +22,6 @@ import typing
 from pepclibs import CStates
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.msr import MSR
 from pepctools import _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
@@ -158,8 +157,9 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         cpuinfo = _PepcCommon.get_cpuinfo(pman, user_vfm=cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
 
-        msr = MSR.MSR(cpuinfo, pman=pman)
-        stack.enter_context(msr)
+        msr = _PepcCommon.get_msr(cpuinfo, pman)
+        if msr:
+            stack.enter_context(msr)
 
         pobj = CStates.CStates(pman=pman, msr=msr, cpuinfo=cpuinfo)
         stack.enter_context(pobj)

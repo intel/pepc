@@ -182,11 +182,13 @@ class PStates(_PropsClassBase.PropsClassBase):
             # pylint: disable-next=import-outside-toplevel
             from pepclibs import _CPUFreqSysfs
 
-            msr = self._get_msr()
+            # The sysfs operations use MSR only in corner cases. Share the 'MSR' object if it
+            # exists, but do not create it with 'self._get_msr()', so that the sysfs operations
+            # work without MSR access.
             sysfs_io = self._get_sysfs_io()
             self._cpufreq_sysfs_obj = _CPUFreqSysfs.CPUFreqSysfs(cpuinfo=self._cpuinfo,
                                                                  pman=self._pman,
-                                                                 msr=msr, sysfs_io=sysfs_io,
+                                                                 msr=self._msr, sysfs_io=sysfs_io,
                                                                  enable_cache=self._enable_cache)
         return self._cpufreq_sysfs_obj
 

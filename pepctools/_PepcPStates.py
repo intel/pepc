@@ -22,7 +22,6 @@ import typing
 from pepclibs import PStates, _SysfsIO
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.Exceptions import Error
-from pepclibs.msr import MSR
 from pepctools import _PepcCommon, _PepcPrinter, _PepcSetter
 
 if typing.TYPE_CHECKING:
@@ -87,8 +86,9 @@ def pstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         cpuinfo = _PepcCommon.get_cpuinfo(pman, user_vfm=cmdl["override_cpu_model"])
         stack.enter_context(cpuinfo)
 
-        msr = MSR.MSR(cpuinfo, pman=pman)
-        stack.enter_context(msr)
+        msr = _PepcCommon.get_msr(cpuinfo, pman)
+        if msr:
+            stack.enter_context(msr)
 
         sysfs_io = _SysfsIO.SysfsIO(pman=pman)
         stack.enter_context(sysfs_io)

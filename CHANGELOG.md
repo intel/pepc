@@ -12,6 +12,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates info --frequencies` reporting "not supported" with the
   `intel_pstate` driver. Also list the frequencies between the frequency limits,
   as documented, not between the current minimum and maximum frequencies.
+- Fix `pepc pstates` and `pepc cstates config` failing on systems without MSR
+  access, even for properties that do not use MSRs, such as `min_freq` and
+  `governor`.
 
 ### Added
 
