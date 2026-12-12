@@ -15,6 +15,7 @@ Public classes overview.
 
 from __future__ import annotations
 
+import shlex
 import typing
 from pathlib import Path
 
@@ -118,7 +119,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
             if save and unit not in self._saved_units:
                 self._saved_units[unit] = self.is_active(unit)
 
-            self._pman.run_verify(f"{self._systemctl_path} {action} -- '{unit}'")
+            self._pman.run_verify(f"{self._systemctl_path} {action} -- {shlex.quote(unit)}")
 
             started = action in ("start", "restart")
             if self.is_active(unit) == started:
@@ -126,8 +127,9 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
 
             # The error path: unit state did not change.
             status = ""
+            cmd = f"{self._systemctl_path} status -- {shlex.quote(unit)}"
             try:
-                status, _ = self._pman.run_verify(f"{self._systemctl_path} status -- '{unit}'")
+                status, _ = self._pman.run_verify(cmd)
             except Error:
                 pass
 
@@ -200,7 +202,7 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
             True if the unit's state matches the specified state, False otherwise.
         """
 
-        output, _, _ = self._pman.run(f"{self._systemctl_path} is-{what} -- '{unit}'")
+        output, _, _ = self._pman.run(f"{self._systemctl_path} is-{what} -- {shlex.quote(unit)}")
         output = output.strip()
 
         return output == what
