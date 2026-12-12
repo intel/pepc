@@ -19,14 +19,8 @@ import typing
 from pathlib import Path
 
 from pepclibs import CPUInfo, _SysfsIO
-from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
-from pepclibs.helperlibs.Exceptions import (
-    Error,
-    ErrorBadFormat,
-    ErrorNotSupported,
-    ErrorPath,
-    ErrorPerCPUPath,
-)
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPath
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -117,22 +111,6 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
                        "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
-    def _extract_cpu_from_path(self, path: Path) -> int:
-        """
-        Extract CPU number from an ACPI CPPC sysfs path.
-
-        Args:
-            path: The sysfs path (e.g., /sys/.../cpu42/acpi_cppc/...).
-
-        Returns:
-            The CPU number extracted from the path.
-        """
-
-        # e.g., /sys/.../cpu42/acpi_cppc/... -> cpu42
-        cpu_dir = path.parent.parent.name
-        cpu_str = cpu_dir.replace("cpu", "")
-        return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
-
     def _get_sysfs_path(self, cpu: int, fname: str) -> Path:
         """
         Construct and return full sysfs path for a given CPU and file name under the 'acpi_cppc'
@@ -147,34 +125,6 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
         """
 
         return self._sysfs_base / f"cpu{cpu}/acpi_cppc" / fname
-
-    def __read_cppc_sysfs_file(self,
-                               cpus: Sequence[int],
-                               fname: str,
-                               what: str) -> Generator[tuple[int, int], None, None]:
-        """Implement '_read_cppc_sysfs_file()'. Arguments are the same."""
-
-        # Build paths for all CPUs.
-        paths = [self._get_sysfs_path(cpu, fname) for cpu in cpus]
-
-        try:
-            read_paths_iter = self._sysfs_io.read_paths_int(paths, what=what)
-            for cpu, (path, val) in zip(cpus, read_paths_iter):
-                if val == 0:
-                    _LOG.debug("ACPI CPPC sysfs file '%s' contains 0%s", path, self._pman.hostmsg)
-                    raise ErrorNotSupported(f"Read '0' for {what} from '{path}'")
-
-                self._sysfs_io.cache_add(path, str(val))
-                yield cpu, val
-        except ErrorBadFormat:
-            raise
-        except ErrorNotSupported:
-            raise
-        except Error as err:
-            # On some platforms reading CPPC sysfs files always fails. So treat these errors as if
-            # the sysfs file was not even available and raise 'ErrorNotSupported'.
-            _LOG.debug("ACPI CPPC sysfs files are not readable%s", self._pman.hostmsg)
-            raise ErrorNotSupported(str(err)) from err
 
     def _read_cppc_sysfs_file(self,
                               cpus: Sequence[int],
@@ -195,16 +145,28 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             the sysfs file.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist, cannot be read, or contains
+                               0.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
+        # Build paths for all CPUs.
+        paths = [self._get_sysfs_path(cpu, fname) for cpu in cpus]
+
         try:
-            yield from self.__read_cppc_sysfs_file(cpus, fname, what)
+            read_paths_iter = self._sysfs_io.read_paths_int(paths, what=what)
+            for cpu, (path, val) in zip(cpus, read_paths_iter):
+                if val == 0:
+                    _LOG.debug("ACPI CPPC sysfs file '%s' contains 0%s", path, self._pman.hostmsg)
+                    raise ErrorNotSupported(f"Read '0' for {what} from '{path}'")
+
+                self._sysfs_io.cache_add(path, str(val))
+                yield cpu, val
         except ErrorPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+            # On some platforms the kernel fails all reads of ACPI CPPC sysfs files. Treat this as
+            # if the files did not exist.
+            _LOG.debug("ACPI CPPC sysfs files are not readable%s", self._pman.hostmsg)
+            raise ErrorNotSupported(str(err)) from err
 
     def _get_perf_level(self,
                         plname: _PerfLevelNameType,
@@ -242,9 +204,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist or cannot be read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_perf_level("lowest", cpus)
@@ -262,9 +223,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist or cannot be read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_perf_level("lowest_nonlinear", cpus)
@@ -281,9 +241,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             performance level.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist or cannot be read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_perf_level("guaranteed", cpus)
@@ -300,9 +259,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist or cannot be read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_perf_level("nominal", cpus)
@@ -319,9 +277,8 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             level.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC sysfs file does not exist or cannot be read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_perf_level("highest", cpus)
@@ -362,9 +319,9 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorNotSupported: The ACPI CPPC CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorNotSupported: The ACPI CPPC CPU frequency sysfs file does not exist or cannot be
+                               read.
+            ErrorPermissionDenied: No permissions to read the ACPI CPPC sysfs file.
         """
 
         yield from self._get_freq(cpus, "nominal")

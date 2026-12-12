@@ -12,12 +12,13 @@
 from __future__ import annotations
 
 import contextlib
+import io
 import typing
 
 import pytest
 
-from pepclibs import EPP, CPUInfo, PStates, _CPUFreqSysfs
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs import EPP, CPUInfo, PStates, _CPPCSysfs, _CPUFreqSysfs
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -402,3 +403,40 @@ def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
         assert epp.set_vals("power", [1], mnames=("sysfs",)) == "sysfs"
         for cpu, val, _ in epp.get_vals([1], mnames=("sysfs",)):
             assert (cpu, val) == (1, "power"), f"Unexpected EPP of CPU {cpu}: {val}"
+
+class _FailingFile(io.StringIO):
+    """A file object that fails reads, like an ACPI CPPC sysfs file the kernel cannot read."""
+
+    def read(self, size: int | None = -1) -> str:
+        """Fail the read."""
+
+        raise Error("Input/output error")
+
+def test_cppc_read_errors(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that ACPI CPPC sysfs read errors are reported as "not supported", but permission errors
+    are not hidden.
+    """
+
+    base = "/sys/devices/system/cpu/cpu%d/acpi_cppc/nominal_perf"
+
+    with _TestsCommon.get_pman("emulation:adl0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         _CPPCSysfs.CPPCSysfs(pman=pman, cpuinfo=cpuinfo) as cppc:
+        orig_open = pman.open
+
+        def _open(path: str | Path, mode: str, su: bool = False):
+            """Fail reading CPU 0 with an I/O error and CPU 1 with a permission error."""
+
+            if str(path) == base % 0:
+                return _FailingFile()
+            if str(path) == base % 1:
+                raise ErrorPermissionDenied(f"Cannot open '{path}': Permission denied")
+            return orig_open(path, mode, su=su)
+
+        monkeypatch.setattr(pman, "open", _open)
+
+        with pytest.raises(ErrorNotSupported):
+            list(cppc.get_nominal_perf([0]))
+        with pytest.raises(ErrorPermissionDenied):
+            list(cppc.get_nominal_perf([1]))

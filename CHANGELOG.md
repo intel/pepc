@@ -18,6 +18,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates config --epp <policy>` failing with "No EPP policies
   supported" when CPU 0 is offline. Check the policy name against the policies
   of the CPUs being configured.
+- Fix `pepc pstates info` reporting ACPI CPPC properties as "not supported" on
+  errors such as missing permissions or a lost SSH connection, instead of
+  reporting the error.
 
 ### Added
 
