@@ -352,7 +352,7 @@ class PStatesSetter(_PStatesUncoreSetter):
 
         self._pobj: PStates.PStates
         self._pprinter: _PepcPrinter.PStatesPrinter
-        self._order_pnames = {"min_freq", "max_freq"}
+        self._order_pnames = {"min_freq", "max_freq", "hwp_min_perf", "hwp_max_perf"}
 
 class UncoreSetter(_PStatesUncoreSetter):
     """

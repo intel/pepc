@@ -351,6 +351,48 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pn
     freq_opts = f"{min_opt} {freq0} {max_opt} {freq1}"
     _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
 
+def test_pstates_hwp_perf_set_order(params: PropsCmdlTestParamsTypedDict):
+    """
+    Test setting HWP minimum and maximum performance levels in different orders, and setting
+    values outside the HWP lowest and highest performance levels.
+
+    Args:
+        params: The test parameters dictionary.
+    """
+
+    cpu = 0
+    pman = params["pman"]
+    pobj = params["pobj"]
+
+    if not pobj.prop_is_supported_cpu("hwp_min_perf", cpu):
+        pytest.skip("Property 'hwp_min_perf' is not supported")
+
+    lowest = pobj.get_cpu_prop("hwp_lowest_perf", cpu)["val"]
+    highest = pobj.get_cpu_prop("hwp_highest_perf", cpu)["val"]
+    if typing.TYPE_CHECKING:
+        assert isinstance(lowest, int) and isinstance(highest, int)
+    if highest - lowest < 3:
+        pytest.skip("Fewer than 4 HWP performance levels are available")
+
+    cpus_opt = f"--cpus {cpu}"
+    low_opts = f"--hwp-min-perf {lowest} --hwp-max-perf {lowest + 1}"
+    high_opts = f"--hwp-min-perf {highest - 1} --hwp-max-perf {highest}"
+
+    # Moving both levels up or down requires setting them in the right order.
+    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
+    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {high_opts}", pman)
+    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
+
+    # A minimum level above the current maximum level, alone, must fail.
+    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-min-perf {highest}", pman,
+                              exp_exc=Error)
+
+    for val in (lowest - 1, highest + 1):
+        if val < 0:
+            continue
+        _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-max-perf {val}", pman,
+                                  exp_exc=Error)
+
 def test_pstates_frequency_set_order(params: PropsCmdlTestParamsTypedDict):
     """
     Test setting minimum and maximum frequency values in different orders. Since the system

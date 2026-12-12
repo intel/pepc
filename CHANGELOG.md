@@ -21,6 +21,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates info` reporting ACPI CPPC properties as "not supported" on
   errors such as missing permissions or a lost SSH connection, instead of
   reporting the error.
+- Fix `pepc pstates config` accepting `--hwp-min-perf` and `--hwp-max-perf`
+  values outside the HWP lowest and highest performance levels, or a minimum
+  above the maximum. Setting both options now works in any order, as with
+  `--min-freq` and `--max-freq`.
 
 ### Added
 

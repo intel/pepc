@@ -1756,6 +1756,11 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             raise Error(f"Bad type {type(val)} for {prop['name']}: Expected a single value")
 
         if "unit" not in prop:
+            if prop["type"] == "int":
+                if typing.TYPE_CHECKING:
+                    val = cast(str, val)
+                name = Human.uncapitalize(prop["name"])
+                return Trivial.str_to_int(val, what=name)
             return val
 
         if Trivial.is_num(val):

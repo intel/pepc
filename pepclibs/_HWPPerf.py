@@ -20,14 +20,14 @@ import typing
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
     from typing import Literal
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.msr import MSR, HWPRequest, HWPRequestPkg
+    from pepclibs.msr import MSR, HWPCapabilities, HWPRequest, HWPRequestPkg
 
     _HWPPerfNameType = Literal["min_perf", "max_perf"]
 
@@ -80,6 +80,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
 
         self._hwpreq: HWPRequest.HWPRequest | None = None
         self._hwpreq_pkg: HWPRequestPkg.HWPRequestPkg | None = None
+        self._hwpcap: HWPCapabilities.HWPCapabilities | None = None
 
         if not pman:
             self._pman = LocalProcessManager.LocalProcessManager()
@@ -94,8 +95,8 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = {"_hwpreq": True, "_hwpreq_pkg": True, "_cpuinfo": self._close_cpuinfo,
-                       "_pman": self._close_pman}
+        close_attrs = {"_hwpreq": True, "_hwpreq_pkg": True, "_hwpcap": True,
+                       "_cpuinfo": self._close_cpuinfo, "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_msr(self) -> MSR.MSR:
@@ -147,6 +148,23 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             self._hwpreq_pkg = HWPRequestPkg.HWPRequestPkg(cpuinfo=self._cpuinfo, pman=self._pman,
                                                            msr=msr)
         return self._hwpreq_pkg
+
+    def _get_hwpcap(self) -> HWPCapabilities.HWPCapabilities:
+        """
+        Return an 'HWPCapabilities.HWPCapabilities' object.
+
+        Returns:
+            An instance of 'HWPCapabilities.HWPCapabilities'.
+        """
+
+        if not self._hwpcap:
+            # pylint: disable-next=import-outside-toplevel
+            from pepclibs.msr import HWPCapabilities
+
+            msr = self._get_msr()
+            self._hwpcap = HWPCapabilities.HWPCapabilities(pman=self._pman, cpuinfo=self._cpuinfo,
+                                                           msr=msr)
+        return self._hwpcap
 
     def _get_perf_remote(self,
                          fname: _HWPPerfNameType,
@@ -313,6 +331,45 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
             raise type(err)(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
                             f"{err.indent(2)}") from err
 
+    def _validate_perf(self, fname: _HWPPerfNameType, val: int, cpus: Sequence[int]):
+        """
+        Validate an HWP performance level value before setting it.
+
+        Args:
+            fname: Name of the performance feature to set ("min_perf" or "max_perf").
+            val: The performance level value to validate.
+            cpus: CPU numbers to validate the value for.
+
+        Raises:
+            ErrorOutOfRange: The value is outside the HWP lowest and highest performance levels.
+            ErrorBadOrder: The minimum value is greater than the current maximum value, or the
+                           maximum value is less than the current minimum value.
+        """
+
+        hwpcap = self._get_hwpcap()
+        lowest_iter = hwpcap.read_feature_int("lowest_perf", cpus)
+        highest_iter = hwpcap.read_feature_int("highest_perf", cpus)
+
+        if fname == "min_perf":
+            cur_fname: _HWPPerfNameType = "max_perf"
+        else:
+            cur_fname = "min_perf"
+
+        cur_iter = self._get_perf(cur_fname, cpus)
+        name = f"HWP {fname}"
+
+        for (cpu, lowest), (_, highest), (_, cur_val) in zip(lowest_iter, highest_iter, cur_iter):
+            if val < lowest or val > highest:
+                raise ErrorOutOfRange(f"CPU {cpu} {name} value '{val}' is out of range, must be "
+                                      f"within [{lowest},{highest}]")
+
+            if fname == "min_perf" and val > cur_val:
+                raise ErrorBadOrder(f"CPU {cpu} {name} value '{val}' is greater than the currently "
+                                    f"configured HWP max_perf value '{cur_val}'")
+            if fname == "max_perf" and val < cur_val:
+                raise ErrorBadOrder(f"CPU {cpu} {name} value '{val}' is less than the currently "
+                                    f"configured HWP min_perf value '{cur_val}'")
+
     def _set_perf(self, fname: _HWPPerfNameType, val: int, cpus: Sequence[int]):
         """
         Set the HWP performance level for specified CPUs.
@@ -324,7 +381,11 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: HWP is not supported or disabled.
+            ErrorOutOfRange: The value is outside the HWP lowest and highest performance levels.
+            ErrorBadOrder: The value conflicts with the current minimum or maximum value.
         """
+
+        self._validate_perf(fname, val, cpus)
 
         if self._pman.is_remote:
             self._set_perf_remote(fname, val, cpus)
@@ -343,6 +404,8 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: HWP is not supported or disabled.
+            ErrorOutOfRange: The value is outside the HWP lowest and highest performance levels.
+            ErrorBadOrder: The value is greater than the current maximum performance level.
         """
 
         self._set_perf("min_perf", val, cpus)
@@ -358,6 +421,8 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: HWP is not supported or disabled.
+            ErrorOutOfRange: The value is outside the HWP lowest and highest performance levels.
+            ErrorBadOrder: The value is less than the current minimum performance level.
         """
 
         self._set_perf("max_perf", val, cpus)
