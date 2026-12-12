@@ -559,6 +559,22 @@ def test_run_async_wait(params: CommonTestParamsTypedDict):
     assert res.stderr == ""
     assert res.exitcode == 0
 
+def test_wait_after_streams_closed(params: CommonTestParamsTypedDict):
+    """
+    Test that 'wait()' returns the exit code of a process that closed its output streams in an
+    earlier 'wait()' call, before exiting.
+    """
+
+    pman = params["pman"]
+
+    # The interactive shell is not used, because closing its streams would break the shell.
+    with pman.run_async("exec >&- 2>&-; sleep 1", intsh=False) as proc:
+        res = proc.wait(timeout=0.2)
+        assert res.exitcode is None
+
+        res = proc.wait(timeout=_TIMEOUT)
+        assert res.exitcode == 0
+
 def test_run_async_cwd_env(params: CommonTestParamsTypedDict):
     """Test the 'cwd' and 'env' arguments of the 'run_async()' method."""
 

@@ -223,6 +223,28 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self._dbg("SSHProcess._recv_exit_status_timeout(): Exit status %d", exitcode)
         return exitcode
 
+    def _wait_exitcode(self, timeout: float):
+        """
+        Wait for the exit status of the remote process and store it in 'self.exitcode'. If the
+        timeout expires, the process did not exit yet, so keep 'self.exitcode' as 'None'.
+
+        Args:
+            timeout: Maximum time in seconds to wait for the exit status.
+
+        Raises:
+            ErrorConnect: The SSH connection to the remote host is lost.
+        """
+
+        self.exitcode = self._recv_exit_status_timeout(timeout)
+
+        # Exit status -1 does not come from the process, because exit codes are 0-255 and 'exit(-1)'
+        # gives 255. Paramiko returns -1 when the channel closed without an exit status, because
+        # the process was killed by a signal or because the connection was lost.
+        # pylint: disable-next=protected-access
+        if self.exitcode in (None, -1) and not self.pman._is_connected():
+            raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the following "
+                               f"command:\n{self.cmd}")
+
     def _process_is_done(self) -> bool:
         """Refer to 'ProcessBase._process_is_done()'."""
 
@@ -467,6 +489,11 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                           self.exitcode)
                 break
 
+            if not self._threads[0] and not self._threads[1]:
+                # Both streams closed in an earlier call, before the exit status arrived.
+                self._wait_exitcode(timeout)
+                break
+
             streamid, data = self._get_next_queue_item(timeout=timeout)
             self._dbg("SSHProcess._wait_nointsh(): _get_next_queue_item() returned: stream %d, "
                       "data:\n%s", streamid, repr(data))
@@ -486,13 +513,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
-                    self.exitcode = self._recv_exit_status_timeout(timeout)
-
-                    # Exit status -1 means the channel closed without an exit status.
-                    # pylint: disable-next=protected-access
-                    if self.exitcode in (None, -1) and not self.pman._is_connected():
-                        raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running "
-                                           f"the following command:\n{self.cmd}")
+                    self._wait_exitcode(timeout)
                     break
 
             if not timeout:
