@@ -17,13 +17,12 @@ Public classes overview.
 
 from __future__ import annotations
 
-import types
 import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.emul import _EmulFileBase
-from pepclibs.helperlibs.Exceptions import ErrorBadFormat
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
     from typing import IO
@@ -36,7 +35,7 @@ def _get_online_cpus(basepath: Path) -> list[int]:
         basepath: The base directory where per-CPU online files are located.
 
     Returns:
-        A list of online CPU numbers.
+        A sorted list of online CPU numbers.
     """
 
     cpuonline_dir = basepath / "sys" / "devices" / "system" / "cpu"
@@ -55,69 +54,18 @@ def _get_online_cpus(basepath: Path) -> list[int]:
             with open(dirname / "online", "r", encoding="utf-8") as fobj:
                 data = fobj.read().strip()
         except FileNotFoundError:
-            if cpu == 0:
-                # CPU 0 does not have a "online" file, because Linux does not support offlining
-                # CPU0. So assume it is online.
-                online_cpus.append(cpu)
-                continue
-            raise
+            # Like in Linux, a CPU without the "online" file cannot go offline, so it is online.
+            # For example, CPU 0 usually has no "online" file.
+            online_cpus.append(cpu)
+            continue
+        except OSError as err:
+            errmsg = Error(str(err)).indent(2)
+            raise Error(f"Failed to read '{dirname / 'online'}':\n{errmsg}") from err
 
         if data == "1":
             online_cpus.append(cpu)
 
-    return online_cpus
-
-def _proc_cpuinfo_emul_file_read(self: IO[str]) -> str:
-    """
-    Implement the 'read()' method of a file object representing the '/proc/cpuinfo' file.
-
-    Scan per-CPU online files under the base directory and format the resulting
-    string as the contents of the '/proc/cpuinfo' file, including only online CPUs.
-
-    Args:
-        self: The file object of the '/proc/cpuinfo' file in the base directory.
-    Returns:
-        The contents of the '/proc/cpuinfo' file.
-    """
-
-    online_cpus = _get_online_cpus(Path(getattr(self, "__emul_basepath")))
-    proc_cpuinfo_blocks: dict[int, str] = getattr(self, "__proc_cpuinfo_blocks")
-    contents = ""
-
-    for cpu in online_cpus:
-        if contents:
-            contents += "\n\n"
-        contents += proc_cpuinfo_blocks[cpu]
-
-    return contents
-
-def _cpu_online_emul_file_read(self: IO[str]) -> str:
-    """
-    Implement the 'read()' method of a file object representing the global CPU online file
-    ('/sys/devices/system/cpu/online').
-
-    Scan per-CPU online files under the base directory and format the resulting
-    string as a range of online CPU numbers.
-
-    For example, if there are 4 CPUs and CPU2 is offline, read the following files:
-      - '/sys/devices/system/cpu/cpu0/online': "1"
-      - '/sys/devices/system/cpu/cpu1/online': "1"
-      - '/sys/devices/system/cpu/cpu2/online': "0"
-      - '/sys/devices/system/cpu/cpu3/online': "1"
-
-    Return the result as "0-1,3".
-
-    Args:
-        self: The file object of the global CPU online file in the base directory.
-
-    Returns:
-        The contents of the global CPU online file.
-    """
-
-    basepath = Path(getattr(self, "__emul_basepath"))
-
-    online_cpus = _get_online_cpus(basepath)
-    return Trivial.rangify(online_cpus)
+    return sorted(online_cpus)
 
 class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
     """
@@ -166,30 +114,42 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
                 self._proc_cpuinfo_blocks[cpu] = block
                 break
 
+    def _get_contents(self) -> str:
+        """
+        Return the contents of the emulated file for the current CPU online state.
+
+        Returns:
+            The '/proc/cpuinfo' blocks of the online CPUs, or the online CPU numbers as a range,
+            such as "0-1,3", for the global CPU online file.
+        """
+
+        online_cpus = _get_online_cpus(self.basepath)
+
+        if self.path == Path("/proc/cpuinfo"):
+            return "\n\n".join(self._proc_cpuinfo_blocks[cpu] for cpu in online_cpus)
+
+        return Trivial.rangify(online_cpus)
+
     def open(self, mode: str) -> IO[str]:
         """
-        Open the emulated global CPU online file.
+        Open the emulated file. Generate the contents for the current CPU online state first, so
+        that all read methods of the file object, such as 'read()' and 'readline()', return them.
 
         Args:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
 
         Returns:
-            An emulated read-only file object with a patched 'read()' method.
+            An emulated file object.
         """
 
-        fobj = super().open(mode)
+        contents = self._get_contents()
 
-        # Save the base directory path in the file object.
-        setattr(fobj, "__emul_basepath", self.basepath)
+        try:
+            with self._open("w") as fobj:
+                fobj.write(contents)
+        except OSError as err:
+            errmsg = Error(str(err)).indent(2)
+            raise Error(f"Failed to update emulated file '{self.fullpath}':\n{errmsg}") from err
 
-        # Monkey-patch the 'read()' method of the file object.
-        if self.path == Path("/proc/cpuinfo"):
-            # Save the 'proc_cpuinfo_blocks' in the file object.
-            setattr(fobj, "__proc_cpuinfo_blocks", self._proc_cpuinfo_blocks)
-            method = types.MethodType(_proc_cpuinfo_emul_file_read, fobj)
-            setattr(fobj, "read", method)  # noqa: B010
-        else:
-            setattr(fobj, "read", types.MethodType(_cpu_online_emul_file_read, fobj))  # noqa: B010
-
-        return fobj
+        return super().open(mode)

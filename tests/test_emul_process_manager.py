@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs.emul import _CPUOnlineEmulFile
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -172,3 +174,37 @@ def test_emul_cpufreq_write():
         good_amd_epps = ("performance",)
         bad_amd_epps = (("128", ErrorNotSupported), ("power", ErrorNotSupported))
         _check_sysfs_writes(pman, epp_path, good_amd_epps, bad_amd_epps)
+
+def test_emul_cpu_online_files(tmp_path: Path):
+    """
+    Test that the emulated '/proc/cpuinfo' and '/sys/devices/system/cpu/online' files include only
+    the online CPUs, for all read methods.
+    """
+
+    # CPUs 0 and 3 have no "online" file, so they cannot go offline and are online.
+    cpudir = tmp_path / "sys" / "devices" / "system" / "cpu"
+    online_data = {"cpu1": "1", "cpu2": "0", "cpu10": "1"}
+    for name in ("cpu0", "cpu1", "cpu2", "cpu3", "cpu10", "cpufreq"):
+        (cpudir / name).mkdir(parents=True)
+        if name in online_data:
+            (cpudir / name / "online").write_text(online_data[name] + "\n", encoding="utf-8")
+
+    blocks = {cpu: f"processor\t: {cpu}\nmodel name\t: Test CPU" for cpu in (0, 1, 2, 3, 10)}
+    cpuinfo_data = "\n\n".join(blocks.values()) + "\n"
+    cpuinfo = _CPUOnlineEmulFile.CPUOnlineEmulFile(Path("/proc/cpuinfo"), tmp_path,
+                                                   readonly=True, data=cpuinfo_data)
+    online = _CPUOnlineEmulFile.CPUOnlineEmulFile(Path("/sys/devices/system/cpu/online"),
+                                                  tmp_path, readonly=True, data="0-3,10\n")
+
+    expected = "\n\n".join(blocks[cpu] for cpu in (0, 1, 3, 10))
+    with cpuinfo.open("r") as fobj:
+        contents = fobj.read()
+    assert contents == expected, f"Bad '/proc/cpuinfo' contents:\n{contents}"
+    with cpuinfo.open("r") as fobj:
+        contents = "".join(fobj)
+    assert contents == expected, f"Bad '/proc/cpuinfo' contents when iterating:\n{contents}"
+
+    with online.open("r") as fobj:
+        contents = fobj.readline()
+    cpus = Trivial.parse_int_list(contents)
+    assert cpus == [0, 1, 3, 10], f"Bad global CPU online file contents '{contents}'"
