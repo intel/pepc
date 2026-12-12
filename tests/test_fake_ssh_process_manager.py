@@ -1,0 +1,322 @@
+# vim: ts=4 sw=4 tw=100 et ai si
+#
+# Copyright (C) 2025-2026 Intel Corporation
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
+
+"""
+Tests for the 'SSHProcessManager' internals. The tests use fake 'ssh' and 'scp' tools and fake
+paramiko objects, and do not need a host.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import threading
+import time
+import types
+import typing
+from pathlib import Path
+
+import pytest
+
+from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, _ProcessManagerBase
+from pepclibs.helperlibs.Exceptions import ErrorTimeOut
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import Final
+
+# The SSH options disabling host key verification.
+_NO_HOSTKEY_OPTS: Final = ("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                           "-o", "GlobalKnownHostsFile=/dev/null")
+
+def test_rsync_quoted_paths(tmp_path: Path):
+    """Test rsync paths and exclude patterns containing shell metacharacters."""
+
+    src = tmp_path / "source ' $(printf changed) directory"
+    dst = tmp_path / "destination ' $(printf changed) directory"
+    src.mkdir()
+    (src / "keep file").write_text("keep", encoding="utf-8")
+    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        pman.rsync(str(src) + "/", dst, exclude=("exclude ' file",))
+
+    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (dst / "exclude ' file").exists()
+
+def _get_fake_ssh_pman(tmp_path: Path,
+                       hostname: str = "testhost",
+                       jump_pman: SSHProcessManager.SSHProcessManager | None = None) -> \
+                                                            SSHProcessManager.SSHProcessManager:
+    """
+    Return an unconnected 'SSHProcessManager' object, suitable only for building commands.
+
+    Args:
+        tmp_path: The temporary directory for the private key path.
+        hostname: The host name.
+        jump_pman: The jump host process manager. If provided, the object connects to
+                   '127.0.0.1:7000' through 'jump_pman'.
+
+    Returns:
+        The 'SSHProcessManager' object.
+    """
+
+    pman = SSHProcessManager.SSHProcessManager.__new__(SSHProcessManager.SSHProcessManager)
+    pman.hostname = hostname
+    pman.ipaddr = ""
+    # pylint: disable-next=protected-access
+    pman._jump_pman = jump_pman
+    pman.port = 22
+    if jump_pman:
+        # pylint: disable-next=protected-access
+        pman._connhost = "127.0.0.1"
+        pman.port = 7000
+    pman.username = "testuser"
+    pman.privkeypaths = [str(tmp_path / "key ' and \" spaces")]
+    pman.set_default_timeout(_ProcessManagerBase.TIMEOUT)
+    return pman
+
+def _get_proxy_cmd(ssh_args: Sequence[str]) -> list[str]:
+    """
+    Return the 'ProxyCommand' option from 'ssh' arguments, split the way the shell splits it.
+
+    Args:
+        ssh_args: The 'ssh' arguments.
+
+    Returns:
+        The 'ProxyCommand' arguments.
+    """
+
+    assert ssh_args[0] == "-o" and ssh_args[1].startswith("ProxyCommand=")
+    return shlex.split(ssh_args[1].removeprefix("ProxyCommand="))
+
+def test_ssh_jump_opts(tmp_path: Path):
+    """Test 'SSHProcessManager' SSH options for connecting through a jump host."""
+
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    jump.ipaddr = "10.0.0.1"
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+
+    args = shlex.split(guest.get_ssh_opts())
+    jump_args = shlex.split(jump.get_ssh_opts())
+    assert _get_proxy_cmd(args) == ["ssh", *jump_args, "-W", "[127.0.0.1]:7000", "jumphost"]
+    assert args[2:12] == [*_NO_HOSTKEY_OPTS, "-o", "Port=7000", "-o", "User=testuser"]
+
+    # A chain of two jump hosts: the inner 'ProxyCommand' is nested in the outer one.
+    guest2 = _get_fake_ssh_pman(tmp_path, hostname="guest2", jump_pman=guest)
+    proxy_cmd = _get_proxy_cmd(shlex.split(guest2.get_ssh_opts()))
+    assert proxy_cmd == ["ssh", *args, "-W", "[127.0.0.1]:7000", "guest1"]
+
+    # The 'ssh' tool expands '%' tokens in 'ProxyCommand', so they must be escaped.
+    jump.privkeypaths = ["/key %h"]
+    proxy_cmd = _get_proxy_cmd(shlex.split(guest.get_ssh_opts()))
+    assert "/key %%h" in proxy_cmd
+
+def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test SSH rsync commands with shell metacharacters in their arguments."""
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    ssh = bindir / "ssh"
+    script = ('#!/usr/bin/env python3\n'
+              'import json, os, sys\n'
+              'args = sys.argv[1:]\n'
+              'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+              '    json.dump(args, fobj)\n'
+              'while args[0] in ("-o", "-i"):\n'
+              '    del args[:2]\n'
+              'os.execv("/bin/sh", ["sh", "-c", " ".join(args[1:])])\n')
+    ssh.write_text(script, encoding="utf-8")
+    ssh.chmod(0o755)
+    args_path = tmp_path / "args.json"
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+    monkeypatch.setenv("COPY_ARGS", str(args_path))
+
+    pman = _get_fake_ssh_pman(tmp_path)
+
+    src = tmp_path / "source ' $(printf changed) directory"
+    dst = tmp_path / "destination ' $(printf changed) directory"
+    src.mkdir()
+    (src / "keep file").write_text("keep", encoding="utf-8")
+    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
+
+    pman.rsync(str(src) + "/", dst, remotedst=True, exclude=("exclude ' file",))
+    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (dst / "exclude ' file").exists()
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[:12] == [*_NO_HOSTKEY_OPTS, "-o", "Port=22", "-o", "User=testuser", "-i",
+                         pman.privkeypaths[0]]
+
+    # With 'ipaddr', 'ssh' must connect to it rather than to whatever 'hostname' resolves to.
+    pman.ipaddr = "127.0.0.1"
+    pman.rsync(str(src) + "/", dst, remotedst=True)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[6:10] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
+    pman.ipaddr = ""
+
+    # Through a jump host, the 'ProxyCommand' option must survive the 'rsync -e' quoting.
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+    guest.rsync(str(src) + "/", dst, remotedst=True)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    opts = shlex.split(guest.get_ssh_opts())
+    assert args[:len(opts) + 1] == [*opts, "guest1"]
+
+    remote_src = tmp_path / "remote ' source"
+    pman.rsync(str(dst) + "/", remote_src, remotesrc=True)
+    assert (remote_src / "keep file").read_text(encoding="utf-8") == "keep"
+
+    remote_dst = tmp_path / "remote ' destination"
+    with LocalProcessManager.LocalProcessManager() as lpman:
+        monkeypatch.setattr(pman, "run", lpman.run)
+        pman.rsync(str(src) + "/", remote_dst, remotesrc=True, remotedst=True,
+                   exclude=("exclude ' file",))
+    assert (remote_dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (remote_dst / "exclude ' file").exists()
+
+def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test 'SSHProcessManager' 'scp' commands with shell metacharacters in paths."""
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    scp = bindir / "scp"
+    script = ('#!/usr/bin/env python3\n'
+              'import json, os, sys\n'
+              'if "SCP_NO_SFTP" in os.environ and "-s" in sys.argv:\n'
+              '    sys.exit("unknown option -- s")\n'
+              'with open(os.environ["COPY_ARGS"], "w", encoding="utf-8") as fobj:\n'
+              '    json.dump(sys.argv[1:], fobj)\n')
+    scp.write_text(script, encoding="utf-8")
+    scp.chmod(0o755)
+    args_path = tmp_path / "args.json"
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+    monkeypatch.setenv("COPY_ARGS", str(args_path))
+
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+
+    src = "/source ' $(printf changed) path"
+    dst = "/destination ' $(printf changed) path"
+
+    pman.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[:14] == ["-r", "-s", *_NO_HOSTKEY_OPTS, "-o", "Port=22", "-o", "User=testuser",
+                         "-i", pman.privkeypaths[0]]
+    assert args[-2:] == [src, f"testhost:{dst}"]
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[-2:] == [f"testhost:{src}", dst]
+
+    # With 'ipaddr', 'scp' must connect to it rather than to whatever 'hostname' resolves to.
+    pman.ipaddr = "127.0.0.1"
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[8:12] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
+    pman.ipaddr = ""
+
+    # Through a jump host, 'scp' gets the jump host options and the target host name.
+    jump = _get_fake_ssh_pman(tmp_path, hostname="jumphost")
+    guest = _get_fake_ssh_pman(tmp_path, hostname="guest1", jump_pman=jump)
+    guest._scp_has_sftp = None  # pylint: disable=protected-access
+    guest.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args == ["-r", "-s", *shlex.split(guest.get_ssh_opts()), "--", src, f"guest1:{dst}"]
+
+    # Older 'scp' without '-s': remote paths are quoted for the remote shell.
+    monkeypatch.setenv("SCP_NO_SFTP", "1")
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+    pman.put(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert "-s" not in args
+    assert args[-2:] == [src, f"testhost:{shlex.quote(dst)}"]
+    pman.get(src, dst)
+    args = json.loads(args_path.read_text(encoding="utf-8"))
+    assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
+    assert pman._scp_has_sftp is False  # pylint: disable=protected-access
+
+def test_ssh_copy_default_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that the local 'rsync' and 'scp' of 'SSHProcessManager' honor the default timeout."""
+
+    # Fake 'ssh' and 'scp' tools that hang, like when the remote host freezes.
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    for tool in ("ssh", "scp"):
+        path = bindir / tool
+        path.write_text("#!/bin/sh\nexec sleep 10\n", encoding="utf-8")
+        path.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
+
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+    pman.set_default_timeout(1)
+
+    src = tmp_path / "src"
+    src.mkdir()
+
+    start_time = time.monotonic()
+    with pytest.raises(ErrorTimeOut):
+        pman.rsync(str(src) + "/", tmp_path / "dst", remotedst=True)
+    with pytest.raises(ErrorTimeOut):
+        pman.put(src, tmp_path / "dst")
+    assert time.monotonic() - start_time < 8
+
+class _HangingChannel:
+    """A fake paramiko channel that does not reply to requests until it is closed."""
+
+    def __init__(self):
+        """Initialize a class instance."""
+
+        self.closed = threading.Event()
+
+    def exec_command(self, _: str):
+        """Wait for the channel to close, like paramiko does when the remote host freezes."""
+
+        self.closed.wait()
+        raise EOFError("Channel closed")
+
+    def close(self):
+        """Close the channel."""
+
+        self.closed.set()
+
+class _HangingTransport:
+    """A fake paramiko transport that opens '_HangingChannel' channels."""
+
+    def __init__(self):
+        """Initialize a class instance."""
+
+        self.chan = _HangingChannel()
+
+    def open_session(self, timeout: float) -> _HangingChannel:
+        """Return the hanging channel."""
+
+        assert timeout > 0
+        return self.chan
+
+    def is_active(self) -> bool:
+        """Return True, the connection is active."""
+
+        return True
+
+def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SSHProcessManager' does not wait forever for a reply to a command request."""
+
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman.hostmsg = " on host testhost"
+    pman.connection_timeout = 1
+
+    transport = _HangingTransport()
+    monkeypatch.setattr(pman, "ssh", types.SimpleNamespace(get_transport=lambda: transport),
+                        raising=False)
+
+    start_time = time.monotonic()
+    with pytest.raises(ErrorTimeOut) as excinfo:
+        pman.run("true", intsh=False)
+    assert time.monotonic() - start_time < 8
+    assert transport.chan.closed.is_set()
+    assert "testhost" in str(excinfo.value)
