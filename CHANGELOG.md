@@ -28,6 +28,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix stale MSR values in the pepc library cache after a failed batched MSR
   write, and fix a failed batched MSR or sysfs write leaving the batch open, so
   that starting a new batch failed.
+- Fix `msr-ioscope --cpu` writing the test value to CPU 0 as well, which made
+  the detection fail for CPUs that do not share the MSR with CPU 0.
 
 ### Added
 

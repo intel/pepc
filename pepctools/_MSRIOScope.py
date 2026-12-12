@@ -220,10 +220,9 @@ def _detect_msr_bits_range_ioscope(cpuinfo: CPUInfo.CPUInfo,
     snames = _get_existing_snames(cpuinfo)
 
     # The I/O scope detection setup: set the MSR bits range to 'values[0]' on all CPUs and to
-    # 'values[1]' on one of the CPUs.
+    # 'values[1]' on CPU 'cpu'.
     msr.write_bits(addr, bits, values[0], allcpus, verify=True)
-    cpus_to_write = cpuinfo.normalize_cpus([cpu, 0])
-    msr.write_bits(addr, bits, values[1], cpus_to_write, verify=True)
+    msr.write_bits(addr, bits, values[1], (cpu,), verify=True)
 
     # MSR values on all CPUs after the I/O scope detection setup.
     vals: dict[int, int] = {}
