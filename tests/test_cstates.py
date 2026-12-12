@@ -14,11 +14,12 @@ from __future__ import annotations
 import contextlib
 import logging
 import typing
+from pathlib import Path
 
 import pytest
 
-from pepclibs import CPUInfo, CStates
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepclibs import CPUIdle, CPUInfo, CStates
+from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorNotSupported
 from pepctools import _PepcPrinter
 from tests import _PropsCommon, _TestsCommon
 
@@ -26,6 +27,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import cast
 
+    from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
     from tests._PropsCommon import PropsTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module", params=_PropsCommon.get_enable_cache_param())
@@ -198,3 +200,36 @@ def test_print_cstates_differing_values(caplog: pytest.LogCaptureFixture):
     residency_lines = [line for line in lines if "target residency" in line]
     assert len(residency_lines) == 1 and " for " not in residency_lines[0], \
            f"Expected one residency line without CPUs:\n{output}"
+
+def test_cstates_info_cpu_without_cpuidle(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that C-states information is yielded for every requested CPU, including a CPU without a
+    'cpuidle' sysfs directory.
+    """
+
+    no_cpuidle_path = Path("/sys/devices/system/cpu/cpu1/cpuidle")
+    cpus = [0, 1, 2]
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         CPUIdle.CPUIdle(pman=pman, cpuinfo=cpuinfo) as cpuidle:
+        orig_lsdir = pman.lsdir
+
+        def _lsdir(path: str | Path,
+                   sort_by: LsdirSortbyType = "none",
+                   reverse: bool = False,
+                   su: bool = False) -> Generator[LsdirTypedDict, None, None]:
+            """Report that CPU 1 has no 'cpuidle' directory."""
+
+            if Path(path) == no_cpuidle_path:
+                raise ErrorNotFound(f"No such directory '{path}'")
+            yield from orig_lsdir(path, sort_by=sort_by, reverse=reverse, su=su)
+
+        monkeypatch.setattr(pman, "lsdir", _lsdir)
+
+        result = dict(cpuidle.get_cstates_info(cpus))
+
+    assert list(result) == cpus, f"Got C-states information for CPUs {list(result)}, " \
+                                 f"expected {cpus}"
+    assert result[1] == {}, f"CPU 1 has no 'cpuidle' directory, but got: {result[1]}"
+    assert result[0] and result[2], "CPUs 0 and 2 have no C-states information"

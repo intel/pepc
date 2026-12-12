@@ -468,17 +468,18 @@ except Exception as err:
             msg += self._format_idle_off_msg()
             raise ErrorNotFound(msg)
 
-    def _read_cstates_info(self,
-                           cpus: Sequence[int]) -> \
+    def _read_found_cstates_info(self,
+                                 cpus: Sequence[int]) -> \
                                Generator[tuple[int, dict[str, ReqCStateInfoTypedDict]], None, None]:
         """
-        Retrieve and yield information about all requestable C-states for the specified CPUs.
+        Retrieve and yield information about all requestable C-states for the CPUs in 'cpus' that
+        have C-states.
 
         Args:
             cpus: CPU numbers to yield C-state information for.
 
         Yields:
-            Tuples of (CPU number, C-state information dictionary).
+            Tuples of (CPU number, C-state information dictionary), in the order of 'cpus'.
         """
 
         def _add_cstate(csinfo: dict[str, ReqCStateInfoTypedDict], cstate: ReqCStateInfoTypedDict):
@@ -566,8 +567,35 @@ except Exception as err:
                 yield prev_cpu, csinfo
         except ErrorNotFound as err:
             _LOG.debug(err)
-            for cpu in cpus:
-                yield cpu, {}
+
+    def _read_cstates_info(self,
+                           cpus: Sequence[int]) -> \
+                               Generator[tuple[int, dict[str, ReqCStateInfoTypedDict]], None, None]:
+        """
+        Retrieve and yield information about all requestable C-states for the specified CPUs.
+
+        Args:
+            cpus: CPU numbers to yield C-state information for.
+
+        Yields:
+            Tuples of (CPU number, C-state information dictionary) for every CPU in 'cpus'. The
+            dictionary is empty for CPUs without C-states.
+        """
+
+        cpus_iter = iter(cpus)
+
+        for cpu, csinfo in self._read_found_cstates_info(cpus):
+            for no_cstates_cpu in cpus_iter:
+                if no_cstates_cpu == cpu:
+                    break
+                yield no_cstates_cpu, {}
+            else:
+                raise Error(f"BUG: C-states information for CPU {cpu} is out of order")
+
+            yield cpu, csinfo
+
+        for no_cstates_cpu in cpus_iter:
+            yield no_cstates_cpu, {}
 
     def _get_cstates_info(self,
                           cpus: Sequence[int],

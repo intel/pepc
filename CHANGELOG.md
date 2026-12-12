@@ -35,6 +35,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates config`, `pepc cstates config`, and other `config` commands
   silently dropping the changes of earlier options when a later option fails.
   Apply them, and name the properties that were set and those that were not.
+- Fix C-state information silently missing CPUs without a `cpuidle` sysfs
+  directory, which made `pepc cstates config` skip such CPUs without an error.
 
 ### Added
 
