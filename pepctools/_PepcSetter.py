@@ -204,9 +204,49 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             else:
                 raise Error(f"BUG: Unsupported scope name '{sname}' for property '{pname}'")
 
+    def _commit_transactions(self):
+        """Commit the MSR and sysfs transactions."""
+
+        if self._msr:
+            self._msr.commit_transaction()
+        if self._sysfs_io:
+            self._sysfs_io.commit_transaction()
+
+    @staticmethod
+    def _format_partial_set_error(err: Error,
+                                  spinfo: dict[str, PropSetInfoTypedDict],
+                                  mnames_info: dict[str, MechanismNameType]) -> str:
+        """
+        Format the error message for a failure to set one of several properties.
+
+        Args:
+            err: The error of the property that failed.
+            spinfo: All the properties to set.
+            mnames_info: The properties that were set.
+
+        Returns:
+            The error message, naming the properties that were set and those that were not.
+        """
+
+        if len(spinfo) < 2:
+            return str(err)
+
+        set_pnames = ", ".join(f"'{pname}'" for pname in spinfo if pname in mnames_info)
+        not_set_pnames = ", ".join(f"'{pname}'" for pname in spinfo if pname not in mnames_info)
+
+        errmsg = f"{err}\n"
+        if set_pnames:
+            errmsg += f"Properties that were set: {set_pnames}.\n"
+        errmsg += f"Properties that were not set: {not_set_pnames}. The property that failed " \
+                  f"may be set for some of the CPUs."
+        return errmsg
+
     def set_props(self, spinfo: dict[str, PropSetInfoTypedDict], optar: _OpTarget.OpTarget):
         """
         Set properties for specified CPUs, cores, modules, or other targets.
+
+        If setting a property fails, apply the properties set before it, and raise an error that
+        names the properties that were set and those that were not.
 
         Args:
             spinfo: Dictionary mapping property names to their information, such as the value to
@@ -240,14 +280,22 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
         if self._msr:
             self._msr.start_transaction()
 
-        for pname in list(spinfo):
-            mnames = spinfo[pname]["mnames"]
-            self._set_prop_sname(spinfo_copy, pname, optar, mnames, mnames_info)
+        try:
+            for pname in list(spinfo):
+                mnames = spinfo[pname]["mnames"]
+                self._set_prop_sname(spinfo_copy, pname, optar, mnames, mnames_info)
+        except Error as err:
+            # Apply the properties that were set before the failure, so that the resulting state
+            # matches the error message.
+            errmsg = self._format_partial_set_error(err, spinfo, mnames_info)
+            try:
+                self._commit_transactions()
+            except Error as commit_err:
+                raise type(err)(f"{errmsg}\nAlso failed to apply the properties that were set:\n"
+                                f"{commit_err.indent(2)}") from err
+            raise type(err)(errmsg) from err
 
-        if self._msr:
-            self._msr.commit_transaction()
-        if self._sysfs_io:
-            self._sysfs_io.commit_transaction()
+        self._commit_transactions()
 
         if self._pprinter:
             for pname in spinfo:

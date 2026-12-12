@@ -32,6 +32,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   the detection fail for CPUs that do not share the MSR with CPU 0.
 - Fix `pepc cstates info` printing differing C-state latency, residency, or
   description values without the CPUs they belong to.
+- Fix `pepc pstates config`, `pepc cstates config`, and other `config` commands
+  silently dropping the changes of earlier options when a later option fails.
+  Apply them, and name the properties that were set and those that were not.
 
 ### Added
 

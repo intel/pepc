@@ -415,3 +415,33 @@ def test_pstates_frequency_set_order(params: PropsCmdlTestParamsTypedDict):
 
     if pobj.prop_is_supported_cpu("min_freq", cpu):
         _set_freq_pairs(params, "min_freq", "max_freq")
+
+def test_pstates_config_partial_failure():
+    """
+    Test that when one of several properties fails, the properties set before it are applied, and
+    the error names the properties that were set and those that were not.
+    """
+
+    cpu = 0
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        highest = pobj.get_cpu_prop("hwp_highest_perf", cpu)["val"]
+        if typing.TYPE_CHECKING:
+            assert isinstance(highest, int)
+
+        opts = f"--cpus {cpu} --governor performance --hwp-min-perf {highest + 1}"
+        with pytest.raises(Error) as excinfo:
+            _PropsCommonCmdl.run_pepc(f"pstates config {opts}", pman, re_raise=True)
+
+        errmsg = str(excinfo.value)
+        assert "Properties that were set: 'governor'." in errmsg, \
+               f"The error does not name the set properties:\n{errmsg}"
+        assert "Properties that were not set: 'hwp_min_perf'." in errmsg, \
+               f"The error does not name the properties that were not set:\n{errmsg}"
+
+        with PStates.PStates(pman=pman, cpuinfo=cpuinfo) as new_pobj:
+            governor = new_pobj.get_cpu_prop("governor", cpu)["val"]
+        assert governor == "performance", \
+               f"Governor of CPU {cpu} is '{governor}', expected 'performance'"
