@@ -651,6 +651,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview. In
     addition to the base class methods, provide the following public methods.
 
+    - 'is_connected()' - check whether the SSH connection is active.
+    - 'reconnect()' - drop the SSH connection and connect to the same host over a new route.
     - 'get_ssh_opts()' - return the options for the 'ssh' tool, quoted for use in a shell command.
 
     Attributes:
@@ -778,15 +780,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         # reading and writing the flag, never for the duration of a running command.
         self._intsh_lock = threading.Lock()
 
-        if ipaddr:
-            connhost = ipaddr
-        else:
-            connhost = self._get_ssh_cfg_host_opt(hostname, "HostName") or hostname
-
         # The host name or IP address the connection is opened to, see '_connect()'.
-        self._connhost = connhost
-        # The text appended to connection messages to name 'connhost', empty if it is 'hostname'.
-        self._connhostmsg = f" ({connhost})" if connhost != hostname else ""
+        self._connhost = ""
+        # The text appended to connection messages to name '_connhost', empty if it is 'hostname'.
+        self._connhostmsg = ""
+        self._set_connhost()
 
         if not self.privkeypaths:
             try:
@@ -811,7 +809,21 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise Error(f"Private SSH key at '{path}' permissions are too wide: "
                             f"Make sure 'others' cannot read/write/execute it")
 
-        self._connect(connhost)
+        self._connect(self._connhost)
+
+    def _set_connhost(self):
+        """
+        Set '_connhost' and '_connhostmsg' for the current host name and IP address. Use the IP
+        address if there is one, otherwise the 'HostName' option of the SSH configuration files.
+        """
+
+        if self.ipaddr:
+            connhost = self.ipaddr
+        else:
+            connhost = self._get_ssh_cfg_host_opt(self.hostname, "HostName") or self.hostname
+
+        self._connhost = connhost
+        self._connhostmsg = f" ({connhost})" if connhost != self.hostname else ""
 
     def _open_jump_chan(self, connhost: str) -> paramiko.Channel:
         """
@@ -904,14 +916,17 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                              key_filename=key_filename, timeout=self.connection_timeout,
                              password=password, allow_agent=True, look_for_keys=look_for_keys,
                              sock=self._jump_chan)
-        except paramiko.AuthenticationException as err:
-            self._close_jump_chan()
-            msg = Error(str(err)).indent(2)
-            raise ErrorConnect(f"SSH authentication as '{self.username}' failed for the SSH "
-                               f"server{self.hostmsg}{self._connhostmsg}:\n{msg}") from err
         except BaseException as err:
+            # Paramiko keeps the connection open after a failed authentication, close it.
+            with contextlib.suppress(BaseException):
+                self.ssh.close()
             self._close_jump_chan()
+
             msg = Error(str(err)).indent(2)
+            if isinstance(err, paramiko.AuthenticationException):
+                raise ErrorConnect(f"SSH authentication as '{self.username}' failed for the SSH "
+                                   f"server{self.hostmsg}{self._connhostmsg}:\n{msg}") from err
+
             conntype = "SSH" if self._jump_pman else "TCP"
             raise ErrorConnect(f"Cannot establish {conntype} connection to the SSH "
                                f"server{self.hostmsg}{self._connhostmsg} with "
@@ -966,14 +981,116 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         super().close()
 
-    def _is_connected(self) -> bool:
-        """Return 'True' if the SSH transport is active, 'False' otherwise."""
+    def is_connected(self) -> bool:
+        """
+        Check whether the SSH connection is active.
+
+        Returns:
+            'True' if the SSH connection is active, 'False' otherwise.
+
+        Notes:
+            - After the connection is lost, paramiko may take some time to notice it. Until then,
+              the method returns 'True'.
+        """
 
         try:
             transport = self.ssh.get_transport()
             return transport is not None and transport.is_active()
         except BaseException: # pylint: disable=broad-except
             return False
+
+    def _check_connected(self):
+        """
+        Check that the SSH connection is active.
+
+        Raises:
+            ErrorConnect: The SSH connection is not active.
+        """
+
+        if not self.is_connected():
+            raise ErrorConnect(f"Not connected to the SSH server{self.hostmsg}"
+                               f"{self._connhostmsg}")
+
+    def _disconnect(self):
+        """
+        Close the SSH connection, the interactive shell, the SFTP session, and the jump host
+        channel without sending anything to the host. The jump host process manager stays open.
+        """
+
+        # Close the connection first, so that closing the rest sends nothing over it.
+        with contextlib.suppress(BaseException):
+            self.ssh.close()
+
+        self._drop_intsh()
+        if self._sftp_chan:
+            self._drop_sftp(self._sftp_chan)
+        self._close_jump_chan()
+
+    def reconnect(self,
+                  hostname: str = "",
+                  ipaddr: str = "",
+                  port: int = -1,
+                  jump_pman: SSHProcessManager | None = None,
+                  hostmsg: str = ""):
+        """
+        Drop the SSH connection and connect to the same host over a new route, for example after a
+        virtual machine migrated to another host. The object stays the same, so the objects that
+        refer to it keep working.
+
+        Args:
+            hostname: The new host name. Same as in '__init__()', but used only for looking up the
+                      'HostName' SSH configuration option.
+            ipaddr: The new IP address of the host.
+            port: The new port number to connect to.
+            jump_pman: The new SSH process manager for the jump host to connect through.
+            hostmsg: The new text appended to messages to name the host.
+
+        Raises:
+            ErrorConnect: The new SSH connection cannot be established.
+
+        Notes:
+            - The host must be the same system as before, the caller is responsible for this. The
+              object keeps the facts it learned about the host, such as whether the user is
+              'root'. The jump host may be a different system.
+            - An omitted argument keeps the current value. An IP address and a jump host cannot be
+              removed. A default 'hostmsg' keeps naming the old jump host, pass 'hostmsg' to
+              change it.
+            - The user name, the password, the private keys, the timeouts, and the keepalive
+              interval do not change. The SSH configuration files are not looked up for them
+              again.
+            - Dropping the old connection sends nothing over it, so the old host or jump host may
+              be gone.
+            - Commands started with 'run_async()' and the interactive shell command die with the
+              old connection. Their 'wait()' raises 'ErrorConnect', and their 'close()' does not
+              try to kill them. Processes started with 'run_detached()' survive, and their
+              'DetachedProcess' objects keep working.
+            - File objects that 'open()' returned before stop working.
+            - If the new connection fails, the object keeps the new route values and is not
+              connected. 'is_connected()' returns 'False', and the methods that use the host raise
+              'ErrorConnect', except for 'get_ssh_opts()', which returns the options for the new
+              route. Call 'reconnect()' to retry, or 'close()'.
+            - The caller owns 'jump_pman'. The method does not close the old or the new jump host
+              process manager.
+            - The method is not thread-safe. The caller must not use the object in other threads
+              during the call.
+        """
+
+        if hostname:
+            self.hostname = hostname
+        if ipaddr:
+            self.ipaddr = ipaddr
+        if port > 0:
+            self.port = port
+        if jump_pman:
+            self._jump_pman = jump_pman
+        if hostmsg:
+            self.hostmsg = hostmsg
+        self._set_connhost()
+
+        _LOG.debug("Reconnecting to '%s' (%s), port %d", self.hostname, self._connhost, self.port)
+
+        self._disconnect()
+        self._connect(self._connhost)
 
     def _is_conn_lost(self, err: BaseException) -> bool:
         """
@@ -986,14 +1103,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             True if the SSH connection is lost, False otherwise.
 
         Notes:
-            - Checking only '_is_connected()' is not enough. It returns the paramiko
+            - Checking only 'is_connected()' is not enough. It returns the paramiko
               'Transport.is_active()' flag, which a paramiko background thread clears only after
               it notices that the connection is closed. Until then, the flag says the connection is
               active, but operations on the connection already fail with 'EOFError'. So treat
               'EOFError' as a lost connection too.
         """
 
-        return isinstance(err, EOFError) or not self._is_connected()
+        return isinstance(err, EOFError) or not self.is_connected()
 
     def _get_ssh_cfg_host_opts(self,
                                hostalias: str,
@@ -1590,6 +1707,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         else:
             from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
 
+            # The local 'rsync' opens its own SSH connection. Do not let it use a route that this
+            # object is not connected over.
+            self._check_connected()
+
             if remotesrc:
                 src = f"{self.hostname}:{src}"
             else:
@@ -1631,6 +1752,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             dst: The destination file or directory path.
             remotesrc: If True, 'src' is on the remote host, otherwise 'dst' is on the remote host.
 
+        Raises:
+            ErrorConnect: The SSH connection is not active.
+
         Notes:
             Use the SFTP protocol ('scp -s', OpenSSH 8.7+), which does not pass remote paths to the
             remote shell. Fall back to the legacy SCP protocol for older clients, in which case
@@ -1638,6 +1762,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
+
+        # The local 'scp' opens its own SSH connection. Do not let it use a route that this object
+        # is not connected over.
+        self._check_connected()
 
         def _format_cmd(sftp: bool) -> str:
             """Format the 'scp' command for the SFTP or the legacy SCP protocol."""

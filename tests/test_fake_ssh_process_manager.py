@@ -144,6 +144,8 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
     monkeypatch.setenv("COPY_ARGS", str(args_path))
 
+    # The object is not connected, but the copy methods require a connection.
+    monkeypatch.setattr(SSHProcessManager.SSHProcessManager, "is_connected", lambda _: True)
     pman = _get_fake_ssh_pman(tmp_path)
 
     src = tmp_path / "source ' $(printf changed) directory"
@@ -204,6 +206,8 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
     monkeypatch.setenv("COPY_ARGS", str(args_path))
 
+    # The object is not connected, but the copy methods require a connection.
+    monkeypatch.setattr(SSHProcessManager.SSHProcessManager, "is_connected", lambda _: True)
     pman = _get_fake_ssh_pman(tmp_path)
     pman._scp_has_sftp = None  # pylint: disable=protected-access
 
@@ -258,6 +262,8 @@ def test_ssh_copy_default_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         path.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bindir}:{os.environ['PATH']}")
 
+    # The object is not connected, but the copy methods require a connection.
+    monkeypatch.setattr(SSHProcessManager.SSHProcessManager, "is_connected", lambda _: True)
     pman = _get_fake_ssh_pman(tmp_path)
     pman._scp_has_sftp = None  # pylint: disable=protected-access
     pman.set_default_timeout(1)

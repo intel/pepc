@@ -100,9 +100,9 @@ class DetachedProcess:
         - 'read_stderr()' - return the standard error of the process.
 
     Notes:
-        - The 'pman' attribute is the process manager used for operations on the process. Replace
-          it to use a different process manager, for example after an SSH connection to the host
-          breaks and a new one is opened.
+        - The 'pman' attribute is the process manager used for operations on the process. After
+          'SSHProcessManager.reconnect()', the object keeps working with the same process manager.
+          Replace 'pman' only to use a different process manager object.
         - After a process exits, the kernel may give its PID to a new, unrelated process. To tell
           them apart, the object also stores the process start time. The methods compare it with
           the start time of the process that currently has the PID. If they differ, the detached

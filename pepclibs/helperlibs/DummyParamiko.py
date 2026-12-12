@@ -82,6 +82,10 @@ class SSHClient:
         """A dummy version of 'paramiko.SSHClient.__init__()'."""
         raise NotImplementedError("paramiko is not available")
 
+    def close(self):
+        """A dummy version of 'paramiko.SSHClient.close()'."""
+        raise NotImplementedError("paramiko is not available")
+
     def set_missing_host_key_policy(self, _: Any):
         """A dummy version of 'paramiko.SSHClient.set_missing_host_key_policy()'."""
         raise NotImplementedError("paramiko is not available")
