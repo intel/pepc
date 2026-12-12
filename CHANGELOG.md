@@ -7,6 +7,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix YAML files with an `include` statement before other keys losing the
+  included values of those keys.
+
 ### Added
 
 ### Removed

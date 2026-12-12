@@ -335,3 +335,23 @@ def test_yaml_load_global_loader():
     YAML.load(Path("/tmp/fake/global.yaml"), fobj=fobj)
 
     assert yaml.safe_load("a: 1\na: 2\ninclude: x\n") == {"a": 2, "include": "x"}
+
+def test_yaml_load_include_position(tmp_path: Path):
+    """
+    Test that the result of loading a YAML file does not depend on the position of the 'include'
+    statement in the file.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    (tmp_path / "included.yaml").write_text("key:\n  x: 1\n  y: 1\n", encoding="utf-8")
+    (tmp_path / "first.yaml").write_text("include: included.yaml\nkey:\n  x: 2\n  z: 2\n",
+                                         encoding="utf-8")
+    (tmp_path / "last.yaml").write_text("key:\n  x: 2\n  z: 2\ninclude: included.yaml\n",
+                                        encoding="utf-8")
+
+    expected = {"key": {"x": 1, "y": 1, "z": 2}}
+    for fname in ("first.yaml", "last.yaml"):
+        yaml_dict = YAML.load(tmp_path / fname)
+        assert yaml_dict == expected, f"Loaded {yaml_dict} from '{fname}', expected {expected}"

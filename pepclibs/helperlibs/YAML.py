@@ -401,15 +401,20 @@ def _load(fobj: IO[str],
         return {}
 
     result = {}
+    incl_values: list[Any] = []
 
     for key, value in loaded.items():
         # Keep in mind that "include" keys are renamed to "__include_0", "__include_1", etc, because
         # there may be multiple of them in the same file.
-        if not str(key).startswith("__include_"):
+        if str(key).startswith("__include_"):
+            incl_values.append(value)
+        else:
             _check_no_include(value, path, str(key))
             result[key] = value
-            continue
 
+    # Merge the included files after all the other keys, so that the result does not depend on
+    # where the "include" statements are in the file.
+    for value in incl_values:
         try:
             incl_path = Path(value)
         except TypeError as err:
@@ -459,7 +464,9 @@ def load(path: str | Path,
     contain both keys. If file A has a key "key1" and file B has a sub-dictionary with the same key,
     the sub-dictionary will be merged into the "key1" dictionary in file A. If file A has a key
     "key1" and file B has a key "key1", and they are leaf nodes (not dictionaries), then the value
-    from file B will override the value in file A.
+    from file B will override the value in file A. The position of the 'include' statements in
+    file A does not matter: the included files are merged after all the other keys of file A, in
+    the order of the 'include' statements.
 
     Args:
         path: The path to the YAML file to load.
