@@ -19,13 +19,13 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import cast
 
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -53,10 +53,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as cpuonline:
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
 
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)

@@ -18,7 +18,7 @@ import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, ProcHelpers, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -26,7 +26,7 @@ if typing.TYPE_CHECKING:
     from typing import Final, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -112,11 +112,11 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary containing the process manager and the first 'sleep' duration.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
         if typing.TYPE_CHECKING:
-            params = cast(_TestParamsTypedDict, _Common.build_params(pman))
+            params = cast(_TestParamsTypedDict, _TestsCommon.build_params(pman))
         else:
-            params = _Common.build_params(pman)
+            params = _TestsCommon.build_params(pman)
 
         # Make the 'sleep' durations unlikely to match processes of another test run.
         params["next_secs"] = 100000000 + (Trivial.get_pid() % 100000) * 100

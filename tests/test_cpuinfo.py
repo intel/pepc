@@ -19,7 +19,7 @@ import pytest
 
 from pepclibs import CPUInfo, CPUInfoVars
 from pepclibs.helperlibs import EmulProcessManager, Trivial
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
@@ -28,7 +28,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _ExpectedTopology(TypedDict, total=False):
         """
@@ -65,8 +65,8 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         A dictionary with test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
-        params = _Common.build_params(pman)
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+        params = _TestsCommon.build_params(pman)
         yield params
 
 def _get_scope_nums(sname: ScopeNameType,
@@ -306,7 +306,7 @@ def test_cpuinfo_get(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         _test_get_good(cpuinfo)
 
 def test_cpuinfo_get_count(params: CommonTestParamsTypedDict):
@@ -317,7 +317,7 @@ def test_cpuinfo_get_count(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         for sname, nums in _get_snames_and_nums(cpuinfo):
             if sname in ("core", "die"):
                 if typing.TYPE_CHECKING:
@@ -391,7 +391,7 @@ def test_cpuinfo_convert(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         _test_convert_good(cpuinfo)
 
 def _test_normalize_good(cpuinfo: CPUInfo.CPUInfo):
@@ -458,7 +458,7 @@ def test_cpuinfo_normalize(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         _test_normalize_good(cpuinfo)
 
 def _is_globally_numbered(sname: ScopeNameType) -> bool:
@@ -603,7 +603,7 @@ def test_cpuinfo_div(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         _test_cpuinfo_div(cpuinfo)
 
 def test_core_siblings(params: CommonTestParamsTypedDict):
@@ -614,7 +614,7 @@ def test_core_siblings(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         topology = cpuinfo.get_topology(order="core")
 
         # We get the CPU siblings count for the first core in the topology list. Depending on how
@@ -667,7 +667,7 @@ def test_delayed_init(params: CommonTestParamsTypedDict):
 
     # pylint: disable=protected-access
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         # A newly created 'CPUInfo' object should not have any topology initialized.
         assert "CPU" not in cpuinfo._initialized_snames, "'CPU' scope should not be initialized"
         assert "die" not in cpuinfo._initialized_snames, "'die' scope should not be initialized"
@@ -719,7 +719,7 @@ def test_cpuinfo_order(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         # Get all CPUs in different orders.
         cpus_cpu_order = cpuinfo.get_cpus(order="CPU")
         cpus_pkg_order = cpuinfo.get_cpus(order="package")
@@ -783,7 +783,7 @@ def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
         params: The test parameters.
     """
 
-    for cpuinfo in _Common.get_cpuinfos(params["pman"]):
+    for cpuinfo in _TestsCommon.get_cpuinfos(params["pman"]):
         # Get all dies including non-compute (I/O) dies.
         all_dies = cpuinfo.get_all_dies()
         compute_dies = cpuinfo.get_compute_dies()
@@ -831,7 +831,7 @@ def test_modules_without_cache_info(tmp_path: Path):
 
     # Make a copy of a 2-package dataset without the L2 cache topology information.
     dspath = tmp_path / "cpx0-nol2"
-    shutil.copytree(_Common.get_emul_data_path("cpx0"), dspath)
+    shutil.copytree(_TestsCommon.get_emul_data_path("cpx0"), dspath)
     inlinefiles = dspath / "sys" / "inlinefiles.txt"
     lines = inlinefiles.read_text(encoding="utf-8").splitlines(keepends=True)
     lines = [line for line in lines if "/cache/index2/" not in line]

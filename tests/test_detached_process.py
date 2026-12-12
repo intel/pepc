@@ -17,7 +17,7 @@ import pytest
 
 from pepclibs.helperlibs import Trivial, _DetachedProcess, _ProcessManagerBase
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorTimeOut
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -25,7 +25,7 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import DetachedProcessType, ProcessManagerType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
 # The timeout for waiting for detached processes in seconds.
 _TIMEOUT: Final = 16
@@ -46,8 +46,8 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         A dictionary containing test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
-        params = _Common.build_params(pman)
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+        params = _TestsCommon.build_params(pman)
         yield params
 
 def _cleanup_detached(pman: ProcessManagerType,
@@ -102,7 +102,7 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
     dprocs: list[DetachedProcessType] = []
 
     try:
-        with _Common.get_pman(hostspec, username=username) as start_pman:
+        with _TestsCommon.get_pman(hostspec, username=username) as start_pman:
             start_time = time.monotonic()
             dproc = start_pman.run_detached("sleep 30", tmpdir / "stdout")
             dprocs.append(dproc)
@@ -537,7 +537,7 @@ def test_wait_exitcode_finish(params: CommonTestParamsTypedDict, hostspec: str, 
 
     try:
         # The process manager that started the process is closed before the wait.
-        with _Common.get_pman(hostspec, username=username) as start_pman:
+        with _TestsCommon.get_pman(hostspec, username=username) as start_pman:
             dproc = start_pman.run_detached("sleep 1; exit 5", tmpdir / "stdout",
                                             exitcode_path=tmpdir / "exitcode")
             dprocs.append(dproc)

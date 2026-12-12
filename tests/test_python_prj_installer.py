@@ -18,13 +18,13 @@ import pytest
 
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import InstallPepc, PythonPrjInstaller
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Final
 
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -39,7 +39,7 @@ if typing.TYPE_CHECKING:
         tpmi_debugfs: Path
 
 # Path to the TPMI debugfs dump used for data-file verification tests.
-_TPMI_DEBUGFS_DUMP: Final = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+_TPMI_DEBUGFS_DUMP: Final = _TestsCommon.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
 # Messages that pip prints when it cannot connect to the package index or to the proxy.
 _PIP_NETWORK_ERRORS: Final = ("ConnectTimeoutError", "NewConnectionError", "ProxyError")
@@ -57,13 +57,13 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters including the installer and TPMI test data path.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
         install_path = pman.mkdtemp(prefix="pepc-venv-")
         tpmi_base: Path | None = None
         try:
-            inst = PythonPrjInstaller.PythonPrjInstaller("pepc", str(_Common.get_prj_src_path()),
-                                                         pman=pman, install_path=install_path,
-                                                         logging=True)
+            prj_src_path = _TestsCommon.get_prj_src_path()
+            inst = PythonPrjInstaller.PythonPrjInstaller("pepc", str(prj_src_path), pman=pman,
+                                                         install_path=install_path, logging=True)
             try:
                 inst.install(exclude=InstallPepc.PEPC_COPY_EXCLUDE)
             except Error as err:
@@ -83,7 +83,7 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
             else:
                 tpmi_debugfs = _TPMI_DEBUGFS_DUMP
 
-            params: _TestParamsTypedDict = {**_Common.build_params(pman),
+            params: _TestParamsTypedDict = {**_TestsCommon.build_params(pman),
                                             "installer": inst,
                                             "tpmi_debugfs": tpmi_debugfs}
             yield params

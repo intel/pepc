@@ -16,13 +16,13 @@ import typing
 from pepclibs.helperlibs import TestRunner
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _Pepc
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from typing import Final
 
 # Path to the TPMI debugfs dump test data directory.
-_TPMI_DEBUGFS_DUMP: Final = _Common.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+_TPMI_DEBUGFS_DUMP: Final = _TestsCommon.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
 # Debug messages use the default prefix: [timestamp] [time] [module,lineno].
 # Example: "[1745987654.12] [12:34:56] [TPMI,226] ..."

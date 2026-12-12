@@ -15,14 +15,14 @@ import pytest
 
 from pepclibs import _UncoreFreqSysfs, _UncoreFreqTPMI
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Union
 
     from pepclibs.CPUInfoTypes import RelNumsType
-    from tests._Common import CommonTestParamsAndCPUInfoTypedDict
+    from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _UncoreFreqObjType = Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
 
@@ -33,10 +33,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
     """
     Yield a dictionary with testing parameters.
 
-    Arguments are the same as in '_Common.get_cpuinfo_params()'.
+    Arguments are the same as in '_TestsCommon.get_cpuinfo_params()'.
     """
 
-    yield from _Common.get_cpuinfo_params(hostspec, username)
+    yield from _TestsCommon.get_cpuinfo_params(hostspec, username)
 
 def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> \
                                                         Generator[_UncoreFreqObjType, None, None]:

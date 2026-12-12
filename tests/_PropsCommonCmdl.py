@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from pepclibs.PropsTypes import PropsClassType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class PropsCmdlTestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """

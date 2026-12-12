@@ -17,13 +17,13 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
-from tests import _Common, _PropsCommonCmdl
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedDict, None, None]:
@@ -41,8 +41,8 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         A dictionary containing test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
-        params = _Common.build_params(pman)
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+        params = _TestsCommon.build_params(pman)
         yield params
 
 def test_aspm_info(params: CommonTestParamsTypedDict):

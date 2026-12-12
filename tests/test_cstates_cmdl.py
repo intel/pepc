@@ -19,7 +19,7 @@ import pytest
 from pepclibs import CPUInfo, CPUOnline, CStates
 from pepclibs.CStates import ErrorTryAnotherMechanism
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from tests import _Common, _PropsCommonCmdl
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -61,14 +61,14 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
         A dictionary with test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         with CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as cpuonline:
             # Online all CPUs before capturing the topology, so test parameters reflect the
             # complete CPU set regardless of the initial system state.
             cpuonline.online(cpus="all")
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
         _params = _PropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
         if typing.TYPE_CHECKING:

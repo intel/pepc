@@ -18,14 +18,14 @@ from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _PepcTopology
-from tests import _Common, _PropsCommonCmdl
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
     from typing import cast
 
     from pepclibs.CPUInfoTypes import ScopeNameType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -55,13 +55,13 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary containing test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CPUOnline.CPUOnline(pman=pman) as cpuonline:
         # Make sure all CPUs are online for the tests.
         cpuonline.online()
 
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
 
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)

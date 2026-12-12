@@ -21,7 +21,7 @@ from pepclibs import CPUInfo, CPUOnline, PStates
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.PStates import ErrorTryAnotherMechanism
-from tests import _Common, _PropsCommonCmdl
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -52,14 +52,14 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
         A dictionary with test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         with CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as cpuonline:
             # Online all CPUs before capturing the topology, so test parameters reflect the
             # complete CPU set regardless of the initial system state.
             cpuonline.online(cpus="all")
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
         yield _PropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
 def _get_good_info_opts(sname: ScopeNameType = "package") -> Generator[str, None, None]:

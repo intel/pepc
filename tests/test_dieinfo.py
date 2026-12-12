@@ -15,14 +15,14 @@ import typing
 import pytest
 
 from pepclibs import CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
-from tests import _Common
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._Common import CommonTestParamsTypedDict
+    from tests._TestsCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -48,14 +48,14 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman:
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
         proc_cpuinfo = ProcCpuinfo.get_proc_cpuinfo(pman)
 
         # TODO: Cover compute dies as well.
         if proc_cpuinfo["vfm"] not in CPUModels.MODELS_WITH_NONCOMP_DIES:
             pytest.skip(f"The CPU model '{proc_cpuinfo['vfm']}' does not support non-compute dies")
 
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)
 

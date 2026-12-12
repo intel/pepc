@@ -20,7 +20,7 @@ from pepclibs import CPUInfo, CPUOnline, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
 from pepclibs.Uncore import ErrorTryAnotherMechanism
-from tests import _Common, _PropsCommonCmdl
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -51,13 +51,13 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
         A dictionary containing test parameters.
     """
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
         with CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as online:
             # Online all CPUs.
             online.online()
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
         yield _PropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
 def _get_good_info_opts() -> Generator[str, None, None]:

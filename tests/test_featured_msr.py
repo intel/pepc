@@ -18,7 +18,7 @@ import pytest
 from pepclibs import CPUInfo
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 from pepclibs.msr import MSR, PCStateConfigCtl
-from tests import _Common, _MSRCommon
+from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
@@ -439,7 +439,7 @@ def test_msr_read_unknown_value():
 
     fname = "pkg_cstate_limit"
 
-    with _Common.get_pman("emulation:cpx0") as pman, \
+    with _TestsCommon.get_pman("emulation:cpx0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          MSR.MSR(cpuinfo, pman=pman) as msr, \
          PCStateConfigCtl.PCStateConfigCtl(cpuinfo, pman=pman, msr=msr) as pcstatectl:

@@ -16,7 +16,7 @@ import pytest
 
 from pepclibs import CPUInfo, Uncore
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from tests import _Common, _PropsCommon
+from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -42,10 +42,10 @@ def get_params(hostspec: str,
 
     enable_cache = request.param
 
-    with _Common.get_pman(hostspec, username=username) as pman, \
+    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
-        params = _Common.build_params(pman)
+        params = _TestsCommon.build_params(pman)
         yield _PropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data() -> Generator[tuple[str, str | int], None, None]:
