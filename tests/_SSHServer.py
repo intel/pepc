@@ -8,7 +8,7 @@
 """
 An SSH server with an SFTP server, which runs in the test process. The SFTP server provides test
 files, some of which freeze like a frozen host. The SSH server does not run commands, it replies
-to every command with a fake PID and exit code 1.
+to every command with a fake PID and exit code 1, or with a fake PID and a signal.
 
 Public classes overview.
 
@@ -106,16 +106,18 @@ class _ServerInterface(paramiko.ServerInterface):
     execution.
     """
 
-    def __init__(self, unfreeze: threading.Event | None):
+    def __init__(self, unfreeze: threading.Event | None, exit_signal: str = ""):
         """
         Initialize a class instance.
 
         Args:
             unfreeze: If not 'None', SFTP subsystem requests wait for this event, like a frozen
                       host.
+            exit_signal: Same as in 'SSHServer.__init__()'.
         """
 
         self._unfreeze = unfreeze
+        self._exit_signal = exit_signal
 
     def get_allowed_auths(self, username: str) -> str:
         """Allow only password authentication."""
@@ -134,19 +136,60 @@ class _ServerInterface(paramiko.ServerInterface):
             return common.OPEN_SUCCEEDED
         return common.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
 
+    @staticmethod
+    def _send_exit_signal(channel: paramiko.Channel, signame: str):
+        """
+        Send the 'exit-signal' request, which tells the client that a signal killed the command.
+
+        Args:
+            channel: The channel of the command.
+            signame: The signal name without the "SIG" prefix, for example "KILL".
+
+        Notes:
+            - Paramiko has no method for sending 'exit-signal', so build the request the same way
+              as 'paramiko.Channel.send_exit_status()' does.
+        """
+
+        msg = paramiko.Message()
+        msg.add_byte(common.cMSG_CHANNEL_REQUEST)
+        msg.add_int(channel.remote_chanid)
+        msg.add_string("exit-signal")
+        # The "want reply" flag.
+        msg.add_boolean(False)
+        msg.add_string(signame)
+        # The "core dumped" flag, the error message, and the language tag.
+        msg.add_boolean(False)
+        msg.add_string("")
+        msg.add_string("")
+        send_user_message = getattr(channel.transport, "_send_user_message")  # noqa: B009
+        send_user_message(msg)
+
     def check_channel_exec_request(self, channel: paramiko.Channel, command: bytes) -> bool:
         """
-        Fake running a command: print a fake PID and an error message, and exit with code 1.
+        Fake running a command: print a fake PID and an error message, and exit with code 1. If
+        'exit_signal' was given, report that the signal killed the command instead.
 
         Notes:
             - Send the output, the exit status, and EOF before accepting the request, but do not
               close the channel. The client buffers them until it gets the reply. If the channel
               closed before the reply, the client would fail the request.
+            - With 'exit_signal', close the channel shortly after accepting the request, like an
+              SSH server closes the channel after a signal kills the command. Paramiko clients
+              without 'exit-signal' support learn that the command ended only when the channel
+              closes.
         """
 
         channel.sendall(b"1\n")
         channel.sendall_stderr(b"The test SSH server does not run commands\n")
-        channel.send_exit_status(1)
+
+        if self._exit_signal:
+            self._send_exit_signal(channel, self._exit_signal)
+            timer = threading.Timer(0.2, channel.close)
+            timer.daemon = True
+            timer.start()
+        else:
+            channel.send_exit_status(1)
+
         channel.shutdown_write()
         return True
 
@@ -160,18 +203,21 @@ class _ServerInterface(paramiko.ServerInterface):
 class SSHServer(ClassHelpers.SimpleCloseContext):
     """An SSH server with the test SFTP server, which runs in the test process."""
 
-    def __init__(self, freeze_subsystem: bool = False):
+    def __init__(self, freeze_subsystem: bool = False, exit_signal: str = ""):
         """
         Initialize a class instance and start the server on a free port of the loopback interface.
 
         Args:
             freeze_subsystem: If True, SFTP subsystem requests freeze.
+            exit_signal: If not empty, report that this signal killed every command, instead of
+                         exit code 1. The signal name has no "SIG" prefix, for example "KILL".
         """
 
         # The event that ends all freezes.
         self.unfreeze = threading.Event()
 
         self._freeze_subsystem = freeze_subsystem
+        self._exit_signal = exit_signal
         self._transport: paramiko.Transport | None = None
         self._key = paramiko.RSAKey.generate(2048)
 
@@ -203,7 +249,7 @@ class SSHServer(ClassHelpers.SimpleCloseContext):
         self._transport = transport
 
         unfreeze = self.unfreeze if self._freeze_subsystem else None
-        transport.start_server(server=_ServerInterface(unfreeze))
+        transport.start_server(server=_ServerInterface(unfreeze, exit_signal=self._exit_signal))
 
 def get_ssh_pman(server: SSHServer,
                  tmp_path: Path,

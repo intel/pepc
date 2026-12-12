@@ -6,8 +6,8 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Tests for the 'SSHProcessManager' internals. The tests use fake 'ssh' and 'scp' tools and fake
-paramiko objects, and do not need a host.
+Tests for the 'SSHProcessManager' internals. The tests use fake 'ssh' and 'scp' tools, fake
+paramiko objects, and the test SSH server, and do not need a host.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import signal
 import threading
 import time
 import types
@@ -25,6 +26,7 @@ import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, _ProcessManagerBase
 from pepclibs.helperlibs.Exceptions import ErrorTimeOut
+from tests import _SSHServer
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
@@ -320,3 +322,24 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert time.monotonic() - start_time < 8
     assert transport.chan.closed.is_set()
     assert "testhost" in str(excinfo.value)
+
+def test_ssh_exit_signal(tmp_path: Path):
+    """
+    Test that the exit code of a remote command killed by a signal is the negative signal number,
+    like in 'LocalProcessManager'.
+    """
+
+    with _SSHServer.SSHServer(exit_signal="KILL") as server, \
+         _SSHServer.get_ssh_pman(server, tmp_path) as pman:
+        exitcode = pman.run("true", intsh=False).exitcode
+        assert exitcode == -signal.SIGKILL, \
+               f"Bad exit code {exitcode} of a command killed by SIGKILL, expected " \
+               f"{-signal.SIGKILL}"
+
+    # Paramiko ignores an unknown signal name, and the exit code is -1, like without 'exit-signal'
+    # support.
+    with _SSHServer.SSHServer(exit_signal="NOSUCHSIGNAL") as server, \
+         _SSHServer.get_ssh_pman(server, tmp_path) as pman:
+        exitcode = pman.run("true", intsh=False).exitcode
+        assert exitcode == -1, \
+               f"Bad exit code {exitcode} of a command killed by an unknown signal, expected -1"

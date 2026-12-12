@@ -22,12 +22,14 @@ Public classes overview.
 from __future__ import annotations
 
 import contextlib
+import functools
 import glob
 import logging
 import os
 import random
 import re
 import shlex
+import signal
 import socket
 import stat
 import threading
@@ -66,6 +68,51 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 logging.getLogger("paramiko").setLevel(logging.WARNING)
 
 _FAKE_EXIT_CODE: Final = 69696969
+
+# The number of the SSH channel request message, from RFC 4254.
+_MSG_CHANNEL_REQUEST: Final = 98
+
+def _handle_chan_request(orig_handler: Callable[[paramiko.Channel, paramiko.Message], None],
+                         chan: paramiko.Channel,
+                         msg: paramiko.Message) -> None:
+    """
+    Handle an SSH channel request message from the server, adding support for the 'exit-signal'
+    request, which paramiko ignores.
+
+    When a signal kills a remote process, the SSH server sends the 'exit-signal' request instead
+    of the 'exit-status' request. Paramiko ignores 'exit-signal', so the exit status of the process
+    stays -1. The signal number is lost, and the exit status is the same as when the connection is
+    lost. Set the exit status to the negative signal number instead, like 'subprocess.Popen' does.
+    Pass the other requests to 'orig_handler'.
+
+    Args:
+        orig_handler: The paramiko channel request handler.
+        chan: The channel the request is for.
+        msg: The request message.
+
+    Notes:
+        - The code relies on paramiko internals: the 'packet' attribute of 'paramiko.Message', and
+          the 'exit_status' and 'status_event' attributes of 'paramiko.Channel'.
+    """
+
+    pos = msg.packet.tell()
+
+    if msg.get_text() == "exit-signal":
+        # Skip the "want reply" flag, the server does not want a reply to 'exit-signal'.
+        msg.get_boolean()
+        signame = msg.get_text()
+        try:
+            signum = signal.Signals[f"SIG{signame}"].value
+        except KeyError:
+            _LOG.debug("Unknown signal name '%s' in an SSH 'exit-signal' request", signame)
+        else:
+            # Same as paramiko does for the 'exit-status' request.
+            chan.exit_status = -signum
+            chan.status_event.set()
+            return
+
+    msg.packet.seek(pos)
+    orig_handler(chan, msg)
 
 class SSHProcess(_ProcessManagerBase.ProcessBase):
     """
@@ -238,8 +285,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self.exitcode = self._recv_exit_status_timeout(timeout)
 
         # Exit status -1 does not come from the process, because exit codes are 0-255 and 'exit(-1)'
-        # gives 255. Paramiko returns -1 when the channel closed without an exit status, because
-        # the process was killed by a signal or because the connection was lost.
+        # gives 255. Paramiko returns -1 when the channel closed without an exit status, for
+        # example because the connection was lost.
         # pylint: disable-next=protected-access
         if self.exitcode in (None, -1) and not self.pman._is_connected():
             raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the following "
@@ -859,6 +906,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         if transport and keepalive > 0:
             _LOG.debug("Setting SSH keepalive interval to %d seconds", keepalive)
             transport.set_keepalive(keepalive)
+
+        if transport:
+            # Handle the 'exit-signal' requests of this connection, but not of other paramiko
+            # connections in the process. The handler table is a paramiko implementation detail.
+            handlers = dict(getattr(transport, "_channel_handler_table"))  # noqa: B009
+            orig_handler = handlers[_MSG_CHANNEL_REQUEST]
+            handlers[_MSG_CHANNEL_REQUEST] = functools.partial(_handle_chan_request, orig_handler)
+            setattr(transport, "_channel_handler_table", handlers)  # noqa: B010
 
     def _drop_intsh(self):
         """
