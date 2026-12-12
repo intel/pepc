@@ -155,6 +155,9 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self.stdin: paramiko.ChannelFile
         self.streams: list[Callable[[int], bytes]]
 
+        # The SSH transport of the channel, the SSH connection the process runs over.
+        self._transport = pobj.get_transport()
+
         # The below attributes are used when the process runs in an interactive shell.
         #
         # The marker indicating that the command has finished.
@@ -216,8 +219,24 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         else:
             super().close()
 
+    def _is_connected(self) -> bool:
+        """Return 'True' if the SSH connection of the process is active, 'False' otherwise."""
+
+        return self._transport is not None and self._transport.is_active()
+
     def _kill(self):
-        """Refer to 'ProcessBase._kill()'."""
+        """
+        Refer to 'ProcessBase._kill()'.
+
+        Notes:
+            - Do nothing if the SSH connection of the process is not active. The process dies with
+              the connection, and the kernel may already have given its PID to another process.
+        """
+
+        if not self._is_connected():
+            self._dbg("SSHProcess._kill(): The SSH connection is not active, not killing PID %d",
+                      self.pid)
+            return
 
         if self._marker:
             # Intsh process: kill only the command PID, not the interactive shell.
@@ -283,8 +302,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         # Exit status -1 does not come from the process, because exit codes are 0-255 and 'exit(-1)'
         # gives 255. Paramiko returns -1 when the channel closed without an exit status, for
         # example because the connection was lost.
-        # pylint: disable-next=protected-access
-        if self.exitcode in (None, -1) and not self.pman._is_connected():
+        if self.exitcode in (None, -1) and not self._is_connected():
             raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the following "
                                f"command:\n{self.cmd}")
 
@@ -472,8 +490,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             elif data is None:
                 # The stream was closed, meaning the interactive shell itself exited (e.g., crashed
                 # or was killed) before printing the markers.
-                # pylint: disable-next=protected-access
-                if not self.pman._is_connected():
+                if not self._is_connected():
                     raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the "
                                        f"following command:\n{self.cmd}")
                 raise Error(f"The interactive shell process{self.hostmsg} closed stream {streamid} "

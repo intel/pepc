@@ -24,8 +24,13 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, _ProcessManagerBase
-from pepclibs.helperlibs.Exceptions import ErrorTimeOut
+from pepclibs.helperlibs import (
+    ClassHelpers,
+    LocalProcessManager,
+    SSHProcessManager,
+    _ProcessManagerBase,
+)
+from pepclibs.helperlibs.Exceptions import ErrorConnect, ErrorTimeOut
 from tests import _FakeSSHServer
 
 if typing.TYPE_CHECKING:
@@ -361,3 +366,34 @@ def test_ssh_hung_kill(tmp_path: Path):
         assert len(server.exec_cmds) == 2, \
                f"Expected the command and one kill command, the server got:\n{cmds}"
         assert "kill" in server.exec_cmds[1], f"Not a kill command: {server.exec_cmds[1]}"
+
+def test_ssh_process_own_connection(tmp_path: Path):
+    """
+    Test that an 'SSHProcess' object checks its own SSH connection, not the current connection of
+    the process manager, and does not kill its process over another connection.
+    """
+
+    (tmp_path / "old").mkdir()
+    (tmp_path / "new").mkdir()
+
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=2) as old_server, \
+         _FakeSSHServer.FakeSSHServer() as new_server, \
+         _FakeSSHServer.get_ssh_pman(old_server, tmp_path / "old") as pman, \
+         _FakeSSHServer.get_ssh_pman(new_server, tmp_path / "new") as new_pman:
+        waited_proc = pman.run_async("sleep 100", intsh=False)
+        closed_proc = pman.run_async("sleep 200", intsh=False)
+
+        # Move the process manager to the SSH connection of 'new_pman'.
+        ClassHelpers.close(pman, close_attrs=("ssh",))
+        pman.ssh = new_pman.ssh
+
+        with pytest.raises(ErrorConnect):
+            waited_proc.wait(timeout=1)
+        waited_proc.close()
+
+        # The exit code of 'closed_proc' is not known, so 'close()' would kill the process.
+        closed_proc.close()
+
+        cmds = "\n".join(new_server.exec_cmds)
+        assert not new_server.exec_cmds, \
+               f"The process was killed over another SSH connection, the server got:\n{cmds}"
