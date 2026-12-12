@@ -16,7 +16,7 @@ import typing
 
 import pytest
 
-from pepclibs import CPUInfo, PStates
+from pepclibs import CPUInfo, PStates, _CPUFreqSysfs
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 from tests import _PropsCommon, _TestsCommon
 
@@ -289,3 +289,38 @@ def test_hwp_perf_vs_freq(params: PropsTestParamsTypedDict):
 
     assert hwp_max_perf == expected_perf, \
            f"'hwp_max_perf' ({hwp_max_perf}) != max_freq / bus_clock ({expected_perf}) on CPU {cpu}"
+
+def test_turbo_toggle_cache():
+    """
+    Test that toggling turbo drops the cached min. and max. CPU frequencies of all CPUs, because
+    the kernel adjusts them to the new max. frequency limit.
+    """
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
+        cpus = [0, 1]
+
+        # Read the frequencies to cache them.
+        list(cpufreq.get_min_freq(cpus))
+        list(cpufreq.get_max_freq(cpus))
+
+        # Change the sysfs files of CPU 1 behind the cache, the way the kernel does it when turbo
+        # is toggled.
+        new_freqs = {"min": 1000000, "max": 2000000}
+        for ftype, freq in new_freqs.items():
+            path = f"/sys/devices/system/cpu/cpufreq/policy1/scaling_{ftype}_freq"
+            with pman.open(path, "w") as fobj:
+                fobj.write(f"{freq}\n")
+
+        # Toggle turbo for CPU 0 only. Turbo is global, so CPU 1 is affected as well.
+        cpufreq.set_turbo(False, [0])
+
+        min_freq = dict(cpufreq.get_min_freq(cpus))[1]
+        max_freq = dict(cpufreq.get_max_freq(cpus))[1]
+        assert min_freq == new_freqs["min"] * 1000, \
+               f"CPU 1 min. frequency after turbo toggle is {min_freq} Hz, expected " \
+               f"{new_freqs['min'] * 1000} Hz"
+        assert max_freq == new_freqs["max"] * 1000, \
+               f"CPU 1 max. frequency after turbo toggle is {max_freq} Hz, expected " \
+               f"{new_freqs['max'] * 1000} Hz"

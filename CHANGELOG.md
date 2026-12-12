@@ -29,6 +29,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix TPMI uncore frequency (UFS) cluster accesses using a partial or invalid
   cluster map after a failed cluster map read. Later attempts now report the
   error.
+- Fix stale minimum and maximum CPU frequencies after toggling turbo. Values
+  read before the toggle were reused, even though the kernel changes them.
 
 ### Added
 

@@ -1033,11 +1033,13 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         # important because the turbo setting may affect the max. frequency limit.
         self._sysfs_io.flush_transaction()
 
-        for cpu in cpus:
-            # The max. frequency limit may change when turbo is enabled or disabled. Clear the
-            # frequency paths cache to force re-reading the sysfs paths.
-            path = self._get_cpu_freq_sysfs_path("max", cpu, limit=True)
-            self._sysfs_io.cache_remove(path)
+        # Turbo is global. Toggling it changes the max. frequency limit of all CPUs, and the kernel
+        # adjusts the min. and max. frequencies to the new limit. Remove the cached values of these
+        # files for all CPUs, not only for 'cpus'.
+        for ftype in ("min", "max"):
+            for paths in self._path_cache.get(ftype, {}).values():
+                for path in paths.values():
+                    self._sysfs_io.cache_remove(path)
 
     def __get_governor(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
         """Implement 'get_governor()'. Arguments are the same."""
