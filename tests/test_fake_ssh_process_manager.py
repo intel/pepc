@@ -7,7 +7,7 @@
 
 """
 Tests for the 'SSHProcessManager' internals. The tests use fake 'ssh' and 'scp' tools, fake
-paramiko objects, and the test SSH server, and do not need a host.
+paramiko objects, and the fake SSH server, and do not need a host.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, _ProcessManagerBase
 from pepclibs.helperlibs.Exceptions import ErrorTimeOut
-from tests import _SSHServer
+from tests import _FakeSSHServer
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
@@ -329,8 +329,8 @@ def test_ssh_exit_signal(tmp_path: Path):
     like in 'LocalProcessManager'.
     """
 
-    with _SSHServer.SSHServer(exit_signal="KILL") as server, \
-         _SSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _FakeSSHServer.FakeSSHServer(exit_signal="KILL") as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         exitcode = pman.run("true", intsh=False).exitcode
         assert exitcode == -signal.SIGKILL, \
                f"Bad exit code {exitcode} of a command killed by SIGKILL, expected " \
@@ -338,8 +338,8 @@ def test_ssh_exit_signal(tmp_path: Path):
 
     # Paramiko ignores an unknown signal name, and the exit code is -1, like without 'exit-signal'
     # support.
-    with _SSHServer.SSHServer(exit_signal="NOSUCHSIGNAL") as server, \
-         _SSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _FakeSSHServer.FakeSSHServer(exit_signal="NOSUCHSIGNAL") as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         exitcode = pman.run("true", intsh=False).exitcode
         assert exitcode == -1, \
                f"Bad exit code {exitcode} of a command killed by an unknown signal, expected -1"

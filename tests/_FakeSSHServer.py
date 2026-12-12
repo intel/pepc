@@ -6,17 +6,17 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-An SSH server with an SFTP server, which runs in the test process. The SFTP server provides test
-files, some of which freeze like a frozen host. The SSH server does not run commands, it replies
-to every command with a fake PID and exit code 1, or with a fake PID and a signal.
+A fake SSH server with an SFTP server, which runs in the test process. The SFTP server provides
+test files, some of which freeze like a frozen host. The SSH server does not run commands, it
+replies to every command with a fake PID and exit code 1, or with a fake PID and a signal.
 
 Public classes overview.
 
-    - 'SSHServer' - an SSH server with the test SFTP server.
+    - 'FakeSSHServer' - a fake SSH server with the test SFTP server.
 
 Public functions overview.
 
-    - 'get_ssh_pman()' - connect to the test SSH server.
+    - 'get_ssh_pman()' - connect to the fake SSH server.
 
 Public constants overview.
 
@@ -102,7 +102,7 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
 
 class _ServerInterface(paramiko.ServerInterface):
     """
-    The test SSH server interface, which accepts any password, allows SFTP, and fakes command
+    The fake SSH server interface, which accepts any password, allows SFTP, and fakes command
     execution.
     """
 
@@ -113,7 +113,7 @@ class _ServerInterface(paramiko.ServerInterface):
         Args:
             unfreeze: If not 'None', SFTP subsystem requests wait for this event, like a frozen
                       host.
-            exit_signal: Same as in 'SSHServer.__init__()'.
+            exit_signal: Same as in 'FakeSSHServer.__init__()'.
         """
 
         self._unfreeze = unfreeze
@@ -180,7 +180,7 @@ class _ServerInterface(paramiko.ServerInterface):
         """
 
         channel.sendall(b"1\n")
-        channel.sendall_stderr(b"The test SSH server does not run commands\n")
+        channel.sendall_stderr(b"The fake SSH server does not run commands\n")
 
         if self._exit_signal:
             self._send_exit_signal(channel, self._exit_signal)
@@ -200,8 +200,8 @@ class _ServerInterface(paramiko.ServerInterface):
             self._unfreeze.wait()
         return super().check_channel_subsystem_request(channel, name)
 
-class SSHServer(ClassHelpers.SimpleCloseContext):
-    """An SSH server with the test SFTP server, which runs in the test process."""
+class FakeSSHServer(ClassHelpers.SimpleCloseContext):
+    """A fake SSH server with the test SFTP server, which runs in the test process."""
 
     def __init__(self, freeze_subsystem: bool = False, exit_signal: str = ""):
         """
@@ -251,14 +251,14 @@ class SSHServer(ClassHelpers.SimpleCloseContext):
         unfreeze = self.unfreeze if self._freeze_subsystem else None
         transport.start_server(server=_ServerInterface(unfreeze, exit_signal=self._exit_signal))
 
-def get_ssh_pman(server: SSHServer,
+def get_ssh_pman(server: FakeSSHServer,
                  tmp_path: Path,
                  hostmsg: str = "") -> SSHProcessManager.SSHProcessManager:
     """
-    Connect to the test SSH server with a 1 second connection timeout and default timeout.
+    Connect to the fake SSH server with a 1 second connection timeout and default timeout.
 
     Args:
-        server: The test SSH server.
+        server: The fake SSH server.
         tmp_path: The temporary directory for the private key file.
         hostmsg: Same as in 'SSHProcessManager.SSHProcessManager()'.
 

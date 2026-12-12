@@ -17,15 +17,15 @@ from pathlib import Path
 
 import pytest
 
-from tests import _SSHServer
+from tests import _FakeSSHServer
 
 
 def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
     """Test that closing an SSH process manager closes its SFTP session without warnings."""
 
-    with _SSHServer.SSHServer() as server:
-        pman = _SSHServer.get_ssh_pman(server, tmp_path)
-        assert pman.read_file("/hello") == _SSHServer.HELLO_DATA.decode()
+    with _FakeSSHServer.FakeSSHServer() as server:
+        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path)
+        assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
 
         # pylint: disable-next=protected-access
         sftp_chan = pman._sftp_chan
