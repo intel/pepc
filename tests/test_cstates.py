@@ -233,3 +233,25 @@ def test_cstates_info_cpu_without_cpuidle(monkeypatch: pytest.MonkeyPatch):
                                  f"expected {cpus}"
     assert result[1] == {}, f"CPU 1 has no 'cpuidle' directory, but got: {result[1]}"
     assert result[0] and result[2], "CPUs 0 and 2 have no C-states information"
+
+def test_reduce_cpus_ioscope_partial_group():
+    """
+    Test that reducing CPUs to one CPU per I/O scope group keeps a group whose first CPU is not
+    in the CPU list.
+    """
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        siblings = cpuinfo.get_cpu_siblings(0, "core")
+        assert len(siblings) > 1, f"CPU 0 has no core siblings: {siblings}"
+
+        # Emulated hosts disable the I/O scope optimization, enable it for this test.
+        # pylint: disable-next=protected-access
+        pobj._enable_scope = True
+
+        cpus = siblings[1:]
+        # pylint: disable-next=protected-access
+        reduced = pobj._reduce_cpus_ioscope(cpus, "core")
+        assert reduced == [cpus[0]], f"Reduced CPUs {cpus} of core 0 to {reduced}, expected " \
+                                     f"[{cpus[0]}]"

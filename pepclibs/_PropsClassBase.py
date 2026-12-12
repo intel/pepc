@@ -1936,7 +1936,8 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             iosname: I/O scope name to group CPUs by.
 
         Returns:
-            List of reduced CPU numbers, containing one CPU per I/O scope group.
+            List of reduced CPU numbers, containing the first CPU from 'cpus' of every I/O scope
+            group, in the order of 'cpus'.
         """
 
         if not self._enable_scope:
@@ -1945,21 +1946,14 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         if iosname == "CPU":
             return cpus
 
-        handled = set()
-        reduced = set()
+        handled: set[int] = set()
+        result: list[int] = []
         for cpu in cpus:
             if cpu in handled:
                 continue
 
-            siblings = self._cpuinfo.get_cpu_siblings(cpu, iosname)
-            reduced.add(siblings[0])
-            if len(siblings) > 1:
-                handled.update(siblings[1:])
-
-        result = []
-        for cpu in cpus:
-            if cpu in reduced:
-                result.append(cpu)
+            result.append(cpu)
+            handled.update(self._cpuinfo.get_cpu_siblings(cpu, iosname))
 
         return result
 
