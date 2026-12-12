@@ -25,6 +25,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   values outside the HWP lowest and highest performance levels, or a minimum
   above the maximum. Setting both options now works in any order, as with
   `--min-freq` and `--max-freq`.
+- Fix stale MSR values in the pepc library cache after a failed batched MSR
+  write, and fix a failed batched MSR or sysfs write leaving the batch open, so
+  that starting a new batch failed.
 
 ### Added
 

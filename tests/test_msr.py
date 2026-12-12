@@ -15,8 +15,9 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from pepclibs.msr import TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
+from pepclibs import CPUInfo
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPerCPUPath
+from pepclibs.msr import MSR, TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
 from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
@@ -388,3 +389,43 @@ def test_msr_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unload_
         if unload_fails:
             assert "Also failed to unload the 'msr' driver" in errmsg, \
                    f"The error message does not mention the unload failure:\n{errmsg}"
+
+def test_msr_transaction_flush_failure(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a failed MSR transaction commit drops the buffered values from the cache and ends the
+    transaction.
+    """
+
+    regaddr = 0x774
+    cpu = 0
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         MSR.MSR(cpuinfo, pman=pman) as msr:
+        orig_val = msr.read_cpu(regaddr, cpu)
+
+        def _fail_write():
+            """Fail writing the transaction buffer."""
+
+            path = _SimpleMSR.SimpleMSR.format_msr_device_path(cpu)
+            raise ErrorPerCPUPath("Input/output error", cpu=cpu, path=path)
+
+        monkeypatch.setattr(msr, "_transaction_write_emulation", _fail_write)
+
+        msr.start_transaction()
+        msr.write_cpu(regaddr, orig_val ^ 1, cpu)
+        with pytest.raises(ErrorPerCPUPath):
+            msr.commit_transaction()
+
+        val = msr.read_cpu(regaddr, cpu)
+        assert val == orig_val, f"Read {val:#x} after the failed write, expected {orig_val:#x}"
+
+        # A new transaction must start, and it must not write the values of the failed one.
+        monkeypatch.undo()
+        msr.start_transaction()
+        msr.commit_transaction()
+
+        with MSR.MSR(cpuinfo, pman=pman, enable_cache=False) as nocache_msr:
+            val = nocache_msr.read_cpu(regaddr, cpu)
+        assert val == orig_val, f"MSR {regaddr:#x} is {val:#x} after an empty transaction, " \
+                                f"expected {orig_val:#x}"

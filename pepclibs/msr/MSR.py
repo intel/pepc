@@ -378,6 +378,15 @@ for cpu, cpus_info in transaction_buffer.items():
                                               f"(file '{path}'):\n{err.indent(2)}",
                                               cpu=cpu, path=path) from err
 
+    def _drop_transaction_buffer(self):
+        """Clear the transaction buffer and remove the buffered values from the cache."""
+
+        for cpu, cpus_info in self._transaction_buffer.items():
+            for regaddr, regval_info in cpus_info.items():
+                self._cache.remove(regaddr, cpu, sname=regval_info["iosname"])
+
+        self._transaction_buffer.clear()
+
     def flush_transaction(self) -> bool:
         """
         Flush the transaction buffer and write all buffered data to the MSRs.
@@ -385,6 +394,9 @@ for cpu, cpus_info in transaction_buffer.items():
         If multiple writes to the same MSR exist, merge them into a single write operation. The
         transaction does not stop after flushing. If verification is requested for any write, verify
         the written values after flushing. Clear the transaction buffer after writing.
+
+        If writing fails, clear the transaction buffer and drop the buffered values from the cache,
+        because it is unknown which of them reached the hardware.
 
         Returns:
             True if there was data to flush and the operation was performed, False if there was no
@@ -400,12 +412,16 @@ for cpu, cpus_info in transaction_buffer.items():
 
         _LOG.debug("Flushing the MSR transaction buffer")
 
-        if self._pman.is_remote or self._use_sudo:
-            self._transaction_write_optimized(su=self._use_sudo)
-        elif self._pman.is_emulated:
-            self._transaction_write_emulation()
-        else:
-            self._transaction_write_local()
+        try:
+            if self._pman.is_remote or self._use_sudo:
+                self._transaction_write_optimized(su=self._use_sudo)
+            elif self._pman.is_emulated:
+                self._transaction_write_emulation()
+            else:
+                self._transaction_write_local()
+        except Error:
+            self._drop_transaction_buffer()
+            raise
 
         # Form a temporary dictionary for verifying the contents of the MSRs written to by the
         # transaction.
@@ -435,7 +451,7 @@ for cpu, cpus_info in transaction_buffer.items():
     def commit_transaction(self):
         """
         Commit the current MSR transaction by flushing all buffered data to the MSRs and closing the
-        transaction.
+        transaction, even if flushing fails.
 
         This method does not provide atomicity guarantees. It is intended as an optimization to
         reduce the number of MSR I/O operations.
@@ -444,8 +460,11 @@ for cpu, cpus_info in transaction_buffer.items():
         if not self._in_transaction:
             raise Error("Cannot commit transaction: No transaction is currently in progress")
 
-        flushed = self.flush_transaction()
-        self._in_transaction = False
+        try:
+            flushed = self.flush_transaction()
+        finally:
+            self._in_transaction = False
+
         if flushed:
             _LOG.debug("MSR transaction has been committed")
         else:

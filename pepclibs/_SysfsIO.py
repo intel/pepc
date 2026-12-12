@@ -623,7 +623,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
 
     def commit_transaction(self):
         """
-        Commit the current transaction by writing all buffered data to the sysfs files.
+        Commit the current transaction by writing all buffered data to the sysfs files and closing
+        the transaction, even if writing fails.
 
         This operation does not provide atomicity. It is intended as an optimization to reduce the
         number of sysfs I/O operations.
@@ -632,8 +633,11 @@ for path, (val, verify, retries, sleep) in winfo.items():
         if not self._in_transaction:
             raise Error("Cannot commit a transaction, it did not start")
 
-        self.flush_transaction()
-        self._in_transaction = False
+        try:
+            self.flush_transaction()
+        finally:
+            self._in_transaction = False
+
         _LOG.debug("Transaction in SysfsIO has been committed")
 
     def read(self,
