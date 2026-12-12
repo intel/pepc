@@ -66,7 +66,7 @@ def get_test_data_base() -> Path:
 
     return get_prj_src_path() / "tests" / "test-data"
 
-def _get_emul_data_path(dataset: str) -> Path:
+def get_emul_data_path(dataset: str) -> Path:
     """
     Get the path to the emulation data for the specified dataset.
 
@@ -97,7 +97,7 @@ def get_pman(hostspec: str, username: str = "") -> ProcessManagerType:
     dspath: Path | None = None
     if hostspec.startswith("emulation:"):
         dataset = hostspec.split(":", maxsplit=2)[1]
-        dspath = _get_emul_data_path(dataset)
+        dspath = get_emul_data_path(dataset)
 
     pman = ProcessManager.get_pman(hostspec, username=username)
 

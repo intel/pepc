@@ -262,6 +262,30 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                         cpu_tdict[cpu]["package"] = package
                         cpu_tdict[cpu]["core"] = core
 
+    @staticmethod
+    def _add_fake_modules(cpu_tdict: dict[int, dict[ScopeNameType, int]], cpus: AbsNumsType):
+        """
+        Add fake module numbers for the specified CPUs to the CPU topology dictionary. Use this when
+        the L2 cache topology information, which provides the real module numbers, is not
+        available.
+
+        Treat every core as a module, and number the modules by enumerating the (package, core)
+        pairs in sorted order. Module numbers must be globally unique, but core numbers are unique
+        only within a package, so the core numbers cannot be used as module numbers.
+
+        Args:
+            cpu_tdict: CPU topology dictionary to update with module information. Must include core
+                       and package numbers.
+            cpus: CPU numbers for which to add module numbers.
+        """
+
+        pairs = sorted({(cpu_tdict[cpu]["package"], cpu_tdict[cpu]["core"]) for cpu in cpus})
+        pair_to_module = {pair: module for module, pair in enumerate(pairs)}
+
+        for cpu in cpus:
+            pair = (cpu_tdict[cpu]["package"], cpu_tdict[cpu]["core"])
+            cpu_tdict[cpu]["module"] = pair_to_module[pair]
+
     def _add_modules_remote(self,
                             cpu_tdict: dict[int, dict[ScopeNameType, int]],
                             cpus: AbsNumsType) -> None:
@@ -310,10 +334,9 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                                 f"Found for some CPUs but not for CPU {cpu}")
 
                 # First CPU failure: cache topology info not available system-wide.
-                _LOG.debug("No CPU cache topology info found%s", self._pman.hostmsg)
-
-                for cpu in cpus:
-                    cpu_tdict[cpu]["module"] = cpu_tdict[cpu]["core"]
+                _LOG.debug("No CPU cache topology info found%s, using fake module numbers, "
+                           "one per core", self._pman.hostmsg)
+                self._add_fake_modules(cpu_tdict, cpus)
                 return
 
             what = f"contents of file at '{id_path}'{self._pman.hostmsg}"
@@ -365,11 +388,9 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                                 f"Found for some CPUs but not for CPU {cpu}") from err
 
                 # First CPU failure: cache topology info not available system-wide.
-                _LOG.debug("No CPU cache topology info found%s:\n%s.",
-                           self._pman.hostmsg, err.indent(2))
-
-                for cpu in cpus:
-                    cpu_tdict[cpu]["module"] = cpu_tdict[cpu]["core"]
+                _LOG.debug("No CPU cache topology info found%s, using fake module numbers, "
+                           "one per core:\n%s", self._pman.hostmsg, err.indent(2))
+                self._add_fake_modules(cpu_tdict, cpus)
                 break
 
             cache_info_available = True

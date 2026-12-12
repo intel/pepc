@@ -12,19 +12,20 @@
 from __future__ import annotations
 
 import random
+import shutil
 import typing
 
 import pytest
 
-from pepclibs import CPUInfoVars
-from pepclibs.helperlibs import Trivial
+from pepclibs import CPUInfo, CPUInfoVars
+from pepclibs.helperlibs import EmulProcessManager, Trivial
 from tests import _Common
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
+    from pathlib import Path
     from typing import Any, Final, TypedDict, cast
 
-    from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType, ScopeNameType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._Common import CommonTestParamsTypedDict
@@ -821,3 +822,37 @@ def test_cpuinfo_noncomp_dies(params: CommonTestParamsTypedDict):
                 assert cpus == [], \
                        f"dies_to_cpus() with non-compute die {die} returned {cpus}, " \
                        f"expected empty list"
+
+def test_modules_without_cache_info(tmp_path: Path):
+    """
+    Test that on a multi-package host without L2 cache topology information in sysfs, every core
+    is a module, and no module spans packages.
+    """
+
+    # Make a copy of a 2-package dataset without the L2 cache topology information.
+    dspath = tmp_path / "cpx0-nol2"
+    shutil.copytree(_Common.get_emul_data_path("cpx0"), dspath)
+    inlinefiles = dspath / "sys" / "inlinefiles.txt"
+    lines = inlinefiles.read_text(encoding="utf-8").splitlines(keepends=True)
+    lines = [line for line in lines if "/cache/index2/" not in line]
+    inlinefiles.write_text("".join(lines), encoding="utf-8")
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(dspath)
+
+        with CPUInfo.CPUInfo(pman=pman) as cpuinfo:
+            packages = cpuinfo.get_packages()
+            assert len(packages) > 1, f"Expected a multi-package dataset, got packages {packages}"
+
+            modules_count = cpuinfo.get_modules_count()
+            cores_count = cpuinfo.get_cores_count()
+            assert modules_count == cores_count, \
+                   f"Expected {cores_count} modules, one per core, got {modules_count}"
+
+            for package in packages:
+                pkg_cpus = set(cpuinfo.packages_to_cpus(packages=(package,)))
+                for module in cpuinfo.package_to_modules(package):
+                    cpus = set(cpuinfo.modules_to_cpus(modules=(module,)))
+                    assert cpus <= pkg_cpus, \
+                           f"Module {module} of package {package} includes CPUs of other " \
+                           f"packages: {Trivial.rangify(cpus - pkg_cpus)}"
