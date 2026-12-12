@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
+from pepclibs.msr import _SimpleMSR
 from tests import _Common
 
 
@@ -44,3 +45,32 @@ def test_emul_lsdir_paths():
         for entry in entries:
             assert entry["path"] == dirpath / entry["name"], \
                    f"Bad path '{entry['path']}' of entry '{entry['name']}' in '{dirpath}'"
+
+def test_emul_unknown_msr():
+    """
+    Test that reading and writing an MSR that the emulation data does not have fails, like on real
+    hardware.
+    """
+
+    # MSR 0x1b0 is in the emulation data. MSR 0x10 is below the highest MSR address in the data,
+    # and MSR 0x1000 is above it.
+    known_addr = 0x1b0
+    unknown_addrs = (0x10, 0x1000)
+
+    with _Common.get_pman("emulation:cpx0", username="") as pman, \
+         _SimpleMSR.SimpleMSR(pman=pman) as msr:
+        regval = msr.cpu_read(known_addr, 0)
+        msr.cpu_write(known_addr, regval + 1, 0)
+        assert msr.cpu_read(known_addr, 0) == regval + 1, \
+               f"Bad value of MSR '{known_addr:#x}' after writing '{regval + 1:#x}'"
+
+        for addr in unknown_addrs:
+            with pytest.raises(Error):
+                msr.cpu_read(addr, 0)
+
+            with pytest.raises(Error):
+                msr.cpu_write(addr, 1, 0)
+
+            # A failed write must not add the MSR.
+            with pytest.raises(Error):
+                msr.cpu_read(addr, 0)
