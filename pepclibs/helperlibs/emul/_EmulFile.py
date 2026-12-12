@@ -21,6 +21,7 @@ from pathlib import Path
 
 from pepclibs.helperlibs.emul import (
     _ASPMPolicyEmulFile,
+    _CPUFreqEmulFile,
     _CPUOnlineEmulFile,
     _DevMSREmulFile,
     _EmulFileBase,
@@ -57,6 +58,13 @@ def get_emul_file(path: str,
     if path.endswith("pcie_aspm/parameters/policy"):
         return _ASPMPolicyEmulFile.ASPMPolicyEmulFile(Path(path), basepath, readonly=readonly,
                                                       data=data)
+    if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
+        if path.endswith("/scaling_governor"):
+            return _CPUFreqEmulFile.ScalingGovernorEmulFile(Path(path), basepath,
+                                                            readonly=readonly, data=data)
+        if path.endswith("/energy_performance_preference"):
+            return _CPUFreqEmulFile.EPPEmulFile(Path(path), basepath, readonly=readonly,
+                                                data=data)
     if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
         return _TPMIEmulFile.TPMIEmulFile(Path(path), basepath, readonly=readonly, data=data)
     if path.startswith("/sys/"):

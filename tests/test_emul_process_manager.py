@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import typing
 from pathlib import Path
 
 import pytest
@@ -16,11 +17,17 @@ import pytest
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
+    ErrorNotSupported,
     ErrorOutOfRange,
     ErrorPermissionDenied,
 )
 from pepclibs.msr import _SimpleMSR
 from tests import _Common
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 
 def test_emul_open_readonly():
@@ -104,3 +111,64 @@ def test_emul_epb_write():
             contents = pman.read_file(path).strip()
             assert contents == "0", \
                    f"Writing bad value '{value}' to '{path}' changed its contents to '{contents}'"
+
+def _check_sysfs_writes(pman: ProcessManagerType,
+                        path: str,
+                        good_values: Iterable[str],
+                        bad_values: Iterable[tuple[str, type[Error]]]):
+    """
+    Check that writing good values to an emulated sysfs file works, and that writing bad values
+    fails and does not change the file.
+
+    Args:
+        pman: The process manager object of the emulated host.
+        path: Path to the emulated sysfs file.
+        good_values: The values that writing must accept.
+        bad_values: The values that writing must reject, with the expected exception types.
+    """
+
+    for value in good_values:
+        with pman.open(path, "r+") as fobj:
+            fobj.write(value)
+
+        contents = pman.read_file(path).strip()
+        assert contents == value, \
+               f"Bad contents '{contents}' of '{path}' after writing '{value}'"
+
+    for value, errtype in bad_values:
+        orig_contents = pman.read_file(path)
+
+        with pytest.raises(errtype), pman.open(path, "r+") as fobj:
+            fobj.write(value)
+
+        contents = pman.read_file(path)
+        assert contents == orig_contents, \
+               f"Writing bad value '{value}' to '{path}' changed its contents from " \
+               f"'{orig_contents}' to '{contents}'"
+
+def test_emul_cpufreq_write():
+    """
+    Test that writing a governor or an EPP value that Linux rejects to an emulated cpufreq policy
+    sysfs file fails.
+    """
+
+    dirpath = "/sys/devices/system/cpu/cpufreq/policy0"
+    gov_path = f"{dirpath}/scaling_governor"
+    epp_path = f"{dirpath}/energy_performance_preference"
+
+    with _Common.get_pman("emulation:cpx0", username="") as pman:
+        good_govs = ("performance", "powersave")
+        bad_govs = (("schedutil", ErrorNotSupported),)
+        _check_sysfs_writes(pman, gov_path, good_govs, bad_govs)
+
+        # The 'intel_pstate' driver accepts raw EPP values too.
+        good_epps = ("power", "default", "0", "255")
+        bad_epps = (("256", ErrorOutOfRange), ("-1", ErrorOutOfRange),
+                    ("balance-power", ErrorNotSupported))
+        _check_sysfs_writes(pman, epp_path, good_epps, bad_epps)
+
+    # The 'amd-pstate-epp' driver accepts only EPP policy names.
+    with _Common.get_pman("emulation:turin0", username="") as pman:
+        good_amd_epps = ("performance",)
+        bad_amd_epps = (("128", ErrorNotSupported), ("power", ErrorNotSupported))
+        _check_sysfs_writes(pman, epp_path, good_amd_epps, bad_amd_epps)
