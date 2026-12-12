@@ -10,16 +10,19 @@
 
 from __future__ import annotations
 
+import shutil
 import typing
 
 import pytest
 
 from pepclibs import CPUInfo, Uncore
+from pepclibs.helperlibs import EmulProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from pathlib import Path
 
     from tests._PropsCommon import PropsTestParamsTypedDict
 
@@ -201,3 +204,33 @@ def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
             # Expected - validation should reject incomplete die.
             assert "must include all CPUs" in str(err), \
                    f"Expected validation error about complete dies, got: {err}"
+
+def test_special_freq_without_sysfs(tmp_path: Path):
+    """
+    Test that setting a special uncore frequency value without the uncore frequency sysfs files
+    fails with an error that explains why, while numeric values work via TPMI.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    # Make a copy of a TPMI dataset without the uncore frequency sysfs files.
+    dspath = tmp_path / "gnr0-nouncore"
+    shutil.copytree(_TestsCommon.get_emul_data_path("gnr0"), dspath)
+    inlinefiles = dspath / "sys" / "inlinefiles.txt"
+    lines = inlinefiles.read_text(encoding="utf-8").splitlines(keepends=True)
+    lines = [line for line in lines if "/intel_uncore_frequency/" not in line]
+    inlinefiles.write_text("".join(lines), encoding="utf-8")
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(dspath)
+
+        with CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+             Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as uncore:
+            cpus = cpuinfo.get_cpus()
+            uncore.set_prop_cpus("elc_mid_zone_min_freq", 1_000_000_000, cpus)
+
+            for val in ("min", "max", "mdl"):
+                match = f"Cannot resolve special uncore frequency value '{val}'"
+                with pytest.raises(ErrorNotSupported, match=match):
+                    uncore.set_prop_cpus("elc_mid_zone_min_freq", val, cpus)

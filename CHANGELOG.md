@@ -16,6 +16,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Explain in the `pepc uncore config` error that the `min`, `max`, and `mdl`
+  special frequency values need the uncore frequency sysfs driver.
+
 ## [2.0.11] - 2026-12-12
 
 ### Fixed

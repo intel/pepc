@@ -401,16 +401,15 @@ class Uncore(_PropsClassBase.PropsClassBase):
         else:
             raise Error(f"BUG: Unexpected uncore frequency property {pname}")
 
-    def _get_numeric_freq(self,
-                          freq: str | int,
+    def _get_special_freq(self,
+                          freq: str,
                           dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
         """
-        Convert a user-provided uncore frequency value to its numeric representation in Hz for each
-        die.
+        Resolve a special uncore frequency value to a frequency in Hz for each die, using the uncore
+        frequency limits from sysfs.
 
         Args:
-            freq: The frequency value to convert. Can be a numeric value or a special string
-                  ("min", "max", "mdl").
+            freq: The special frequency value ("min", "max", or "mdl").
             dies: A dictionary mapping package numbers to collections of die numbers.
 
         Yields:
@@ -447,6 +446,41 @@ class Uncore(_PropsClassBase.PropsClassBase):
             ratio = _UncoreFreqTPMI.RATIO_MULTIPLIER
             for (package, die, min_limit), (_, _, max_limit) in iterator_mdl:
                 yield package, die, ratio * round(statistics.mean([min_limit, max_limit]) / ratio)
+        else:
+            raise Error(f"BUG: Unexpected special uncore frequency value '{freq}'")
+
+    def _get_numeric_freq(self,
+                          freq: str | int,
+                          dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
+        """
+        Convert a user-provided uncore frequency value to its numeric representation in Hz for each
+        die.
+
+        Args:
+            freq: The frequency value to convert. Can be a numeric value or a special string
+                  ("min", "max", "mdl").
+            dies: A dictionary mapping package numbers to collections of die numbers.
+
+        Yields:
+            Tuples of (package, die, val), where 'package' is the package number, 'die' is the die
+            number, and 'val' is the resolved frequency in Hz.
+
+        Raises:
+            ErrorNotSupported: 'freq' is a special value, and the uncore frequency limits needed to
+                               resolve it are not available.
+        """
+
+        if freq in ("min", "max", "mdl"):
+            if typing.TYPE_CHECKING:
+                freq = cast(str, freq)
+            try:
+                yield from self._get_special_freq(freq, dies)
+            except ErrorNotSupported as err:
+                raise ErrorNotSupported(f"Cannot resolve special uncore frequency value '{freq}': "
+                                        f"Special values are resolved using the uncore frequency "
+                                        f"limits, which only the 'sysfs' mechanism provides. "
+                                        f"Specify a numeric frequency value instead.\n"
+                                        f"{err.indent(2)}") from err
         elif isinstance(freq, int):
             for package, pkg_dies in dies.items():
                 for die in pkg_dies:
