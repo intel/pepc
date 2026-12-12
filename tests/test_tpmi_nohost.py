@@ -215,3 +215,30 @@ def test_no_tpmi_info(tmp_path: Path):
     # Check that readint 'tpmi_info' feature raises an exception.
     with pytest.raises(Error):
         tpmi.read_register("tpmi_info", "0000:00:02.1", 0, "TPMI_INFO_HEADER")
+
+def test_bad_cluster_offset(tmp_path: Path):
+    """
+    Test that a UFS cluster map read error is reported on every attempt, instead of a partial
+    cluster map being used after the first failure.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    # Create a copy of the debugfs dump with a bad cluster 0 offset in the
+    # 'UFS_FABRIC_CLUSTER_OFFSET' register of UFS instance 2 of the second TPMI device.
+    debugfs_dump_path = _TestsCommon.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+    test_dump_path = tmp_path / "debugfs-dump-bad-cluster-offset"
+    shutil.copytree(debugfs_dump_path, test_dump_path)
+
+    mem_dump = test_dump_path / "tpmi-0001:00:02.1" / "tpmi-id-02" / "mem_dump"
+    text = mem_dump.read_text(encoding="utf-8")
+    old = " 00000000: 001f0302 00000002 00000602 "
+    assert text.count(old) == 1, f"Expected one '{old}' line in '{mem_dump}'"
+    mem_dump.write_text(text.replace(old, " 00000000: 001f0302 00000002 000006ff "),
+                        encoding="utf-8")
+
+    with TPMI.TPMI(base=test_dump_path) as tpmi:
+        for _ in range(2):
+            with pytest.raises(Error, match="Bad cluster offset"):
+                list(tpmi.iter_ufs_feature())

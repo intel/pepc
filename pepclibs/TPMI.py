@@ -769,6 +769,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         #   {addr: {instance: {cluster: offset}}}.
         self._cmaps: dict[str, dict[int, dict[int, int]]] = {}
 
+        # Errors of failed cluster map reads: {(addr, instance): error}.
+        self._cmap_errs: dict[tuple[str, int], Error] = {}
+
         # Cache of TPMI interface versions for features, addresses, and instances:
         #   {feature_name: {addr: {instance: (major, minor)}}}.
         self._version_cache: dict[str, dict[str, dict[int, tuple[int, int]]]] = {}
@@ -1484,7 +1487,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             The adjusted register offset.
         """
 
-        coffset = self._cmaps[addr][instance][cluster]
+        coffset = self._get_cmap(addr, instance)[cluster]
 
         # UFS header registers are per-instance and not part of clusters. Cluster offsets point to
         # UFS_STATUS, which follows the 16-byte header. Since spec file offsets include the header,
@@ -2145,9 +2148,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 continue
             yield (package, addr, instance)
 
-    def _get_cmap(self, addr: str, instance: int) -> dict[int, int]:
+    def _build_cmap(self, addr: str, instance: int) -> dict[int, int]:
         """
-        Retrieve the clusters and their offsets for the specified TPMI UFS instance.
+        Read the clusters and their offsets for the specified TPMI UFS instance.
 
         Args:
             addr: TPMI device PCI address.
@@ -2157,12 +2160,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             A dictionary mapping cluster IDs to their offsets for the specified TPMI instance.
         """
 
-        if addr not in self._cmaps:
-            self._cmaps[addr] = {}
-        if instance in self._cmaps[addr]:
-            return self._cmaps[addr][instance]
-
-        cmap = self._cmaps[addr][instance] = {}
+        cmap: dict[int, int] = {}
         mdmap = self._get_mdmap("ufs", addr)
 
         # Read the UFS cluster information from the TPMI registers.
@@ -2189,18 +2187,50 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
             # The offset of the cluster in the register is 8-byte units, not in bytes.
             offset = offset_index * 8
-            cmap[cluster] = offset
 
             _LOG.debug("Cluster %d: offset_index=%#x, offset=%#x", cluster, offset_index, offset)
 
             # Validate the cluster offset.
-            coffset = self._cmaps[addr][instance][cluster]
-            if coffset < 0 or coffset % 4 != 0 or coffset not in mdmap[instance]:
-                max_coffset = max(mdmap[instance])
-                raise Error(f"Bad cluster offset '{coffset:#x}' for UFS cluster '{cluster}' at "
+            if offset < 0 or offset % 4 != 0 or offset not in mdmap[instance]:
+                max_offset = max(mdmap[instance])
+                raise Error(f"Bad cluster offset '{offset:#x}' for UFS cluster '{cluster}' at "
                             f"address '{addr}', instance '{instance}': Should be a positive "
-                            f"integer aligned to 4 and not exceeding '{max_coffset}'")
+                            f"integer aligned to 4 and not exceeding '{max_offset}'")
 
+            cmap[cluster] = offset
+
+        return cmap
+
+    def _get_cmap(self, addr: str, instance: int) -> dict[int, int]:
+        """
+        Return the clusters and their offsets for the specified TPMI UFS instance.
+
+        Args:
+            addr: TPMI device PCI address.
+            instance: TPMI instance number.
+
+        Returns:
+            A dictionary mapping cluster IDs to their offsets for the specified TPMI instance.
+
+        Notes:
+            If reading the clusters fails, later calls for the same instance raise an error of the
+            same type with the same message, without reading the clusters again.
+        """
+
+        if instance in self._cmaps.get(addr, {}):
+            return self._cmaps[addr][instance]
+
+        cached_err = self._cmap_errs.get((addr, instance))
+        if cached_err:
+            raise type(cached_err)(str(cached_err))
+
+        try:
+            cmap = self._build_cmap(addr, instance)
+        except Error as err:
+            self._cmap_errs[(addr, instance)] = err
+            raise
+
+        self._cmaps.setdefault(addr, {})[instance] = cmap
         return cmap
 
     def iter_ufs_feature(self,

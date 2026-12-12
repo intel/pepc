@@ -26,6 +26,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc` leaving debugfs mounted on Intel systems without TPMI when debugfs
   was not mounted before. Also fix leaving the `msr` or uncore frequency driver
   loaded when the driver does not create its device files.
+- Fix TPMI uncore frequency (UFS) cluster accesses using a partial or invalid
+  cluster map after a failed cluster map read. Later attempts now report the
+  error.
 
 ### Added
 
