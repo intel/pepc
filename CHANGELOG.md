@@ -31,6 +31,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   error.
 - Fix stale minimum and maximum CPU frequencies after toggling turbo. Values
   read before the toggle were reused, even though the kernel changes them.
+- Fix `pepc cstates config` and other `config` commands failing with
+  `AttributeError: 'CPUInfo' object has no attribute 'package_to_cores'` when
+  `--cpus` does not include all CPUs of a core, for example
+  `--cpus 0,13 --c1-demotion off`. They now report which CPUs do not form full
+  cores.
 
 ### Added
 

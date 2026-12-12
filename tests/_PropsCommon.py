@@ -16,8 +16,10 @@ from __future__ import annotations
 import contextlib
 import typing
 
+import pytest
+
 from pepclibs import PStates
-from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -428,3 +430,48 @@ def verify_set_bool_props(params: PropsTestParamsTypedDict, cpu: int):
                     pobj.set_prop_cpus(pname, saved_val, cpus, mnames=(mname,))
                 else:
                     pobj.set_prop_dies(pname, saved_val, dies, mnames=(mname,))
+
+def verify_partial_scope_error(params: PropsTestParamsTypedDict, cpu: int) -> int:
+    """
+    Verify that 'set_prop_cpus()' rejects CPUs that do not form complete cores or dies.
+
+    For every writable core or die scope property, pass all siblings of CPU 'cpu' except one to
+    'set_prop_cpus()' and check that it raises 'Error'. The scope check runs before any write, so
+    property values do not change.
+
+    Args:
+        params: The test parameters dictionary.
+        cpu: CPU number whose core and die siblings to use.
+
+    Returns:
+        Number of verified properties.
+    """
+
+    count = 0
+    cpuinfo = params["cpuinfo"]
+    pobj = params["pobj"]
+
+    for pname, pinfo in pobj.props.items():
+        with contextlib.suppress(ErrorNotSupported):
+            if not pinfo["writable"]:
+                continue
+
+            sname = pobj.get_sname(pname)
+            if sname not in ("core", "die"):
+                continue
+
+            siblings = cpuinfo.get_cpu_siblings(cpu, sname)
+            if len(siblings) < 2:
+                continue
+
+            pvinfo = pobj.get_cpu_prop(pname, cpu)
+            if pvinfo["val"] is None:
+                continue
+
+            cpus = siblings[:-1]
+            with pytest.raises(Error, match="do not comprise full"):
+                pobj.set_prop_cpus(pname, pvinfo["val"], cpus)
+
+            count += 1
+
+    return count

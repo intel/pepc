@@ -462,7 +462,12 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 # Build the cores or dies to packages map, in order to make the error message more
                 # helpful. We use "core" in variable names, but in case of the "die" scope name,
                 # they mean "die".
-                pkg_cores = getattr(self._cpuinfo, f"package_to_{sname}s")(pkg)
+                if sname == "core":
+                    pkg_cores = self._cpuinfo.get_package_cores(package=pkg)
+                else:
+                    pkg_cores = self._cpuinfo.package_to_dies(pkg)
+
+
                 pkg_cores_str = Trivial.rangify(pkg_cores)
                 mapping += f"\n               {sname}s: {pkg_cores_str}"
 

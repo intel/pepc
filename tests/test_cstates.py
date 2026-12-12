@@ -114,6 +114,17 @@ def test_cstates_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
 
     _PropsCommon.verify_set_bool_props(params, 0)
 
+def test_cstates_partial_scope_error(params: PropsTestParamsTypedDict):
+    """
+    Verify that setting core or die scope C-state properties on partial cores or dies fails.
+
+    Args:
+        params: The test parameters.
+    """
+
+    if not _PropsCommon.verify_partial_scope_error(params, 0):
+        pytest.skip("No writable core or die scope properties with multiple CPUs per scope")
+
 def test_req_cstates(params: PropsTestParamsTypedDict) -> None:
     """
     Test requestable C-states API.
