@@ -9,7 +9,8 @@
 A fake SSH server with an SFTP server, which runs in the test process. The SFTP server provides
 test files, some of which freeze like a frozen host. The SSH server does not run commands, it
 replies to every command with a fake PID and exit code 1, or with a fake PID and a signal. The
-first commands can also hang, like on a frozen host.
+first commands can also hang, like on a frozen host. The server can also fake an interactive shell,
+and forwards tunnels to ports of the loopback interface, like a jump host.
 
 Public classes overview.
 
@@ -26,6 +27,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import contextlib
 import socket
 import threading
 import typing
@@ -111,7 +113,8 @@ class _ServerInterface(paramiko.ServerInterface):
                  unfreeze: threading.Event | None,
                  exec_cmds: list[str],
                  exit_signal: str = "",
-                 hang_cmds: int = 0):
+                 hang_cmds: int = 0,
+                 intsh: bool = False):
         """
         Initialize a class instance.
 
@@ -121,12 +124,17 @@ class _ServerInterface(paramiko.ServerInterface):
             exec_cmds: The list to append the commands of the exec requests to.
             exit_signal: Same as in 'FakeSSHServer.__init__()'.
             hang_cmds: Same as in 'FakeSSHServer.__init__()'.
+            intsh: Same as in 'FakeSSHServer.__init__()'.
         """
 
         self._unfreeze = unfreeze
         self._exec_cmds = exec_cmds
         self._exit_signal = exit_signal
         self._hang_cmds = hang_cmds
+        self._intsh = intsh
+
+        # The sockets of the tunnels to the loopback interface, by channel ID.
+        self.tunnel_socks: dict[int, socket.socket] = {}
 
     def get_allowed_auths(self, username: str) -> str:
         """Allow only password authentication."""
@@ -144,6 +152,25 @@ class _ServerInterface(paramiko.ServerInterface):
         if kind == "session":
             return common.OPEN_SUCCEEDED
         return common.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
+
+    def check_channel_direct_tcpip_request(self,
+                                           chanid: int,
+                                           origin: tuple[str, int],
+                                           destination: tuple[str, int]) -> int:
+        """Allow tunnels to ports of the loopback interface, like a jump host."""
+
+        host, port = destination
+        if host != "127.0.0.1":
+            return common.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
+
+        try:
+            sock = socket.create_connection((host, port), timeout=10)
+        except OSError:
+            return common.OPEN_FAILED_CONNECT_FAILED
+
+        sock.settimeout(None)
+        self.tunnel_socks[chanid] = sock
+        return common.OPEN_SUCCEEDED
 
     @staticmethod
     def _send_exit_signal(channel: paramiko.Channel, signame: str):
@@ -173,6 +200,26 @@ class _ServerInterface(paramiko.ServerInterface):
         send_user_message = getattr(channel.transport, "_send_user_message")  # noqa: B009
         send_user_message(msg)
 
+    @staticmethod
+    def _run_intsh(channel: paramiko.Channel) -> None:
+        """
+        Fake an interactive shell: print a fake PID for every command line, and never finish the
+        commands.
+
+        Args:
+            channel: The channel of the interactive shell.
+        """
+
+        try:
+            while True:
+                data = channel.recv(65536)
+                if not data:
+                    return
+                for _ in range(data.count(b"\n")):
+                    channel.sendall(b"1\n")
+        except (OSError, EOFError):
+            return
+
     def check_channel_exec_request(self, channel: paramiko.Channel, command: bytes) -> bool:
         """
         Fake running a command: print a fake PID and an error message, and exit with code 1. If
@@ -191,6 +238,11 @@ class _ServerInterface(paramiko.ServerInterface):
 
         self._exec_cmds.append(command.decode())
         channel.sendall(b"1\n")
+
+        if self._intsh and command.endswith(b"'sh -s'"):
+            thread = threading.Thread(target=self._run_intsh, args=(channel,), daemon=True)
+            thread.start()
+            return True
 
         if len(self._exec_cmds) <= self._hang_cmds:
             return True
@@ -218,7 +270,11 @@ class _ServerInterface(paramiko.ServerInterface):
 class FakeSSHServer(ClassHelpers.SimpleCloseContext):
     """A fake SSH server with the test SFTP server, which runs in the test process."""
 
-    def __init__(self, freeze_subsystem: bool = False, exit_signal: str = "", hang_cmds: int = 0):
+    def __init__(self,
+                 freeze_subsystem: bool = False,
+                 exit_signal: str = "",
+                 hang_cmds: int = 0,
+                 intsh: bool = False):
         """
         Initialize a class instance and start the server on a free port of the loopback interface.
 
@@ -227,6 +283,8 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
             exit_signal: If not empty, report that this signal killed every command, instead of
                          exit code 1. The signal name has no "SIG" prefix, for example "KILL".
             hang_cmds: The number of first commands that hang, never sending an exit status.
+            intsh: If True, run the 'sh -s' command as a fake interactive shell, which prints a
+                   fake PID for every command and never finishes the commands.
         """
 
         # The event that ends all freezes.
@@ -237,8 +295,12 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self._freeze_subsystem = freeze_subsystem
         self._exit_signal = exit_signal
         self._hang_cmds = hang_cmds
+        self._intsh = intsh
         self._transport: paramiko.Transport | None = None
         self._key = paramiko.RSAKey.generate(2048)
+
+        # The sockets of the tunnels the server forwards, closed when the server closes.
+        self._tunnel_socks: list[socket.socket] = []
 
         self._listener = socket.create_server(("127.0.0.1", 0))
         self._listener.settimeout(30)
@@ -256,6 +318,47 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self._listener.close()
         self._thread.join(timeout=10)
 
+        for sock in self._tunnel_socks:
+            with contextlib.suppress(OSError):
+                sock.close()
+
+    @staticmethod
+    def _pump(src: socket.socket | paramiko.Channel, dst: socket.socket | paramiko.Channel):
+        """
+        Forward data from 'src' to 'dst' until 'src' closes, then close both.
+
+        Args:
+            src: The socket or channel to read from.
+            dst: The socket or channel to write to.
+        """
+
+        try:
+            while True:
+                data = src.recv(65536)
+                if not data:
+                    break
+                dst.sendall(data)
+        except (OSError, EOFError):
+            pass
+
+        for obj in (src, dst):
+            with contextlib.suppress(OSError, EOFError):
+                obj.close()
+
+    def _start_tunnel(self, chan: paramiko.Channel, sock: socket.socket):
+        """
+        Forward data between a tunnel channel and its socket.
+
+        Args:
+            chan: The 'direct-tcpip' channel.
+            sock: The socket connected to the tunnel destination.
+        """
+
+        self._tunnel_socks.append(sock)
+        for src, dst in ((chan, sock), (sock, chan)):
+            thread = threading.Thread(target=self._pump, args=(src, dst), daemon=True)
+            thread.start()
+
     def _serve(self):
         """Accept one connection and serve it."""
 
@@ -269,12 +372,25 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
 
         unfreeze = self.unfreeze if self._freeze_subsystem else None
         server = _ServerInterface(unfreeze, self.exec_cmds, exit_signal=self._exit_signal,
-                                  hang_cmds=self._hang_cmds)
+                                  hang_cmds=self._hang_cmds, intsh=self._intsh)
         transport.start_server(server=server)
+
+        while transport.is_active():
+            chan = transport.accept(timeout=0.5)
+            if not chan:
+                continue
+
+            chanid = chan.get_id()
+            if chanid in server.tunnel_socks:
+                sock = server.tunnel_socks.pop(chanid)
+                self._start_tunnel(chan, sock)
 
 def get_ssh_pman(server: FakeSSHServer,
                  tmp_path: Path,
-                 hostmsg: str = "") -> SSHProcessManager.SSHProcessManager:
+                 hostmsg: str = "",
+                 port: int = -1,
+                 jump_pman: SSHProcessManager.SSHProcessManager | None = None) -> \
+                                                            SSHProcessManager.SSHProcessManager:
     """
     Connect to the fake SSH server with a 1 second connection timeout and default timeout.
 
@@ -282,6 +398,9 @@ def get_ssh_pman(server: FakeSSHServer,
         server: The fake SSH server.
         tmp_path: The temporary directory for the private key file.
         hostmsg: Same as in 'SSHProcessManager.SSHProcessManager()'.
+        port: The port to connect to, for example the port of a 'TCPRelay' to the server. Defaults
+              to the port of 'server'.
+        jump_pman: Same as in 'SSHProcessManager.SSHProcessManager()'.
 
     Returns:
         The SSH process manager.
@@ -293,6 +412,10 @@ def get_ssh_pman(server: FakeSSHServer,
     paramiko.RSAKey.generate(2048).write_private_key_file(str(keypath))
     keypath.chmod(0o600)
 
-    return SSHProcessManager.SSHProcessManager("127.0.0.1", port=server.port, username="test",
+    if port <= 0:
+        port = server.port
+
+    return SSHProcessManager.SSHProcessManager("127.0.0.1", port=port, username="test",
                                                password="test", privkeypath=keypath, timeout=1,
-                                               default_timeout=1, hostmsg=hostmsg)
+                                               jump_pman=jump_pman, default_timeout=1,
+                                               hostmsg=hostmsg)

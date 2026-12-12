@@ -13,11 +13,12 @@ and do not need a host.
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 
 import pytest
 
-from tests import _FakeSSHServer
+from tests import _FakeSSHServer, _TestTCPRelay
 
 
 def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
@@ -36,3 +37,43 @@ def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
 
         assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
         assert sftp_chan.closed
+
+@pytest.mark.parametrize("frozen", ("peer", "jump host"))
+def test_close_frozen(tmp_path: Path, frozen: str):
+    """
+    Test that closing an SSH process manager does not block when the peer or the jump host stops
+    responding, and that the jump host process manager stays open.
+    """
+
+    (tmp_path / "jump").mkdir()
+    (tmp_path / "peer").mkdir()
+
+    with _FakeSSHServer.FakeSSHServer() as jump_server, \
+         _FakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server, \
+         _TestTCPRelay.TCPRelay(jump_server.port) as jump_relay, \
+         _TestTCPRelay.TCPRelay(server.port) as relay, \
+         _FakeSSHServer.get_ssh_pman(jump_server, tmp_path / "jump",
+                                     port=jump_relay.port) as jump_pman:
+        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path / "peer", port=relay.port,
+                                           jump_pman=jump_pman)
+
+        # Open an SFTP session, and start commands in a new SSH session and in the interactive
+        # shell, so that 'close()' closes them all.
+        pman.read_file("/hello")
+        with pman.run_async("sleep 100", intsh=False), pman.run_async("sleep 100", intsh=True):
+            if frozen == "peer":
+                relay.stop_forwarding()
+            else:
+                jump_relay.stop_forwarding()
+
+            start_time = time.monotonic()
+            pman.close()
+            duration = time.monotonic() - start_time
+
+        # Killing the interactive shell command waits for the connection timeout, which is 1
+        # second.
+        assert duration < 4, f"Closing took {duration:.1f} seconds with a frozen {frozen}"
+
+        transport = jump_pman.ssh.get_transport()
+        assert transport and transport.is_active(), \
+               "Closing the SSH process manager closed the jump host connection"
