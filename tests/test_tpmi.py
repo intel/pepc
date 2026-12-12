@@ -236,12 +236,12 @@ def test_iter_feature(params: _TestParamsTypedDict):
                     clusters_set[instance] = {clusters[instance][0],
                                               clusters[instance][-1]}
 
-        for package, addr, instance in tpmi.iter_feature(fname, packages=packages_set):
+        for package, addr, instance in tpmi.iter_feature(fname, packages=sorted(packages_set)):
             assert package in packages_set
 
         for package in packages_set:
             for pkg, addr, instance in tpmi.iter_feature(fname, packages=[package],
-                                                         addrs=addrs_set[package]):
+                                                         addrs=sorted(addrs_set[package])):
 
                 assert pkg == package
                 assert addr in addrs_set[pkg]
@@ -249,7 +249,7 @@ def test_iter_feature(params: _TestParamsTypedDict):
         for package in packages_set:
             for address in addrs_set[package]:
                 iterator = tpmi.iter_feature_cluster(fname, addrs=(address,),
-                                                     instances=instances_set[address])
+                                                     instances=sorted(instances_set[address]))
                 for pkg, addr, instance, cluster in iterator:
                     assert pkg in packages_set
                     assert addr in addrs_set[package]
@@ -261,7 +261,7 @@ def test_iter_feature(params: _TestParamsTypedDict):
                 for instance in instances_set[address]:
                     iterator = tpmi.iter_feature_cluster(fname, addrs=(address,),
                                                          instances=(instance,),
-                                                         clusters=clusters_set[instance])
+                                                         clusters=sorted(clusters_set[instance]))
                     for pkg, addr, instance, cluster in iterator:
                         assert pkg in packages_set
                         assert addr in addrs_set[package]

@@ -1863,18 +1863,18 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                     raise Error(f"Invalid package number '{package}' for TPMI device '{addr}', "
                                 f"correct package number is '{correct_pkg}'")
 
-    def _validate_addrs(self, fname: str, addrs: Iterable[str], packages: Iterable[int] = ()):
+    def _validate_addrs(self, fname: str, addrs: Sequence[str], packages: Sequence[int] = ()):
         """
         Validate a collection of TPMI device PCI addresses.
 
         Args:
             fname: Name of the feature that the addresses are associated with.
-            addrs: Iterable of TPMI device PCI addresses to validate.
-            packages: Optional iterable of package numbers corresponding to the addresses.
+            addrs: TPMI device PCI addresses to validate.
+            packages: Optional package numbers corresponding to the addresses.
         """
 
-        _packages: Iterable[int | None] = packages
-        _addrs: Iterable[str] = addrs
+        _packages: Sequence[int | None] = packages
+        _addrs: Sequence[str] = addrs
 
         if not packages:
             _packages = (None,)
@@ -2062,9 +2062,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
     def _iter_feature(self,
                       fname: str,
-                      packages: Iterable[int] = (),
-                      addrs: Iterable[str] = (),
-                      instances: Iterable[int] = ()) -> \
+                      packages: Sequence[int] = (),
+                      addrs: Sequence[str] = (),
+                      instances: Sequence[int] = ()) -> \
                                                 Generator[tuple[int, str, int, bool], None, None]:
         """
         Iterate over a TPMI feature and yield tuples of '(package, addr, instance, unimplemented)'.
@@ -2117,9 +2117,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
     def iter_feature(self,
                      fname: str,
-                     packages: Iterable[int] = (),
-                     addrs: Iterable[str] = (),
-                     instances: Iterable[int] = (),
+                     packages: Sequence[int] = (),
+                     addrs: Sequence[str] = (),
+                     instances: Sequence[int] = (),
                      unimplemented: bool = False) -> Generator[tuple[int, str, int], None, None]:
         """
         Iterate over a TPMI feature and yield tuples of '(package, addr, instance)'.
@@ -2234,10 +2234,10 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         return cmap
 
     def iter_ufs_feature(self,
-                         packages: Iterable[int] = (),
-                         addrs: Iterable[str] = (),
-                         instances: Iterable[int] = (),
-                         clusters: Iterable[int] = (),
+                         packages: Sequence[int] = (),
+                         addrs: Sequence[str] = (),
+                         instances: Sequence[int] = (),
+                         clusters: Sequence[int] = (),
                          unimplemented: bool = False) -> \
                                                 Generator[tuple[int, str, int, int], None, None]:
         """
@@ -2285,10 +2285,10 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
     def iter_feature_cluster(self,
                              fname: str,
-                             packages: Iterable[int] = (),
-                             addrs: Iterable[str] = (),
-                             instances: Iterable[int] = (),
-                             clusters: Iterable[int] = (),
+                             packages: Sequence[int] = (),
+                             addrs: Sequence[str] = (),
+                             instances: Sequence[int] = (),
+                             clusters: Sequence[int] = (),
                              unimplemented: bool = False) -> \
                                                 Generator[tuple[int, str, int, int], None, None]:
         """
