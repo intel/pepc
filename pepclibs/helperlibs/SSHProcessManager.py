@@ -743,6 +743,15 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 username = os.getenv("USER") or Trivial.get_username()
         self.username = username
 
+        if keepalive < 0:
+            keepalive = 0
+            cfg_keepalive = self._get_ssh_cfg_host_opt(hostname, "ServerAliveInterval")
+            if Trivial.is_int(cfg_keepalive):
+                keepalive = Trivial.str_to_int(cfg_keepalive)
+
+        # The interval in seconds between SSH keepalive messages, 0 if they are disabled.
+        self._keepalive = keepalive
+
         self.password = password
         self.privkeypaths: list[str] = [str(privkeypath)] if privkeypath else []
 
@@ -802,7 +811,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise Error(f"Private SSH key at '{path}' permissions are too wide: "
                             f"Make sure 'others' cannot read/write/execute it")
 
-        self._connect(connhost, keepalive)
+        self._connect(connhost)
 
     def _open_jump_chan(self, connhost: str) -> paramiko.Channel:
         """
@@ -849,14 +858,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 self._jump_chan.close()
             self._jump_chan = None
 
-    def _connect(self, connhost: str, keepalive: int):
+    def _connect(self, connhost: str):
         """
         Establish the SSH connection and configure keepalive messages.
 
         Args:
             connhost: The host name or IP address to open the connection to. Unlike
                       'self.hostname', 'connhost' is never an SSH config alias.
-            keepalive: Same as in '__init__()'.
 
         Raises:
             ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
@@ -909,16 +917,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                                f"server{self.hostmsg}{self._connhostmsg} with "
                                f"{self.connection_timeout:g} secs time-out:\n{msg}") from err
 
-        if keepalive < 0:
-            keepalive = 0
-            cfg_keepalive = self._get_ssh_cfg_host_opt(self.hostname, "ServerAliveInterval")
-            if Trivial.is_int(cfg_keepalive):
-                keepalive = Trivial.str_to_int(cfg_keepalive)
-
         transport = self.ssh.get_transport()
-        if transport and keepalive > 0:
-            _LOG.debug("Setting SSH keepalive interval to %d seconds", keepalive)
-            transport.set_keepalive(keepalive)
+        if transport and self._keepalive > 0:
+            _LOG.debug("Setting SSH keepalive interval to %d seconds", self._keepalive)
+            transport.set_keepalive(self._keepalive)
 
         if transport:
             # Handle the 'exit-signal' requests of this connection, but not of other paramiko
