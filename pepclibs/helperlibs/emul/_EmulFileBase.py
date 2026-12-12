@@ -19,7 +19,6 @@ Public classes overview.
 
 from __future__ import annotations
 
-import types
 import typing
 from pathlib import Path
 
@@ -107,35 +106,23 @@ class EmulFileBase:
 
     def open(self, mode: str) -> IO:
         """
-        Open the emulated file with read-only enforcement if configured.
+        Open the emulated file.
 
         Args:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
 
         Returns:
-            File object with 'write()' method patched if the file is read-only.
+            A file object.
+
+        Raises:
+            ErrorPermissionDenied: The file is read-only and 'mode' allows writing.
         """
 
-        def _readonly_fobj_write(self: IO, _):
-            """
-            The 'write()' method for read-only file objects. Raise an exception.
+        # Fail before opening, like opening a read-only sysfs file for writing fails. Opening the
+        # underlying file first would truncate it in the "w" mode.
+        if self.readonly and any(char in mode for char in "wax+"):
+            raise ErrorPermissionDenied(f"Cannot open read-only file '{self.path}' with mode "
+                                        f"'{mode}'")
 
-            Args:
-                _: Ignored.
-
-            Raises:
-                ErrorPermissionDenied: Write to a read-only file.
-            """
-
-            fullpath: str = getattr(self, "__emul_fullpath", "")
-            raise ErrorPermissionDenied(f"Cannot write to a read-only file '{fullpath}'")
-
-        fobj = self._open(mode)
-
-        if self.readonly:
-            # Monkey-patch the 'write()' method to ensure writes fail.
-            setattr(fobj, "__emul_fullpath", self.fullpath)
-            setattr(fobj, "write", types.MethodType(_readonly_fobj_write, fobj))  # noqa: B010
-
-        return fobj
+        return self._open(mode)

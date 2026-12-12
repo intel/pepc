@@ -846,6 +846,21 @@ def test_open(params: CommonTestParamsTypedDict):
     # Cleanup step.
     pman.rmtree(tmpdir)
 
+def test_emul_open_readonly():
+    """Test that opening a read-only emulated file for writing fails and keeps the contents."""
+
+    path = "/sys/devices/system/cpu/cpu0/topology/die_id"
+
+    with _Common.get_pman("emulation:cpx0", username="") as pman:
+        contents = pman.read_file(path)
+
+        for mode in ("w", "r+", "a"):
+            with pytest.raises(ErrorPermissionDenied), pman.open(path, mode) as fobj:
+                fobj.write("1")
+
+            assert pman.read_file(path) == contents, \
+                   f"Opening read-only file '{path}' with mode '{mode}' changed its contents"
+
 def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'get()' method."""
 
