@@ -861,6 +861,19 @@ def test_emul_open_readonly():
             assert pman.read_file(path) == contents, \
                    f"Opening read-only file '{path}' with mode '{mode}' changed its contents"
 
+def test_emul_lsdir_paths():
+    """Test that 'lsdir()' of an emulated host yields absolute paths of the emulated host."""
+
+    dirpath = Path("/sys/devices/system/cpu")
+
+    with _Common.get_pman("emulation:cpx0", username="") as pman:
+        entries = list(pman.lsdir(dirpath))
+        assert entries, f"No entries in '{dirpath}'"
+
+        for entry in entries:
+            assert entry["path"] == dirpath / entry["name"], \
+                   f"Bad path '{entry['path']}' of entry '{entry['name']}' in '{dirpath}'"
+
 def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'get()' method."""
 

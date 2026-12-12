@@ -465,12 +465,15 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                path: Path,
                sort_by: LsdirSortbyType,
                reverse: bool) -> Generator[LsdirTypedDict, None, None]:
-        """Same as 'ProcessManagerBase._lsdir()', but rebase 'path' to the base directory."""
+        """
+        Same as 'ProcessManagerBase._lsdir()', but rebase 'path' to the base directory and yield
+        the paths of the emulated host, such as '/sys/...'.
+        """
 
         rebased_path = self._basepath / str(path).lstrip("/")
 
         for entry in super()._lsdir(rebased_path, sort_by, reverse):
-            entry["path"] = entry["path"].relative_to(self._basepath)
+            entry["path"] = Path("/") / entry["path"].relative_to(self._basepath)
             yield entry
 
     def exists(self, path: str | Path) -> bool:
