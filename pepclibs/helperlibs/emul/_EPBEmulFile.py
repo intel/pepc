@@ -23,7 +23,6 @@ from types import MappingProxyType
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.emul import _EmulFileBase
-from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO, Callable, Final
@@ -49,13 +48,18 @@ def _epb_emul_file_write(self: IO[str], data: str) -> int:
 
     Returns:
         The number of characters written to the file.
+
+    Raises:
+        ErrorBadFormat: The value is neither an integer nor an EPB policy name.
+        ErrorOutOfRange: The value is an integer outside the 0-15 range.
     """
 
     value = data.strip()
     if value in _EPB_POLICIES:
         data = f"{_EPB_POLICIES[value]}\n"
-    elif not Trivial.is_int(value):
-        raise Error(f"Invalid EPB value: {data}")
+    else:
+        # Like the kernel, accept only the EPB values 0-15.
+        Trivial.str_to_int_in_range(value, 0, 15, what="EPB value")
 
     self.truncate(len(data))
     self.seek(0)

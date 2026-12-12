@@ -13,7 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorOutOfRange,
+    ErrorPermissionDenied,
+)
 from pepclibs.msr import _SimpleMSR
 from tests import _Common
 
@@ -74,3 +79,28 @@ def test_emul_unknown_msr():
             # A failed write must not add the MSR.
             with pytest.raises(Error):
                 msr.cpu_read(addr, 0)
+
+def test_emul_epb_write():
+    """Test that writing a bad EPB value to the emulated EPB sysfs file fails, like in Linux."""
+
+    path = "/sys/devices/system/cpu/cpu0/power/energy_perf_bias"
+    good_values = (("7", "7"), ("performance", "0"))
+    bad_values = (("16", ErrorOutOfRange), ("-1", ErrorOutOfRange), ("fast", ErrorBadFormat))
+
+    with _Common.get_pman("emulation:cpx0", username="") as pman:
+        for value, expected in good_values:
+            with pman.open(path, "r+") as fobj:
+                fobj.write(value)
+
+            contents = pman.read_file(path).strip()
+            assert contents == expected, \
+                   f"Bad contents '{contents}' of '{path}' after writing '{value}', expected " \
+                   f"'{expected}'"
+
+        for value, errtype in bad_values:
+            with pytest.raises(errtype), pman.open(path, "r+") as fobj:
+                fobj.write(value)
+
+            contents = pman.read_file(path).strip()
+            assert contents == "0", \
+                   f"Writing bad value '{value}' to '{path}' changed its contents to '{contents}'"
