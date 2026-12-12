@@ -1297,7 +1297,7 @@ class CStatesPrinter(_PropsPrinter):
             name: Property name. If empty, no name will be included in the message.
             cpus: CPU numbers that have this value. If None, no CPU information will be included.
             prefix: An optional string to prepend to the message.
-            suffix: An optional string to append to the message.
+            suffix: An optional string to append to the value, such as a unit.
             action: An "action" word to include into the messages (nothing by default). For example,
                     if 'action' is "set to", the messages will be like "property <pname> set to
                     <value>". Not applicable for YAML output.
@@ -1308,8 +1308,6 @@ class CStatesPrinter(_PropsPrinter):
         else:
             cpus_str = self._fmt_cpus(cpus)
             sfx = f" for {cpus_str}"
-
-        sfx += suffix
 
         if name:
             pfx = f"{name}: "
@@ -1322,10 +1320,11 @@ class CStatesPrinter(_PropsPrinter):
         msg = pfx
         msg = prefix + msg
 
+        val_str = f"{val}{suffix}"
         if cpus is not None and val is not _UNSUPPORTED_PROP and val is not _PERMISSION_DENIED:
-            val = f"'{val}'"
+            val_str = f"'{val_str}'"
 
-        msg += f"{val}{sfx}"
+        msg += f"{val_str}{sfx}"
         self._print(msg)
 
     def _print_aggr_rcsinfo_human(self,
@@ -1383,8 +1382,12 @@ class CStatesPrinter(_PropsPrinter):
                 else:
                     continue
 
+                # Print the CPU numbers only if CPUs have different values, to keep the output
+                # compact in the common case.
                 for val, cpus in kinfo.items():
-                    self._print_val_msg(val, name=name, prefix=sub_prefix, suffix=suffix)
+                    val_cpus = cpus if len(kinfo) > 1 else None
+                    self._print_val_msg(val, name=name, cpus=val_cpus, prefix=sub_prefix,
+                                        suffix=suffix)
 
         return printed
 

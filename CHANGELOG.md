@@ -30,6 +30,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   that starting a new batch failed.
 - Fix `msr-ioscope --cpu` writing the test value to CPU 0 as well, which made
   the detection fail for CPUs that do not share the MSR with CPU 0.
+- Fix `pepc cstates info` printing differing C-state latency, residency, or
+  description values without the CPUs they belong to.
 
 ### Added
 

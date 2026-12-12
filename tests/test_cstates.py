@@ -12,12 +12,14 @@
 from __future__ import annotations
 
 import contextlib
+import logging
 import typing
 
 import pytest
 
 from pepclibs import CPUInfo, CStates
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
+from pepctools import _PepcPrinter
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -166,3 +168,33 @@ def test_req_cstates(params: PropsTestParamsTypedDict) -> None:
     csinfo = pobj.get_cpu_cstates_info(cpu, csnames=("POLL",))
     assert csinfo["POLL"]["disable"], "'POLL' C-state is not disabled"
     assert len(csinfo) == 1, "More C-states returned than requested"
+
+def test_print_cstates_differing_values(caplog: pytest.LogCaptureFixture):
+    """
+    Test that the requestable C-state output names the CPUs of C-state properties that differ
+    between CPUs, and stays compact for properties that do not.
+    """
+
+    latency_path = "/sys/devices/system/cpu/cpu1/cpuidle/state2/latency"
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo:
+        with pman.open(latency_path, "w") as fobj:
+            fobj.write("5")
+
+        with CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj, \
+             _PepcPrinter.CStatesPrinter(pobj, cpuinfo) as printer, \
+             caplog.at_level(logging.INFO):
+            printer.print_cstates(csnames=["C1E"])
+
+    lines = [record.getMessage() for record in caplog.records]
+    output = "\n".join(lines)
+
+    latency_lines = [line for line in lines if "expected latency" in line]
+    assert len(latency_lines) == 2, f"Expected 2 latency lines, got:\n{output}"
+    assert any(line.endswith("'5 us' for CPU 1") for line in latency_lines), \
+           f"No latency line for CPU 1:\n{output}"
+
+    residency_lines = [line for line in lines if "target residency" in line]
+    assert len(residency_lines) == 1 and " for " not in residency_lines[0], \
+           f"Expected one residency line without CPUs:\n{output}"
