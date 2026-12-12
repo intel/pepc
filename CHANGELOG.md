@@ -9,6 +9,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Fix YAML files with an `include` statement before other keys losing the
   included values of those keys.
+- Fix `pepc pstates info --frequencies` reporting "not supported" with the
+  `intel_pstate` driver. Also list the frequencies between the frequency limits,
+  as documented, not between the current minimum and maximum frequencies.
 
 ### Added
 

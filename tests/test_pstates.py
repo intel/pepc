@@ -324,3 +324,35 @@ def test_turbo_toggle_cache():
         assert max_freq == new_freqs["max"] * 1000, \
                f"CPU 1 max. frequency after turbo toggle is {max_freq} Hz, expected " \
                f"{new_freqs['max'] * 1000} Hz"
+
+def test_frequencies_use_limits():
+    """
+    Test that the 'frequencies' property covers the range from the min. to the max. CPU frequency
+    limit, regardless of the current min. and max. CPU frequency settings.
+    """
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        cpus = [0]
+        min_limit = pobj.get_cpu_prop("min_freq_limit", 0)["val"]
+        max_limit = pobj.get_cpu_prop("max_freq_limit", 0)["val"]
+        bclk = pobj.get_cpu_prop("bus_clock", 0)["val"]
+        assert isinstance(min_limit, int) and isinstance(max_limit, int) \
+               and isinstance(bclk, int), "Unexpected non-integer frequency limit or bus clock"
+
+        # Narrow the current min. and max. frequencies to the middle of the range.
+        mid_freq = min_limit + (max_limit - min_limit) // bclk // 2 * bclk
+        pobj.set_prop_cpus("max_freq", mid_freq + bclk, cpus)
+        pobj.set_prop_cpus("min_freq", mid_freq - bclk, cpus)
+
+        freqs = pobj.get_cpu_prop("frequencies", 0)["val"]
+        assert isinstance(freqs, list) and freqs, f"Unexpected 'frequencies' value: {freqs}"
+
+        first, last = freqs[0], freqs[-1]
+        assert isinstance(first, int) and isinstance(last, int), \
+               f"Unexpected non-integer frequencies: {freqs}"
+        assert first == min_limit, \
+               f"The first frequency is {first} Hz, expected the min. limit {min_limit} Hz"
+        assert max_limit - bclk < last <= max_limit, \
+               f"The last frequency is {last} Hz, expected close to the max. limit {max_limit} Hz"

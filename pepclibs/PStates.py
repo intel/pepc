@@ -521,29 +521,29 @@ class PStates(_PropsClassBase.PropsClassBase):
         """
 
         driver_iter = self._get_prop_cpus_mnames("driver", cpus, self._props["driver"]["mnames"])
-        min_freq_iter = self._get_prop_cpus_mnames("min_freq", cpus,
-                                                   self._props["min_freq"]["mnames"])
+        min_limit_iter = self._get_prop_cpus_mnames("min_freq_limit", cpus,
+                                                    self._props["min_freq_limit"]["mnames"])
 
-        max_freq_iter = self._get_prop_cpus_mnames("max_freq", cpus,
-                                                   self._props["max_freq"]["mnames"])
+        max_limit_iter = self._get_prop_cpus_mnames("max_freq_limit", cpus,
+                                                    self._props["max_freq_limit"]["mnames"])
         bclks_iter = self._get_bclks_cpus(cpus)
 
-        iter_zip = zip(driver_iter, min_freq_iter, max_freq_iter, bclks_iter)
+        iter_zip = zip(driver_iter, min_limit_iter, max_limit_iter, bclks_iter)
         if typing.TYPE_CHECKING:
             iterator = cast(Generator[tuple[tuple[int, str], tuple[int, int], tuple[int, int],
                                     tuple[int, int]], None, None], iter_zip)
         else:
             iterator = iter_zip
 
-        for (cpu, driver), (_, min_freq), (_, max_freq), (_, bclk) in iterator:
+        for (cpu, driver), (_, min_limit), (_, max_limit), (_, bclk) in iterator:
             if driver != "intel_pstate":
                 raise ErrorNotSupported(f"Unsupported driver '{driver}': Only 'intel_pstate' was "
                                         f"verified to accept any frequency value that is multiple "
                                         f"of bus clock")
 
             freqs: list[int] = []
-            freq = min_freq
-            while freq <= max_freq:
+            freq = min_limit
+            while freq <= max_limit:
                 freqs.append(freq)
                 freq += bclk
 
@@ -563,18 +563,31 @@ class PStates(_PropsClassBase.PropsClassBase):
         Yields:
             Tuples of (cpu, freqs), where 'cpu' is the CPU number and 'freqs' is a list of available
             frequencies in Hz for that CPU.
+
+        Notes:
+            If the 'scaling_available_frequencies' sysfs file does not exist, which is the case with
+            the 'intel_pstate' driver, build the list from the sysfs frequency limits and the bus
+            clock.
         """
 
-        if mname == "sysfs":
-            cpufreq_obj = self._get_cpufreq_sysfs_obj()
-            yield from cpufreq_obj.get_available_frequencies(cpus)
+        if mname != "sysfs":
+            raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'frequencies'")
+
+        cpufreq_obj = self._get_cpufreq_sysfs_obj()
+
+        yielded = False
+        try:
+            for cpu, freqs in cpufreq_obj.get_available_frequencies(cpus):
+                yielded = True
+                yield cpu, freqs
+        except ErrorNotSupported:
+            # The file exists for some CPUs, but not for others. Do not mix the two methods.
+            if yielded:
+                raise
+        else:
             return
 
-        if mname == "doc":
-            yield from self._get_frequencies_intel(cpus)
-            return
-
-        raise Error(f"BUG: Unexpected mechanism '{mname}' for property 'frequencies'")
+        yield from self._get_frequencies_intel(cpus)
 
     def _get_bus_clock(self,
                        cpus: AbsNumsType,
