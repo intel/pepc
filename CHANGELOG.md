@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.11] - 2026-12-12
+
+### Fixed
+
 - Fix `pepc tpmi read` and `pepc tpmi write` not validating package 0. Asking
   for package 0 on a system without TPMI devices in package 0 printed nothing
   instead of an "Invalid package number" error.
@@ -37,8 +47,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `--cpus 0,13 --c1-demotion off`. They now report which CPUs do not form full
   cores.
 
-### Added
-
 ### Removed
 
 - Remove the `run_join()`, `run_nojoin()`, `run_verify_join()`,
@@ -48,8 +56,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Remove `Human.parse_human_float()` and `Human.parse_human_range_float()`. Use
   `parse_human()` and `parse_human_range()` with `integer=False`, the return
   type now follows its value.
-
-### Changed
 
 ## [2.0.10] - 2026-12-10
 
