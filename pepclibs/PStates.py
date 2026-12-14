@@ -987,8 +987,7 @@ class PStates(_PropsClassBase.PropsClassBase):
                     msg += f".\n  Hint: turbo is disabled, base frequency is {base_freq_str}, " \
                            f"and this may be the limiting factor."
 
-        err.msg = msg
-        raise err
+        raise err.copy(msg) from err
 
     def _resolve_set_cpu_freq(self,
                               freq: str | int,

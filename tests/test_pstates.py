@@ -487,6 +487,7 @@ def test_max_freq_mismatch_turbo_hint(monkeypatch: pytest.MonkeyPatch):
             pobj.set_prop_cpus("max_freq", 3000000000, [0], mnames=("sysfs",))
 
         assert "turbo is disabled" in str(excinfo.value)
+        assert excinfo.value.args == (str(excinfo.value),)
         attrs = excinfo.value.attrs
         assert (attrs.get("expected"), attrs.get("actual")) == (3000000000, 3900000000)
 
