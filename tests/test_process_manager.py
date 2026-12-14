@@ -978,6 +978,13 @@ def _check_copy_dst_dir(pman: ProcessManagerType, path: Path):
         with pman.open(fpath, "r") as fobj:
             assert fobj.read() == "Hello, dude!", f"Bad copy '{fpath}'{pman.hostmsg}"
 
+    # The copy of a symlink must be a regular file. 'open()' follows symlinks, so check the mode
+    # 'lsdir()' gets with 'lstat()'.
+    modes = {info["name"]: info["mode"] for info in pman.lsdir(path)}
+    assert "link.txt" in modes, f"No 'link.txt' in '{path}'{pman.hostmsg}"
+    assert stat.S_ISREG(modes["link.txt"]), \
+           f"Copy '{path / 'link.txt'}' is not a regular file{pman.hostmsg}"
+
 def _prepare_copy_merge(pman: ProcessManagerType, path: Path):
     """
     Create an outdated copy of the directory '_create_copy_src_dir()' creates, with an extra file.
