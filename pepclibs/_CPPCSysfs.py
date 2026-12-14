@@ -166,7 +166,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
             # On some platforms the kernel fails all reads of ACPI CPPC sysfs files. Treat this as
             # if the files did not exist.
             _LOG.debug("ACPI CPPC sysfs files are not readable%s", self._pman.hostmsg)
-            raise ErrorNotSupported(str(err)) from err
+            raise ErrorNotSupported(str(err), **err.attrs) from err
 
     def _get_perf_level(self,
                         plname: _PerfLevelNameType,

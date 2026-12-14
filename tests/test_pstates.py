@@ -523,7 +523,8 @@ def test_cppc_read_errors(monkeypatch: pytest.MonkeyPatch):
 
         monkeypatch.setattr(pman, "open", _open)
 
-        with pytest.raises(ErrorNotSupported):
+        with pytest.raises(ErrorNotSupported) as excinfo:
             list(cppc.get_nominal_perf([0]))
+        assert str(excinfo.value.attrs.get("path")) == base % 0
         with pytest.raises(ErrorPermissionDenied):
             list(cppc.get_nominal_perf([1]))
