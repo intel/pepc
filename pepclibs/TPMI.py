@@ -814,20 +814,14 @@ class TPMI(ClassHelpers.SimpleCloseContext):
                 self._fid2fname[sdict["feature_id"]] = fname
 
             self._build_fmaps()
-        except BaseException as err:
-            umount_errmsg = ""
-            if self._unmount_debugfs:
-                try:
-                    self._umount_debugfs()
-                except Error as umount_err:
-                    umount_errmsg = umount_err.indent(2)
-
-            self.close()
-
-            if umount_errmsg and isinstance(err, Error):
+        except Error as err:
+            umount_errmsg = self._close_on_init_failure()
+            if umount_errmsg:
                 errmsg = f"{err}\nAlso failed to unmount debugfs:\n{umount_errmsg}"
-                # pylint: disable-next=no-member
                 raise err.copy(errmsg) from err
+            raise
+        except BaseException:
+            self._close_on_init_failure()
             raise
 
     def close(self):
@@ -844,6 +838,25 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         self._unmount_debugfs = False
         self._pman.run_verify(f"umount {shlex.quote(str(self._debugfs_mnt))}")
+
+    def _close_on_init_failure(self) -> str:
+        """
+        Unmount debugfs if needed and close the class instance after a failed initialization.
+
+        Returns:
+            The indented unmount error message, or an empty string if debugfs was unmounted or
+            did not need to be unmounted.
+        """
+
+        umount_errmsg = ""
+        if self._unmount_debugfs:
+            try:
+                self._umount_debugfs()
+            except Error as err:
+                umount_errmsg = err.indent(2)
+
+        self.close()
+        return umount_errmsg
 
     def _get_debugfs_tpmi_dirs(self) -> list[Path]:
         """
