@@ -21,9 +21,9 @@ from pathlib import Path
 from pepclibs import _SysfsIO
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import (
+    ErrorIO,
     ErrorNotFound,
     ErrorNotSupported,
-    ErrorPath,
     ErrorPerCPUPath,
     ErrorVerifyFailedPath,
     ErrorVerifyFailedPerCPUPath,
@@ -160,7 +160,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_latency_limit(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -224,6 +224,6 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
                                               expected=err.expected, actual=err.actual) from err
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err

@@ -23,8 +23,8 @@ from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorIO,
     ErrorNotSupported,
-    ErrorPath,
     ErrorPerCPUPath,
     ErrorVerifyFailedPath,
     ErrorVerifyFailedPerCPUPath,
@@ -287,7 +287,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         '_fetch_from_sysfs()'.
 
         Raises:
-            ErrorPath: Reading a sysfs file failed.
+            ErrorIO: Reading a sysfs file failed.
         """
 
         raise NotImplementedError("BUG: '_do_fetch_from_sysfs()' method is not implemented in the "
@@ -310,7 +310,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self._do_fetch_from_sysfs(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -320,7 +320,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         '_write_to_sysfs()'.
 
         Raises:
-            ErrorPath: Writing a sysfs file failed.
+            ErrorIO: Writing a sysfs file failed.
             ErrorVerifyFailedPath: The written value does not match the read back value.
         """
 
@@ -346,7 +346,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
                                               expected=err.expected, actual=err.actual) from err
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path)
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 

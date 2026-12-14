@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pepclibs import CPUInfo, _SysfsIO
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPath
+from pepclibs.helperlibs.Exceptions import Error, ErrorIO, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -162,7 +162,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
 
                 self._sysfs_io.cache_add(path, str(val))
                 yield cpu, val
-        except ErrorPath as err:
+        except ErrorIO as err:
             # On some platforms the kernel fails all reads of ACPI CPPC sysfs files. Treat this as
             # if the files did not exist.
             _LOG.debug("ACPI CPPC sysfs files are not readable%s", self._pman.hostmsg)

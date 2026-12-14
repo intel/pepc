@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs.Exceptions import ErrorPath, ErrorVerifyFailedPath
+from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorVerifyFailedPath
 from tests import _TestsCommon
 
 
@@ -29,13 +29,13 @@ def test_commit_failure_ends_transaction(monkeypatch: pytest.MonkeyPatch):
         def _fail_write(path: Path, val: str, what: str, su: bool = False):
             """Fail writing a sysfs file."""
 
-            raise ErrorPath(f"Cannot write '{val}' to '{path}': Input/output error", path=path)
+            raise ErrorIO(f"Cannot write '{val}' to '{path}': Input/output error", path=path)
 
         monkeypatch.setattr(sysfs_io, "_write", _fail_write)
 
         sysfs_io.start_transaction()
         sysfs_io.write(path, "powersave")
-        with pytest.raises(ErrorPath):
+        with pytest.raises(ErrorIO):
             sysfs_io.commit_transaction()
 
         monkeypatch.undo()

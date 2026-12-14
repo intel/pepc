@@ -33,9 +33,9 @@ from pepclibs.helperlibs import (
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadOrder,
+    ErrorIO,
     ErrorNotSupported,
     ErrorOutOfRange,
-    ErrorPath,
     ErrorPerCPUPath,
     ErrorVerifyFailedPath,
     ErrorVerifyFailedPerCPUPath,
@@ -348,7 +348,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_freq_sysfs(ftype, cpus, limit=limit)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -556,7 +556,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
                                               expected=err.expected, actual=err.actual) from err
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -653,7 +653,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_available_frequencies(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -689,7 +689,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_base_freq_intel_pstate(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -731,7 +731,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_base_freq_bios_limit(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "cpu")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -819,7 +819,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                     name = "intel_pstate"
 
                 yield cpu, name
-        except ErrorPath as err:
+        except ErrorIO as err:
             # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42) and convert to
             # ErrorPerCPUPath.
             policy_dir = err.path.parent.name
@@ -1074,7 +1074,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_governor(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -1114,7 +1114,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             yield from self.__get_available_governors(cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
 
@@ -1155,6 +1155,6 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         try:
             self.__set_governor(governor, cpus)
-        except ErrorPath as err:
+        except ErrorIO as err:
             cpu = self._extract_cpu_from_path(err.path, "policy")
             raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err

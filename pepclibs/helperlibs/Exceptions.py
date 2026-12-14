@@ -12,7 +12,7 @@ Exception Hierarchy:
 ====================
 
 Error (base)
-  ├─ ErrorPath                              (has path attribute)
+  ├─ ErrorIO                                (I/O failed, has path attribute)
   │    └─ ErrorVerifyFailedPath             (has path + expected + actual)
   │
   ├─ ErrorPerCPU                            (has cpu attribute)
@@ -20,7 +20,7 @@ Error (base)
   │         └─ ErrorVerifyFailedPerCPUPath  (has cpu + path + expected + actual)
   │
   ├─ ErrorVerifyFailed                      (has expected + actual attributes)
-  │    ├─ ErrorVerifyFailedPath             (also inherits from ErrorPath)
+  │    ├─ ErrorVerifyFailedPath             (also inherits from ErrorIO)
   │    └─ ErrorVerifyFailedPerCPUPath       (also inherits from ErrorPerCPUPath)
   │
   ├─ ErrorConnect          (connection failures)
@@ -34,7 +34,7 @@ Error (base)
   └─ ErrorBadFormat        (bad format, for example of file contents)
 
 Key Patterns:
-  - Use ErrorPath when file path is involved
+  - Use ErrorIO when an I/O operation, such as reading or writing a file, fails
   - Use ErrorPerCPU when CPU number is involved
   - Use ErrorPerCPUPath when both CPU and path are involved (multiple inheritance)
   - Use ErrorVerifyFailed* variants when write-verify operations fail
@@ -183,8 +183,8 @@ class Error(Exception):
         """The string representation of the exception."""
         return self.msg
 
-class ErrorPath(Error):
-    """Base class for errors associated with a file path."""
+class ErrorIO(Error):
+    """An I/O operation, such as reading or writing a file, failed."""
 
     def __init__(self, msg: str, *args: Any, path: Path | None = None, **kwargs: Any):
         """
@@ -229,7 +229,7 @@ class ErrorPerCPU(Error):
 
         return self.attrs["cpu"]
 
-class ErrorPerCPUPath(ErrorPath, ErrorPerCPU):
+class ErrorPerCPUPath(ErrorIO, ErrorPerCPU):
     """Base class for per-CPU errors associated with a file path."""
 
 class ErrorVerifyFailed(Error):
@@ -270,7 +270,7 @@ class ErrorVerifyFailed(Error):
 
         return self.attrs["actual"]
 
-class ErrorVerifyFailedPath(ErrorVerifyFailed, ErrorPath):
+class ErrorVerifyFailedPath(ErrorVerifyFailed, ErrorIO):
     """Verification failed, with associated file path."""
 
 class ErrorVerifyFailedPerCPUPath(ErrorVerifyFailed, ErrorPerCPUPath):
