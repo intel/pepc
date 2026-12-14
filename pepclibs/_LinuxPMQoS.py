@@ -47,6 +47,8 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers and
           ensure they exist and are online.
+        - 'Error' exceptions about per-CPU sysfs files, including its subclasses, have the CPU
+          number and the sysfs file path in the 'attrs' attribute.
     """
 
     def __init__(self,
@@ -154,7 +156,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU PM QoS latency limit sysfs file does not exist.
-            ErrorIO: Reading the sysfs file fails with path-related error.
+            ErrorIO: Reading the sysfs file failed.
         """
 
         try:
@@ -215,7 +217,7 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU PM QoS latency limit.
-            ErrorIO: Writing the sysfs file fails with path-related error.
+            ErrorIO: Writing the sysfs file failed.
             ErrorVerifyFailed: The written value doesn't match the expected value.
         """
 

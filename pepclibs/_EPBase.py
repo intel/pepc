@@ -54,6 +54,8 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
+        - 'Error' exceptions about per-CPU sysfs files, including its subclasses, have the CPU
+          number and the sysfs file path in the 'attrs' attribute.
     """
 
     def __init__(self,

@@ -86,6 +86,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.
+        - 'Error' exceptions about per-CPU sysfs files, including its subclasses, have the CPU
+          number and the sysfs file path in the 'attrs' attribute.
     """
 
     def __init__(self,
@@ -365,7 +367,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -390,7 +392,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         yield from self._get_freq_sysfs("min", cpus)
@@ -409,7 +411,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         yield from self._get_freq_sysfs("max", cpus)
@@ -428,7 +430,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         yield from self._get_freq_sysfs("current", cpus)
@@ -447,7 +449,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         yield from self._get_freq_sysfs("min", cpus, limit=True)
@@ -466,7 +468,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         yield from self._get_freq_sysfs("max", cpus, limit=True)
@@ -569,10 +571,9 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
             ErrorVerifyFailed: The frequency could not be set or verified after retries. 'attrs'
-                               has the CPU number, the sysfs path, and the written and the read
-                               back frequencies in Hz.
+                               has the written and the read back frequencies in Hz.
             ErrorOutOfRange: The CPU frequency value is outside the allowed range.
             ErrorBadOrder: Min. CPU frequency is greater than max. CPU frequency and vice versa.
         """
@@ -597,7 +598,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency.
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
             ErrorVerifyFailed: The frequency could not be set or verified after retries.
                                The exception includes the CPU number, sysfs path, expected
                                value, and actual value read from sysfs.
@@ -619,7 +620,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency.
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
             ErrorVerifyFailed: The frequency could not be set or verified after retries.
                                The exception includes the CPU number, sysfs path, expected
                                value, and actual value read from sysfs.
@@ -670,7 +671,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The frequencies sysfs file is not present.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -707,7 +708,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -750,7 +751,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -774,7 +775,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The base frequency sysfs files do not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         # Try intel_pstate method first, fall back to bios_limit if not supported.
@@ -1092,7 +1093,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The governor information cannot be determined.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -1133,7 +1134,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The governors sysfs file is not present.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
@@ -1175,7 +1176,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency governor.
             ErrorNotSupported: The CPU governors sysfs files do not exist.
-            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorIO: An I/O error occurred.
         """
 
         try:
