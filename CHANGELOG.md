@@ -40,6 +40,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix parsing durations such as "1d 5ms" or "1m 5us", where a prefixed unit
   follows days, hours, or minutes. Reject durations with units out of order or
   repeated, such as "1ms 1s" or "1m 1M", which were summed before.
+- Fix the pepc library returning mount points with spaces or other special
+  characters in the escaped form of `/proc/mounts`, such as `/mnt/my\040disk`.
 
 ### Added
 

@@ -25,6 +25,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import re
 import shlex
 import time
 import typing
@@ -60,6 +61,25 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 # The debugfs mount point path.
 DEBUGFS_MOUNT_POINT: Final = Path("/sys/kernel/debug")
 
+def _unescape_mounts_field(field: str) -> str:
+    """
+    Decode the octal escapes in a '/proc/mounts' field.
+
+    Args:
+        field: The field to decode.
+
+    Returns:
+        The decoded field.
+
+    Examples:
+        >>> _unescape_mounts_field("/mnt/my\\040disk")
+        "/mnt/my disk"
+    """
+
+    # Linux escapes special characters, such as space and backslash, as a backslash followed by 3
+    # octal digits.
+    return re.sub(r"\\([0-7]{3})", lambda match: chr(int(match.group(1), 8)), field)
+
 def get_mount_points(pman: ProcessManagerType | None = None) -> \
                                                         Generator[MountInfoTypedDict, None, None]:
     """
@@ -92,10 +112,10 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> \
         device, mntpoint, fstype, options, _ = line.split(maxsplit=4)
 
         mntinfo: MountInfoTypedDict = {}
-        mntinfo["device"] = device
-        mntinfo["mntpoint"] = mntpoint
-        mntinfo["fstype"] = fstype
-        mntinfo["options"] = options.split(",")
+        mntinfo["device"] = _unescape_mounts_field(device)
+        mntinfo["mntpoint"] = _unescape_mounts_field(mntpoint)
+        mntinfo["fstype"] = _unescape_mounts_field(fstype)
+        mntinfo["options"] = [_unescape_mounts_field(opt) for opt in options.split(",")]
         yield mntinfo
 
 def mount_debugfs(mnt: Path | str = "",
