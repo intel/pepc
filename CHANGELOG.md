@@ -64,6 +64,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `TypeError` when the frequency does not read back as written and turbo is
   disabled. Also show the hint with the supported frequencies, which was never
   shown.
+- Fix pepc leaving the `msr` kernel driver loaded on the target host when the
+  SSH connection fails right after pepc loaded the driver.
 
 ### Added
 

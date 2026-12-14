@@ -16,14 +16,15 @@ import typing
 import pytest
 
 from pepclibs import CPUInfo
-from pepclibs.helperlibs.Exceptions import Error, ErrorIO, ErrorNotSupported
+from pepclibs.helperlibs import FSHelpers
+from pepclibs.helperlibs.Exceptions import Error, ErrorIO, ErrorNotSupported, ErrorTimeOut
 from pepclibs.msr import MSR, TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
 from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import TypedDict
+    from typing import Any, TypedDict
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._MSRCommon import FeaturedMSRTestParamsTypedDict
@@ -389,6 +390,35 @@ def test_msr_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unload_
         if unload_fails:
             assert "Also failed to unload the 'msr' driver" in errmsg, \
                    f"The error message does not mention the unload failure:\n{errmsg}"
+
+def test_msr_driver_not_loaded_on_superuser_check_failure(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'SimpleMSR()' does not leave the 'msr' driver loaded when checking for superuser
+    access fails, for example because the SSH connection dropped.
+    """
+
+    def _wait_for_a_file(*_args: Any, **_kwargs: Any):
+        """Report that the MSR device node appeared."""
+
+    def _is_superuser() -> bool:
+        """Fail as if the SSH connection timed out."""
+
+        raise ErrorTimeOut("Timed out checking for superuser access")
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman:
+        dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
+        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
+        monkeypatch.setattr(FSHelpers, "wait_for_a_file", _wait_for_a_file)
+
+        # The sudo check is skipped on emulated hosts.
+        monkeypatch.setattr(pman, "is_emulated", False)
+        monkeypatch.setattr(pman, "is_superuser", _is_superuser)
+
+        with pytest.raises(ErrorTimeOut):
+            _SimpleMSR.SimpleMSR(pman=pman)
+
+        assert calls.count("load") == calls.count("unload"), \
+               f"The 'msr' driver was left loaded, driver calls {calls}"
 
 def test_msr_transaction_flush_failure(monkeypatch: pytest.MonkeyPatch):
     """

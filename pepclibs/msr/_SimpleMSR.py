@@ -101,6 +101,16 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
         self._msr_drv: KernelModule.KernelModule | None = None
 
+        # Use sudo for privileged MSR I/O when not running as superuser but passwordless sudo is
+        # available. Applies to both local and remote hosts. Not applicable to emulated hosts.
+        # Check this before loading the MSR driver, so that a failed check does not leave the
+        # driver loaded.
+        if not self._pman.is_emulated:
+            use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
+        else:
+            use_sudo = False
+        self._use_sudo = use_sudo
+
         try:
             self._ensure_dev_msr()
         except ErrorPermissionDenied as err:
@@ -109,14 +119,6 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         except Error as err:
             raise ErrorNotSupported(f"MSR access is not supported{self._pman.hostmsg}:\n"
                                     f"{err.indent(2)}") from err
-
-        # Use sudo for privileged MSR I/O when not running as superuser but passwordless sudo is
-        # available. Applies to both local and remote hosts. Not applicable to emulated hosts.
-        if not self._pman.is_emulated:
-            use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
-        else:
-            use_sudo = False
-        self._use_sudo = use_sudo
 
     def close(self):
         """Uninitialize the class object."""
