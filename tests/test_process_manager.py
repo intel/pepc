@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import os
 import shlex
+import signal
 import stat
 import time
 import typing
@@ -398,6 +399,27 @@ def test_run_fail(params: CommonTestParamsTypedDict):
 
     errmsg = pman.get_cmd_failure_msg(cmd, outlines, errlines, exitcode)
     assert "hello-x" in errmsg
+
+def test_run_signal_exitcode(params: CommonTestParamsTypedDict):
+    """Test the exit code of a command killed by a signal."""
+
+    pman = params["pman"]
+    cmd = "kill -9 $$"
+
+    for intsh in (False, True):
+        exitcode = pman.run(cmd, timeout=_TIMEOUT, intsh=intsh).exitcode
+
+        # The interactive shell reports the shell '$?' value, 128 plus the signal number.
+        if pman.is_remote and intsh:
+            expected = 128 + signal.SIGKILL
+        else:
+            expected = -signal.SIGKILL
+        assert exitcode == expected, \
+               f"Bad exit code of '{cmd}' with intsh={intsh}{pman.hostmsg}: Expected " \
+               f"{expected}, got {exitcode}"
+
+    # The interactive shell keeps working after the command was killed.
+    assert pman.run_verify("echo hello", timeout=_TIMEOUT, intsh=True) == ("hello\n", "")
 
 def test_default_timeout(params: CommonTestParamsTypedDict):
     """Test the default timeout, the timeout of commands without an explicit one."""

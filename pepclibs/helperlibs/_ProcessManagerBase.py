@@ -593,6 +593,11 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                 - stderr: Captured stderr output as a string or list of strings (depending on
                   'join'). Empty if 'capture_output' is 'False'.
                 - exitcode: Exit code of the process, or 'None' if the process did not exit.
+
+        Notes:
+            - If the process is killed by a signal, the exit code is the negative signal number,
+              for example -9 for 'SIGKILL'. In the interactive shell of a remote host, the exit
+              code is the shell '$?' value instead, typically 128 plus the signal number.
         """
 
         if timeout is None:
@@ -1229,6 +1234,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               string or list.
             - If 'capture_output' is False, both 'stdout' and 'stderr' in the returned tuple will be
               empty strings or lists.
+            - If the process is killed by a signal, the exit code is the negative signal number,
+              for example -9 for 'SIGKILL'. In the interactive shell of a remote host, the exit
+              code is the shell '$?' value instead, typically 128 plus the signal number.
         """
 
         return self._run(cmd, timeout=timeout, capture_output=capture_output,

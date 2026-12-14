@@ -136,6 +136,10 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             - The complication with this method is to detect when command has finished.
             - This is solved by making each command print a unique random hash to 'stdout' when it
               finishes.
+            - The exit code comes from the shell '$?' variable, which is typically 128 plus the
+              signal number for a command killed by a signal. The shell does not tell such a
+              command from a command that exited with the same code, so the exit code is not
+              converted to the negative signal number.
     """
 
     def __init__(self,
