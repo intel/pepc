@@ -41,21 +41,6 @@ if typing.TYPE_CHECKING:
 _NO_HOSTKEY_OPTS: Final = ("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
                            "-o", "GlobalKnownHostsFile=/dev/null")
 
-def test_rsync_quoted_paths(tmp_path: Path):
-    """Test rsync paths and exclude patterns containing shell metacharacters."""
-
-    src = tmp_path / "source ' $(printf changed) directory"
-    dst = tmp_path / "destination ' $(printf changed) directory"
-    src.mkdir()
-    (src / "keep file").write_text("keep", encoding="utf-8")
-    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
-
-    with LocalProcessManager.LocalProcessManager() as pman:
-        pman.rsync(str(src) + "/", dst, exclude=("exclude ' file",))
-
-    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
-    assert not (dst / "exclude ' file").exists()
-
 def _get_fake_ssh_pman(tmp_path: Path,
                        hostname: str = "testhost",
                        jump_pman: SSHProcessManager.SSHProcessManager | None = None) -> \

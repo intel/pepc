@@ -1273,6 +1273,21 @@ def test_rsync(params: CommonTestParamsTypedDict, tmp_path: Path) -> None:
     # Cleanup step.
     pman.rmtree(tmpdir)
 
+def test_rsync_quoted_paths(tmp_path: Path):
+    """Test rsync paths and exclude patterns containing shell metacharacters."""
+
+    src = tmp_path / "source ' $(printf changed) directory"
+    dst = tmp_path / "destination ' $(printf changed) directory"
+    src.mkdir()
+    (src / "keep file").write_text("keep", encoding="utf-8")
+    (src / "exclude ' file").write_text("exclude", encoding="utf-8")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        pman.rsync(str(src) + "/", dst, exclude=("exclude ' file",))
+
+    assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
+    assert not (dst / "exclude ' file").exists()
+
 def test_rsync_remote_quoted_paths(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test rsync transfers involving remote paths with shell metacharacters."""
 
