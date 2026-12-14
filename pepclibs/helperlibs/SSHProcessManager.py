@@ -888,10 +888,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         look_for_keys = not self.privkeypaths
 
+        # Do not log the password, only whether there is one.
+        password_set = self.password is not None
         _LOG.debug("Establishing SSH connection to '%s' (%s), port %d, username '%s', timeout "
-                   "'%s', password '%s', priv. keys '%s', look_for_keys '%s'",
+                   "'%s', password set '%s', priv. keys '%s', look_for_keys '%s'",
                    self.hostname, self._connhost, self.port, self.username,
-                   self.connection_timeout, self.password, self.privkeypaths, look_for_keys)
+                   self.connection_timeout, password_set, self.privkeypaths, look_for_keys)
 
         if self._jump_pman:
             self._jump_chan = self._open_jump_chan(connhost)

@@ -12,13 +12,14 @@ the test process and do not need a host.
 
 from __future__ import annotations
 
+import logging
 import socket
 import typing
 
 import paramiko
 import pytest
 
-from pepclibs.helperlibs import SSHProcessManager
+from pepclibs.helperlibs import Logging, SSHProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorNotFound
 from tests import _FakeSSHServer
 
@@ -67,6 +68,26 @@ def test_hostmsg_connect(tmp_path: Path):
     errmsg = str(excinfo.value)
     assert f"Cannot establish TCP connection to the SSH server{_HOSTMSG} (127.0.0.1)" in errmsg
     assert "node1-td0" not in errmsg
+
+def test_password_not_logged(tmp_path: Path, caplog: pytest.LogCaptureFixture):
+    """Test that connecting does not log the password."""
+
+    password = "secret-password-42"
+
+    # Pick a free port, nothing listens on it after the socket is closed.
+    with socket.create_server(("127.0.0.1", 0)) as sock:
+        port = sock.getsockname()[1]
+
+    keypath = _write_privkey(tmp_path)
+    # The pytest configuration sets the level of the pepc logger, so lower the level of that logger.
+    pepc_logger_name = f"{Logging.MAIN_LOGGER_NAME}.pepc"
+    with caplog.at_level(logging.DEBUG, logger=pepc_logger_name), pytest.raises(ErrorConnect):
+        SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.1", port=port,
+                                            username="test", password=password,
+                                            privkeypath=keypath, timeout=1)
+
+    assert "Establishing SSH connection" in caplog.text
+    assert password not in caplog.text
 
 def test_hostmsg_jump_host(tmp_path: Path):
     """Test that the default 'hostmsg' names the jump host."""
