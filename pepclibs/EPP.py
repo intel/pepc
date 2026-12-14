@@ -259,7 +259,7 @@ class EPP(_EPBase.EPBase):
         try:
             hwpreq.write_feature("epp", val, cpus)
         except Error as err:
-            raise err.copy(f"Failed to set EPP{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set EPP{self._pman.hostmsg}") from err
 
     def _write_cpu_msr(self, val: str | int, cpu: int):
         """
@@ -280,7 +280,7 @@ class EPP(_EPBase.EPBase):
         try:
             hwpreq.write_cpu_feature("epp", val, cpu)
         except Error as err:
-            raise err.copy(f"Failed to set EPP{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set EPP{self._pman.hostmsg}") from err
 
     def _write_to_msr(self, val: str | int, cpus: Sequence[int]):
         """Refer to '_EPBase._write_to_msr()'."""

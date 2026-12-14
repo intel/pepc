@@ -407,7 +407,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         try:
             self.run_verify(cmd)
         except Error as err:
-            raise err.copy(f"Failed to copy files '{src}' to '{dst}':\n{err.indent(2)}") from err
+            raise err.wrap(f"Failed to copy files '{src}' to '{dst}'") from err
 
     def put(self, src: str | Path, dst: str | Path):
         """Refer to 'ProcessManagerBase.put()'."""

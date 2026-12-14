@@ -652,8 +652,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                     freq = Trivial.str_to_int(freq_str, what="CPU frequency value")
                     freqs.append(freq * 1000)
                 except Error as err:
-                    raise err.copy(f"Bad contents of file '{path}'{self._pman.hostmsg}\n"
-                                   f"{err.indent(2)}") from err
+                    raise err.wrap(f"Bad contents of file '{path}'{self._pman.hostmsg}") from err
 
             yield cpu, sorted(freqs)
 
@@ -923,8 +922,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             self._sysfs_io.write(path, mode, what=what, su=True)
         except Error as err:
-            raise err.copy(f"Failed to set 'intel_pstate' driver mode to '{mode}'"
-                           f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set 'intel_pstate' driver mode to '{mode}'"
+                           f"{self._pman.hostmsg}") from err
 
     def get_turbo(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
         """
@@ -976,8 +975,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                 if mode != "off":
                     raise
 
-                raise ErrorNotSupported(f"Turbo is not supported when the 'intel_pstate' "
-                                        f"driver is in 'off' mode:\n{err.indent(2)}") from err
+                msg = "Turbo is not supported when the 'intel_pstate' driver is in 'off' mode"
+                raise err.wrap_as(ErrorNotSupported, msg) from err
             val = "off" if disabled else "on"
         elif driver == "acpi-cpufreq":
             enabled = self._sysfs_io.read_int(path_acpi_cpufreq, what=what)
@@ -1040,8 +1039,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                 if mode != "off":
                     raise
 
-                raise ErrorNotSupported(f"Turbo is not supported when the 'intel_pstate' "
-                                        f"driver is in 'off' mode:\n{err.indent(2)}") from err
+                msg = "Turbo is not supported when the 'intel_pstate' driver is in 'off' mode"
+                raise err.wrap_as(ErrorNotSupported, msg) from err
         elif driver == "acpi-cpufreq":
             sysfs_val = str(int(enable))
             self._sysfs_io.write(path_acpi_cpufreq, sysfs_val, what=what, su=True)

@@ -318,18 +318,19 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             with fobj:
                 fobj.write(val)
         except ErrorNotFound as err:
-            raise ErrorNotSupported(f"Failed to write value '{val_str}' to{what} sysfs file "
-                                    f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}",
-                                    path=path) from err
+            msg = f"Failed to write value '{val_str}' to{what} sysfs file '{path}'" \
+                  f"{self._pman.hostmsg}"
+            raise err.wrap_as(ErrorNotSupported, msg, path=path) from err
         except ErrorPermissionDenied as err:
-            raise err.copy(f"No permissions to write value '{val_str}' to{what} sysfs file "
-                           f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+            raise err.wrap(f"No permissions to write value '{val_str}' to{what} sysfs file "
+                           f"'{path}'{self._pman.hostmsg}", path=path) from err
         except Error as err:
             if fobj is None:
                 # Keep the type of errors from opening the file, such as a lost connection.
                 raise err.copy(path=path) from err
-            raise ErrorIO(f"Failed to write value '{val_str}' to{what} sysfs file '{path}'"
-                          f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+            msg = f"Failed to write value '{val_str}' to{what} sysfs file '{path}'" \
+                  f"{self._pman.hostmsg}"
+            raise err.wrap_as(ErrorIO, msg, path=path) from err
 
     def _verify(self,
                 path: Path,
@@ -446,9 +447,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
-            errmsg = err.indent(2)
-            raise err.copy(f"Failed to write sysfs files{self._pman.hostmsg}:\n"
-                           f"{errmsg}") from err
+            raise err.wrap(f"Failed to write sysfs files{self._pman.hostmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -680,17 +679,17 @@ for path, (val, verify, retries, sleep) in winfo.items():
         except ErrorNotFound as err:
             if val_if_not_found is not None:
                 return val_if_not_found
-            raise ErrorNotSupported(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
-                                    f"{err.indent(2)}", path=path) from err
+            msg = f"Failed to read{what} from '{path}'{self._pman.hostmsg}"
+            raise err.wrap_as(ErrorNotSupported, msg, path=path) from err
         except ErrorPermissionDenied as err:
-            raise err.copy(f"No permissions to read{what} from '{path}'"
-                           f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+            raise err.wrap(f"No permissions to read{what} from '{path}'"
+                           f"{self._pman.hostmsg}", path=path) from err
         except Error as err:
             if fobj is None:
                 # Keep the type of errors from opening the file, such as a lost connection.
                 raise err.copy(path=path) from err
-            raise ErrorIO(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
-                          f"{err.indent(2)}", path=path) from err
+            msg = f"Failed to read{what} from '{path}'{self._pman.hostmsg}"
+            raise err.wrap_as(ErrorIO, msg, path=path) from err
 
         return self.cache_add(path, val)
 
@@ -725,8 +724,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
             return Trivial.str_to_int(val, what=what)
         except Error as err:
             what = "" if not what else f" {what}"
-            raise ErrorBadFormat(f"Bad contents of{what} sysfs file '{path}'{self._pman.hostmsg}\n"
-                                 f"{err.indent(2)}", path=path) from err
+            msg = f"Bad contents of{what} sysfs file '{path}'{self._pman.hostmsg}"
+            raise err.wrap_as(ErrorBadFormat, msg, path=path) from err
 
     def _read_paths_optimized_helper(self,
                                      paths: Sequence[Path],
@@ -774,9 +773,7 @@ for path in paths:
             try:
                 stdout, stderr = self._pman.run_verify(cmd, join=False, su=su)
             except Error as err:
-                errmsg = err.indent(2)
-                raise err.copy(f"Failed to read sysfs files{self._pman.hostmsg}:\n"
-                               f"{errmsg}") from err
+                raise err.wrap(f"Failed to read sysfs files{self._pman.hostmsg}") from err
 
             if stderr:
                 stderr_str = "".join(stderr)
@@ -956,8 +953,8 @@ for path in paths:
                 intval = Trivial.str_to_int(val, what=what)
             except Error as err:
                 what = "" if not what else f" {what}"
-                raise ErrorBadFormat(f"Bad contents of{what} sysfs file '{path}'"
-                                     f"{self._pman.hostmsg}\n{err.indent(2)}", path=path) from err
+                raise err.wrap_as(ErrorBadFormat, f"Bad contents of{what} sysfs file '{path}'"
+                                                  f"{self._pman.hostmsg}", path=path) from err
             yield path, intval
 
     def write(self, path: Path, val: str, what: str = "", su: bool = False):
@@ -1156,9 +1153,7 @@ for path in paths:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             what = "" if not what else f" {what}"
-            errmsg = err.indent(2)
-            raise err.copy(f"Failed to write to{what} sysfs file(s){self._pman.hostmsg}:\n"
-                           f"{errmsg}") from err
+            raise err.wrap(f"Failed to write to{what} sysfs file(s){self._pman.hostmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.

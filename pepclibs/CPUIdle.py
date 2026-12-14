@@ -344,9 +344,7 @@ except Exception as err:
         try:
             stdout, stderr = self._pman.run_verify(cmd, join=False)
         except Error as err:
-            errmsg = err.indent(2)
-            raise err.copy(f"Failed to list C-state directories{self._pman.hostmsg}:\n"
-                           f"{errmsg}") from err
+            raise err.wrap(f"Failed to list C-state directories{self._pman.hostmsg}") from err
 
         if stderr:
             stderr_str = "".join(stderr)
@@ -759,7 +757,7 @@ except Exception as err:
         try:
             return self._sysfs_io.read(path, what="idle governor")
         except Error as err:
-            raise err.copy(f"Failed to detect idle governor:\n{err.indent(2)}") from err
+            raise err.wrap("Failed to detect idle governor") from err
 
     def get_available_governors(self) -> list[str]:
         """
@@ -779,7 +777,7 @@ except Exception as err:
         try:
             return self._sysfs_io.read(path, what="available governors").split()
         except Error as err:
-            raise err.copy(f"Failed to detect idle governors:\n{err.indent(2)}") from err
+            raise err.wrap("Failed to detect idle governors") from err
 
     def _toggle_cstates(self,
                         cpus: Sequence[int],
@@ -832,7 +830,7 @@ except Exception as err:
             try:
                 self._sysfs_io.write_paths_verify(paths, val, what=f"{action} C-state", su=True)
             except Error as err:
-                raise err.copy(f"Failed to {action} C-states:\n{err.indent(2)}") from err
+                raise err.wrap(f"Failed to {action} C-states") from err
 
         return toggled
 
@@ -904,5 +902,4 @@ except Exception as err:
         try:
             self._sysfs_io.write_verify(path, governor, what="idle governor", su=True)
         except Error as err:
-            raise err.copy(f"Failed to set 'governor'{self._pman.hostmsg}:\n"
-                           f"{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set 'governor'{self._pman.hostmsg}") from err

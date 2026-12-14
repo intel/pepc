@@ -153,8 +153,8 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
             with self._pman.openb(self._cdev_path, "rb") as fobj:
                 limit_bytes = fobj.read(4)
         except ErrorNotFound as err:
-            raise ErrorNotSupported(f"Failed to read '{self._cdev_path}'{self._pman.hostmsg}\n"
-                                    f"{err.indent(2)}") from err
+            raise err.wrap_as(ErrorNotSupported, f"Failed to read '{self._cdev_path}'"
+                                                 f"{self._pman.hostmsg}") from err
 
         limit_us = int.from_bytes(limit_bytes, byteorder=_CPU_BYTEORDER)
 

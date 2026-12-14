@@ -232,7 +232,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
                 with self._pman.open(path, "r+", su=True) as fobj:
                     fobj.write(data)
             except Error as err:
-                raise err.copy(f"Failed to {state_str} CPU{cpu}:\n{err.indent(2)}") from err
+                raise err.wrap(f"Failed to {state_str} CPU{cpu}") from err
             toggled.append(cpu)
 
         if toggled:

@@ -369,15 +369,13 @@ for cpu, cpus_info in transaction_buffer.items():
                         fobj.write(regval_bytes)
                         fobj.flush()
                     except ErrorPermissionDenied as err:
-                        raise err.copy(f"No permissions to write '{regval:#x}' to "
-                                       f"MSR '{regaddr:#x}' of CPU {cpu}"
-                                       f"{self._pman.hostmsg} (file '{path}'):\n"
-                                       f"{err.indent(2)}", cpu=cpu, path=path) from err
+                        raise err.wrap(f"No permissions to write '{regval:#x}' to MSR "
+                                       f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
+                                       f"(file '{path}')", cpu=cpu, path=path) from err
                     except Error as err:
-                        raise ErrorIO(f"Failed to write '{regval:#x}' to MSR "
-                                      f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                      f"(file '{path}'):\n{err.indent(2)}",
-                                      cpu=cpu, path=path) from err
+                        msg = f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU " \
+                              f"{cpu}{self._pman.hostmsg} (file '{path}')"
+                        raise err.wrap_as(ErrorIO, msg, cpu=cpu, path=path) from err
 
     def _drop_transaction_buffer(self):
         """Clear the transaction buffer and remove the buffered values from the cache."""
@@ -889,9 +887,8 @@ for cpu, cpus_info in transaction_buffer.items():
             except Error as err:
                 cpus_str = ",".join([str(cpu) for cpu in regval_cpus])
                 bits_str = ":".join([str(bit) for bit in bits])
-                raise err.copy(f"Failed to set bits {bits_str} of MSR 0x{regaddr:x} to value "
-                               f"0x{val:x} on CPUs {cpus_str}{self._pman.hostmsg}:\n"
-                               f"{err.indent(2)}") from err
+                raise err.wrap(f"Failed to set bits {bits_str} of MSR 0x{regaddr:x} to value "
+                               f"0x{val:x} on CPUs {cpus_str}{self._pman.hostmsg}") from err
 
     def write_cpu_bits(self,
                        regaddr: int,

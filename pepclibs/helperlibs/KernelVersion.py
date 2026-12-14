@@ -239,8 +239,7 @@ def get_kver(pman: ProcessManagerType | None = None) -> str:
             with wpman.open(proc_version, "r") as fobj:
                 contents = fobj.read()
         except Error as err:
-            raise err.copy(f"Failed to read '{proc_version}'{wpman.hostmsg}:\n"
-                           f"{err.indent(2)}") from err
+            raise err.wrap(f"Failed to read '{proc_version}'{wpman.hostmsg}") from err
 
         # Format: "Linux version <kver> (...)".
         parts = contents.split()

@@ -309,8 +309,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         try:
             hwpreq.write_feature(fname, val, cpus)
         except Error as err:
-            raise err.copy(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
-                           f"{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set HWP {fname}{self._pman.hostmsg}") from err
 
     def _write_cpu_perf(self, fname: _HWPPerfNameType, val: int, cpu: int):
         """
@@ -328,8 +327,7 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
         try:
             hwpreq.write_cpu_feature(fname, val, cpu)
         except Error as err:
-            raise err.copy(f"Failed to set HWP {fname}{self._pman.hostmsg}:\n"
-                           f"{err.indent(2)}") from err
+            raise err.wrap(f"Failed to set HWP {fname}{self._pman.hostmsg}") from err
 
     def _validate_perf(self, fname: _HWPPerfNameType, val: int, cpus: Sequence[int]):
         """

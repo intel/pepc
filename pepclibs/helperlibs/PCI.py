@@ -81,8 +81,7 @@ def get_basic_info(addr: str, pman: ProcessManagerType | None = None) -> PCIInfo
                 with wpman.open(path, "r") as fobj:
                     val = fobj.read()
             except Error as err:
-                raise err.copy(f"Sysfs file read operation failed{wpman.hostmsg}:\n"
-                               f"{err.indent(2)}") from err
+                raise err.wrap(f"Sysfs file read operation failed{wpman.hostmsg}") from err
 
             what = f"{descr} for PCI device {addr}"
             info[key] = Trivial.str_to_int(val, base=16, what=what)

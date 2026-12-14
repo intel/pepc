@@ -53,8 +53,7 @@ def bind_pid(pid: int, cpus: Iterable[int], pman: ProcessManagerType | None = No
         try:
             wpman.run_verify(cmd)
         except Error as err:
-            errmsg = err.indent(2)
-            raise Error(f"Failed to bind PID {pid} to CPUs {cpus_str}:\n{errmsg}") from err
+            raise err.wrap(f"Failed to bind PID {pid} to CPUs {cpus_str}") from err
 
 def _get_procs_info(pman: ProcessManagerType) -> tuple[dict[int, str], dict[int, list[int]]]:
     """
@@ -243,15 +242,15 @@ def signal_pids(pids: Iterable[int],
             # Do not use '--', as in 'kill -9 -- 1234', because 'dash' does not support it.
             wpman.run_verify(f"kill -{sig.value} {pids_space}", su=su)
         except Error as err:
-            errmsg = err.indent(2)
             if not killing:
-                raise Error(f"Failed to send signal '{sig.name}' to the following PIDs"
-                            f"{wpman.hostmsg}:\n{pids_comma}:\n{errmsg}") from err
+                raise err.wrap(f"Failed to send signal '{sig.name}' to the following PIDs"
+                               f"{wpman.hostmsg}:\n{pids_comma}") from err
 
             # Do not give up when terminating processes fails. For example, one of the processes
             # may be owned by another user, so signalling it is not permitted. Killing the other
             # processes often makes that process exit too. The wait below finds the processes
             # that did not exit.
+            errmsg = err.indent(2)
             _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, errmsg)
 
         if not must_die:

@@ -77,6 +77,8 @@ class Error(Exception):
     - 'indent()' - return the error message with each line indented or prefixed.
     - 'copy_as()' - return a copy of the error as an error of another class.
     - 'copy()' - return a copy of the error, optionally with a new message and attributes.
+    - 'wrap_as()' - like 'wrap()', but return an error of another class.
+    - 'wrap()' - return a copy of the error with context added before the message.
     """
 
     def __init__(self,
@@ -215,6 +217,54 @@ class Error(Exception):
         """
 
         return self.copy_as(type(self), msg, extra=extra, **attrs)
+
+    def wrap_as(self,
+                cls: type[_ErrorT],
+                msg: str,
+                extra: Mapping[str, Any] | None = None,
+                **attrs: Unpack[ErrorAttrsTypedDict]) -> _ErrorT:
+        """
+        Return a copy of the error as an error of class 'cls', with the message 'msg' followed by
+        the indented message of this error.
+
+        Args:
+            cls: The class of the new error.
+            msg: The text to put before the message of this error.
+            extra: Items to add to the 'extra' dictionary of the new error or to change in it.
+            **attrs: Attributes to add to the new error or to change in it.
+
+        Returns:
+            A new error object of class 'cls'. The message of the new error is 'msg', a colon, a
+            newline, and the message of this error indented by 2 spaces.
+
+        Notes:
+            - The copy is created the same way as in 'copy_as()'.
+        """
+
+        return self.copy_as(cls, f"{msg}:\n{self.indent(2)}", extra=extra, **attrs)
+
+    def wrap(self,
+             msg: str,
+             extra: Mapping[str, Any] | None = None,
+             **attrs: Unpack[ErrorAttrsTypedDict]) -> Self:
+        """
+        Return a copy of the error with the message 'msg' followed by the indented message of this
+        error.
+
+        Args:
+            msg: The text to put before the message of this error.
+            extra: Items to add to the 'extra' dictionary of the new error or to change in it.
+            **attrs: Attributes to add to the new error or to change in it.
+
+        Returns:
+            A new error object of the same type as this error. The message of the new error is
+            'msg', a colon, a newline, and the message of this error indented by 2 spaces.
+
+        Notes:
+            - The copy is created the same way as in 'copy_as()'.
+        """
+
+        return self.wrap_as(type(self), msg, extra=extra, **attrs)
 
     def __str__(self) -> str:
         """The string representation of the exception."""

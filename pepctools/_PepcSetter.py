@@ -125,7 +125,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             sname, nums = _PepcCommon.get_sname_and_nums(self._pobj, pname, optar)
         except ErrorNoCPUTarget as err:
             name = self._pobj.props[pname]["name"]
-            raise err.copy(f"Impossible to set {name}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Impossible to set {name}") from err
 
         if sname == "die":
             if typing.TYPE_CHECKING:

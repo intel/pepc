@@ -114,11 +114,10 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         try:
             self._ensure_dev_msr()
         except ErrorPermissionDenied as err:
-            raise err.copy(f"No permissions to access MSRs{self._pman.hostmsg}:\n"
-                           f"{err.indent(2)}") from err
+            raise err.wrap(f"No permissions to access MSRs{self._pman.hostmsg}") from err
         except Error as err:
-            raise ErrorNotSupported(f"MSR access is not supported{self._pman.hostmsg}:\n"
-                                    f"{err.indent(2)}") from err
+            raise err.wrap_as(ErrorNotSupported,
+                              f"MSR access is not supported{self._pman.hostmsg}") from err
 
     def close(self):
         """Uninitialize the class object."""
@@ -334,8 +333,8 @@ for cpu in cpus:
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
-            raise err.copy(f"Failed to read MSR '{regaddr:#x}' on CPUs {cpus_str}"
-                           f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Failed to read MSR '{regaddr:#x}' on CPUs {cpus_str}"
+                           f"{self._pman.hostmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -405,12 +404,11 @@ for cpu in cpus:
                     fobj.seek(regaddr)
                     regval_bytes = fobj.read(self.regbytes)
             except ErrorPermissionDenied as err:
-                raise err.copy(f"No permissions to read MSR '{regaddr:#x}' from "
-                               f"file '{path}'{self._pman.hostmsg}:\n"
-                               f"{err.indent(2)}", cpu=cpu, path=path) from err
+                raise err.wrap(f"No permissions to read MSR '{regaddr:#x}' from "
+                               f"file '{path}'{self._pman.hostmsg}", cpu=cpu, path=path) from err
             except Error as err:
-                raise err.copy(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
-                               f"{self._pman.hostmsg}:\n{err.indent(2)}",
+                raise err.wrap(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
+                               f"{self._pman.hostmsg}",
                                cpu=cpu, path=path) from err
             regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
@@ -574,9 +572,8 @@ for cpu in cpus:
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
-            errmsg = err.indent(2)
-            raise err.copy(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' on CPUs "
-                           f"{cpus_str}{self._pman.hostmsg}:\n{errmsg}") from err
+            raise err.wrap(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' on CPUs "
+                           f"{cpus_str}{self._pman.hostmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -638,15 +635,13 @@ for cpu in cpus:
                     fobj.write(regval_bytes)
                     fobj.flush()
                 except ErrorPermissionDenied as err:
-                    errmsg = err.indent(2)
-                    raise err.copy(f"No permissions to write '{regval:#x}' to MSR "
-                                   f"'{regaddr:#x}' of CPU {cpu}"
-                                   f"{self._pman.hostmsg} (file '{path}'):\n"
-                                   f"{errmsg}", cpu=cpu, path=path) from err
+                    raise err.wrap(f"No permissions to write '{regval:#x}' to MSR '{regaddr:#x}' "
+                                   f"of CPU {cpu}{self._pman.hostmsg} (file '{path}')",
+                                   cpu=cpu, path=path) from err
                 except Error as err:
-                    raise err.copy(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
-                                   f"{cpu}{self._pman.hostmsg} (file '{path}'):\n"
-                                   f"{err.indent(2)}", cpu=cpu, path=path) from err
+                    raise err.wrap(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
+                                   f"{cpu}{self._pman.hostmsg} (file '{path}')",
+                                   cpu=cpu, path=path) from err
 
     def cpus_write(self, regaddr: int, regval: int, cpus: Iterable[int]):
         """

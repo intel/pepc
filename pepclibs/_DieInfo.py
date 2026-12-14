@@ -638,8 +638,8 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
         try:
             msr = _SimpleMSR.SimpleMSR(pman=self._pman)
         except Error as err:
-            raise err.copy(f"Cannot discover compute dies via 'MSR_PM_LOGICAL_ID'"
-                           f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Cannot discover compute dies via 'MSR_PM_LOGICAL_ID'"
+                           f"{self._pman.hostmsg}") from err
 
         # {package: {die: set(cpu1, cpu2, ...)}}
         compute_dies_cpus_sets: dict[int, dict[int, set[int]]] = {}

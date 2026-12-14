@@ -757,7 +757,7 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
                                                          override_sname=override_sname)
         except ErrorNoCPUTarget as err:
             name = self._pobj.props[pname]["name"]
-            raise err.copy(f"Impossible to get {name}:\n{err.indent(2)}") from err
+            raise err.wrap(f"Impossible to get {name}") from err
 
         try:
             if sname == "die":

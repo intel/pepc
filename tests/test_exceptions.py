@@ -205,3 +205,36 @@ def test_copy_as_no_constructor(monkeypatch: pytest.MonkeyPatch):
 
     assert str(new) == "New message"
     assert new.attrs == _ATTRS
+
+@pytest.mark.parametrize("errcls", _ERROR_CLASSES, ids=lambda errcls: errcls.__name__)
+def test_wrap(errcls: ExceptionTypeType):
+    """Test that 'wrap()' adds context before the message and keeps the type and the data."""
+
+    err = errcls("Original message\nSecond line", extra={"key": "host.name"}, **_ATTRS)
+    new = err.wrap("Failed to do something", cpu=5)
+
+    expected_msg = "Failed to do something:\n  Original message\n  Second line"
+    expected_attrs: ErrorAttrsTypedDict = {**_ATTRS, "cpu": 5}
+
+    assert new.__class__ is errcls
+    assert str(new) == expected_msg
+    assert new.args == (expected_msg,)
+    assert new.attrs == expected_attrs
+    assert new.extra == {"key": "host.name"}
+
+    assert str(err) == "Original message\nSecond line"
+    assert err.attrs == _ATTRS
+
+@pytest.mark.parametrize("errcls", _ERROR_CLASSES, ids=lambda errcls: errcls.__name__)
+def test_wrap_as(errcls: ExceptionTypeType):
+    """Test that 'wrap_as()' adds context before the message and changes the type."""
+
+    err = errcls("Original message", extra={"key": "host.name"}, **_ATTRS)
+    new = err.wrap_as(ErrorNotSupported, "Failed to do something", extra={"num": 1})
+
+    assert new.__class__ is ErrorNotSupported
+    assert str(new) == "Failed to do something:\n  Original message"
+    assert new.attrs == _ATTRS
+    assert new.extra == {"key": "host.name", "num": 1}
+    assert err.__class__ is errcls
+    assert err.extra == {"key": "host.name"}
