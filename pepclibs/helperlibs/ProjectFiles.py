@@ -214,6 +214,8 @@ def search_project_data(tpath: str | Path,
            environment variable from 'envars' is set to '/foo/bar/':
            - Check '/foo/bar/<tpath>', if it exists, yield the path.
            - Check '/foo/bar/<pkgname>/<tpath>', if it exists, yield the path.
+           If a variable is not set on the host of 'pman', use its value from the local
+           environment, so that a variable set only locally works for a remote host as well.
         3. Local host only: the standard Python "site-packages" directory of the running program.
            For example, if the Python "site-packages" directory is
            '/base_dir/lib/python3.12/site-packages', and, check
@@ -442,6 +444,8 @@ def find_project_helper(prjname: str,
            - Check '/foo/bar/<tpath>/<helper>' (if 'tpath' is non-empty), if it exists and is
              executable, return the path.
            - Check '/foo/bar/<helper>', if it exists and is executable, return the path.
+           If the variable is not set on the host of 'pman', use its value from the local
+           environment, so that a variable set only locally works for a remote host as well.
         3. '$VIRTUAL_ENV/bin/', if the environment variable is set.
         4. Directories listed in the 'PATH' environment variable.
         5. '$HOME/.local/bin/'.
