@@ -125,7 +125,7 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             sname, nums = _PepcCommon.get_sname_and_nums(self._pobj, pname, optar)
         except ErrorNoCPUTarget as err:
             name = self._pobj.props[pname]["name"]
-            raise type(err)(f"Impossible to set {name}:\n{err.indent(2)}") from err
+            raise err.copy(f"Impossible to set {name}:\n{err.indent(2)}") from err
 
         if sname == "die":
             if typing.TYPE_CHECKING:
@@ -291,9 +291,9 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
             try:
                 self._commit_transactions()
             except Error as commit_err:
-                raise type(err)(f"{errmsg}\nAlso failed to apply the properties that were set:\n"
-                                f"{commit_err.indent(2)}") from err
-            raise type(err)(errmsg) from err
+                raise err.copy(f"{errmsg}\nAlso failed to apply the properties that were set:\n"
+                               f"{commit_err.indent(2)}") from err
+            raise err.copy(errmsg) from err
 
         self._commit_transactions()
 

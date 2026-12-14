@@ -387,7 +387,7 @@ def find_project_data(prjname: str,
             what = f"'{prjname}' project data '{tpath}'"
         envar_msg = f"\nIt is possible to specify a custom location for {what} using the " \
                     f"'{envar}' environment variable"
-        raise type(err)(str(err) + envar_msg) from err
+        raise err.copy(str(err) + envar_msg) from err
 
 def get_project_data_search_descr(prjname: str, tpath: str | Path) -> str:
     """

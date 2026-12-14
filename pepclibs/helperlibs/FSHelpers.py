@@ -102,8 +102,8 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> \
         try:
             contents: str = fobj.read()
         except Error as err:
-            raise type(err)(f"Failed to read '{mounts_file}'{wpman.hostmsg}:\n"
-                            f"{err.indent(2)}") from err
+            raise err.copy(f"Failed to read '{mounts_file}'{wpman.hostmsg}:\n"
+                           f"{err.indent(2)}") from err
 
     for line in contents.splitlines():
         if not line:
@@ -147,8 +147,8 @@ def mount_debugfs(mnt: Path | str = "",
             try:
                 mount_point = wpman.abspath(mnt)
             except Error as err:
-                raise type(err)(f"Failed to resolve path '{mnt}'{wpman.hostmsg}:\n"
-                                f"{err.indent(2)}") from err
+                raise err.copy(f"Failed to resolve path '{mnt}'{wpman.hostmsg}:\n"
+                               f"{err.indent(2)}") from err
 
         for mntinfo in get_mount_points(pman=wpman):
             if mntinfo["fstype"] == "debugfs" and Path(mntinfo["mntpoint"]) == mount_point:

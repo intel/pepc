@@ -368,10 +368,10 @@ for cpu, cpus_info in transaction_buffer.items():
                         fobj.write(regval_bytes)
                         fobj.flush()
                     except ErrorPermissionDenied as err:
-                        raise type(err)(f"No permissions to write '{regval:#x}' to "
-                                        f"MSR '{regaddr:#x}' of CPU {cpu}"
-                                        f"{self._pman.hostmsg} (file '{path}'):\n"
-                                        f"{err.indent(2)}") from err
+                        raise err.copy(f"No permissions to write '{regval:#x}' to "
+                                       f"MSR '{regaddr:#x}' of CPU {cpu}"
+                                       f"{self._pman.hostmsg} (file '{path}'):\n"
+                                       f"{err.indent(2)}") from err
                     except Error as err:
                         raise ErrorPerCPUPath(f"Failed to write '{regval:#x}' to MSR "
                                               f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
@@ -888,9 +888,9 @@ for cpu, cpus_info in transaction_buffer.items():
             except Error as err:
                 cpus_str = ",".join([str(cpu) for cpu in regval_cpus])
                 bits_str = ":".join([str(bit) for bit in bits])
-                raise type(err)(f"Failed to set bits {bits_str} of MSR 0x{regaddr:x} to value "
-                                f"0x{val:x} on CPUs {cpus_str}{self._pman.hostmsg}:\n"
-                                f"{err.indent(2)}") from err
+                raise err.copy(f"Failed to set bits {bits_str} of MSR 0x{regaddr:x} to value "
+                               f"0x{val:x} on CPUs {cpus_str}{self._pman.hostmsg}:\n"
+                               f"{err.indent(2)}") from err
 
     def write_cpu_bits(self,
                        regaddr: int,

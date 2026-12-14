@@ -1804,8 +1804,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             try:
                 lpman.run_verify(cmd)
             except Error as err:
-                raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n"
-                                f"{err.indent(2)}") from err
+                raise err.copy(f"Failed to copy files '{src}' to '{dst}':\n"
+                               f"{err.indent(2)}") from err
 
     def get(self, src: str | Path, dst: str | Path):
         """

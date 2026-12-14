@@ -239,8 +239,8 @@ def get_kver(pman: ProcessManagerType | None = None) -> str:
             with wpman.open(proc_version, "r") as fobj:
                 contents = fobj.read()
         except Error as err:
-            raise type(err)(f"Failed to read '{proc_version}'{wpman.hostmsg}:\n"
-                            f"{err.indent(2)}") from err
+            raise err.copy(f"Failed to read '{proc_version}'{wpman.hostmsg}:\n"
+                           f"{err.indent(2)}") from err
 
         # Format: "Linux version <kver> (...)".
         parts = contents.split()
@@ -275,8 +275,8 @@ def get_kver_ktree(ktree: Path, pman: ProcessManagerType | None = None, makecmd:
         try:
             kver = wpman.run_verify(cmd)[0].strip()
         except Error as err:
-            raise type(err)(f"Cannot detect kernel version in '{ktree}':\n{err.indent(2)}\n"
-                            f"Make sure kernel sources are configured.") from err
+            raise err.copy(f"Cannot detect kernel version in '{ktree}':\n{err.indent(2)}\n"
+                           f"Make sure kernel sources are configured.") from err
 
     return kver
 

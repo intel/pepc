@@ -104,8 +104,8 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         try:
             self._ensure_dev_msr()
         except ErrorPermissionDenied as err:
-            raise type(err)(f"No permissions to access MSRs{self._pman.hostmsg}:\n"
-                            f"{err.indent(2)}") from err
+            raise err.copy(f"No permissions to access MSRs{self._pman.hostmsg}:\n"
+                           f"{err.indent(2)}") from err
         except Error as err:
             raise ErrorNotSupported(f"MSR access is not supported{self._pman.hostmsg}:\n"
                                     f"{err.indent(2)}") from err
@@ -160,14 +160,14 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         try:
             self._msr_drv = KernelModule.KernelModule(drvname, pman=self._pman)
         except Error as err:
-            raise type(err)(f"{msg}\n{err.indent(2)}") from err
+            raise err.copy(f"{msg}\n{err.indent(2)}") from err
 
         try:
             loaded = self._msr_drv.is_loaded()
         except Error as err:
             self._msr_drv.close()
             self._msr_drv = None
-            raise type(err)(f"{msg}\n{err.indent(2)}") from err
+            raise err.copy(f"{msg}\n{err.indent(2)}") from err
 
         if loaded:
             self._msr_drv.close()
@@ -179,7 +179,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         except Error as err:
             self._msr_drv.close()
             self._msr_drv = None
-            raise type(err)(f"{msg}\n{err.indent(2)}") from err
+            raise err.copy(f"{msg}\n{err.indent(2)}") from err
 
         try:
             FSHelpers.wait_for_a_file(dev_path, timeout=1, pman=self._pman)
@@ -193,7 +193,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
             self._msr_drv.close()
             self._msr_drv = None
-            raise type(err)(errmsg) from err
+            raise err.copy(errmsg) from err
 
     def _normalize_bits(self, bits: Sequence[int]) -> tuple[int, int]:
         """
@@ -332,8 +332,8 @@ for cpu in cpus:
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
-            raise type(err)(f"Failed to read MSR '{regaddr:#x}' on CPUs {cpus_str}"
-                            f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+            raise err.copy(f"Failed to read MSR '{regaddr:#x}' on CPUs {cpus_str}"
+                           f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -403,12 +403,12 @@ for cpu in cpus:
                     fobj.seek(regaddr)
                     regval_bytes = fobj.read(self.regbytes)
             except ErrorPermissionDenied as err:
-                raise type(err)(f"No permissions to read MSR '{regaddr:#x}' from "
-                                f"file '{path}'{self._pman.hostmsg}:\n"
-                                f"{err.indent(2)}") from err
+                raise err.copy(f"No permissions to read MSR '{regaddr:#x}' from "
+                               f"file '{path}'{self._pman.hostmsg}:\n"
+                               f"{err.indent(2)}") from err
             except Error as err:
-                raise type(err)(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
-                                f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+                raise err.copy(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
+                               f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
             regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
@@ -571,8 +571,8 @@ for cpu in cpus:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             errmsg = err.indent(2)
-            raise type(err)(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' on CPUs "
-                            f"{cpus_str}{self._pman.hostmsg}:\n{errmsg}") from err
+            raise err.copy(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' on CPUs "
+                           f"{cpus_str}{self._pman.hostmsg}:\n{errmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -634,14 +634,14 @@ for cpu in cpus:
                     fobj.flush()
                 except ErrorPermissionDenied as err:
                     errmsg = err.indent(2)
-                    raise type(err)(f"No permissions to write '{regval:#x}' to MSR "
-                                    f"'{regaddr:#x}' of CPU {cpu}"
-                                    f"{self._pman.hostmsg} (file '{path}'):\n"
-                                    f"{errmsg}") from err
+                    raise err.copy(f"No permissions to write '{regval:#x}' to MSR "
+                                   f"'{regaddr:#x}' of CPU {cpu}"
+                                   f"{self._pman.hostmsg} (file '{path}'):\n"
+                                   f"{errmsg}") from err
                 except Error as err:
-                    raise type(err)(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
-                                    f"{cpu}{self._pman.hostmsg} (file '{path}'):\n"
-                                    f"{err.indent(2)}") from err
+                    raise err.copy(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
+                                   f"{cpu}{self._pman.hostmsg} (file '{path}'):\n"
+                                   f"{err.indent(2)}") from err
 
     def cpus_write(self, regaddr: int, regval: int, cpus: Iterable[int]):
         """

@@ -392,7 +392,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             stdout, _ = self.run_verify(cmd, output_fobjs=output_fobjs)
         except Error as err:
             msg = Error(str(err)).indent(2)
-            raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n{msg}") from err
+            raise err.copy(f"Failed to copy files '{src}' to '{dst}':\n{msg}") from err
 
         assert isinstance(stdout, str)
 
@@ -407,7 +407,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         try:
             self.run_verify(cmd)
         except Error as err:
-            raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n{err.indent(2)}") from err
+            raise err.copy(f"Failed to copy files '{src}' to '{dst}':\n{err.indent(2)}") from err
 
     def put(self, src: str | Path, dst: str | Path):
         """Refer to 'ProcessManagerBase.put()'."""

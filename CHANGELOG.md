@@ -53,6 +53,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   a bare "tool" name. Return an absolute path for such relative paths.
 - Fix the pepc library SSH process manager `mkdir()` and `mkfifo()` raising a
   generic error instead of `ErrorExists` when the path is a dangling symlink.
+- Fix `pepc pstates config --epp` crashing with `AssertionError` instead of
+  explaining that the `performance` governor of the `intel_pstate` driver does
+  not allow for changing EPP. Other error paths that add context to sysfs or
+  MSR errors crashed the same way.
 
 ### Added
 

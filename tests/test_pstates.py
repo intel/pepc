@@ -404,6 +404,44 @@ def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
         for cpu, val, _ in epp.get_vals([1], mnames=("sysfs",)):
             assert (cpu, val) == (1, "power"), f"Unexpected EPP of CPU {cpu}: {val}"
 
+class _BusyFile(io.StringIO):
+    """A file object that fails writes, like an EPP sysfs file that the kernel keeps fixed."""
+
+    def write(self, s: str) -> int:
+        """Fail the write."""
+
+        raise Error("Device or resource busy")
+
+def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a failed EPP write with the 'performance' governor of the 'intel_pstate' driver in
+    active mode reports a hint about the governor.
+    """
+
+    epp_path = "/sys/devices/system/cpu/cpufreq/policy0/energy_performance_preference"
+
+    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        pobj.set_prop_cpus("governor", "performance", [0])
+
+        orig_open = pman.open
+
+        def _open(path: str | Path, mode: str, su: bool = False):
+            """Fail writing the EPP sysfs file of CPU 0."""
+
+            if str(path) == epp_path and mode != "r":
+                return _BusyFile()
+            return orig_open(path, mode, su=su)
+
+        monkeypatch.setattr(pman, "open", _open)
+
+        with pytest.raises(Error) as excinfo:
+            pobj.set_prop_cpus("epp", "power", [0], mnames=("sysfs",))
+
+        assert "does not allow for changing it" in str(excinfo.value)
+        assert excinfo.value.attrs.get("cpu") == 0
+
 class _FailingFile(io.StringIO):
     """A file object that fails reads, like an ACPI CPPC sysfs file the kernel cannot read."""
 

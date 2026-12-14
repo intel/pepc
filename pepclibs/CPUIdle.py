@@ -345,8 +345,8 @@ except Exception as err:
             stdout, stderr = self._pman.run_verify(cmd, join=False)
         except Error as err:
             errmsg = err.indent(2)
-            raise type(err)(f"Failed to list C-state directories{self._pman.hostmsg}:\n"
-                            f"{errmsg}") from err
+            raise err.copy(f"Failed to list C-state directories{self._pman.hostmsg}:\n"
+                           f"{errmsg}") from err
 
         if stderr:
             stderr_str = "".join(stderr)
@@ -685,7 +685,7 @@ except Exception as err:
         except ErrorNotSupported as err:
             msg = f"Failed to detect current Linux idle driver name:\n{err.indent(2)}"
             msg += self._format_idle_off_msg()
-            raise type(err)(msg) from err
+            raise err.copy(msg) from err
 
     def get_cstates_info(self,
                          cpus: Sequence[int],
@@ -758,7 +758,7 @@ except Exception as err:
         try:
             return self._sysfs_io.read(path, what="idle governor")
         except Error as err:
-            raise type(err)(f"Failed to detect idle governor:\n{err.indent(2)}") from err
+            raise err.copy(f"Failed to detect idle governor:\n{err.indent(2)}") from err
 
     def get_available_governors(self) -> list[str]:
         """
@@ -778,7 +778,7 @@ except Exception as err:
         try:
             return self._sysfs_io.read(path, what="available governors").split()
         except Error as err:
-            raise type(err)(f"Failed to detect idle governors:\n{err.indent(2)}") from err
+            raise err.copy(f"Failed to detect idle governors:\n{err.indent(2)}") from err
 
     def _toggle_cstates(self,
                         cpus: Sequence[int],
@@ -831,7 +831,7 @@ except Exception as err:
             try:
                 self._sysfs_io.write_paths_verify(paths, val, what=f"{action} C-state", su=True)
             except Error as err:
-                raise type(err)(f"Failed to {action} C-states:\n{err.indent(2)}") from err
+                raise err.copy(f"Failed to {action} C-states:\n{err.indent(2)}") from err
 
         return toggled
 
@@ -903,5 +903,5 @@ except Exception as err:
         try:
             self._sysfs_io.write_verify(path, governor, what="idle governor", su=True)
         except Error as err:
-            raise type(err)(f"Failed to set 'governor'{self._pman.hostmsg}:\n"
-                            f"{err.indent(2)}") from err
+            raise err.copy(f"Failed to set 'governor'{self._pman.hostmsg}:\n"
+                           f"{err.indent(2)}") from err

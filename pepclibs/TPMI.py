@@ -611,9 +611,9 @@ def _get_features(specdirs: Iterable[Path] = (),
                 _LOG.debug("Failed to load TPMI spec file '%s':\n%s", specpath, err.indent(2))
                 load_errors_cnt += 1
                 if load_errors_cnt > _MAX_SCAN_LOAD_ERRORS:
-                    raise type(err)(f"Failed to load spec file '{specpath}':\n{err.indent(2)}\n"
-                                    f"Reached the maximum spec file load errors count of "
-                                    f"{_MAX_SCAN_LOAD_ERRORS}.") from err
+                    raise err.copy(f"Failed to load spec file '{specpath}':\n{err.indent(2)}\n"
+                                   f"Reached the maximum spec file load errors count of "
+                                   f"{_MAX_SCAN_LOAD_ERRORS}.") from err
                 continue
 
             if sdict["name"] in sdicts:
@@ -825,8 +825,9 @@ class TPMI(ClassHelpers.SimpleCloseContext):
             self.close()
 
             if umount_errmsg and isinstance(err, Error):
-                raise type(err)(f"{err}\nAlso failed to unmount debugfs:\n{umount_errmsg}") \
-                      from err
+                errmsg = f"{err}\nAlso failed to unmount debugfs:\n{umount_errmsg}"
+                # pylint: disable-next=no-member
+                raise err.copy(errmsg) from err
             raise
 
     def close(self):

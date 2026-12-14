@@ -1179,7 +1179,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             except ErrorPerCPU as err:
                 msg = self._improve_epp_error_message(str(val), mname, err)
                 if msg:
-                    raise type(err)(msg) from err
+                    raise err.copy(msg) from err
                 raise
         elif pname == "epb":
             if typing.TYPE_CHECKING:

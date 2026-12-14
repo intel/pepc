@@ -315,8 +315,8 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                     val = str(val)
                     if len(val) > 24:
                         val = f"{val[:23]}...snip..."
-                    raise type(err)(f"No permissions to write value '{val}' to{what} sysfs file "
-                                    f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}") from err
+                    raise err.copy(f"No permissions to write value '{val}' to{what} sysfs file "
+                                   f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}") from err
                 except Error as err:
                     what = "" if not what else f" {what}"
                     val = str(val)
@@ -452,8 +452,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
             stdout, stderr = self._pman.run_verify(cmd, su=su)
         except Error as err:
             errmsg = err.indent(2)
-            raise type(err)(f"Failed to write sysfs files{self._pman.hostmsg}:\n"
-                            f"{errmsg}") from err
+            raise err.copy(f"Failed to write sysfs files{self._pman.hostmsg}:\n"
+                           f"{errmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.
@@ -683,8 +683,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
                     val = fobj.read().strip()
                 except ErrorPermissionDenied as err:
                     what = "" if not what else f" {what}"
-                    raise type(err)(f"No permissions to read{what} from '{path}'"
-                                    f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+                    raise err.copy(f"No permissions to read{what} from '{path}'"
+                                   f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
                 except Error as err:
                     what = "" if not what else f" {what}"
                     raise ErrorPath(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
@@ -779,8 +779,8 @@ for path in paths:
                 stdout, stderr = self._pman.run_verify(cmd, join=False, su=su)
             except Error as err:
                 errmsg = err.indent(2)
-                raise type(err)(f"Failed to read sysfs files{self._pman.hostmsg}:\n"
-                                f"{errmsg}") from err
+                raise err.copy(f"Failed to read sysfs files{self._pman.hostmsg}:\n"
+                               f"{errmsg}") from err
 
             if stderr:
                 stderr_str = "".join(stderr)
@@ -1154,8 +1154,8 @@ for path in paths:
         except Error as err:
             what = "" if not what else f" {what}"
             errmsg = err.indent(2)
-            raise type(err)(f"Failed to write to{what} sysfs file(s){self._pman.hostmsg}:\n"
-                            f"{errmsg}") from err
+            raise err.copy(f"Failed to write to{what} sysfs file(s){self._pman.hostmsg}:\n"
+                           f"{errmsg}") from err
 
         if stderr:
             # Nothing is expected on stderr, if there is any output, treat it as an error.

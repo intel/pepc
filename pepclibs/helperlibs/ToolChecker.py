@@ -405,5 +405,5 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
             try:
                 self._pman.run_verify(cmd, su=True)
             except Error as err:
-                raise type(err)(f"Failed to install OS packages{self._pman.hostmsg}:\n"
-                                f"{err}") from err
+                raise err.copy(f"Failed to install OS packages{self._pman.hostmsg}:\n"
+                               f"{err}") from err

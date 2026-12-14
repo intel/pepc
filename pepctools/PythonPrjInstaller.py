@@ -190,7 +190,7 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
                     try:
                         local_tchk.ensure_tools_available(("rsync",))
                     except Error as err:
-                        raise type(err)(f"{err}\nPlease, install 'rsync' on the local host.") \
+                        raise err.copy(f"{err}\nPlease, install 'rsync' on the local host.") \
                               from err
 
         if self._logging:
