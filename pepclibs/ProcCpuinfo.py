@@ -86,7 +86,7 @@ def _parse_cpuinfo_block(block: str,
     parse_general = "vendor" not in info
 
     for line in block.split("\n"):
-        key, val = line.split(":")
+        key, _, val = line.partition(":")
         key = key.strip()
         val = val.strip()
 

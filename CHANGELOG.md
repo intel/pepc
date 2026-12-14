@@ -66,6 +66,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   shown.
 - Fix pepc leaving the `msr` kernel driver loaded on the target host when the
   SSH connection fails right after pepc loaded the driver.
+- Fix pepc crashing with `ValueError` when a `/proc/cpuinfo` line has more than
+  one colon, for example a CPU model name with a colon.
 
 ### Added
 
