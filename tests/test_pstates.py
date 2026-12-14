@@ -129,6 +129,16 @@ def test_pstates_get_all_props(params: PropsTestParamsTypedDict):
 
     _PropsCommon.verify_get_all_props(params, 0)
 
+def test_pstates_prop_is_supported(params: PropsTestParamsTypedDict):
+    """
+    Verify that the 'prop_is_supported_*()' methods agree with the 'get_*_prop()' methods.
+
+    Args:
+        params: The test parameters.
+    """
+
+    _PropsCommon.verify_prop_is_supported(params, 0)
+
 def test_pstates_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
     """
     Verify correct behavior of 'get_prop_cpus()' when using the 'mname' argument for boolean

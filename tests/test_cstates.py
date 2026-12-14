@@ -109,6 +109,16 @@ def test_cstates_get_all_props(params: PropsTestParamsTypedDict):
 
     _PropsCommon.verify_get_all_props(params, 0)
 
+def test_cstates_prop_is_supported(params: PropsTestParamsTypedDict):
+    """
+    Verify that the 'prop_is_supported_*()' methods agree with the 'get_*_prop()' methods.
+
+    Args:
+        params: The test parameters.
+    """
+
+    _PropsCommon.verify_prop_is_supported(params, 0)
+
 def test_cstates_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
     """
     Verify that 'set_prop_cpus()' works correctly for boolean.

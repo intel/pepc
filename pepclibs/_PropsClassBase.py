@@ -1418,7 +1418,11 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             True if the property is supported by the specified die and package, False otherwise.
         """
 
-        return self.get_die_prop(pname, die, package)["val"] is not None
+        try:
+            self.get_die_prop(pname, die, package)
+        except ErrorNotSupported:
+            return False
+        return True
 
     def _get_prop_packages(self,
                            pname: str,
@@ -1646,7 +1650,11 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
             True if the property is supported by the specified package, False otherwise.
         """
 
-        return self.get_package_prop(pname, package)["val"] is not None
+        try:
+            self.get_package_prop(pname, package)
+        except ErrorNotSupported:
+            return False
+        return True
 
     def get_prop_global(self,
                         pname: str,

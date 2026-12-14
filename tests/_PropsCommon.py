@@ -431,6 +431,61 @@ def verify_set_bool_props(params: PropsTestParamsTypedDict, cpu: int):
                 else:
                     pobj.set_prop_dies(pname, saved_val, dies, mnames=(mname,))
 
+def verify_prop_is_supported(params: PropsTestParamsTypedDict, cpu: int):
+    """
+    Verify that the 'prop_is_supported_*()' methods agree with the 'get_*_prop()' methods.
+
+    For every property, check that 'prop_is_supported_cpu()' returns 'True' if and only if
+    'get_cpu_prop()' succeeds for CPU 'cpu'. For die and package scope properties, check the same
+    for the die and package of CPU 'cpu'.
+
+    Args:
+        params: The test parameters dictionary.
+        cpu: CPU number to verify.
+    """
+
+    cpuinfo = params["cpuinfo"]
+    pobj = params["pobj"]
+
+    package = cpuinfo.cpu_to_package(cpu)
+    die = cpuinfo.cpu_to_die(cpu)
+
+    for pname in pobj.props:
+        try:
+            pobj.get_cpu_prop(pname, cpu)
+            supported = True
+        except ErrorNotSupported:
+            supported = False
+
+        assert pobj.prop_is_supported_cpu(pname, cpu) == supported, \
+               f"'prop_is_supported_cpu(\"{pname}\", {cpu})' did not return '{supported}'"
+
+        try:
+            sname = pobj.get_sname(pname)
+        except ErrorNotSupported:
+            continue
+
+        if sname == "die":
+            try:
+                pobj.get_die_prop(pname, die, package)
+                supported = True
+            except ErrorNotSupported:
+                supported = False
+
+            assert pobj.prop_is_supported_die(pname, die, package) == supported, \
+                   f"'prop_is_supported_die(\"{pname}\", {die}, {package})' did not return " \
+                   f"'{supported}'"
+        elif sname == "package":
+            try:
+                pobj.get_package_prop(pname, package)
+                supported = True
+            except ErrorNotSupported:
+                supported = False
+
+            assert pobj.prop_is_supported_package(pname, package) == supported, \
+                   f"'prop_is_supported_package(\"{pname}\", {package})' did not return " \
+                   f"'{supported}'"
+
 def verify_partial_scope_error(params: PropsTestParamsTypedDict, cpu: int) -> int:
     """
     Verify that 'set_prop_cpus()' rejects CPUs that do not form complete cores or dies.
