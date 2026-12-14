@@ -34,6 +34,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import re
 import typing
 from fractions import Fraction
 from types import MappingProxyType
@@ -339,16 +340,18 @@ def duration(seconds: float, s: bool = True) -> str:
 
 def _tokenize(hval: str,
               specs: dict[str, str],
+              scalers: dict[str, Fraction],
               what: str = "",
               multiple: bool = True) -> dict[str, Fraction]:
     """
-    Split a human-provided value string into tokens based on unit names specified in the 'specs'
-    dictionary. Return the amounts as exact fractions, so that "0.1" is exactly one tenth.
+    Split a human-provided value string into amounts and the specifiers that follow them. Return
+    the amounts as exact fractions, so that "0.1" is exactly one tenth.
 
     Args:
         hval: The human-provided value string to be tokenized.
         specs: The specifiers dictionary, where keys are unit symbols and values are their
                corresponding names.
+        scalers: The scaling factors of the specifiers in 'specs'.
         what: A description of what is being parsed, used in error messages.
         multiple: If True, allow multiple unit-value pairs in 'hval' (e.g., "1d 5h"). If False,
                   restricts to a single unit-value pair.
@@ -356,36 +359,41 @@ def _tokenize(hval: str,
     Returns:
         A dictionary where keys are unit symbols and values are the corresponding numeric values.
 
+    Notes:
+        - The longest specifier wins, so "5ms" is 5 milliseconds, not 5 minutes and "s".
+        - Specifiers must go in decreasing order of their scaling factors, each one once.
+        - Only the last amount may be a non-integer.
+
     Examples:
-        >>> hval = "1d 4m 1s"
-        >>> specs = {"d": "days", "m": "minutes", "s": "seconds"}
-        >>> _tokenize(hval, specs)
-        {'d': Fraction(1, 1), 'm': Fraction(4, 1), 's': Fraction(1, 1)}
+        >>> hval = "1d 4m 1ms"
+        >>> specs = {"d": "day", "m": "minute", "ms": "millisecond"}
+        >>> scalers = {"d": Fraction(86400), "m": Fraction(60), "ms": Fraction(1, 1000)}
+        >>> _tokenize(hval, specs, scalers)
+        {'d': Fraction(1, 1), 'm': Fraction(4, 1), 'ms': Fraction(1, 1)}
     """
 
     if what:
         what = f" {what}"
 
-    tokens_str: dict[str, str] = {}
-    tokens: dict[str, Fraction] = {}
-    rest = hval
+    # Try longer specifiers first, because the regular expression alternation picks the first
+    # alternative that matches.
+    alternatives = [re.escape(spec) for spec in sorted(specs, key=len, reverse=True)]
 
-    for spec in specs:
-        split = rest.split(spec, 1)
-        if len(split) > 1:
-            tokens_str[spec] = split[0]
-            rest = split[1]
-        else:
-            rest = split[0]
+    # Splitting on a capture group gives "amount, specifier, amount, specifier, ..., rest".
+    split = re.split(f"({'|'.join(alternatives)})", hval)
 
-    if rest.strip():
+    if split[-1].strip():
         raise Error(f"Failed to parse{what} value '{hval}'")
 
-    if not multiple and len(tokens_str) > 1:
+    if not multiple and len(split) > 3:
         raise Error(f"Failed to parse{what} value '{hval}': Should be one value")
 
-    for idx, (spec, val) in enumerate(tokens_str.items()):
-        if idx < len(tokens_str) - 1:
+    tokens: dict[str, Fraction] = {}
+    last_idx = len(split) // 2 - 1
+    prev_spec = ""
+
+    for idx, (val, spec) in enumerate(zip(split[:-1:2], split[1::2])):
+        if idx < last_idx:
             # This is not the last element, it must be an integer.
             try:
                 tokens[spec] = Fraction(int(val))
@@ -399,6 +407,16 @@ def _tokenize(hval: str,
             except ValueError:
                 raise Error(f"Failed to parse{what} value '{hval}': Non-numeric amount of "
                             f"{specs[spec]}") from None
+
+        if prev_spec:
+            if scalers[spec] == scalers[prev_spec]:
+                raise Error(f"Failed to parse{what} value '{hval}': Repeated amount of "
+                            f"{specs[spec]}")
+            if scalers[spec] > scalers[prev_spec]:
+                raise Error(f"Failed to parse{what} value '{hval}': Amount of {specs[spec]} "
+                            f"must go before amount of {specs[prev_spec]}")
+
+        prev_spec = spec
 
     return tokens
 
@@ -456,8 +474,7 @@ def _tokenize_prepare(unit: str) -> tuple[dict[str, str], dict[str, Fraction], b
                 specs[spec] = spec
             scalers[spec] = _BYTESIZE_SCALERS[pfx]
 
-        # Also allow for "K", "M", and so on, without "iB". They have to be added after the longer
-        # specifiers, because '_tokenize()' matches specifiers in order. Treat them as binary.
+        # Also allow for "K", "M", and so on, without "iB". Treat them as binary.
         for pfx, pfx_fullname in _BYTESIZE_FULLNAMES.items():
             spec = pfx[0]
             specs[spec] = f"{pfx_fullname}{fullname}"
@@ -565,7 +582,7 @@ def parse_human(hval: str | float,
         hval = f"{hval}{base_unit}"
 
     specs, scalers, multiple = _tokenize_prepare(base_unit)
-    tokens = _tokenize(hval, specs, what=what, multiple=multiple)
+    tokens = _tokenize(hval, specs, scalers, what=what, multiple=multiple)
 
     result = Fraction(0)
     for base_unit, val in tokens.items():

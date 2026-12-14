@@ -37,6 +37,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   Apply them, and name the properties that were set and those that were not.
 - Fix C-state information silently missing CPUs without a `cpuidle` sysfs
   directory, which made `pepc cstates config` skip such CPUs without an error.
+- Fix parsing durations such as "1d 5ms" or "1m 5us", where a prefixed unit
+  follows days, hours, or minutes. Reject durations with units out of order or
+  repeated, such as "1ms 1s" or "1m 1M", which were summed before.
 
 ### Added
 

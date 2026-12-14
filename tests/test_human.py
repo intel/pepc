@@ -346,6 +346,16 @@ _PARSE_HUMAN_DATA: Final[tuple[_ParseHumanTestDataType, ...]] = (
     {"hval": "1us", "unit": "s", "target_unit": "ns", "integer": True, "result": 1000},
     {"hval": "1h 10m 5s", "unit": "s", "target_unit": "s", "integer": True, "result": 4205},
     {"hval": "1h 10m 5s", "unit": "s", "target_unit": "us", "integer": True, "result": 4205000000},
+    {"hval": "1d 5ms", "unit": "s", "target_unit": "ms", "integer": True, "result": 86400005},
+    {"hval": "1h 1m 5us", "unit": "s", "target_unit": "us", "integer": True,
+     "result": 3660000005},
+    {"hval": "1m5ms", "unit": "s", "target_unit": "ms", "integer": True, "result": 60005},
+    {"hval": "1D 2H 3M 4.5ns", "unit": "s", "target_unit": "ns", "integer": False,
+     "result": 93780000000004.5},
+    {"hval": "1h  5 ms", "unit": "s", "target_unit": "ms", "integer": True, "result": 3600005},
+    {"hval": "1s 0.5ms", "unit": "s", "target_unit": "us", "integer": True, "result": 1000500},
+    {"hval": "1Ms", "unit": "s", "target_unit": "s", "integer": True, "result": 1000000},
+    {"hval": "1M5s", "unit": "s", "target_unit": "s", "integer": True, "result": 65},
     {"hval": "101ns", "unit": "s", "target_unit": "ns", "integer": True, "result": 101},
     {"hval": "101ns", "unit": "s", "target_unit": "us", "integer": False, "result": 0.101},
     {"hval": "512", "unit": "B", "target_unit": "B", "integer": True, "result": 512},
@@ -379,6 +389,19 @@ def test_parse_human():
         assert result == expected, \
                f"Bad result of parse_human('{hval}', '{unit}', target_unit='{target_unit}', " \
                f"integer={integer}):\nexpected '{expected}', got '{result}'"
+
+def test_parse_human_bad():
+    """Test that 'parse_human()' rejects malformed values."""
+
+    # Each entry is a value, its unit, and a regular expression the error message must match.
+    bad = (("5s 1m", "s", "minute must go before"), ("1ms 1s", "s", "second must go before"),
+           ("1m 1m", "s", "Repeated"), ("1m 1M", "s", "Repeated"), ("1s s", "s", "Non-numeric"),
+           ("1.5h 1m", "s", "Non-integer"), ("0.5s 1ms", "s", "Non-integer"),
+           ("1d ms", "s", "Non-numeric"), ("1s 5x", "s", r"value '1s 5x'$"),
+           ("1MiB 1K", "B", "Should be one value"), ("1kHz 1Hz", "Hz", "Should be one value"))
+    for hval, unit, match in bad:
+        with pytest.raises(Error, match=match):
+            Human.parse_human(hval, unit)
 
 def test_parse_human_int():
     """Test the 'parse_human_int()' function."""
