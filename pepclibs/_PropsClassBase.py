@@ -265,7 +265,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
         if mname not in self.mechanisms:
             mnames = ", ".join(self.mechanisms)
             raise ErrorNotSupported(f"Unsupported mechanism '{mname}', supported mechanisms are: "
-                                    f"{mnames}", mname=mname)
+                                    f"{mnames}")
 
         try:
             return self.mechanisms[mname]["long"]
@@ -305,9 +305,9 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 raise ErrorTryAnotherMechanism(f"{name} is not available via the '{mname}' "
                                                f"mechanism{self._pman.hostmsg}.\n"
                                                f"Use one the following mechanism(s) instead: "
-                                               f"{mnames}.", mname=mname)
+                                               f"{mnames}.")
             raise ErrorNotSupported(f"Unsupported mechanism '{mname}', supported mechanisms are: "
-                                    f"{mnames}", mname=mname)
+                                    f"{mnames}")
 
         if not allow_readonly and not self.mechanisms[mname]["writable"]:
             if pname:
@@ -604,7 +604,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                              f"  CPU {cpu1} has value '{val1}', but CPU {cpu2} has value '{val2}', "
                              f"even though they are in the same {op_sname}.\n"
                              f"  This situation is possible because {name} has '{sname}' "
-                             f"scope, but '{iosname}' I/O scope.", pvinfos=pvinfos)
+                             f"scope, but '{iosname}' I/O scope.")
 
     @staticmethod
     def _construct_cpu_pvinfo(pname: str,

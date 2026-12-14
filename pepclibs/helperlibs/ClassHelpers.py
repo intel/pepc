@@ -109,11 +109,7 @@ class WrapExceptions:
         else:
             msg = f"method '{name}()' failed:\n{errmsg}"
 
-        kwargs: dict[str, Any] = {}
-        if hasattr(err, "errno"):
-            kwargs["errno"] = getattr(err, "args", None)
-
-        return exc_type(msg, **kwargs)
+        return exc_type(msg)
 
     def _handle_exception(self, name: str, err: Exception):
         """

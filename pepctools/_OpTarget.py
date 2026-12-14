@@ -605,8 +605,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         compute_dies, rem_cpus = self._cpuinfo.cpus_div_dies(cpus)
         if strict and rem_cpus:
             human_cpus = Trivial.rangify(rem_cpus)
-            raise ErrorNoTarget(f"The following CPUs do not comprise a die: {human_cpus}",
-                                cpus=rem_cpus)
+            raise ErrorNoTarget(f"The following CPUs do not comprise a die: {human_cpus}")
 
         if self.dies:
             for package, pkg_dies in self.dies.items():
@@ -735,8 +734,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         packages, rem_cpus = self._cpuinfo.cpus_div_packages(cpus)
         if strict and rem_cpus:
             human_cpus = Trivial.rangify(rem_cpus)
-            raise ErrorNoTarget(f"The following CPUs do not comprise a package: {human_cpus}",
-                                cpus=rem_cpus)
+            raise ErrorNoTarget(f"The following CPUs do not comprise a package: {human_cpus}")
 
         if self.packages:
             packages += self.packages
