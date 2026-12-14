@@ -171,7 +171,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
         except Error as err:
             errmsg = str(err).lower()
             if "permission denied" in errmsg or "operation not permitted" in errmsg:
-                raise ErrorPermissionDenied(str(err)) from err
+                raise err.copy_as(ErrorPermissionDenied) from err
             raise
 
         self._offset += write_len

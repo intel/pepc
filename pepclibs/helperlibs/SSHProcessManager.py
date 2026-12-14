@@ -2186,7 +2186,7 @@ except OSError as err:
             stdout, _ = self.run_verify(cmd)
         except Error as err:
             if "FileNotFoundError" in str(err):
-                raise ErrorNotFound(f"'{path}' does not exist{self.hostmsg}") from err
+                raise err.copy_as(ErrorNotFound, f"'{path}' does not exist{self.hostmsg}") from err
             raise
 
         mtime = stdout.strip()

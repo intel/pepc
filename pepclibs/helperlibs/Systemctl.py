@@ -81,7 +81,8 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
         try:
             path = self._pman.which("systemctl")
         except ErrorNotFound as err:
-            raise ErrorNotSupported(f"'systemctl' tool is not found{self._pman.hostmsg}") from err
+            raise err.copy_as(ErrorNotSupported,
+                              f"'systemctl' tool is not found{self._pman.hostmsg}") from err
 
         self._systemctl_path: Path = path
 

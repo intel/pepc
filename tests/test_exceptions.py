@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import Exceptions
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -152,6 +152,56 @@ def test_copy_no_constructor(errcls: ExceptionTypeType, monkeypatch: pytest.Monk
     monkeypatch.setattr(errcls, "__init__", _fail_init)
 
     new = err.copy("New message")
+
+    assert str(new) == "New message"
+    assert new.attrs == _ATTRS
+
+@pytest.mark.parametrize("errcls", _ERROR_CLASSES, ids=lambda errcls: errcls.__name__)
+def test_copy_as(errcls: ExceptionTypeType):
+    """Test that 'copy_as()' changes the type and keeps the message, attributes, and 'extra'."""
+
+    err = errcls("Original message", extra={"key": "host.name"}, **_ATTRS)
+    new = err.copy_as(ErrorNotSupported)
+
+    assert new.__class__ is ErrorNotSupported
+    assert str(new) == "Original message"
+    assert new.args == ("Original message",)
+    assert new.attrs == _ATTRS
+    assert new.attrs is not err.attrs
+    assert new.extra == {"key": "host.name"}
+    assert new.extra is not err.extra
+    assert err.__class__ is errcls
+
+def test_copy_as_change():
+    """Test that 'copy_as()' changes the message, the attributes, and the 'extra' items."""
+
+    err = ErrorNotFound("Original message", extra={"key": "host.name"}, **_ATTRS)
+    new = err.copy_as(Error, "New message", extra={"num": 1}, cpu=5)
+
+    expected_attrs: ErrorAttrsTypedDict = {**_ATTRS, "cpu": 5}
+
+    assert new.__class__ is Error
+    assert str(new) == "New message"
+    assert new.args == ("New message",)
+    assert new.attrs == expected_attrs
+    assert new.extra == {"key": "host.name", "num": 1}
+
+    assert str(err) == "Original message"
+    assert err.attrs == _ATTRS
+    assert err.extra == {"key": "host.name"}
+
+def test_copy_as_no_constructor(monkeypatch: pytest.MonkeyPatch):
+    """Test that 'copy_as()' does not call the constructor of the new error class."""
+
+    def _fail_init(*_args: object, **_kwargs: object):
+        """Fail the test if the constructor is called."""
+
+        pytest.fail("The constructor was called")
+
+    err = ErrorNotFound("Original message", **_ATTRS)
+    monkeypatch.setattr(ErrorNotSupported, "__init__", _fail_init)
+
+    new = err.copy_as(ErrorNotSupported, "New message")
 
     assert str(new) == "New message"
     assert new.attrs == _ATTRS

@@ -46,9 +46,11 @@ if typing.TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
     from re import Match
-    from typing import Any, TypedDict
+    from typing import Any, TypedDict, TypeVar
 
     from typing_extensions import Self, Unpack
+
+    _ErrorT = TypeVar("_ErrorT", bound="Error")
 
     class ErrorAttrsTypedDict(TypedDict, total=False):
         """
@@ -73,6 +75,7 @@ class Error(Exception):
     Public methods overview.
 
     - 'indent()' - return the error message with each line indented or prefixed.
+    - 'copy_as()' - return a copy of the error as an error of another class.
     - 'copy()' - return a copy of the error, optionally with a new message and attributes.
     """
 
@@ -140,6 +143,56 @@ class Error(Exception):
 
         return msg
 
+    def copy_as(self,
+                cls: type[_ErrorT],
+                msg: str = "",
+                extra: Mapping[str, Any] | None = None,
+                **attrs: Unpack[ErrorAttrsTypedDict]) -> _ErrorT:
+        """
+        Return a copy of the error as an error of class 'cls', optionally with a new message and
+        attributes.
+
+        Args:
+            cls: The class of the new error.
+            msg: The message of the new error. Keep the current message if empty.
+            extra: Items to add to the 'extra' dictionary of the new error or to change in it.
+            **attrs: Attributes to add to the new error or to change in it.
+
+        Returns:
+            A new error object of class 'cls', with the same message, attributes, and 'extra'
+            items as this error, except for the message 'msg', the attributes in 'attrs', and the
+            items in 'extra'.
+
+        Notes:
+            - The copy is created without calling the constructor, so constructor checks and
+              message changes do not run again.
+            - The 'attrs' and 'extra' dictionaries of the copy are new, changing them does not
+              change the original error. There is no way to remove an attribute or an 'extra'
+              item in the copy.
+            - Only the instance dictionary is copied, and the copy is shallow. Mutable values in
+              it, such as the '__notes__' list, are shared with the original error. State stored
+              elsewhere, for example in '__slots__', is not copied.
+        """
+
+        new = cls.__new__(cls)
+        new.__dict__.update(self.__dict__)
+
+        if msg:
+            new.args = (msg,)
+            new.msg = msg
+        else:
+            new.args = self.args
+
+        new_attrs = self.attrs.copy()
+        new_attrs.update(attrs)
+        new.attrs = new_attrs
+
+        new.extra = self.extra.copy()
+        if extra:
+            new.extra.update(extra)
+
+        return new
+
     def copy(self,
              msg: str = "",
              extra: Mapping[str, Any] | None = None,
@@ -158,34 +211,10 @@ class Error(Exception):
             items in 'extra'.
 
         Notes:
-            - The copy is created without calling the constructor, so constructor checks and
-              message changes do not run again.
-            - The 'attrs' and 'extra' dictionaries of the copy are new, changing them does not
-              change the original error. There is no way to remove an attribute or an 'extra'
-              item in the copy.
-            - Only the instance dictionary is copied, and the copy is shallow. Mutable values in
-              it, such as the '__notes__' list, are shared with the original error. State stored
-              elsewhere, for example in '__slots__', is not copied.
+            - The copy is created the same way as in 'copy_as()'.
         """
 
-        new = type(self).__new__(type(self))
-        new.__dict__.update(self.__dict__)
-
-        if msg:
-            new.args = (msg,)
-            new.msg = msg
-        else:
-            new.args = self.args
-
-        new_attrs = self.attrs.copy()
-        new_attrs.update(attrs)
-        new.attrs = new_attrs
-
-        new.extra = self.extra.copy()
-        if extra:
-            new.extra.update(extra)
-
-        return new
+        return self.copy_as(type(self), msg, extra=extra, **attrs)
 
     def __str__(self) -> str:
         """The string representation of the exception."""

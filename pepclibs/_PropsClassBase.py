@@ -913,10 +913,10 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 # next mechanism.
                 if cpu is not None:
                     name = self._props[pname]["name"]
-                    raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for some CPUs "
-                                f"(e.g., CPU {cpu}), but not for all the requested "
-                                f"CPUs.") from err
+                    msg = f"Failed to get {name} using the '{mname}' mechanism:\n" \
+                          f"{err.indent(2)}\nSucceeded getting it for some CPUs (e.g., CPU " \
+                          f"{cpu}), but not for all the requested CPUs."
+                    raise err.copy_as(Error, msg) from err
 
         # None of the methods succeeded.
         self._prop_not_supported_cpus(pname, cpus, mnames, "get", exceptions=exceptions)
@@ -1256,10 +1256,10 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                     name = self._props[pname]["name"]
                     got_pkg = pvinfo["package"]
                     got_die = pvinfo["die"]
-                    raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for some dies (e.g., "
-                                f"package {got_pkg}, die {got_die}), but not for all the requested "
-                                f"dies.") from err
+                    msg = f"Failed to get {name} using the '{mname}' mechanism:\n" \
+                          f"{err.indent(2)}\nSucceeded getting it for some dies (e.g., package " \
+                          f"{got_pkg}, die {got_die}), but not for all the requested dies."
+                    raise err.copy_as(Error, msg) from err
 
         # None of the methods succeeded.
         self._prop_not_supported_dies(pname, dies, mnames, "get", exceptions=exceptions)
@@ -1495,10 +1495,10 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
                 # next mechanism.
                 if package is not None:
                     name = self._props[pname]["name"]
-                    raise Error(f"Failed to get {name} using the '{mname}' mechanism:\n"
-                                f"{err.indent(2)}\nSucceeded getting it for some packages "
-                                f"(e.g., package {package}), but not for all the requested "
-                                f"packages.") from err
+                    msg = f"Failed to get {name} using the '{mname}' mechanism:\n" \
+                          f"{err.indent(2)}\nSucceeded getting it for some packages (e.g., " \
+                          f"package {package}), but not for all the requested packages."
+                    raise err.copy_as(Error, msg) from err
 
         # None of the methods succeeded.
         self._prop_not_supported_packages(pname, packages, mnames, "get", exceptions=exceptions)

@@ -384,8 +384,9 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
                 data = self._pman.read_file(base / "cache/index2/id")
             except ErrorNotFound as err:
                 if cache_info_available:
-                    raise Error(f"CPU cache topology info is inconsistent{self._pman.hostmsg}: "
-                                f"Found for some CPUs but not for CPU {cpu}") from err
+                    raise err.copy_as(Error, f"CPU cache topology info is inconsistent"
+                                             f"{self._pman.hostmsg}: Found for some CPUs but not "
+                                             f"for CPU {cpu}") from err
 
                 # First CPU failure: cache topology info not available system-wide.
                 _LOG.debug("No CPU cache topology info found%s, using fake module numbers, "

@@ -191,7 +191,7 @@ class CStates(_PropsClassBase.PropsClassBase):
         try:
             return self._get_cpuidle().disable_cstates(cpus=cpus, csnames=csnames)
         except ErrorNotFound as err:
-            raise ErrorNotSupported(str(err)) from err
+            raise err.copy_as(ErrorNotSupported) from err
 
     def _get_prop_from_msr(self,
                            pname: str,
