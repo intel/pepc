@@ -108,41 +108,6 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         return self._sysfs_base / f"cpu{cpu}" / "power" / "pm_qos_resume_latency_us"
 
-    def _get_error_cpu(self, err: Error) -> int:
-        """
-        Return the CPU number of the PM QoS sysfs file that an error relates to.
-
-        Args:
-            err: The error object.
-
-        Returns:
-            The CPU number, or -1 if the error does not relate to a per-CPU PM QoS sysfs file.
-        """
-
-        path = err.attrs.get("path")
-        if not path:
-            return -1
-
-        # Path format: /sys/devices/system/cpu/cpu<N>/power/pm_qos_resume_latency_us
-        # Extract "cpu<N>" from the path.
-        dir_name = path.parent.parent.name
-        cpu_str = dir_name[len("cpu"):]
-        if not dir_name.startswith("cpu") or not cpu_str.isdigit():
-            return -1
-        return int(cpu_str)
-
-    def __get_latency_limit(self, cpus: Sequence[int]) -> Generator[tuple[int, float], None, None]:
-        """Implement 'get_latency_limit()'. Arguments are the same."""
-
-        for cpu in cpus:
-            path = self._get_latency_limit_sysfs_path(cpu)
-            what = f"CPU{cpu} PM QoS latency limit"
-
-            val = self._sysfs_io.read_int(path, what=what)
-
-            # Convert microseconds to seconds.
-            yield cpu, val / 1000000
-
     def get_latency_limit(self, cpus: Sequence[int]) -> Generator[tuple[int, float], None, None]:
         """
         For every CPU in 'cpus', yield a '(cpu, val)' tuple, where 'val' is the Linux PM QoS
@@ -159,13 +124,17 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
             ErrorIO: Reading the sysfs file failed.
         """
 
-        try:
-            yield from self.__get_latency_limit(cpus)
-        except Error as err:
-            cpu = self._get_error_cpu(err)
-            if cpu == -1:
-                raise
-            raise err.copy(cpu=cpu) from err
+        for cpu in cpus:
+            path = self._get_latency_limit_sysfs_path(cpu)
+            what = f"CPU{cpu} PM QoS latency limit"
+
+            try:
+                val = self._sysfs_io.read_int(path, what=what)
+            except Error as err:
+                raise err.copy(cpu=cpu) from err
+
+            # Convert microseconds to seconds.
+            yield cpu, val / 1000000
 
     def get_global_latency_limit(self) -> float:
         """
@@ -192,21 +161,6 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
         # Convert from microseconds to seconds.
         return limit_us / 1000000
 
-    def __set_latency_limit(self, latency_limit: float, cpus: Sequence[int]):
-        """Implement 'set_latency_limit()'. Arguments are the same."""
-
-        # Convert seconds to microseconds.
-        limit_us = round(latency_limit * 1000000)
-
-        for cpu in cpus:
-            what = f"CPU{cpu} PM QoS latency limit"
-            path = self._get_latency_limit_sysfs_path(cpu)
-
-            if not self._verify:
-                self._sysfs_io.write_int(path, limit_us, what=what, su=True)
-            else:
-                self._sysfs_io.write_verify_int(path, limit_us, what=what, su=True)
-
     def set_latency_limit(self, latency_limit: float, cpus: Sequence[int]):
         """
         For every CPU in 'cpus', set the latency limit via Linux PM QoS sysfs interfaces.
@@ -221,10 +175,17 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
             ErrorVerifyFailed: The written value doesn't match the expected value.
         """
 
-        try:
-            self.__set_latency_limit(latency_limit, cpus)
-        except Error as err:
-            cpu = self._get_error_cpu(err)
-            if cpu == -1:
-                raise
-            raise err.copy(cpu=cpu) from err
+        # Convert seconds to microseconds.
+        limit_us = round(latency_limit * 1000000)
+
+        for cpu in cpus:
+            what = f"CPU{cpu} PM QoS latency limit"
+            path = self._get_latency_limit_sysfs_path(cpu)
+
+            try:
+                if not self._verify:
+                    self._sysfs_io.write_int(path, limit_us, what=what, su=True)
+                else:
+                    self._sysfs_io.write_verify_int(path, limit_us, what=what, su=True)
+            except Error as err:
+                raise err.copy(cpu=cpu) from err

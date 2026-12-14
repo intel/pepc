@@ -238,53 +238,18 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                                                      enable_cache=self._enable_cache)
         return self._hwp_msr_obj
 
-    def _extract_cpu_from_path(self, path: Path, basename: str) -> int:
+    def _get_policy_sysfs_dir(self, cpu: int) -> Path:
         """
-        Extract CPU number from a sysfs path.
+        Return the cpufreq policy sysfs directory of a CPU.
 
         Args:
-            path: The sysfs path.
-            basename: The directory name prefix ("policy" or "cpu").
+            cpu: The CPU number.
 
         Returns:
-            The CPU number extracted from the path.
+            The cpufreq policy sysfs directory path.
         """
 
-        if basename == "policy":
-            # e.g., /sys/.../policy42/... -> policy42
-            dir_name = path.parent.name
-        else:
-            # The basename is "cpu", e.g., /sys/.../cpu42/cpufreq/... -> cpu42
-            dir_name = path.parent.parent.name
-
-        cpu_str = dir_name.replace(basename, "")
-        return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
-
-    def _get_error_cpu(self, err: Error, basename: str) -> int:
-        """
-        Return the CPU number of the per-CPU sysfs file that an error relates to.
-
-        Args:
-            err: The error object.
-            basename: The directory name prefix ("policy" or "cpu").
-
-        Returns:
-            The CPU number, or -1 if the error does not relate to a per-CPU sysfs file.
-        """
-
-        path = err.attrs.get("path")
-        if not path:
-            return -1
-
-        if basename == "policy":
-            dir_name = path.parent.name
-        else:
-            dir_name = path.parent.parent.name
-
-        cpu_str = dir_name[len(basename):]
-        if not dir_name.startswith(basename) or not cpu_str.isdigit():
-            return -1
-        return int(cpu_str)
+        return self._sysfs_base / "cpufreq" / f"policy{cpu}"
 
     def _get_policy_sysfs_path(self, cpu: int, fname: str) -> Path:
         """
@@ -298,7 +263,43 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             Full path to the specified cpufreq policy file.
         """
 
-        return self._sysfs_base / "cpufreq" / f"policy{cpu}" / fname
+        return self._get_policy_sysfs_dir(cpu) / fname
+
+    def _get_cpu_cpufreq_sysfs_dir(self, cpu: int) -> Path:
+        """
+        Return the per-CPU 'cpufreq' sysfs directory of a CPU, such as '/sys/.../cpu42/cpufreq'.
+
+        Args:
+            cpu: The CPU number.
+
+        Returns:
+            The per-CPU 'cpufreq' sysfs directory path.
+        """
+
+        return self._sysfs_base / f"cpu{cpu}" / "cpufreq"
+
+    def _get_error_cpu(self, err: Error, cpus: Sequence[int]) -> int:
+        """
+        Return the CPU number of the per-CPU sysfs file that an error relates to.
+
+        Args:
+            err: The error object.
+            cpus: CPU numbers of the failed operation.
+
+        Returns:
+            The CPU number from 'cpus' whose cpufreq policy or per-CPU 'cpufreq' sysfs directory
+            has the file in 'err.attrs', or -1 if there is no such CPU.
+        """
+
+        path = err.attrs.get("path")
+        if not path:
+            return -1
+
+        for cpu in cpus:
+            dirs = (self._get_policy_sysfs_dir(cpu), self._get_cpu_cpufreq_sysfs_dir(cpu))
+            if path.parent in dirs:
+                return cpu
+        return -1
 
     def _get_cpu_freq_sysfs_path(self,
                                  ftype: _SysfsFileType,
@@ -342,10 +343,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         paths_iter = (self._get_cpu_freq_sysfs_path(ftype, cpu, limit=limit) for cpu in cpus)
 
-        for path, freq in self._sysfs_io.read_paths_int(paths_iter, what=f"{ftype} frequency"):
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-            cpu = self._extract_cpu_from_path(path, "policy")
-
+        vals_iter = self._sysfs_io.read_paths_int(paths_iter, what=f"{ftype} frequency")
+        for cpu, (_, freq) in zip(cpus, vals_iter):
             # The frequency value is in kHz in sysfs, convert to Hz.
             yield cpu, freq * 1000
 
@@ -373,7 +372,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_freq_sysfs(ftype, cpus, limit=limit)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -581,7 +580,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             self.__set_freq_sysfs(freq, ftype, cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -638,10 +637,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         fname = "scaling_available_frequencies"
         paths_iter = (self._get_policy_sysfs_path(cpu, fname) for cpu in cpus)
 
-        for path, val in self._sysfs_io.read_paths(paths_iter, what="available CPU frequencies"):
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-            cpu = self._extract_cpu_from_path(path, "policy")
-
+        vals_iter = self._sysfs_io.read_paths(paths_iter, what="available CPU frequencies")
+        for cpu, (path, val) in zip(cpus, vals_iter):
             freqs: list[int] = []
             for freq_str in val.split():
                 try:
@@ -677,7 +674,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_available_frequencies(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -688,10 +685,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         paths_iter = (self._get_policy_sysfs_path(cpu, "base_frequency") for cpu in cpus)
 
-        for path, freq in self._sysfs_io.read_paths_int(paths_iter, what="base frequency"):
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-            cpu = self._extract_cpu_from_path(path, "policy")
-
+        vals_iter = self._sysfs_io.read_paths_int(paths_iter, what="base frequency")
+        for cpu, (_, freq) in zip(cpus, vals_iter):
             # The frequency value is in kHz in sysfs, convert to Hz.
             yield cpu, freq * 1000
 
@@ -714,7 +709,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_base_freq_intel_pstate(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -723,12 +718,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                                    cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """Implement '_get_base_freq_bios_limit()'. Arguments are the same."""
 
-        paths_iter = (self._sysfs_base / f"cpu{cpu}/cpufreq/bios_limit" for cpu in cpus)
+        paths_iter = (self._get_cpu_cpufreq_sysfs_dir(cpu) / "bios_limit" for cpu in cpus)
 
-        for path, freq in self._sysfs_io.read_paths_int(paths_iter, what="base frequency"):
-            # Extract CPU number from path (e.g., /sys/.../cpu42/cpufreq/bios_limit -> 42).
-            cpu = self._extract_cpu_from_path(path, "cpu")
-
+        vals_iter = self._sysfs_io.read_paths_int(paths_iter, what="base frequency")
+        for cpu, (_, freq) in zip(cpus, vals_iter):
             # On Intel systems that support turbo, the 'bios_limit' file includes the turbo
             # activation frequency, which is base frequency + 1MHz. So we need to subtract 1MHz from
             # the value read from the 'bios_limit' file to get the actual base frequency.
@@ -757,7 +750,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_base_freq_bios_limit(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "cpu")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -821,11 +814,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         paths_iter = (self._get_policy_sysfs_path(cpu, fname) for cpu in cpus)
 
         try:
-            for path, name in self._sysfs_io.read_paths(paths_iter, what=what, val_if_not_found=""):
-                # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-                policy_dir = path.parent.name
-                cpu = int(policy_dir.replace("policy", ""))
-
+            vals_iter = self._sysfs_io.read_paths(paths_iter, what=what, val_if_not_found="")
+            for cpu, (path, name) in zip(cpus, vals_iter):
                 if not name:
                     # The 'intel_pstate' driver may be in 'off' mode, in which case the
                     # 'scaling_driver' sysfs file does not exist. Check if the 'intel_pstate'
@@ -846,7 +836,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
                 yield cpu, name
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -1074,10 +1064,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         fname = "scaling_governor"
         paths_iter = (self._get_policy_sysfs_path(cpu, fname) for cpu in cpus)
 
-        for path, name in self._sysfs_io.read_paths(paths_iter, what=what):
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-            cpu = self._extract_cpu_from_path(path, "policy")
-
+        vals_iter = self._sysfs_io.read_paths(paths_iter, what=what)
+        for cpu, (_, name) in zip(cpus, vals_iter):
             yield cpu, name
 
     def get_governor(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
@@ -1099,7 +1087,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_governor(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -1113,10 +1101,8 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         fname = "scaling_available_governors"
         paths_iter = (self._get_policy_sysfs_path(cpu, fname) for cpu in cpus)
 
-        for path, names in self._sysfs_io.read_paths(paths_iter, what=what):
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42).
-            cpu = self._extract_cpu_from_path(path, "policy")
-
+        vals_iter = self._sysfs_io.read_paths(paths_iter, what=what)
+        for cpu, (_, names) in zip(cpus, vals_iter):
             yield cpu, Trivial.split_csv_line(names, sep=" ")
 
     def get_available_governors(self, cpus: Sequence[int]) -> \
@@ -1140,7 +1126,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             yield from self.__get_available_governors(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -1182,7 +1168,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         try:
             self.__set_governor(governor, cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err, "policy")
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err

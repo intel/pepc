@@ -15,25 +15,57 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs import CPUInfo, _CPUFreqSysfs, _LinuxPMQoS
+from pepclibs import EPB, EPP, CPUInfo, _CPUFreqSysfs, _LinuxPMQoS
 from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied, ErrorVerifyFailed
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
-    from typing import IO
+    from typing import IO, Callable, Final
 
-def test_permission_error_cpu(monkeypatch: pytest.MonkeyPatch):
-    """Test that a permission error from a per-CPU cpufreq sysfs file has the CPU number."""
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-    path = Path("/sys/devices/system/cpu/cpufreq/policy3/scaling_governor")
+def _read_cpufreq_governor(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo, cpus: list[int]):
+    """Read the CPU frequency governor of CPUs in 'cpus'."""
+
+    with _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
+        list(cpufreq.get_governor(cpus))
+
+def _read_epb(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo, cpus: list[int]):
+    """Read EPB of CPUs in 'cpus' from sysfs."""
+
+    with EPB.EPB(pman=pman, cpuinfo=cpuinfo) as epb:
+        list(epb.get_vals(cpus, mnames=("sysfs",)))
+
+def _read_epp(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo, cpus: list[int]):
+    """Read EPP of CPUs in 'cpus' from sysfs."""
+
+    with EPP.EPP(pman=pman, cpuinfo=cpuinfo) as epp:
+        list(epp.get_vals(cpus, mnames=("sysfs",)))
+
+_READERS: Final = (
+    (_read_cpufreq_governor, "/sys/devices/system/cpu/cpufreq/policy3/scaling_governor"),
+    (_read_epb, "/sys/devices/system/cpu/cpu3/power/energy_perf_bias"),
+    (_read_epp, "/sys/devices/system/cpu/cpufreq/policy3/energy_performance_preference"),
+)
+
+@pytest.mark.parametrize(("reader", "path_str"), _READERS, ids=("cpufreq", "epb", "epp"))
+def test_permission_error_cpu(reader: Callable[[ProcessManagerType, CPUInfo.CPUInfo, list[int]],
+                                               None],
+                              path_str: str,
+                              monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a permission error from a per-CPU sysfs file has the number of the CPU the file
+    belongs to, when reading several CPUs.
+    """
+
+    path = Path(path_str)
 
     with _TestsCommon.get_pman("emulation:emr0") as pman, \
-         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
-         _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo:
         orig_open = pman.open
 
         def _open(fpath: str | Path, mode: str, su: bool = False) -> IO[str]:
-            """Fail opening the governor sysfs file of CPU 3."""
+            """Fail opening the sysfs file of CPU 3."""
 
             if Path(fpath) == path:
                 raise ErrorPermissionDenied(f"Cannot open '{fpath}': Permission denied")
@@ -42,7 +74,7 @@ def test_permission_error_cpu(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(pman, "open", _open)
 
         with pytest.raises(ErrorPermissionDenied) as excinfo:
-            list(cpufreq.get_governor([3]))
+            reader(pman, cpuinfo, [1, 3, 5])
 
         assert excinfo.value.attrs.get("cpu") == 3
         assert excinfo.value.attrs.get("path") == path

@@ -261,35 +261,41 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: '_write_to_msr()' method is not implemented in the child "
                                   "class")
 
-    def _extract_cpu_from_path(self, path: Path) -> int:
+    def _get_sysfs_dir(self, cpu: int) -> Path:
         """
-        Extract the CPU number from an EPB or EPP sysfs path.
+        Return the sysfs directory with the EPB or EPP files of a CPU.
 
         Args:
-            path: The EPB or EPP sysfs path.
+            cpu: The CPU number.
 
         Returns:
-            The CPU number, or -1 if 'path' is not a per-CPU EPB or EPP sysfs path.
+            The sysfs directory path.
         """
 
-        raise NotImplementedError("BUG: '_extract_cpu_from_path()' method is not implemented in "
-                                  "the child class")
+        raise NotImplementedError("BUG: '_get_sysfs_dir()' method is not implemented in the "
+                                  "child class")
 
-    def _get_error_cpu(self, err: Error) -> int:
+    def _get_error_cpu(self, err: Error, cpus: Sequence[int]) -> int:
         """
         Return the CPU number of the EPB or EPP sysfs file that an error relates to.
 
         Args:
             err: The error object.
+            cpus: CPU numbers of the failed operation.
 
         Returns:
-            The CPU number, or -1 if the error does not relate to a per-CPU EPB or EPP sysfs file.
+            The CPU number from 'cpus' whose EPB or EPP sysfs directory has the file in
+            'err.attrs', or -1 if there is no such CPU.
         """
 
         path = err.attrs.get("path")
         if not path:
             return -1
-        return self._extract_cpu_from_path(path)
+
+        for cpu in cpus:
+            if path.parent == self._get_sysfs_dir(cpu):
+                return cpu
+        return -1
 
     def _do_fetch_from_sysfs(self,
                              cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
@@ -322,7 +328,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         try:
             yield from self._do_fetch_from_sysfs(cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err)
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
@@ -356,7 +362,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         try:
             self._do_write_to_sysfs(val, cpus)
         except Error as err:
-            cpu = self._get_error_cpu(err)
+            cpu = self._get_error_cpu(err, cpus)
             if cpu == -1:
                 raise
             raise err.copy(cpu=cpu) from err
