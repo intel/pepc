@@ -405,11 +405,15 @@ def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
             assert (cpu, val) == (1, "power"), f"Unexpected EPP of CPU {cpu}: {val}"
 
 class _BusyFile(io.StringIO):
-    """A file object that fails writes, like an EPP sysfs file that the kernel keeps fixed."""
+    """
+    A file object that fails writes, like an EPP sysfs file that the kernel keeps fixed. Like a
+    buffered local file, fail when the written data is flushed on close.
+    """
 
-    def write(self, s: str) -> int:
-        """Fail the write."""
+    def close(self):
+        """Fail flushing the written data."""
 
+        super().close()
         raise Error("Device or resource busy")
 
 def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):

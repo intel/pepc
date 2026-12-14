@@ -16,7 +16,7 @@ import typing
 import pytest
 
 from pepclibs import CPUInfo
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPerCPUPath
+from pepclibs.helperlibs.Exceptions import Error, ErrorIO, ErrorNotSupported
 from pepclibs.msr import MSR, TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
 from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
@@ -408,13 +408,13 @@ def test_msr_transaction_flush_failure(monkeypatch: pytest.MonkeyPatch):
             """Fail writing the transaction buffer."""
 
             path = _SimpleMSR.SimpleMSR.format_msr_device_path(cpu)
-            raise ErrorPerCPUPath("Input/output error", cpu=cpu, path=path)
+            raise ErrorIO("Input/output error", cpu=cpu, path=path)
 
         monkeypatch.setattr(msr, "_transaction_write_emulation", _fail_write)
 
         msr.start_transaction()
         msr.write_cpu(regaddr, orig_val ^ 1, cpu)
-        with pytest.raises(ErrorPerCPUPath):
+        with pytest.raises(ErrorIO):
             msr.commit_transaction()
 
         val = msr.read_cpu(regaddr, cpu)

@@ -98,14 +98,16 @@ class EPB(_EPBase.EPBase):
             path: The EPB sysfs path.
 
         Returns:
-            The CPU number.
+            The CPU number, or -1 if 'path' is not a per-CPU EPB sysfs path.
         """
 
         # Path format: /sys/devices/system/cpu/cpu<N>/power/energy_perf_bias.
         # Extract "cpu<N>" from the path.
         dir_name = path.parent.parent.name
-        cpu_str = dir_name.replace("cpu", "")
-        return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
+        cpu_str = dir_name[len("cpu"):]
+        if not dir_name.startswith("cpu") or not cpu_str.isdigit():
+            return -1
+        return int(cpu_str)
 
     def _get_epbmsr_obj(self) -> EnergyPerfBias.EnergyPerfBias:
         """

@@ -33,7 +33,6 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorVerifyFailed,
-    ErrorVerifyFailedPath,
 )
 
 if typing.TYPE_CHECKING:
@@ -307,30 +306,37 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                    val, "" if not what else f" {what}", path, self._pman.hostmsg)
 
         try:
-            with self._pman.open(path, "r+", su=su) as fobj:
-                try:
-                    fobj.write(val)
-                except ErrorPermissionDenied as err:
-                    what = "" if not what else f" {what}"
-                    val = str(val)
-                    if len(val) > 24:
-                        val = f"{val[:23]}...snip..."
-                    raise err.copy(f"No permissions to write value '{val}' to{what} sysfs file "
-                                   f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}") from err
-                except Error as err:
-                    what = "" if not what else f" {what}"
-                    val = str(val)
-                    if len(val) > 24:
-                        val = f"{val[:23]}...snip..."
-                    raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
-                                  f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+            fobj = self._pman.open(path, "r+", su=su)
         except ErrorNotFound as err:
             what = "" if not what else f" {what}"
             val = str(val)
             if len(val) > 24:
                 val = f"{val[:23]}...snip..."
             raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
-                                    f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+                                    f"{self._pman.hostmsg}:\n{err.indent(2)}",
+                                    path=path) from err
+        except Error as err:
+            raise err.copy(path=path) from err
+
+        # The written data may reach the kernel only when the file is closed, so errors from
+        # closing the file are write errors too.
+        try:
+            with fobj:
+                fobj.write(val)
+        except ErrorPermissionDenied as err:
+            what = "" if not what else f" {what}"
+            val = str(val)
+            if len(val) > 24:
+                val = f"{val[:23]}...snip..."
+            raise err.copy(f"No permissions to write value '{val}' to{what} sysfs file "
+                           f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+        except Error as err:
+            what = "" if not what else f" {what}"
+            val = str(val)
+            if len(val) > 24:
+                val = f"{val[:23]}...snip..."
+            raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
+                          f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
 
     def _verify(self,
                 path: Path,
@@ -357,8 +363,6 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to read the sysfs file.
             ErrorVerifyFailed: The value in the file does not match 'val' after all retries.
-            ErrorVerifyFailedPath: Specific subclass of ErrorVerifyFailed that includes the file
-                                   path information (this is what's actually raised).
         """
 
         while True:
@@ -380,9 +384,9 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         val_str = str(val)
         if len(val_str) > 24:
             val_str = f"{val_str[:23]}...snip..."
-        raise ErrorVerifyFailedPath(f"Failed to write value '{val_str}' to{what} sysfs file "
-                                    f"'{path}'{self._pman.hostmsg}:\n  Wrote '{val}', but read "
-                                    f"'{new_val}' back", expected=val, actual=new_val, path=path)
+        raise ErrorVerifyFailed(f"Failed to write value '{val_str}' to{what} sysfs file "
+                                f"'{path}'{self._pman.hostmsg}:\n  Wrote '{val}', but read "
+                                f"'{new_val}' back", expected=val, actual=new_val, path=path)
 
     def _write_paths_vals_optimized_helper(self,
                                            batch_info: dict[Path, _TransactionItemTypedDict],
@@ -400,8 +404,6 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to write to a sysfs file.
             ErrorVerifyFailed: Verification of any write operation fails.
-            ErrorVerifyFailedPath: Specific subclass of ErrorVerifyFailed that includes the file
-                                   path information (this is what's actually raised).
         """
 
         python_path = self._pman.get_python_path()
@@ -487,7 +489,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             what = val_info["what"]
             what = "" if not what else f" {what}"
             raise ErrorPermissionDenied(f"No permissions to access{what} sysfs file '{path}'"
-                                        f"{self._pman.hostmsg}:\n{stdout}")
+                                        f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
         mobj = re.match(r"ERROR: (Write|Read): Path: ([^:]+): Error: (.+)", stdout)
         if mobj:
@@ -521,10 +523,10 @@ for path, (val, verify, retries, sleep) in winfo.items():
         what = "" if not what else f" {what}"
         expected_val = mobj.group(2)
         actual_val = mobj.group(3)
-        raise ErrorVerifyFailedPath(f"Failed to write value '{val}' to{what} sysfs file "
-                                    f"'{path}'{self._pman.hostmsg}:\n  Wrote '{expected_val}', "
-                                    f"but read '{actual_val}' back",
-                                    expected=expected_val, actual=actual_val, path=path)
+        raise ErrorVerifyFailed(f"Failed to write value '{val}' to{what} sysfs file "
+                                f"'{path}'{self._pman.hostmsg}:\n  Wrote '{expected_val}', "
+                                f"but read '{actual_val}' back",
+                                expected=expected_val, actual=actual_val, path=path)
 
     def _write_paths_vals_optimized(self, batch_info: dict[Path, _TransactionItemTypedDict]):
         """
@@ -539,8 +541,6 @@ for path, (val, verify, retries, sleep) in winfo.items():
         Raises:
             ErrorPermissionDenied: No permissions to write to a sysfs file.
             ErrorVerifyFailed: Verification of any write operation fails.
-            ErrorVerifyFailedPath: Specific subclass of ErrorVerifyFailed that includes the file
-                                   path information (this is what's actually raised).
         """
 
         # Format a dictionary of write operations as a string for the Python script: winfo, which
@@ -678,23 +678,27 @@ for path, (val, verify, retries, sleep) in winfo.items():
             _LOG.debug("%s: Read: Sysfs file '%s'%s", msg_prefix, path, self._pman.hostmsg)
 
         try:
-            with self._pman.open(path, "r", su=su) as fobj:
-                try:
-                    val = fobj.read().strip()
-                except ErrorPermissionDenied as err:
-                    what = "" if not what else f" {what}"
-                    raise err.copy(f"No permissions to read{what} from '{path}'"
-                                   f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
-                except Error as err:
-                    what = "" if not what else f" {what}"
-                    raise ErrorIO(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
-                                  f"{err.indent(2)}", path=path) from err
+            fobj = self._pman.open(path, "r", su=su)
         except ErrorNotFound as err:
             if val_if_not_found is not None:
                 return val_if_not_found
             what = "" if not what else f" {what}"
             raise ErrorNotSupported(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
-                                    f"{err.indent(2)}") from err
+                                    f"{err.indent(2)}", path=path) from err
+        except Error as err:
+            raise err.copy(path=path) from err
+
+        try:
+            with fobj:
+                val = fobj.read().strip()
+        except ErrorPermissionDenied as err:
+            what = "" if not what else f" {what}"
+            raise err.copy(f"No permissions to read{what} from '{path}'"
+                           f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
+        except Error as err:
+            what = "" if not what else f" {what}"
+            raise ErrorIO(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
+                          f"{err.indent(2)}", path=path) from err
 
         return self.cache_add(path, val)
 
@@ -730,7 +734,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
         except Error as err:
             what = "" if not what else f" {what}"
             raise ErrorBadFormat(f"Bad contents of{what} sysfs file '{path}'{self._pman.hostmsg}\n"
-                                 f"{err.indent(2)}") from err
+                                 f"{err.indent(2)}", path=path) from err
 
     def _read_paths_optimized_helper(self,
                                      paths: Sequence[Path],
@@ -801,7 +805,7 @@ for path in paths:
                     else:
                         what = "" if not what else f" {what}"
                         raise ErrorNotSupported(f"Failed to read{what} from '{path}'"
-                                                f"{self._pman.hostmsg}")
+                                                f"{self._pman.hostmsg}", path=path)
                 elif val.startswith("ERROR: "):
                     what_str = "" if not what else f" {what}"
                     generic_errmsg = (f"Failed to read{what_str} from '{path}'"
@@ -812,7 +816,8 @@ for path in paths:
                         raise ErrorIO(generic_errmsg, path=path)
                     if mobj.group(1) == "Permission":
                         raise ErrorPermissionDenied(f"No permissions to read{what_str} from "
-                                                    f"'{path}'{self._pman.hostmsg}:\n  {val}")
+                                                    f"'{path}'{self._pman.hostmsg}:\n  {val}",
+                                                    path=path)
                     raise ErrorIO(generic_errmsg, path=path)
                 else:
                     self.cache_add(path, val)
@@ -960,7 +965,7 @@ for path in paths:
             except Error as err:
                 what = "" if not what else f" {what}"
                 raise ErrorBadFormat(f"Bad contents of{what} sysfs file '{path}'"
-                                     f"{self._pman.hostmsg}\n{err.indent(2)}") from err
+                                     f"{self._pman.hostmsg}\n{err.indent(2)}", path=path) from err
             yield path, intval
 
     def write(self, path: Path, val: str, what: str = "", su: bool = False):
@@ -980,8 +985,7 @@ for path in paths:
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The file does not exist.
-            ErrorIO: An I/O error occurred while writing to the file (includes path
-                     information).
+            ErrorIO: An I/O error occurred while writing to the file (includes path information).
         """
 
         if self._read_only:
@@ -1008,8 +1012,7 @@ for path in paths:
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The file does not exist.
-            ErrorIO: An I/O error occurred while writing to the file (includes path
-                     information).
+            ErrorIO: An I/O error occurred while writing to the file (includes path information).
         """
 
         int_val = Trivial.str_to_int(val, what=what)
@@ -1040,10 +1043,9 @@ for path in paths:
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The file does not exist.
-            ErrorVerifyFailedPath: The value read from the file does not match the value written
-                                   (includes path information).
-            ErrorIO: An I/O error occurred while writing to the file (includes path
-                     information).
+            ErrorVerifyFailed: The value read from the file does not match the value written
+                               (includes path information).
+            ErrorIO: An I/O error occurred while writing to the file (includes path information).
         """
 
         if self._read_only:
@@ -1083,10 +1085,8 @@ for path in paths:
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The sysfs file does not support the requested value.
-            ErrorVerifyFailedPath: Verification failed after all retries (includes path
-                                   information).
-            ErrorIO: An I/O error occurred while writing to the file (includes path
-                     information).
+            ErrorVerifyFailed: Verification failed after all retries (includes path information).
+            ErrorIO: An I/O error occurred while writing to the file (includes path information).
         """
 
         intval = Trivial.str_to_int(val, what=what)
@@ -1193,7 +1193,7 @@ for path in paths:
         what = "" if not what else f" {what}"
         if errtype == "Permission":
             raise ErrorPermissionDenied(f"No permissions to access{what} sysfs file '{path}'"
-                                        f"{self._pman.hostmsg}:\n{stdout}")
+                                        f"{self._pman.hostmsg}:\n{stdout}", path=path)
         raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                       f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
@@ -1329,8 +1329,7 @@ for path in paths:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
-            ErrorVerifyFailedPath: Verification of a write operation failed (includes path
-                                   information).
+            ErrorVerifyFailed: Verification of a write operation failed (includes path information).
             ErrorIO: An I/O error occurred while writing to files (includes path information).
         """
 
@@ -1399,8 +1398,7 @@ for path in paths:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the sysfs file.
-            ErrorVerifyFailedPath: Verification of a write operation failed (includes path
-                                   information).
+            ErrorVerifyFailed: Verification of a write operation failed (includes path information).
             ErrorIO: An I/O error occurred while writing to files (includes path information).
         """
 

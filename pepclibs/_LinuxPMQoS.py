@@ -19,15 +19,8 @@ import typing
 from pathlib import Path
 
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import (
-    ErrorIO,
-    ErrorNotFound,
-    ErrorNotSupported,
-    ErrorPerCPUPath,
-    ErrorVerifyFailedPath,
-    ErrorVerifyFailedPerCPUPath,
-)
+from pepclibs.helperlibs import ClassHelpers, LocalProcessManager
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -113,22 +106,28 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         return self._sysfs_base / f"cpu{cpu}" / "power" / "pm_qos_resume_latency_us"
 
-    def _extract_cpu_from_path(self, path: Path) -> int:
+    def _get_error_cpu(self, err: Error) -> int:
         """
-        Extract the CPU number from PM QoS sysfs path.
+        Return the CPU number of the PM QoS sysfs file that an error relates to.
 
         Args:
-            path: The PM QoS sysfs path.
+            err: The error object.
 
         Returns:
-            The CPU number.
+            The CPU number, or -1 if the error does not relate to a per-CPU PM QoS sysfs file.
         """
+
+        path = err.attrs.get("path")
+        if not path:
+            return -1
 
         # Path format: /sys/devices/system/cpu/cpu<N>/power/pm_qos_resume_latency_us
         # Extract "cpu<N>" from the path.
         dir_name = path.parent.parent.name
-        cpu_str = dir_name.replace("cpu", "")
-        return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
+        cpu_str = dir_name[len("cpu"):]
+        if not dir_name.startswith("cpu") or not cpu_str.isdigit():
+            return -1
+        return int(cpu_str)
 
     def __get_latency_limit(self, cpus: Sequence[int]) -> Generator[tuple[int, float], None, None]:
         """Implement 'get_latency_limit()'. Arguments are the same."""
@@ -155,14 +154,16 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU PM QoS latency limit sysfs file does not exist.
-            ErrorPerCPUPath: Reading the sysfs file fails with path-related error.
+            ErrorIO: Reading the sysfs file fails with path-related error.
         """
 
         try:
             yield from self.__get_latency_limit(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err)
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def get_global_latency_limit(self) -> float:
         """
@@ -214,16 +215,14 @@ class LinuxPMQoS(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU PM QoS latency limit.
-            ErrorPerCPUPath: Writing the sysfs file fails with path-related error.
-            ErrorVerifyFailedPerCPUPath: The written value doesn't match the expected value.
+            ErrorIO: Writing the sysfs file fails with path-related error.
+            ErrorVerifyFailed: The written value doesn't match the expected value.
         """
 
         try:
             self.__set_latency_limit(latency_limit, cpus)
-        except ErrorVerifyFailedPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
-                                              expected=err.expected, actual=err.actual) from err
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err)
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err

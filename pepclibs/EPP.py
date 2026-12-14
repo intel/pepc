@@ -98,14 +98,16 @@ class EPP(_EPBase.EPBase):
             path: The EPP sysfs path.
 
         Returns:
-            The CPU number.
+            The CPU number, or -1 if 'path' is not a per-CPU EPP sysfs path.
         """
 
         # Path format: /sys/devices/system/cpu/cpufreq/policy<N>/energy_performance_preference
         # Extract "policy<N>" from the path.
         dir_name = path.parent.name
-        cpu_str = dir_name.replace("policy", "")
-        return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
+        cpu_str = dir_name[len("policy"):]
+        if not dir_name.startswith("policy") or not cpu_str.isdigit():
+            return -1
+        return int(cpu_str)
 
     def _get_hwpreq(self) -> HWPRequest.HWPRequest:
         """

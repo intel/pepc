@@ -27,9 +27,9 @@ from pepclibs import _PerCPUCache
 from pepclibs.helperlibs import ClassHelpers, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import (
     Error,
-    ErrorPerCPUPath,
+    ErrorIO,
     ErrorPermissionDenied,
-    ErrorVerifyFailedPerCPUPath,
+    ErrorVerifyFailed,
 )
 from pepclibs.msr import _SimpleMSR
 
@@ -228,10 +228,10 @@ class MSR(_SimpleMSR.SimpleMSR):
             iosname: The I/O scope name of the MSR.
 
         Raises:
-            ErrorVerifyFailedPerCPUPath: The value read from the MSR does not match the expected
-                                         value for any CPU. The exception contains the CPU
-                                         number, expected and actual values, and the MSR device
-                                         path.
+            ErrorVerifyFailed: The value read from the MSR does not match the expected
+                               value for any CPU. The exception contains the CPU
+                               number, expected and actual values, and the MSR device
+                               path.
         """
 
         for cpu in cpus:
@@ -240,11 +240,11 @@ class MSR(_SimpleMSR.SimpleMSR):
         for cpu, new_val in self.read(regaddr, cpus, iosname=iosname):
             if new_val != regval:
                 path = self.format_msr_device_path(cpu)
-                raise ErrorVerifyFailedPerCPUPath(f"Verification failed for MSR '{regaddr:#x}' on "
-                                                  f"CPU {cpu}{self._pman.hostmsg}:\n  "
-                                                  f"Wrote '{regval:#x}', read back '{new_val:#x}'",
-                                                  cpu=cpu, expected=regval, actual=new_val,
-                                                  path=path)
+                raise ErrorVerifyFailed(f"Verification failed for MSR '{regaddr:#x}' on "
+                                        f"CPU {cpu}{self._pman.hostmsg}:\n  "
+                                        f"Wrote '{regval:#x}', read back '{new_val:#x}'",
+                                        cpu=cpu, expected=regval, actual=new_val,
+                                        path=path)
 
     def _transaction_write_local(self):
         """Write MSR transactions on a local host."""
@@ -266,18 +266,18 @@ class MSR(_SimpleMSR.SimpleMSR):
                             raise ErrorPermissionDenied(f"No permissions to write '{regval:#x}' to "
                                                         f"MSR '{regaddr:#x}' of CPU {cpu}"
                                                         f"{self._pman.hostmsg} (file '{path}'):\n"
-                                                        f"{errmsg}") from err
+                                                        f"{errmsg}", cpu=cpu, path=path) from err
                         except OSError as err:
                             errmsg = Error(str(err)).indent(2)
-                            raise ErrorPerCPUPath(f"Failed to write '{regval:#x}' to MSR "
-                                                  f"'{regaddr:#x}' of CPU {cpu}"
-                                                  f"{self._pman.hostmsg} (file '{path}'):\n"
-                                                  f"{errmsg}", cpu=cpu, path=path) from err
+                            raise ErrorIO(f"Failed to write '{regval:#x}' to MSR "
+                                          f"'{regaddr:#x}' of CPU {cpu}"
+                                          f"{self._pman.hostmsg} (file '{path}'):\n"
+                                          f"{errmsg}", cpu=cpu, path=path) from err
             except PermissionError as err:
                 errmsg = Error(str(err)).indent(2)
                 raise ErrorPermissionDenied(f"No permissions to write to MSR of CPU {cpu}"
                                             f"{self._pman.hostmsg} (file '{path}'):\n"
-                                            f"{errmsg}") from err
+                                            f"{errmsg}", cpu=cpu, path=path) from err
 
     def _transaction_write_optimized(self, su: bool = False):
         """
@@ -346,10 +346,11 @@ for cpu, cpus_info in transaction_buffer.items():
 
             if errtype == "Permission":
                 raise ErrorPermissionDenied(f"No permissions to write to MSR of CPU {cpu}"
-                                            f"{self._pman.hostmsg} (file '{path}'):\n{errmsg}")
-            raise ErrorPerCPUPath(f"MSR transaction write failed for CPU {cpu} "
-                                  f"{self._pman.hostmsg} (file '{path}'):\n{errmsg}",
-                                  cpu=cpu, path=path)
+                                            f"{self._pman.hostmsg} (file '{path}'):\n{errmsg}",
+                                            cpu=cpu, path=path)
+            raise ErrorIO(f"MSR transaction write failed for CPU {cpu} "
+                          f"{self._pman.hostmsg} (file '{path}'):\n{errmsg}",
+                          cpu=cpu, path=path)
 
     def _transaction_write_emulation(self):
         """Write MSR transactions on an emulated host."""
@@ -371,12 +372,12 @@ for cpu, cpus_info in transaction_buffer.items():
                         raise err.copy(f"No permissions to write '{regval:#x}' to "
                                        f"MSR '{regaddr:#x}' of CPU {cpu}"
                                        f"{self._pman.hostmsg} (file '{path}'):\n"
-                                       f"{err.indent(2)}") from err
+                                       f"{err.indent(2)}", cpu=cpu, path=path) from err
                     except Error as err:
-                        raise ErrorPerCPUPath(f"Failed to write '{regval:#x}' to MSR "
-                                              f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                              f"(file '{path}'):\n{err.indent(2)}",
-                                              cpu=cpu, path=path) from err
+                        raise ErrorIO(f"Failed to write '{regval:#x}' to MSR "
+                                      f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
+                                      f"(file '{path}'):\n{err.indent(2)}",
+                                      cpu=cpu, path=path) from err
 
     def _drop_transaction_buffer(self):
         """Clear the transaction buffer and remove the buffered values from the cache."""
@@ -558,8 +559,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         if self._pman.is_remote or self._use_sudo:
@@ -593,16 +594,16 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         for _, regval in self.read(regaddr, (cpu,), iosname=iosname):
             return regval
 
         path = self.format_msr_device_path(cpu)
-        raise ErrorPerCPUPath(f"Failed to read MSR 0x{regaddr:x} from CPU {cpu}"
-                              f"{self._pman.hostmsg}", cpu=cpu, path=path)
+        raise ErrorIO(f"Failed to read MSR 0x{regaddr:x} from CPU {cpu}"
+                      f"{self._pman.hostmsg}", cpu=cpu, path=path)
 
     def read_bits(self,
                   regaddr: int,
@@ -628,8 +629,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         for cpu, regval in self.read(regaddr, cpus, iosname=iosname):
@@ -660,8 +661,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         regval = self.read_cpu(regaddr, cpu, iosname=iosname)
@@ -689,12 +690,12 @@ for cpu, cpus_info in transaction_buffer.items():
             verify: If True, read back and verify the written value.
 
         Raises:
-            ErrorVerifyFailedPerCPUPath: Verification is enabled and the read-back value does not
-                                         match the written value. The 'cpu' attribute of the
-                                         exception will contain the CPU number where the
-                                         verification failed, and 'expected' and 'actual'
-                                         attributes will contain the expected and actual values,
-                                         respectively.
+            ErrorVerifyFailed: Verification is enabled and the read-back value does not
+                               match the written value. The 'cpu' attribute of the
+                               exception will contain the CPU number where the
+                               verification failed, and 'expected' and 'actual'
+                               attributes will contain the expected and actual values,
+                               respectively.
         """
 
         if not self._enable_cache:
@@ -765,14 +766,14 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
-            ErrorVerifyFailedPerCPUPath: Verification is enabled and the read-back value does not
-                                         match the written value. The 'cpu' attribute of the
-                                         exception will contain the CPU number where the
-                                         verification failed, and 'expected' and 'actual'
-                                         attributes will contain the expected and actual values,
-                                         respectively.
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
+            ErrorVerifyFailed: Verification is enabled and the read-back value does not
+                               match the written value. The 'cpu' attribute of the
+                               exception will contain the CPU number where the
+                               verification failed, and 'expected' and 'actual'
+                               attributes will contain the expected and actual values,
+                               respectively.
         """
 
         if (self._pman.is_remote or self._use_sudo) and not self._in_transaction:
@@ -826,10 +827,10 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
-            ErrorVerifyFailedPerCPUPath: Verification is enabled and the read-back value does not
-                                         match the written value.
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
+            ErrorVerifyFailed: Verification is enabled and the read-back value does not
+                               match the written value.
         """
 
         self.write(regaddr, regval, (cpu,), iosname=iosname, verify=verify)
@@ -856,14 +857,14 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading or writing the MSR (includes CPU
-                             and path information).
-            ErrorVerifyFailedPerCPUPath: Verification is enabled and the read-back value does not
-                                         match the written value. The 'cpu' attribute of the
-                                         exception will contain the CPU number where the
-                                         verification failed, and 'expected' and 'actual'
-                                         attributes will contain the expected and actual values,
-                                         respectively.
+            ErrorIO: An I/O error occurred while reading or writing the MSR (includes CPU
+                     and path information).
+            ErrorVerifyFailed: Verification is enabled and the read-back value does not
+                               match the written value. The 'cpu' attribute of the
+                               exception will contain the CPU number where the
+                               verification failed, and 'expected' and 'actual'
+                               attributes will contain the expected and actual values,
+                               respectively.
         """
 
         regvals: dict[int, list[int]] = {}
@@ -914,10 +915,10 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading or writing the MSR (includes CPU
-                             and path information).
-            ErrorVerifyFailedPerCPUPath: Verification is enabled and the read-back value does not
-                                         match the written value.
+            ErrorIO: An I/O error occurred while reading or writing the MSR (includes CPU
+                     and path information).
+            ErrorVerifyFailed: Verification is enabled and the read-back value does not
+                               match the written value.
         """
 
         self.write_bits(regaddr, bits, val, (cpu,), iosname=iosname, verify=verify)
@@ -939,8 +940,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         yield from self.read(regaddr, list(cpus))
@@ -958,8 +959,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         return self.read_cpu(regaddr, cpu)
@@ -976,8 +977,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
         """
 
         self.write(regaddr, regval, list(cpus))
@@ -994,8 +995,8 @@ for cpu, cpus_info in transaction_buffer.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
         """
 
         self.write_cpu(regaddr, regval, cpu)

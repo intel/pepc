@@ -12,17 +12,8 @@ Exception Hierarchy:
 ====================
 
 Error (base)
-  ├─ ErrorIO                                (I/O failed, has path attribute)
-  │    └─ ErrorVerifyFailedPath             (has path + expected + actual)
-  │
-  ├─ ErrorPerCPU                            (has cpu attribute)
-  │    └─ ErrorPerCPUPath                   (has cpu + path)
-  │         └─ ErrorVerifyFailedPerCPUPath  (has cpu + path + expected + actual)
-  │
-  ├─ ErrorVerifyFailed                      (has expected + actual attributes)
-  │    ├─ ErrorVerifyFailedPath             (also inherits from ErrorIO)
-  │    └─ ErrorVerifyFailedPerCPUPath       (also inherits from ErrorPerCPUPath)
-  │
+  ├─ ErrorIO               (I/O operation failed)
+  ├─ ErrorVerifyFailed     (write-verify operation read back a different value)
   ├─ ErrorConnect          (connection failures)
   ├─ ErrorOutOfRange       (value out of valid range)
   ├─ ErrorBadOrder         (incorrect ordering)
@@ -33,11 +24,9 @@ Error (base)
   ├─ ErrorPermissionDenied (permission denied)
   └─ ErrorBadFormat        (bad format, for example of file contents)
 
-Key Patterns:
-  - Use ErrorIO when an I/O operation, such as reading or writing a file, fails
-  - Use ErrorPerCPU when CPU number is involved
-  - Use ErrorPerCPUPath when both CPU and path are involved (multiple inheritance)
-  - Use ErrorVerifyFailed* variants when write-verify operations fail
+The error classes describe the kind of failure. Data about the failure, such as the path of a file
+or the CPU number, is in the 'attrs' attribute of the error object, see 'ErrorAttrsTypedDict'. Any
+error class may have any of the attributes.
 
 Public types overview.
 
@@ -53,7 +42,7 @@ from pathlib import Path
 
 if typing.TYPE_CHECKING:
     from re import Match
-    from typing import Any, Final, TypedDict
+    from typing import Any, TypedDict
 
     from typing_extensions import Self, Unpack
 
@@ -72,9 +61,6 @@ if typing.TYPE_CHECKING:
         cpu: int
         expected: int | str
         actual: int | str
-
-# A unique object to distinguish "no value provided".
-_DEFAULT_VALUE: Final = object()
 
 class Error(Exception):
     """
@@ -186,77 +172,14 @@ class Error(Exception):
 class ErrorIO(Error):
     """An I/O operation, such as reading or writing a file, failed."""
 
-    def __init__(self, msg: str, *args: Any, path: Path | None = None, **kwargs: Any):
-        """
-        Initialize the exception object.
-
-        Args:
-            msg: The exception message.
-            *args: Positional arguments for the message.
-            path: A path associated with the error.
-            **kwargs: Additional keyword arguments.
-        """
-
-        assert path is not None
-        super().__init__(msg, *args, path=path, **kwargs)
-
     @property
     def path(self) -> Path:
         """The path associated with the error."""
 
         return self.attrs["path"]
 
-class ErrorPerCPU(Error):
-    """Base class for per-CPU errors."""
-
-    def __init__(self, msg: str, *args: Any, cpu: int = -1, **kwargs: Any):
-        """
-        Initialize the exception object.
-
-        Args:
-            msg: The exception message.
-            *args: Positional arguments for the message.
-            cpu: CPU number associated with the error.
-            **kwargs: Additional keyword arguments.
-        """
-
-        assert cpu != -1
-        super().__init__(msg, *args, cpu=cpu, **kwargs)
-
-    @property
-    def cpu(self) -> int:
-        """The CPU number associated with the error."""
-
-        return self.attrs["cpu"]
-
-class ErrorPerCPUPath(ErrorIO, ErrorPerCPU):
-    """Base class for per-CPU errors associated with a file path."""
-
 class ErrorVerifyFailed(Error):
     """Verification failed."""
-
-    def __init__(self,
-                 msg: str,
-                 *args: Any,
-                 expected: Any = _DEFAULT_VALUE,
-                 actual: Any = _DEFAULT_VALUE,
-                 **kwargs: Any):
-        """
-        Initialize the exception object.
-
-        Args:
-            msg: The exception message.
-            *args: Positional arguments for the message.
-            expected: The expected value or result of an operation.
-            actual: The actual value or result of the operation, which was expected to be the same
-                    as 'expected', but is different.
-            **kwargs: Additional keyword arguments.
-        """
-
-        assert expected is not _DEFAULT_VALUE
-        assert actual is not _DEFAULT_VALUE
-
-        super().__init__(msg, *args, expected=expected, actual=actual, **kwargs)
 
     @property
     def expected(self) -> int | str:
@@ -269,12 +192,6 @@ class ErrorVerifyFailed(Error):
         """The actual value or result of the operation."""
 
         return self.attrs["actual"]
-
-class ErrorVerifyFailedPath(ErrorVerifyFailed, ErrorIO):
-    """Verification failed, with associated file path."""
-
-class ErrorVerifyFailedPerCPUPath(ErrorVerifyFailed, ErrorPerCPUPath):
-    """Verification failed for a specific CPU, with associated file path."""
 
 class ErrorConnect(Error):
     """Failed to connect to a remote host."""

@@ -33,9 +33,9 @@ from pepclibs import CPUInfo, _PerCPUCache, _SysfsIO
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorIO,
     ErrorNotFound,
     ErrorNotSupported,
-    ErrorPerCPUPath,
     ErrorPermissionDenied,
 )
 
@@ -267,7 +267,7 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
             /sys/devices/system/cpu/cpu{cpu}/cpuidle/state{index}
 
         Raises:
-            ErrorPerCPUPath: There is an error listing C-state directories for a specific CPU.
+            ErrorIO: There is an error listing C-state directories for a specific CPU.
 
         Notes:
             - Yielded paths are guaranteed to be in CPU order and C-state index order (using natural
@@ -380,10 +380,11 @@ except Exception as err:
 
                 if errtype == "Permission":
                     raise ErrorPermissionDenied(f"No permissions to list C-state directories for "
-                                                f"CPU {cpu}{self._pman.hostmsg}:\n  {line}")
-                raise ErrorPerCPUPath(f"Failed to list C-state directories for CPU {cpu}"
-                                      f"{self._pman.hostmsg}:\n  {mobj.group(3)}",
-                                      path=path, cpu=cpu)
+                                                f"CPU {cpu}{self._pman.hostmsg}:\n  {line}",
+                                                cpu=cpu, path=path)
+                raise ErrorIO(f"Failed to list C-state directories for CPU {cpu}"
+                              f"{self._pman.hostmsg}:\n  {mobj.group(3)}",
+                              path=path, cpu=cpu)
 
             # Parse normal format: <cpu>:<state0,state1,...>
             if ":" not in line:

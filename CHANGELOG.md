@@ -57,6 +57,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   explaining that the `performance` governor of the `intel_pstate` driver does
   not allow for changing EPP. Other error paths that add context to sysfs or
   MSR errors crashed the same way.
+- Fix sysfs write errors on the local host, such as `pepc pstates config --epp`
+  failing with the `performance` governor, reported as "Method '__exit__()'
+  failed" without the hint about the governor.
 
 ### Added
 

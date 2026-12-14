@@ -29,9 +29,9 @@ from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
 from pepclibs.helperlibs import ClassHelpers, Human, Logging
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorIO,
     ErrorNotSupported,
-    ErrorPerCPU,
-    ErrorVerifyFailedPerCPUPath,
+    ErrorVerifyFailed,
 )
 
 if typing.TYPE_CHECKING:
@@ -941,7 +941,7 @@ class PStates(_PropsClassBase.PropsClassBase):
         cpufreq_obj.set_governor(governor, cpus)
         return "sysfs"
 
-    def _handle_write_and_read_freq_mismatch(self, err: ErrorVerifyFailedPerCPUPath) -> NoReturn:
+    def _handle_write_and_read_freq_mismatch(self, err: ErrorVerifyFailed) -> NoReturn:
         """
         Handle mismatches between written and read CPU frequency values in sysfs.
 
@@ -949,24 +949,16 @@ class PStates(_PropsClassBase.PropsClassBase):
             err: The exception object containing the error details.
 
         Raises:
-            ErrorVerifyFailedPerCPUPath: always raised to indicate the mismatch, includes a
-                                         detailed message.
+            ErrorVerifyFailed: Always raised to indicate the mismatch, includes a detailed message.
         """
 
-        if err.expected is None:
-            raise Error("BUG: Frequency is not set in the 'ErrorVerifyFailed' object")
+        freq = err.attrs.get("expected")
+        read_freq = err.attrs.get("actual")
+        cpu = err.attrs.get("cpu")
 
-        if typing.TYPE_CHECKING:
-            freq = cast(int, err.expected)
-            read_freq = cast(int, err.actual)
-        else:
-            freq = err.expected
-            read_freq = err.actual
-
-        if err.actual is None:
-            raise Error("BUG: Read frequency is not set in the 'ErrorVerifyFailed' object")
-
-        cpu = err.cpu
+        # Without the CPU number and integer frequencies, there is nothing to add to the message.
+        if cpu is None or not isinstance(freq, int) or not isinstance(read_freq, int):
+            raise err
 
         msg = str(err)
 
@@ -1081,7 +1073,7 @@ class PStates(_PropsClassBase.PropsClassBase):
                     cpufreq_obj.set_max_freq(new_freq, freq_cpus)
                 else:
                     raise Error(f"BUG: Unexpected CPU frequency property {pname}")
-            except ErrorVerifyFailedPerCPUPath as err:
+            except ErrorVerifyFailed as err:
                 self._handle_write_and_read_freq_mismatch(err)
 
     def _set_hwp_min_max_perf(self, pname: str, val: int, cpus: AbsNumsType):
@@ -1106,7 +1098,7 @@ class PStates(_PropsClassBase.PropsClassBase):
     def _improve_epp_error_message(self,
                                    val: str,
                                    mname: MechanismNameType,
-                                   err: ErrorPerCPU) -> str:
+                                   err: Error) -> str:
         """
         Improve error message when setting Energy Performance Preference (EPP) fails.
 
@@ -1127,7 +1119,10 @@ class PStates(_PropsClassBase.PropsClassBase):
         if val in ("0", "performance"):
             return ""
 
-        cpus = [err.cpu]
+        cpu = err.attrs.get("cpu")
+        if cpu is None:
+            return ""
+        cpus = [cpu]
 
         for _, driver in self._get_prop_cpus_mnames("driver", cpus,
                                                     self._props["driver"]["mnames"]):
@@ -1176,7 +1171,7 @@ class PStates(_PropsClassBase.PropsClassBase):
                 _epp_val = val
             try:
                 self._get_eppobj().set_vals(_epp_val, cpus, mnames=(mname,))
-            except ErrorPerCPU as err:
+            except (ErrorIO, ErrorVerifyFailed) as err:
                 msg = self._improve_epp_error_message(str(val), mname, err)
                 if msg:
                     raise err.copy(msg) from err

@@ -33,12 +33,8 @@ from pepclibs.helperlibs import (
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadOrder,
-    ErrorIO,
     ErrorNotSupported,
     ErrorOutOfRange,
-    ErrorPerCPUPath,
-    ErrorVerifyFailedPath,
-    ErrorVerifyFailedPerCPUPath,
 )
 
 if typing.TYPE_CHECKING:
@@ -261,6 +257,32 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         cpu_str = dir_name.replace(basename, "")
         return Trivial.str_to_int(cpu_str, what=f"CPU number from path '{path}'")
 
+    def _get_error_cpu(self, err: Error, basename: str) -> int:
+        """
+        Return the CPU number of the per-CPU sysfs file that an error relates to.
+
+        Args:
+            err: The error object.
+            basename: The directory name prefix ("policy" or "cpu").
+
+        Returns:
+            The CPU number, or -1 if the error does not relate to a per-CPU sysfs file.
+        """
+
+        path = err.attrs.get("path")
+        if not path:
+            return -1
+
+        if basename == "policy":
+            dir_name = path.parent.name
+        else:
+            dir_name = path.parent.parent.name
+
+        cpu_str = dir_name[len(basename):]
+        if not dir_name.startswith(basename) or not cpu_str.isdigit():
+            return -1
+        return int(cpu_str)
+
     def _get_policy_sysfs_path(self, cpu: int, fname: str) -> Path:
         """
         Construct and return the sysfs path for a specific cpufreq policy file.
@@ -342,15 +364,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_freq_sysfs(ftype, cpus, limit=limit)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def get_min_freq(self, cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
@@ -366,8 +389,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         yield from self._get_freq_sysfs("min", cpus)
@@ -386,8 +408,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         yield from self._get_freq_sysfs("max", cpus)
@@ -406,8 +427,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         yield from self._get_freq_sysfs("current", cpus)
@@ -426,8 +446,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         yield from self._get_freq_sysfs("min", cpus, limit=True)
@@ -446,8 +465,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         yield from self._get_freq_sysfs("max", cpus, limit=True)
@@ -541,24 +559,21 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
-            ErrorVerifyFailedPerCPUPath: The frequency could not be set or verified after retries.
-                                         The exception includes the CPU number, sysfs path, expected
-                                         value, and actual value read from sysfs.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorVerifyFailed: The frequency could not be set or verified after retries.
+                               The exception includes the CPU number, sysfs path, expected
+                               value, and actual value read from sysfs.
             ErrorOutOfRange: The CPU frequency value is outside the allowed range.
             ErrorBadOrder: Min. CPU frequency is greater than max. CPU frequency and vice versa.
         """
 
         try:
             self.__set_freq_sysfs(freq, ftype, cpus)
-        except ErrorVerifyFailedPath as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
-                                              expected=err.expected, actual=err.actual) from err
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def set_min_freq(self, freq: int, cpus: Sequence[int]):
         """
@@ -572,11 +587,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency.
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
-            ErrorVerifyFailedPerCPUPath: The frequency could not be set or verified after retries.
-                                         The exception includes the CPU number, sysfs path, expected
-                                         value, and actual value read from sysfs.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorVerifyFailed: The frequency could not be set or verified after retries.
+                               The exception includes the CPU number, sysfs path, expected
+                               value, and actual value read from sysfs.
             ErrorOutOfRange: The CPU frequency value is outside the allowed range.
             ErrorBadOrder: Min. CPU frequency is greater than max. CPU frequency and vice versa.
         """
@@ -595,11 +609,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency.
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
-            ErrorVerifyFailedPerCPUPath: The frequency could not be set or verified after retries.
-                                         The exception includes the CPU number, sysfs path, expected
-                                         value, and actual value read from sysfs.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
+            ErrorVerifyFailed: The frequency could not be set or verified after retries.
+                               The exception includes the CPU number, sysfs path, expected
+                               value, and actual value read from sysfs.
             ErrorOutOfRange: The CPU frequency value is outside the allowed range.
             ErrorBadOrder: Min. CPU frequency is greater than max. CPU frequency and vice versa.
         """
@@ -647,15 +660,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The frequencies sysfs file is not present.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_available_frequencies(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def __get_base_freq_intel_pstate(self,
                                      cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
@@ -683,15 +697,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_base_freq_intel_pstate(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def __get_base_freq_bios_limit(self,
                                    cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
@@ -725,15 +740,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             frequency in Hz.
 
         Raises:
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_base_freq_bios_limit(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "cpu")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "cpu")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def get_base_freq(self, cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
@@ -748,8 +764,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The base frequency sysfs files do not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         # Try intel_pstate method first, fall back to bios_limit if not supported.
@@ -819,12 +834,11 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                     name = "intel_pstate"
 
                 yield cpu, name
-        except ErrorIO as err:
-            # Extract CPU number from path (e.g., /sys/.../policy42/... -> 42) and convert to
-            # ErrorPerCPUPath.
-            policy_dir = err.path.parent.name
-            cpu = int(policy_dir.replace("policy", ""))
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def get_intel_pstate_mode(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
         """
@@ -1068,15 +1082,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The governor information cannot be determined.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_governor(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def __get_available_governors(self, cpus: Sequence[int]) -> \
                                                     Generator[tuple[int, list[str]], None, None]:
@@ -1108,15 +1123,16 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: The governors sysfs file is not present.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             yield from self.__get_available_governors(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def __set_governor(self, governor: str, cpus: Sequence[int]):
         """Implement 'set_governor()'. Arguments are the same."""
@@ -1149,12 +1165,13 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to set the CPU frequency governor.
             ErrorNotSupported: The CPU governors sysfs files do not exist.
-            ErrorPerCPUPath: An I/O error occurred. The exception includes the CPU number and the
-                             sysfs path that caused the error.
+            ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
         """
 
         try:
             self.__set_governor(governor, cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path, "policy")
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err, "policy")
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err

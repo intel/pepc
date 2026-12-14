@@ -40,8 +40,8 @@ from pepclibs.helperlibs import (
 )
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorIO,
     ErrorNotSupported,
-    ErrorPerCPUPath,
     ErrorPermissionDenied,
 )
 
@@ -275,10 +275,10 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
                 errmsg = Error(str(err)).indent(2)
                 raise ErrorPermissionDenied(f"No permissions to read MSR '{regaddr:#x}' from "
                                             f"file '{path}'{self._pman.hostmsg}:\n"
-                                            f"{errmsg}") from err
+                                            f"{errmsg}", cpu=cpu, path=path) from err
             except OSError as err:
-                raise ErrorPerCPUPath(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
-                                      f"{self._pman.hostmsg}: {err}", cpu=cpu, path=path) from err
+                raise ErrorIO(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
+                              f"{self._pman.hostmsg}: {err}", cpu=cpu, path=path) from err
             regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
@@ -365,10 +365,10 @@ for cpu in cpus:
                 if errtype == "Permission":
                     raise ErrorPermissionDenied(f"No permissions to read MSR '{regaddr:#x}' from "
                                                 f"CPU {cpu}{self._pman.hostmsg} (file '{path}'):\n"
-                                                f"{Error(errmsg).indent(2)}")
-                raise ErrorPerCPUPath(f"Failed to read MSR '{regaddr:#x}' from CPU {cpu}"
-                                      f"{self._pman.hostmsg} (file '{path}'):\n"
-                                      f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
+                                                f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
+                raise ErrorIO(f"Failed to read MSR '{regaddr:#x}' from CPU {cpu}"
+                              f"{self._pman.hostmsg} (file '{path}'):\n"
+                              f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
 
             # Normal output: CPU,value
             split = Trivial.split_csv_line(line)
@@ -405,10 +405,11 @@ for cpu in cpus:
             except ErrorPermissionDenied as err:
                 raise err.copy(f"No permissions to read MSR '{regaddr:#x}' from "
                                f"file '{path}'{self._pman.hostmsg}:\n"
-                               f"{err.indent(2)}") from err
+                               f"{err.indent(2)}", cpu=cpu, path=path) from err
             except Error as err:
                 raise err.copy(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
-                               f"{self._pman.hostmsg}:\n{err.indent(2)}") from err
+                               f"{self._pman.hostmsg}:\n{err.indent(2)}",
+                               cpu=cpu, path=path) from err
             regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
@@ -430,8 +431,8 @@ for cpu in cpus:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         if self._pman.is_emulated:
@@ -455,16 +456,16 @@ for cpu in cpus:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while reading the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while reading the MSR (includes CPU and path
+                     information).
         """
 
         for _, regval in self.cpus_read(regaddr, (cpu,)):
             return regval
 
         path = self.format_msr_device_path(cpu)
-        raise ErrorPerCPUPath(f"Failed to read MSR '{regaddr:#x}' from CPU {cpu}"
-                              f"{self._pman.hostmsg}", cpu=cpu, path=path)
+        raise ErrorIO(f"Failed to read MSR '{regaddr:#x}' from CPU {cpu}"
+                      f"{self._pman.hostmsg}", cpu=cpu, path=path)
 
     def set_bits(self, regval: int, bits: Sequence[int], val: int) -> int:
         """
@@ -518,11 +519,12 @@ for cpu in cpus:
                 errmsg = Error(str(err)).indent(2)
                 raise ErrorPermissionDenied(f"No permissions to write '{regval:#x}' to MSR "
                                             f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                            f"(file '{path}'):\n{errmsg}") from err
+                                            f"(file '{path}'):\n{errmsg}",
+                                            cpu=cpu, path=path) from err
             except OSError as err:
-                raise ErrorPerCPUPath(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
-                                      f"{cpu}{self._pman.hostmsg} (file '{path}'): {err}",
-                                      cpu=cpu, path=path) from err
+                raise ErrorIO(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
+                              f"{cpu}{self._pman.hostmsg} (file '{path}'): {err}",
+                              cpu=cpu, path=path) from err
 
     def _cpus_write_optimized(self,
                               regaddr: int,
@@ -606,10 +608,11 @@ for cpu in cpus:
         if errtype == "Permission":
             raise ErrorPermissionDenied(f"No permissions to write '{regval:#x}' to MSR "
                                         f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                        f"(file '{path}'):\n{Error(errmsg).indent(2)}")
-        raise ErrorPerCPUPath(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU {cpu}"
-                              f"{self._pman.hostmsg} (file '{path}'):\n"
-                              f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
+                                        f"(file '{path}'):\n{Error(errmsg).indent(2)}",
+                                        cpu=cpu, path=path)
+        raise ErrorIO(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU {cpu}"
+                      f"{self._pman.hostmsg} (file '{path}'):\n"
+                      f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
 
     def _cpus_write_pman(self, regaddr: int, regval: int, cpus: Iterable[int]):
         """
@@ -637,11 +640,11 @@ for cpu in cpus:
                     raise err.copy(f"No permissions to write '{regval:#x}' to MSR "
                                    f"'{regaddr:#x}' of CPU {cpu}"
                                    f"{self._pman.hostmsg} (file '{path}'):\n"
-                                   f"{errmsg}") from err
+                                   f"{errmsg}", cpu=cpu, path=path) from err
                 except Error as err:
                     raise err.copy(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
                                    f"{cpu}{self._pman.hostmsg} (file '{path}'):\n"
-                                   f"{err.indent(2)}") from err
+                                   f"{err.indent(2)}", cpu=cpu, path=path) from err
 
     def cpus_write(self, regaddr: int, regval: int, cpus: Iterable[int]):
         """
@@ -655,8 +658,8 @@ for cpu in cpus:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
         """
 
         if self._pman.is_emulated:
@@ -677,8 +680,8 @@ for cpu in cpus:
 
         Raises:
             ErrorPermissionDenied: No permissions to access the MSR device file.
-            ErrorPerCPUPath: An I/O error occurred while writing to the MSR (includes CPU and path
-                             information).
+            ErrorIO: An I/O error occurred while writing to the MSR (includes CPU and path
+                     information).
         """
 
         self.cpus_write(regaddr, regval, (cpu,))

@@ -21,14 +21,7 @@ import typing
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import (
-    Error,
-    ErrorIO,
-    ErrorNotSupported,
-    ErrorPerCPUPath,
-    ErrorVerifyFailedPath,
-    ErrorVerifyFailedPerCPUPath,
-)
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -274,11 +267,27 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             path: The EPB or EPP sysfs path.
 
         Returns:
-            The CPU number.
+            The CPU number, or -1 if 'path' is not a per-CPU EPB or EPP sysfs path.
         """
 
         raise NotImplementedError("BUG: '_extract_cpu_from_path()' method is not implemented in "
                                   "the child class")
+
+    def _get_error_cpu(self, err: Error) -> int:
+        """
+        Return the CPU number of the EPB or EPP sysfs file that an error relates to.
+
+        Args:
+            err: The error object.
+
+        Returns:
+            The CPU number, or -1 if the error does not relate to a per-CPU EPB or EPP sysfs file.
+        """
+
+        path = err.attrs.get("path")
+        if not path:
+            return -1
+        return self._extract_cpu_from_path(path)
 
     def _do_fetch_from_sysfs(self,
                              cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
@@ -305,14 +314,16 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             Tuple of (cpu, value) for each CPU.
 
         Raises:
-            ErrorPerCPUPath: Reading a sysfs file failed.
+            ErrorIO: Reading a sysfs file failed.
         """
 
         try:
             yield from self._do_fetch_from_sysfs(cpus)
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err)
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def _do_write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
         """
@@ -321,7 +332,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorIO: Writing a sysfs file failed.
-            ErrorVerifyFailedPath: The written value does not match the read back value.
+            ErrorVerifyFailed: The written value does not match the read back value.
         """
 
         raise NotImplementedError("BUG: '_do_write_to_sysfs()' method is not implemented in the "
@@ -336,19 +347,17 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             cpus: Collection of integer CPU numbers (already normalized).
 
         Raises:
-            ErrorPerCPUPath: Writing a sysfs file failed.
-            ErrorVerifyFailedPerCPUPath: The written value does not match the read back value.
+            ErrorIO: Writing a sysfs file failed.
+            ErrorVerifyFailed: The written value does not match the read back value.
         """
 
         try:
             self._do_write_to_sysfs(val, cpus)
-        except ErrorVerifyFailedPath as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorVerifyFailedPerCPUPath(str(err), cpu=cpu, path=err.path,
-                                              expected=err.expected, actual=err.actual) from err
-        except ErrorIO as err:
-            cpu = self._extract_cpu_from_path(err.path)
-            raise ErrorPerCPUPath(str(err), cpu=cpu, path=err.path) from err
+        except Error as err:
+            cpu = self._get_error_cpu(err)
+            if cpu == -1:
+                raise
+            raise err.copy(cpu=cpu) from err
 
     def _get_epp_or_epb(self,
                         cpus: Sequence[int],

@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorVerifyFailedPath
+from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorVerifyFailed
 from tests import _TestsCommon
 
 
@@ -55,13 +55,13 @@ def test_write_verify_int_failure_values(monkeypatch: pytest.MonkeyPatch):
         def _fail_verify(path: Path, val: str, what: str, retries: int, sleep: float):
             """Fail verifying a sysfs file write, reporting the values as strings."""
 
-            raise ErrorVerifyFailedPath(f"Wrote '{val}' to '{path}', but read '1000' back",
-                                        expected=val, actual="1000", path=path)
+            raise ErrorVerifyFailed(f"Wrote '{val}' to '{path}', but read '1000' back",
+                                    expected=val, actual="1000", path=path)
 
         monkeypatch.setattr(sysfs_io, "_write", _write)
         monkeypatch.setattr(sysfs_io, "_verify", _fail_verify)
 
-        with pytest.raises(ErrorVerifyFailedPath) as excinfo:
+        with pytest.raises(ErrorVerifyFailed) as excinfo:
             sysfs_io.write_verify_int(path, "2000")
 
         assert excinfo.value.attrs["expected"] == 2000

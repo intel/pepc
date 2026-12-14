@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import Exceptions
-from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorVerifyFailedPerCPUPath
+from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorIO, ErrorVerifyFailed
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -133,15 +133,15 @@ def test_copy_no_constructor(errcls: ExceptionTypeType, monkeypatch: pytest.Monk
 def test_copy_attr_properties():
     """Test that the attribute properties of a copied error reflect the new attributes."""
 
-    err = ErrorVerifyFailedPerCPUPath("Original message", **_ATTRS)
-    new = err.copy("New message", cpu=7, actual="balance_power")
+    path = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
+    err_io = ErrorIO("Original message", path=path)
+    assert err_io.copy("New message").path == path
 
-    assert new.path == _ATTRS["path"]
-    assert new.cpu == 7
+    err = ErrorVerifyFailed("Original message", **_ATTRS)
+    new = err.copy("New message", actual="balance_power")
+
     assert new.expected == "power"
     assert new.actual == "balance_power"
-
-    assert err.cpu == 3
     assert err.actual == "performance"
 
 def test_copy_connect():
