@@ -1558,7 +1558,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def get(self, src: str | Path, dst: str | Path):
         """
-        Copy a file or directory from the source path to the destination path.
+        Copy a file or directory from the source path to the destination path. If the destination
+        path is an existing directory, copy the file or directory into it. Overwrite existing
+        files, but keep other files in existing directories. Follow symlinks.
 
         Args:
             src: The source path of the file or directory to copy.
@@ -1569,7 +1571,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def put(self, src: str | Path, dst: str | Path):
         """
-        Copy a file or directory from the source path to the destination path.
+        Copy a file or directory from the source path to the destination path. If the destination
+        path is an existing directory, copy the file or directory into it. Overwrite existing
+        files, but keep other files in existing directories. Follow symlinks.
 
         Args:
             src: The source path of the file or directory to copy.

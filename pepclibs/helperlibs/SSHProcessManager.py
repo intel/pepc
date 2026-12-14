@@ -1805,7 +1805,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def get(self, src: str | Path, dst: str | Path):
         """
-        Copy a file or directory from remote source path to local destination path.
+        Copy a file or directory from remote source path to local destination path. The rest is
+        the same as in 'ProcessManagerBase.get()'.
 
         Args:
             src: The remote source path of the file or directory to copy.
@@ -1816,10 +1817,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
     def put(self, src: str | Path, dst: str | Path):
         """
-        Copy a file or directory from a local source path to remote destination path.
+        Copy a file or directory from a local source path to remote destination path. The rest is
+        the same as in 'ProcessManagerBase.put()'.
 
         Args:
-            src: The goal source path of the file or directory to copy.
+            src: The local source path of the file or directory to copy.
             dst: The remote destination path where the file or directory will be copied.
         """
 

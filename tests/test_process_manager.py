@@ -895,6 +895,49 @@ def test_open(params: CommonTestParamsTypedDict):
     # Cleanup step.
     pman.rmtree(tmpdir)
 
+def _create_copy_src_dir(pman: ProcessManagerType, path: Path):
+    """
+    Create a directory to test copying directories with.
+
+    Args:
+        pman: The process manager defining the host to create the directory on.
+        path: The path to the directory.
+    """
+
+    pman.mkdir(path / "subdir", parents=True)
+    with pman.open(path / "subdir" / "test.txt", "w") as fobj:
+        fobj.write("Hello, dude!")
+
+    link = shlex.quote(str(path / "link.txt"))
+    pman.run_verify(f"ln -s -- subdir/test.txt {link}")
+
+def _check_copy_dst_dir(pman: ProcessManagerType, path: Path):
+    """
+    Check that a directory is a copy of the directory '_create_copy_src_dir()' creates.
+
+    Args:
+        pman: The process manager defining the host the directory is on.
+        path: The path to the directory.
+    """
+
+    for fpath in (path / "subdir" / "test.txt", path / "link.txt"):
+        with pman.open(fpath, "r") as fobj:
+            assert fobj.read() == "Hello, dude!", f"Bad copy '{fpath}'{pman.hostmsg}"
+
+def _prepare_copy_merge(pman: ProcessManagerType, path: Path):
+    """
+    Create an outdated copy of the directory '_create_copy_src_dir()' creates, with an extra file.
+
+    Args:
+        pman: The process manager defining the host to create the copy on.
+        path: The path to the copy.
+    """
+
+    with pman.open(path / "subdir" / "test.txt", "w") as fobj:
+        fobj.write("Outdated")
+    with pman.open(path / "extra.txt", "w") as fobj:
+        fobj.write("Extra")
+
 def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
     """Test the 'get()' method."""
 
@@ -910,6 +953,30 @@ def test_get(params: CommonTestParamsTypedDict, tmp_path: Path):
     pman.get(remote_src_file, local_dst_file)
     with local_dst_file.open("r", encoding="utf-8") as fobj:
         assert fobj.read() == "Hello, dude!"
+
+    # Test getting a file into an existing directory.
+    pman.get(remote_src_file, tmp_path)
+    with (tmp_path / remote_src_file.name).open("r", encoding="utf-8") as fobj:
+        assert fobj.read() == "Hello, dude!"
+
+    # Test getting a directory to a new path, into an existing directory, and over an outdated
+    # copy in an existing directory.
+    remote_src_dir = remote_tmpdir / "test ' dir"
+    _create_copy_src_dir(pman, remote_src_dir)
+
+    with LocalProcessManager.LocalProcessManager() as lpman:
+        local_dst_dir = tmp_path / "test ' dir copy"
+        pman.get(remote_src_dir, local_dst_dir)
+        _check_copy_dst_dir(lpman, local_dst_dir)
+
+        pman.get(remote_src_dir, local_dst_dir)
+        local_copy = local_dst_dir / remote_src_dir.name
+        _check_copy_dst_dir(lpman, local_copy)
+
+        _prepare_copy_merge(lpman, local_copy)
+        pman.get(remote_src_dir, local_dst_dir)
+        _check_copy_dst_dir(lpman, local_copy)
+        assert lpman.is_file(local_copy / "extra.txt")
 
     # Cleanup step.
     pman.rmtree(remote_tmpdir)
@@ -929,6 +996,30 @@ def test_put(params: CommonTestParamsTypedDict, tmp_path: Path):
 
     with pman.open(remote_dst_file, "r") as fobj:
         assert fobj.read() == "Hello, dude!"
+
+    # Test putting a file into an existing directory.
+    pman.put(local_src_file, remote_tmpdir)
+    with pman.open(remote_tmpdir / local_src_file.name, "r") as fobj:
+        assert fobj.read() == "Hello, dude!"
+
+    # Test putting a directory to a new path, into an existing directory, and over an outdated
+    # copy in an existing directory.
+    local_src_dir = tmp_path / "test ' dir"
+    with LocalProcessManager.LocalProcessManager() as lpman:
+        _create_copy_src_dir(lpman, local_src_dir)
+
+    remote_dst_dir = remote_tmpdir / "test ' dir copy"
+    pman.put(local_src_dir, remote_dst_dir)
+    _check_copy_dst_dir(pman, remote_dst_dir)
+
+    pman.put(local_src_dir, remote_dst_dir)
+    remote_copy = remote_dst_dir / local_src_dir.name
+    _check_copy_dst_dir(pman, remote_copy)
+
+    _prepare_copy_merge(pman, remote_copy)
+    pman.put(local_src_dir, remote_dst_dir)
+    _check_copy_dst_dir(pman, remote_copy)
+    assert pman.is_file(remote_copy / "extra.txt")
 
     # Cleanup step.
     pman.rmtree(remote_tmpdir)

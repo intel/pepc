@@ -401,11 +401,13 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def get(self, src: str | Path, dst: str | Path):
         """Refer to 'ProcessManagerBase.get()'."""
 
+        # Follow symlinks ('-L') to copy the files they point to. Do not preserve the timestamps
+        # and do not change the existing directories.
+        cmd = f"cp -R -L -- {shlex.quote(str(src))} {shlex.quote(str(dst))}"
         try:
-            shutil.copy(src, dst)
-        except (OSError, shutil.Error) as err:
-            msg = Error(str(err)).indent(2)
-            raise Error(f"Failed to copy files '{src}' to '{dst}':\n{msg}") from err
+            self.run_verify(cmd)
+        except Error as err:
+            raise type(err)(f"Failed to copy files '{src}' to '{dst}':\n{err.indent(2)}") from err
 
     def put(self, src: str | Path, dst: str | Path):
         """Refer to 'ProcessManagerBase.put()'."""

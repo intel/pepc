@@ -46,6 +46,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   when the path exists but is not a directory, such as a regular file.
 - Fix the pepc library local process manager failing in `rmtree()` on a symlink
   to a directory. Remove the symlink, as the SSH process manager does.
+- Fix the pepc library local process manager failing to copy directories in
+  `get()` and `put()`. Copy them as the SSH process manager does.
 
 ### Added
 
