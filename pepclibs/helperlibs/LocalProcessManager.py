@@ -654,13 +654,19 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def which(self, program: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.which()'."""
 
-        if os.access(program, os.F_OK | os.X_OK) and Path(program).is_file():
-            return Path(program)
+        if "/" in str(program):
+            if os.access(program, os.F_OK | os.X_OK) and Path(program).is_file():
+                return Path(program).absolute()
+            raise ErrorNotFound(f"Program '{program}' does not exist or is not an executable file")
 
-        envpaths = os.environ["PATH"]
+        envpaths = os.environ.get("PATH")
+        if envpaths is None:
+            raise ErrorNotFound(f"Program '{program}' was not found: $PATH is not set")
+
         for path in envpaths.split(os.pathsep):
-            path = path.strip('"')
-            candidate = Path(f"{path}/{program}")
+            # An empty '$PATH' entry stands for the current directory.
+            path = path.strip('"') or "."
+            candidate = (Path(path) / program).absolute()
             if os.access(candidate, os.F_OK | os.X_OK) and candidate.is_file():
                 return candidate
 

@@ -48,6 +48,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   to a directory. Remove the symlink, as the SSH process manager does.
 - Fix the pepc library local process manager failing to copy directories in
   `get()` and `put()`. Copy them as the SSH process manager does.
+- Fix the pepc library local process manager `which()` finding programs in the
+  current directory by name, and returning relative paths such as "./tool" as
+  a bare "tool" name. Return an absolute path for such relative paths.
 
 ### Added
 

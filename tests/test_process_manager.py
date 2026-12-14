@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import shlex
 import stat
 import time
@@ -67,7 +68,7 @@ def test_get_envar(params: CommonTestParamsTypedDict):
     assert shell is not None
     assert isinstance(shell, str)
 
-def test_which(params: CommonTestParamsTypedDict):
+def test_which(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
     """Test the 'which()' method."""
 
     pman = params["pman"]
@@ -81,6 +82,37 @@ def test_which(params: CommonTestParamsTypedDict):
         pman.which("_bogus_777")
 
     assert pman.which_or_none("_bogus_777") is None
+
+    # A program name with a slash is a path to check, not a name to search for.
+    tmpdir = pman.mkdtemp()
+    prog = tmpdir / "_pepc_which_test"
+    with pman.open(prog, "w") as fobj:
+        fobj.write("#!/bin/sh\n")
+    pman.run_verify(f"chmod +x -- {shlex.quote(str(prog))}")
+
+    assert pman.which(prog) == prog
+    with pytest.raises(ErrorNotFound):
+        pman.which(tmpdir / "_bogus_777")
+    with pytest.raises(ErrorNotFound):
+        pman.which(tmpdir)
+
+    if not pman.is_remote:
+        monkeypatch.chdir(tmpdir)
+
+        # A program in the current directory is not found by its name, unless '$PATH' has an
+        # empty entry. A relative path to it gives the absolute path.
+        assert pman.which_or_none(prog.name) is None
+        assert pman.which(f"./{prog.name}") == prog
+
+        monkeypatch.setenv("PATH", f"/bogus_777::{os.environ['PATH']}")
+        assert pman.which(prog.name) == prog
+
+        monkeypatch.delenv("PATH")
+        assert pman.which_or_none(prog.name) is None
+
+        monkeypatch.undo()
+
+    pman.rmtree(tmpdir)
 
 def test_get_python_path(params: CommonTestParamsTypedDict):
     """Test the 'get_python_path()', 'is_exe()' and 'exists()' methods."""

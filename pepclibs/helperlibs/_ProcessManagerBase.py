@@ -2246,7 +2246,8 @@ print(json.dumps(result))"""
 
     def which(self, program: str | Path) -> Path:
         """
-        Locate the full path of a program by searching in PATH.
+        Locate the full path of a program by searching in PATH. If the program name contains a
+        slash, do not search, but check the path itself.
 
         Args:
             program: Name of the program to locate.
