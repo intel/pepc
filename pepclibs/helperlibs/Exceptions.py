@@ -178,22 +178,6 @@ class ErrorVerifyFailed(Error):
 class ErrorConnect(Error):
     """Failed to connect to a remote host."""
 
-    def __init__(self, msg: str, *args: Any, host: str | None = None, **kwargs: Any):
-        """
-        Initialize the exception object.
-
-        Args:
-            msg: The exception message.
-            *args: Positional arguments for the message.
-            host: The host the connection failed to.
-            **kwargs: Additional keyword arguments.
-        """
-
-        if host:
-            msg = f"Cannot connect to host '{host}'\n{msg}"
-
-        super().__init__(msg, *args, **kwargs)
-
 class ErrorOutOfRange(Error):
     """Something is out of range."""
 

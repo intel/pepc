@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import Exceptions
-from pepclibs.helperlibs.Exceptions import Error, ErrorConnect
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -129,13 +129,3 @@ def test_copy_no_constructor(errcls: ExceptionTypeType, monkeypatch: pytest.Monk
 
     assert str(new) == "New message"
     assert new.attrs == _ATTRS
-
-def test_copy_connect():
-    """Test that copying an 'ErrorConnect' object does not add the host name again."""
-
-    err = ErrorConnect("Original message", host="host1")
-    msg = "Cannot connect to host 'host1'\nOriginal message"
-
-    assert str(err) == msg
-    assert str(err.copy()) == msg
-    assert str(err.copy("New message")) == "New message"
