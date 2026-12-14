@@ -28,6 +28,9 @@ The error classes describe the kind of failure. Data about the failure, such as 
 or the CPU number, is in the 'attrs' attribute of the error object, see 'ErrorAttrsTypedDict'. Any
 error class may have any of the attributes.
 
+Users of this module can attach their own data to errors in the 'extra' attribute, a dictionary with
+any keys and values. Unlike 'attrs', 'extra' is not type-checked.
+
 Public types overview.
 
     - 'ErrorAttrsTypedDict' - data attached to an error, such as a path or a CPU number.
@@ -40,6 +43,7 @@ import re
 import typing
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
     from re import Match
     from typing import Any, TypedDict
@@ -72,13 +76,18 @@ class Error(Exception):
     - 'copy()' - return a copy of the error, optionally with a new message and attributes.
     """
 
-    def __init__(self, msg: str, *args: Any, **attrs: Unpack[ErrorAttrsTypedDict]):
+    def __init__(self,
+                 msg: str,
+                 *args: Any,
+                 extra: Mapping[str, Any] | None = None,
+                 **attrs: Unpack[ErrorAttrsTypedDict]):
         """
         Initialize the exception object.
 
         Args:
             msg: The exception message.
             *args: Positional arguments for the message.
+            extra: Data to attach to the error that is not in 'ErrorAttrsTypedDict'.
             **attrs: Data to attach to the error.
         """
 
@@ -86,6 +95,7 @@ class Error(Exception):
         super().__init__(msg)
 
         self.attrs: ErrorAttrsTypedDict = attrs
+        self.extra: dict[str, Any] = dict(extra) if extra else {}
 
         if args:
             self.msg = msg % tuple(args)
@@ -130,21 +140,29 @@ class Error(Exception):
 
         return msg
 
-    def copy(self, msg: str = "", **attrs: Unpack[ErrorAttrsTypedDict]) -> Self:
+    def copy(self,
+             msg: str = "",
+             extra: Mapping[str, Any] | None = None,
+             **attrs: Unpack[ErrorAttrsTypedDict]) -> Self:
         """
         Return a copy of the error, optionally with a new message and attributes.
 
         Args:
             msg: The message of the new error. Keep the current message if empty.
+            extra: Items to add to the 'extra' dictionary of the new error or to change in it.
             **attrs: Attributes to add to the new error or to change in it.
 
         Returns:
-            A new error object of the same type as this error, with the same message and
-            attributes, except for the message 'msg' and the attributes in 'attrs'.
+            A new error object of the same type as this error, with the same message, attributes,
+            and 'extra' items, except for the message 'msg', the attributes in 'attrs', and the
+            items in 'extra'.
 
         Notes:
             - The copy is created without calling the constructor, so constructor checks and
               message changes do not run again.
+            - The 'attrs' and 'extra' dictionaries of the copy are new, changing them does not
+              change the original error. There is no way to remove an attribute or an 'extra'
+              item in the copy.
             - Only the instance dictionary is copied, and the copy is shallow. Mutable values in
               it, such as the '__notes__' list, are shared with the original error. State stored
               elsewhere, for example in '__slots__', is not copied.
@@ -162,6 +180,10 @@ class Error(Exception):
         new_attrs = self.attrs.copy()
         new_attrs.update(attrs)
         new.attrs = new_attrs
+
+        new.extra = self.extra.copy()
+        if extra:
+            new.extra.update(extra)
 
         return new
 

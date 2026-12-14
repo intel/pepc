@@ -113,6 +113,32 @@ def test_copy_add_attrs():
     assert new.attrs == {"cpu": 5}
     assert not err.attrs
 
+def test_extra():
+    """Test that 'extra' items are kept separately from the attributes, in a copy of the input."""
+
+    extra = {"key": "host.name"}
+    err = Error("Original message", extra=extra)
+    extra["key"] = "changed"
+
+    assert err.extra == {"key": "host.name"}
+    assert not err.attrs
+    assert not Error("Original message").extra
+
+@pytest.mark.parametrize("errcls", _ERROR_CLASSES, ids=lambda errcls: errcls.__name__)
+def test_copy_extra(errcls: ExceptionTypeType):
+    """Test that 'copy()' keeps the 'extra' items and adds or changes the ones passed to it."""
+
+    err = errcls("Original message", extra={"key": "host.name", "num": 1}, **_ATTRS)
+
+    new = err.copy("New message")
+    assert new.extra == {"key": "host.name", "num": 1}
+    assert new.extra is not err.extra
+
+    new = err.copy(extra={"num": 2, "other": "value"})
+    assert new.extra == {"key": "host.name", "num": 2, "other": "value"}
+    assert new.attrs == _ATTRS
+    assert err.extra == {"key": "host.name", "num": 1}
+
 @pytest.mark.parametrize("errcls", _ERROR_CLASSES, ids=lambda errcls: errcls.__name__)
 def test_copy_no_constructor(errcls: ExceptionTypeType, monkeypatch: pytest.MonkeyPatch):
     """Test that 'copy()' does not call the constructor of the error class."""
