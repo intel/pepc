@@ -38,9 +38,9 @@ from __future__ import annotations
 
 import re
 import typing
-from pathlib import Path
 
 if typing.TYPE_CHECKING:
+    from pathlib import Path
     from re import Match
     from typing import Any, TypedDict
 
@@ -172,26 +172,8 @@ class Error(Exception):
 class ErrorIO(Error):
     """An I/O operation, such as reading or writing a file, failed."""
 
-    @property
-    def path(self) -> Path:
-        """The path associated with the error."""
-
-        return self.attrs["path"]
-
 class ErrorVerifyFailed(Error):
     """Verification failed."""
-
-    @property
-    def expected(self) -> int | str:
-        """The expected value or result of an operation."""
-
-        return self.attrs["expected"]
-
-    @property
-    def actual(self) -> int | str:
-        """The actual value or result of the operation."""
-
-        return self.attrs["actual"]
 
 class ErrorConnect(Error):
     """Failed to connect to a remote host."""

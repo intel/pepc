@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import Exceptions
-from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorIO, ErrorVerifyFailed
+from pepclibs.helperlibs.Exceptions import Error, ErrorConnect
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -129,20 +129,6 @@ def test_copy_no_constructor(errcls: ExceptionTypeType, monkeypatch: pytest.Monk
 
     assert str(new) == "New message"
     assert new.attrs == _ATTRS
-
-def test_copy_attr_properties():
-    """Test that the attribute properties of a copied error reflect the new attributes."""
-
-    path = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
-    err_io = ErrorIO("Original message", path=path)
-    assert err_io.copy("New message").path == path
-
-    err = ErrorVerifyFailed("Original message", **_ATTRS)
-    new = err.copy("New message", actual="balance_power")
-
-    assert new.expected == "power"
-    assert new.actual == "balance_power"
-    assert err.actual == "performance"
 
 def test_copy_connect():
     """Test that copying an 'ErrorConnect' object does not add the host name again."""
