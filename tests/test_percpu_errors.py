@@ -24,6 +24,8 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
+    _ReaderType = Callable[[ProcessManagerType, CPUInfo.CPUInfo, list[int]], None]
+
 def _read_cpufreq_governor(pman: ProcessManagerType, cpuinfo: CPUInfo.CPUInfo, cpus: list[int]):
     """Read the CPU frequency governor of CPUs in 'cpus'."""
 
@@ -49,10 +51,7 @@ _READERS: Final = (
 )
 
 @pytest.mark.parametrize(("reader", "path_str"), _READERS, ids=("cpufreq", "epb", "epp"))
-def test_permission_error_cpu(reader: Callable[[ProcessManagerType, CPUInfo.CPUInfo, list[int]],
-                                               None],
-                              path_str: str,
-                              monkeypatch: pytest.MonkeyPatch):
+def test_permission_error_cpu(reader: _ReaderType, path_str: str, monkeypatch: pytest.MonkeyPatch):
     """
     Test that a permission error from a per-CPU sysfs file has the number of the CPU the file
     belongs to, when reading several CPUs.
