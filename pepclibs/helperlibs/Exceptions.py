@@ -41,6 +41,7 @@ Key Patterns:
 
 Public types overview.
 
+    - 'ErrorAttrsTypedDict' - data attached to an error, such as a path or a CPU number.
     - 'ExceptionTypeType' - the type of exception classes derived from 'Error'.
 """
 
@@ -52,7 +53,25 @@ from pathlib import Path
 
 if typing.TYPE_CHECKING:
     from re import Match
-    from typing import Any, Final
+    from typing import Any, Final, TypedDict
+
+    from typing_extensions import Self, Unpack
+
+    class ErrorAttrsTypedDict(TypedDict, total=False):
+        """
+        Data attached to an error.
+
+        Attributes:
+            path: The path of the file the failed operation used.
+            cpu: The CPU number the failure relates to.
+            expected: The value that a write-verify operation wrote.
+            actual: The value that a write-verify operation read back.
+        """
+
+        path: Path
+        cpu: int
+        expected: int | str
+        actual: int | str
 
 # A unique object to distinguish "no value provided".
 _DEFAULT_VALUE: Final = object()
@@ -64,23 +83,23 @@ class Error(Exception):
     Public methods overview.
 
     - 'indent()' - return the error message with each line indented or prefixed.
+    - 'copy()' - return a copy of the error, optionally with a new message and attributes.
     """
 
-    def __init__(self, msg: str, *args: Any, **kwargs: Any):
+    def __init__(self, msg: str, *args: Any, **attrs: Unpack[ErrorAttrsTypedDict]):
         """
         Initialize the exception object.
 
         Args:
             msg: The exception message.
             *args: Positional arguments for the message.
-            **kwargs: Additional keyword arguments.
+            **attrs: Data to attach to the error.
         """
 
         msg = str(msg)
         super().__init__(msg)
 
-        for key, val in kwargs.items():
-            setattr(self, key, val)
+        self.attrs: ErrorAttrsTypedDict = attrs
 
         if args:
             self.msg = msg % tuple(args)
@@ -125,6 +144,41 @@ class Error(Exception):
 
         return msg
 
+    def copy(self, msg: str = "", **attrs: Unpack[ErrorAttrsTypedDict]) -> Self:
+        """
+        Return a copy of the error, optionally with a new message and attributes.
+
+        Args:
+            msg: The message of the new error. Keep the current message if empty.
+            **attrs: Attributes to add to the new error or to change in it.
+
+        Returns:
+            A new error object of the same type as this error, with the same message and
+            attributes, except for the message 'msg' and the attributes in 'attrs'.
+
+        Notes:
+            - The copy is created without calling the constructor, so constructor checks and
+              message changes do not run again.
+            - Only the instance dictionary is copied, and the copy is shallow. Mutable values in
+              it, such as the '__notes__' list, are shared with the original error. State stored
+              elsewhere, for example in '__slots__', is not copied.
+        """
+
+        new = type(self).__new__(type(self))
+        new.__dict__.update(self.__dict__)
+
+        if msg:
+            new.args = (msg,)
+            new.msg = msg
+        else:
+            new.args = self.args
+
+        new_attrs = self.attrs.copy()
+        new_attrs.update(attrs)
+        new.attrs = new_attrs
+
+        return new
+
     def __str__(self) -> str:
         """The string representation of the exception."""
         return self.msg
@@ -144,8 +198,13 @@ class ErrorPath(Error):
         """
 
         assert path is not None
-        self.path = path
-        super().__init__(msg, *args, **kwargs)
+        super().__init__(msg, *args, path=path, **kwargs)
+
+    @property
+    def path(self) -> Path:
+        """The path associated with the error."""
+
+        return self.attrs["path"]
 
 class ErrorPerCPU(Error):
     """Base class for per-CPU errors."""
@@ -162,8 +221,13 @@ class ErrorPerCPU(Error):
         """
 
         assert cpu != -1
-        self.cpu = cpu
-        super().__init__(msg, *args, **kwargs)
+        super().__init__(msg, *args, cpu=cpu, **kwargs)
+
+    @property
+    def cpu(self) -> int:
+        """The CPU number associated with the error."""
+
+        return self.attrs["cpu"]
 
 class ErrorPerCPUPath(ErrorPath, ErrorPerCPU):
     """Base class for per-CPU errors associated with a file path."""
@@ -192,10 +256,19 @@ class ErrorVerifyFailed(Error):
         assert expected is not _DEFAULT_VALUE
         assert actual is not _DEFAULT_VALUE
 
-        self.expected = expected
-        self.actual = actual
+        super().__init__(msg, *args, expected=expected, actual=actual, **kwargs)
 
-        super().__init__(msg, *args, **kwargs)
+    @property
+    def expected(self) -> int | str:
+        """The expected value or result of an operation."""
+
+        return self.attrs["expected"]
+
+    @property
+    def actual(self) -> int | str:
+        """The actual value or result of the operation."""
+
+        return self.attrs["actual"]
 
 class ErrorVerifyFailedPath(ErrorVerifyFailed, ErrorPath):
     """Verification failed, with associated file path."""

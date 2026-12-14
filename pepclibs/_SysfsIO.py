@@ -1105,9 +1105,10 @@ for path in paths:
                 self._verify(path, val, what, retries, sleep)
             except ErrorVerifyFailed as err:
                 # Make sure the expected and actual values are of an integer type.
-                err.expected = intval
-                if hasattr(err, "actual") and Trivial.is_int(str(err.actual)):
-                    err.actual = int(str(err.actual))
+                err.attrs["expected"] = intval
+                actual = err.attrs.get("actual")
+                if actual is not None and Trivial.is_int(str(actual)):
+                    err.attrs["actual"] = int(str(actual))
                 raise
 
         self.cache_add(path, val)
