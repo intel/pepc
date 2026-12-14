@@ -1879,10 +1879,12 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             dirpath: The path where the directory should be created.
             parents: Create parent directories as needed if True. Otherwise, raise an exception if
                      a parent directory does not exist.
-            exist_ok: Do not raise an exception if the directory already exists when True.
+            exist_ok: Do not raise an exception if the directory already exists when True. A path
+                      that exists and is not a directory still raises an exception.
 
         Raises:
-            ErrorExists: The directory already exists and 'exist_ok' is 'False'.
+            ErrorExists: The directory already exists and 'exist_ok' is 'False', or the path exists
+                         and is not a directory.
         """
 
         raise NotImplementedError("ProcessManagerBase.mkdir()")

@@ -655,6 +655,25 @@ def test_mkdir(params: CommonTestParamsTypedDict):
     with pytest.raises(ErrorExists):
         pman.mkdir(test_dir, exist_ok=False)
 
+    # A symlink to a directory is a directory.
+    test_link = tmpdir / "test_link"
+    pman.run_verify(f"ln -s -- {shlex.quote(str(test_dir))} {shlex.quote(str(test_link))}")
+    pman.mkdir(test_link, exist_ok=True)
+
+    # An existing regular file or FIFO is not a directory, even with 'exist_ok'.
+    test_file = tmpdir / "test_file"
+    with pman.open(test_file, "w") as fobj:
+        fobj.write("data")
+    test_fifo = tmpdir / "test_fifo"
+    pman.mkfifo(test_fifo)
+
+    for path in (test_file, test_fifo):
+        for exist_ok in (False, True):
+            with pytest.raises(ErrorExists):
+                pman.mkdir(path, exist_ok=exist_ok)
+            with pytest.raises(ErrorExists):
+                pman.mkdir(path, parents=True, exist_ok=exist_ok)
+
     # Cleanup step.
     pman.rmtree(tmpdir)
 

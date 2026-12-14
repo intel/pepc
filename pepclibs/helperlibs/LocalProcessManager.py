@@ -450,6 +450,8 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except FileExistsError as err:
             if not exist_ok:
                 raise ErrorExists(f"Path '{dirpath}' already exists") from err
+            raise ErrorExists(f"Path '{dirpath}' already exists and it is not a directory") \
+                              from err
         except OSError as err:
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to create directory '{dirpath}':\n{msg}") from err

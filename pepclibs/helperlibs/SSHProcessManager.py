@@ -2070,9 +2070,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """Refer to 'ProcessManagerBase.mkdir()'."""
 
         if self._shell_test(dirpath, "-e"):
-            if exist_ok:
-                return
-            raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg}")
+            if not exist_ok:
+                raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg}")
+            if not self._shell_test(dirpath, "-d"):
+                raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg} and it is not a "
+                                  f"directory")
+            return
 
         cmd = "mkdir"
         if parents:

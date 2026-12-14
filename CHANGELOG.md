@@ -42,6 +42,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   repeated, such as "1ms 1s" or "1m 1M", which were summed before.
 - Fix the pepc library returning mount points with spaces or other special
   characters in the escaped form of `/proc/mounts`, such as `/mnt/my\040disk`.
+- Fix the pepc library process managers succeeding in `mkdir(exist_ok=True)`
+  when the path exists but is not a directory, such as a regular file.
 
 ### Added
 
