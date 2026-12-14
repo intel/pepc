@@ -10,12 +10,13 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pytest
 
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorVerifyFailed
+from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorNotFound, ErrorVerifyFailed
 from tests import _TestsCommon
 
 
@@ -66,3 +67,22 @@ def test_write_verify_int_failure_values(monkeypatch: pytest.MonkeyPatch):
 
         assert excinfo.value.attrs["expected"] == 2000
         assert excinfo.value.attrs["actual"] == 1000
+
+class _VanishedFile(io.StringIO):
+    """A file object that fails reads, like a sysfs file removed after it was opened."""
+
+    def read(self, size: int | None = -1) -> str:
+        """Fail the read."""
+
+        raise ErrorNotFound("No such file or directory")
+
+def test_read_file_vanished(monkeypatch: pytest.MonkeyPatch):
+    """Test that a sysfs file removed after opening is handled like a missing file."""
+
+    path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _VanishedFile())
+
+        assert sysfs_io.read(path, val_if_not_found="none") == "none"

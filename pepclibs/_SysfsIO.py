@@ -37,7 +37,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import Final, TypedDict
+    from typing import IO, Final, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
@@ -305,37 +305,30 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         _LOG.debug("Writing value '%s' to%s sysfs file '%s'%s",
                    val, "" if not what else f" {what}", path, self._pman.hostmsg)
 
+        what = "" if not what else f" {what}"
+        val_str = str(val)
+        if len(val_str) > 24:
+            val_str = f"{val_str[:23]}...snip..."
+
+        fobj: IO[str] | None = None
         try:
             fobj = self._pman.open(path, "r+", su=su)
-        except ErrorNotFound as err:
-            what = "" if not what else f" {what}"
-            val = str(val)
-            if len(val) > 24:
-                val = f"{val[:23]}...snip..."
-            raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
-                                    f"{self._pman.hostmsg}:\n{err.indent(2)}",
-                                    path=path) from err
-        except Error as err:
-            raise err.copy(path=path) from err
-
-        # The written data may reach the kernel only when the file is closed, so errors from
-        # closing the file are write errors too.
-        try:
+            # The written data may reach the kernel only when the file is closed, so errors from
+            # closing the file are write errors too.
             with fobj:
                 fobj.write(val)
+        except ErrorNotFound as err:
+            raise ErrorNotSupported(f"Failed to write value '{val_str}' to{what} sysfs file "
+                                    f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}",
+                                    path=path) from err
         except ErrorPermissionDenied as err:
-            what = "" if not what else f" {what}"
-            val = str(val)
-            if len(val) > 24:
-                val = f"{val[:23]}...snip..."
-            raise err.copy(f"No permissions to write value '{val}' to{what} sysfs file "
+            raise err.copy(f"No permissions to write value '{val_str}' to{what} sysfs file "
                            f"'{path}'{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
         except Error as err:
-            what = "" if not what else f" {what}"
-            val = str(val)
-            if len(val) > 24:
-                val = f"{val[:23]}...snip..."
-            raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
+            if fobj is None:
+                # Keep the type of errors from opening the file, such as a lost connection.
+                raise err.copy(path=path) from err
+            raise ErrorIO(f"Failed to write value '{val_str}' to{what} sysfs file '{path}'"
                           f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
 
     def _verify(self,
@@ -677,26 +670,25 @@ for path, (val, verify, retries, sleep) in winfo.items():
                 msg_prefix = "Remote"
             _LOG.debug("%s: Read: Sysfs file '%s'%s", msg_prefix, path, self._pman.hostmsg)
 
+        what = "" if not what else f" {what}"
+
+        fobj: IO[str] | None = None
         try:
             fobj = self._pman.open(path, "r", su=su)
+            with fobj:
+                val = fobj.read().strip()
         except ErrorNotFound as err:
             if val_if_not_found is not None:
                 return val_if_not_found
-            what = "" if not what else f" {what}"
             raise ErrorNotSupported(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
                                     f"{err.indent(2)}", path=path) from err
-        except Error as err:
-            raise err.copy(path=path) from err
-
-        try:
-            with fobj:
-                val = fobj.read().strip()
         except ErrorPermissionDenied as err:
-            what = "" if not what else f" {what}"
             raise err.copy(f"No permissions to read{what} from '{path}'"
                            f"{self._pman.hostmsg}:\n{err.indent(2)}", path=path) from err
         except Error as err:
-            what = "" if not what else f" {what}"
+            if fobj is None:
+                # Keep the type of errors from opening the file, such as a lost connection.
+                raise err.copy(path=path) from err
             raise ErrorIO(f"Failed to read{what} from '{path}'{self._pman.hostmsg}\n"
                           f"{err.indent(2)}", path=path) from err
 
