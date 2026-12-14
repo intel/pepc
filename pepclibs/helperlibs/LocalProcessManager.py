@@ -603,7 +603,8 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         retry = 3
         while True:
             try:
-                if path.is_dir():
+                # Remove a symlink to a directory, not the directory.
+                if path.is_dir() and not path.is_symlink():
                     shutil.rmtree(path)
                 else:
                     path.unlink()

@@ -743,6 +743,49 @@ def test_mkdtemp(params: CommonTestParamsTypedDict):
     pman.rmtree(tmpdir)
     assert not pman.exists(tmpdir)
 
+def test_rmtree(params: CommonTestParamsTypedDict):
+    """Test the 'rmtree()' method."""
+
+    pman = params["pman"]
+
+    tmpdir = pman.mkdtemp()
+    test_dir = tmpdir / "test_dir"
+    _create_test_dir(pman, test_dir)
+    test_file = test_dir / "subdir" / "test.txt"
+
+    # Remove symlinks, including a dangling one, but not their targets.
+    links = {"dir_link": test_dir, "file_link": test_file, "dangling_link": tmpdir / "bogus"}
+    for name, target in links.items():
+        link = tmpdir / name
+        pman.run_verify(f"ln -s -- {shlex.quote(str(target))} {shlex.quote(str(link))}")
+        pman.rmtree(link)
+
+        # Do not use 'exists()', because it follows symlinks.
+        names = [info["name"] for info in pman.lsdir(tmpdir)]
+        assert name not in names, f"Symlink '{link}' was not removed{pman.hostmsg}"
+    assert pman.is_file(test_file), f"Symlink target '{test_file}' was removed{pman.hostmsg}"
+
+    # A path that does not exist is not an error.
+    pman.rmtree(tmpdir / "missing")
+
+    pman.rmtree(test_file)
+    assert not pman.exists(test_file)
+
+    # Removing a tree removes the symlinks in it, but not their targets outside of the tree.
+    outer_link = test_dir / "outer_link"
+    pman.run_verify(f"ln -s -- {shlex.quote(str(tmpdir / 'outer'))} {shlex.quote(str(outer_link))}")
+    outer_file = tmpdir / "outer" / "test.txt"
+    pman.mkdir(outer_file.parent)
+    with pman.open(outer_file, "w") as fobj:
+        fobj.write("data")
+
+    pman.rmtree(test_dir)
+    assert not pman.exists(test_dir)
+    assert pman.is_file(outer_file), f"Symlink target '{outer_file}' was removed{pman.hostmsg}"
+
+    pman.rmtree(tmpdir)
+    assert not pman.exists(tmpdir)
+
 def test_file_ops_shell_metachars(params: CommonTestParamsTypedDict):
     """Test file operation methods with shell metacharacters in paths."""
 

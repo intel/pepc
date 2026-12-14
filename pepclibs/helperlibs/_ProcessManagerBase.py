@@ -2166,7 +2166,8 @@ print(json.dumps(result))"""
     def rmtree(self, path: str | Path):
         """
         Recursively remove a file or directory at the specified path. If the path is a symlink,
-        remove only the symlink without affecting the target it points to.
+        remove only the symlink without affecting the target it points to. Do nothing if the path
+        does not exist.
 
         Args:
             path: The file or directory path to remove.

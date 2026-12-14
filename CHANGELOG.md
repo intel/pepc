@@ -44,6 +44,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   characters in the escaped form of `/proc/mounts`, such as `/mnt/my\040disk`.
 - Fix the pepc library process managers succeeding in `mkdir(exist_ok=True)`
   when the path exists but is not a directory, such as a regular file.
+- Fix the pepc library local process manager failing in `rmtree()` on a symlink
+  to a directory. Remove the symlink, as the SSH process manager does.
 
 ### Added
 
