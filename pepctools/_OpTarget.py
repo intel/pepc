@@ -40,16 +40,18 @@ if typing.TYPE_CHECKING:
         Attributes:
             cpus: Cached target CPU numbers.
             compute_dies: Cached target compute die numbers.
+            compute_dies_rem_cpus: Cached target CPUs that do not comprise a full die.
             noncomp_dies: Cached target non-compute die numbers.
-            all_dies: Cached target compute and non-compute die numbers.
             packages: Cached target package numbers.
+            packages_rem_cpus: Cached target CPUs that do not comprise a full package.
         """
 
         cpus: list[int]
         compute_dies: dict[int, list[int]]
+        compute_dies_rem_cpus: list[int]
         noncomp_dies: dict[int, list[int]]
-        all_dies: dict[int, list[int]]
         packages: list[int]
+        packages_rem_cpus: list[int]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -230,7 +232,7 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         self.module_siblings: AbsNumsType = []
         self.module_sib_cpus: AbsNumsType = []
 
-        # The cached result of 'get_cpus()', 'get_compute_dies()', and 'get_packages()'.
+        # Cached target numbers, see '_CacheTypedDict'.
         self._cache: _CacheTypedDict = {}
 
         if pman:
@@ -578,34 +580,17 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         raise ErrorNoCPUTarget(f"No CPU numbers were specified.\n  The following non-compute dies "
                                f"were selected, but they do not have CPUs: {dies_str}.")
 
-    def get_compute_dies(self, strict: bool = True) -> dict[int, list[int]]:
+    def _get_compute_dies(self) -> tuple[dict[int, list[int]], list[int]]:
         """
-        Retrieve target compute die numbers.
-
-        Args:
-            strict: If True, require that only dies are targeted. If False, allow topology levels
-                    below die.
+        Compute the target compute die numbers.
 
         Returns:
-            Dictionary where keys are package numbers and values are lists of die numbers.
-
-        Raises:
-            ErrorNoTarget: 'strict' is True and some CPUs do not comprise a full die.
-
-        Notes:
-            - In strict mode, ensure that only dies are targeted. Raise 'ErrorNoTarget' exception
-              if any CPUs do not comprise a full die.
-            - In non-strict mode, allow targeting of any level below "die".
+            Tuple of (compute_dies, rem_cpus). 'compute_dies' maps package numbers to lists of
+            compute die numbers. 'rem_cpus' lists the target CPUs that do not comprise a full die.
         """
-
-        if "compute_dies" in self._cache:
-            return self._cache["compute_dies"]
 
         cpus = self._get_cpus(exclude=["die"])
         compute_dies, rem_cpus = self._cpuinfo.cpus_div_dies(cpus)
-        if strict and rem_cpus:
-            human_cpus = Trivial.rangify(rem_cpus)
-            raise ErrorNoTarget(f"The following CPUs do not comprise a die: {human_cpus}")
 
         if self.dies:
             for package, pkg_dies in self.dies.items():
@@ -628,7 +613,38 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
         for package in compute_dies:
             compute_dies[package] = Trivial.list_dedup(compute_dies[package])
 
-        self._cache["compute_dies"] = compute_dies
+        return compute_dies, rem_cpus
+
+    def get_compute_dies(self, strict: bool = True) -> dict[int, list[int]]:
+        """
+        Retrieve target compute die numbers.
+
+        Args:
+            strict: If True, require that only dies are targeted. If False, allow topology levels
+                    below die.
+
+        Returns:
+            Dictionary where keys are package numbers and values are lists of die numbers.
+
+        Raises:
+            ErrorNoTarget: 'strict' is True and some CPUs do not comprise a full die.
+
+        Notes:
+            - In strict mode, ensure that only dies are targeted. Raise 'ErrorNoTarget' exception
+              if any CPUs do not comprise a full die.
+            - In non-strict mode, allow targeting of any level below "die".
+        """
+
+        if "compute_dies" not in self._cache:
+            compute_dies, rem_cpus = self._get_compute_dies()
+            self._cache["compute_dies"] = compute_dies
+            self._cache["compute_dies_rem_cpus"] = rem_cpus
+
+        rem_cpus = self._cache["compute_dies_rem_cpus"]
+        if strict and rem_cpus:
+            human_cpus = Trivial.rangify(rem_cpus)
+            raise ErrorNoTarget(f"The following CPUs do not comprise a die: {human_cpus}")
+
         return self._cache["compute_dies"]
 
     def get_noncomp_dies(self) -> dict[int, list[int]]:
@@ -693,19 +709,14 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             - In non-strict mode, allow targeting of any level below "die".
         """
 
-        if "all_dies" in self._cache:
-            return self._cache["all_dies"]
-
-        dies = self.get_compute_dies(strict=strict)
+        compute_dies = self.get_compute_dies(strict=strict)
         noncomp_dies = self.get_noncomp_dies()
 
+        dies = {package: list(pkg_dies) for package, pkg_dies in compute_dies.items()}
         for package, pkg_noncomp_dies in noncomp_dies.items():
-            if package not in dies:
-                dies[package] = []
-            dies[package] += pkg_noncomp_dies
+            dies.setdefault(package, []).extend(pkg_noncomp_dies)
 
-        self._cache["all_dies"] = dies
-        return self._cache["all_dies"]
+        return dies
 
     def get_packages(self, strict: bool = True) -> list[int]:
         """
@@ -727,16 +738,18 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
             - In non-strict mode, allow targeting any level below "package".
         """
 
-        if "packages" in self._cache:
-            return self._cache["packages"]
+        if "packages" not in self._cache:
+            cpus = self._get_cpus(exclude=["package"])
+            packages, rem_cpus = self._cpuinfo.cpus_div_packages(cpus)
+            if self.packages:
+                packages += self.packages
 
-        cpus = self._get_cpus(exclude=["package"])
-        packages, rem_cpus = self._cpuinfo.cpus_div_packages(cpus)
+            self._cache["packages"] = Trivial.list_dedup(packages)
+            self._cache["packages_rem_cpus"] = rem_cpus
+
+        rem_cpus = self._cache["packages_rem_cpus"]
         if strict and rem_cpus:
             human_cpus = Trivial.rangify(rem_cpus)
             raise ErrorNoTarget(f"The following CPUs do not comprise a package: {human_cpus}")
 
-        if self.packages:
-            packages += self.packages
-        self._cache["packages"] = Trivial.list_dedup(packages)
         return self._cache["packages"]

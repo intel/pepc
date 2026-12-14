@@ -224,3 +224,60 @@ def test_module_siblings(params: _TestParamsTypedDict):
                                         offline_ok=False):
                     pass
                 onl.online(cpus=(module_cpus[-1],))
+
+def test_all_dies_keeps_compute_dies(params: _TestParamsTypedDict):
+    """
+    Test that 'get_all_dies()' does not add non-compute dies to the 'get_compute_dies()' result.
+
+    Args:
+        params: The test parameters.
+    """
+
+    cpuinfo = params["cpuinfo"]
+    pman = params["pman"]
+
+    noncomp_dies = cpuinfo.get_noncomp_dies()
+    if not noncomp_dies.get(0):
+        pytest.skip("Package 0 has no non-compute dies")
+
+    with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, packages=(0,)) as optar:
+        compute_dies = optar.get_compute_dies()
+        exp_compute_dies = {0: list(compute_dies[0])}
+        exp_all_dies = {0: compute_dies[0] + noncomp_dies[0]}
+
+        assert optar.get_all_dies() == exp_all_dies, \
+               "'get_all_dies()' did not return compute and non-compute dies of package 0"
+
+        assert optar.get_compute_dies() == exp_compute_dies, \
+               "'get_compute_dies()' changed after 'get_all_dies()'"
+
+def test_strict_after_non_strict(params: _TestParamsTypedDict):
+    """
+    Test that 'strict=True' raises 'ErrorNoTarget' after a 'strict=False' call with the same target.
+
+    Args:
+        params: The test parameters.
+    """
+
+    cpuinfo = params["cpuinfo"]
+    pman = params["pman"]
+
+    cpus = cpuinfo.package_to_cpus(0)[:-1]
+    if not cpus:
+        pytest.skip("Package 0 has only one CPU")
+
+    _, rem_cpus = cpuinfo.cpus_div_dies(cpus)
+
+    with _OpTarget.OpTarget(pman=pman, cpuinfo=cpuinfo, cpus=cpus) as optar:
+        optar.get_packages(strict=False)
+        with pytest.raises(ErrorNoTarget):
+            optar.get_packages(strict=True)
+
+        if rem_cpus:
+            optar.get_compute_dies(strict=False)
+            with pytest.raises(ErrorNoTarget):
+                optar.get_compute_dies(strict=True)
+
+            optar.get_all_dies(strict=False)
+            with pytest.raises(ErrorNoTarget):
+                optar.get_all_dies(strict=True)
