@@ -125,7 +125,7 @@ class PerCPUCache:
             return
 
         if sname == "global":
-            del self._cache[key]
+            self._cache.pop(key, None)
             return
 
         cpus = self._cpuinfo.get_cpu_siblings(cpu, sname)

@@ -21,6 +21,7 @@ from tests import _TestsCommon
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
 
+    from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
@@ -107,6 +108,26 @@ def test_percpucache_remove(params: _TestParamsTypedDict):
         for cpu in cpus:
             assert not pcache.is_cached(key, cpu), \
                    f"CPU {cpu} should not be cached after removal in scope '{sname}'"
+
+def test_percpucache_remove_not_cached(params: _TestParamsTypedDict):
+    """
+    Test that 'PerCPUCache.remove()' does nothing for a key that is not cached, in every scope.
+
+    Args:
+        params: The test parameters.
+    """
+
+    cpuinfo = params["cpuinfo"]
+    test_cpu = cpuinfo.get_cpus()[0]
+    pcache = _PerCPUCache.PerCPUCache(cpuinfo=cpuinfo)
+
+    snames: tuple[ScopeNameType, ...] = (*CPUInfo.SCOPE_NAMES, "global")
+    for sname in snames:
+        key = (sname, "not_cached")
+        pcache.remove(key, test_cpu, sname=sname)
+
+        assert not pcache.is_cached(key, test_cpu), \
+               f"CPU {test_cpu} should not be cached after removal in scope '{sname}'"
 
 def test_percpucache_disabled(params: _TestParamsTypedDict):
     """
