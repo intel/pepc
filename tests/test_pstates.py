@@ -332,6 +332,25 @@ def test_turbo_toggle_cache():
                f"CPU 1 max. frequency after turbo toggle is {max_freq} Hz, expected " \
                f"{new_freqs['max'] * 1000} Hz"
 
+def test_cur_freq():
+    """
+    Test that the current CPU frequency is read from 'scaling_cur_freq', and that the value is
+    read again on every call instead of coming from the cache.
+    """
+
+    path = "/sys/devices/system/cpu/cpufreq/policy1/scaling_cur_freq"
+
+    with _TestsCommon.get_pman("emulation:snr0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
+        assert dict(cpufreq.get_cur_freq([1])) == {1: 2200000000}
+
+        # Change the sysfs file behind the cache, the way the kernel does it all the time.
+        with pman.open(path, "w") as fobj:
+            fobj.write("1200000\n")
+
+        assert dict(cpufreq.get_cur_freq([1])) == {1: 1200000000}
+
 def test_frequencies_use_limits():
     """
     Test that the 'frequencies' property covers the range from the min. to the max. CPU frequency

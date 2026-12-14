@@ -327,7 +327,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             return self._path_cache[ftype][cpu][limit]
 
         prefix = "cpuinfo_" if limit else "scaling_"
-        fname = prefix + ftype + "_freq"
+
+        # Linux names the current CPU frequency files 'scaling_cur_freq' and 'cpuinfo_cur_freq'.
+        fname_ftype = "cur" if ftype == "current" else ftype
+        fname = prefix + fname_ftype + "_freq"
 
         path = self._get_policy_sysfs_path(cpu, fname)
         self._path_cache[ftype][cpu][limit] = path
@@ -431,6 +434,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
             ErrorIO: An I/O error occurred.
         """
+
+        # The current CPU frequency changes all the time, so do not use cached values.
+        for cpu in cpus:
+            self._sysfs_io.cache_remove(self._get_cpu_freq_sysfs_path("current", cpu))
 
         yield from self._get_freq_sysfs("current", cpus)
 
