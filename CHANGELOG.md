@@ -51,6 +51,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix the pepc library local process manager `which()` finding programs in the
   current directory by name, and returning relative paths such as "./tool" as
   a bare "tool" name. Return an absolute path for such relative paths.
+- Fix the pepc library SSH process manager `mkdir()` and `mkfifo()` raising a
+  generic error instead of `ErrorExists` when the path is a dangling symlink.
 
 ### Added
 

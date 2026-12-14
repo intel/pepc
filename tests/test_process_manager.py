@@ -713,15 +713,22 @@ def test_mkdir(params: CommonTestParamsTypedDict):
     test_link = tmpdir / "test_link"
     pman.run_verify(f"ln -s -- {shlex.quote(str(test_dir))} {shlex.quote(str(test_link))}")
     pman.mkdir(test_link, exist_ok=True)
+    with pytest.raises(ErrorExists):
+        pman.mkdir(test_link, exist_ok=False)
 
-    # An existing regular file or FIFO is not a directory, even with 'exist_ok'.
+    # An existing regular file, FIFO, dangling symlink, or symlink loop is not a directory, even
+    # with 'exist_ok'.
     test_file = tmpdir / "test_file"
     with pman.open(test_file, "w") as fobj:
         fobj.write("data")
     test_fifo = tmpdir / "test_fifo"
     pman.mkfifo(test_fifo)
+    test_dangling = tmpdir / "test_dangling"
+    pman.run_verify(f"ln -s -- bogus {shlex.quote(str(test_dangling))}")
+    test_loop = tmpdir / "test_loop"
+    pman.run_verify(f"ln -s -- test_loop {shlex.quote(str(test_loop))}")
 
-    for path in (test_file, test_fifo):
+    for path in (test_file, test_fifo, test_dangling, test_loop):
         for exist_ok in (False, True):
             with pytest.raises(ErrorExists):
                 pman.mkdir(path, exist_ok=exist_ok)
@@ -769,6 +776,13 @@ def test_mkfifo(params: CommonTestParamsTypedDict):
     pman.mkfifo(test_fifo, exist_ok=True)
     with pytest.raises(ErrorExists):
         pman.mkfifo(test_fifo, exist_ok=False)
+
+    # A dangling symlink exists too.
+    test_dangling = tmpdir / "test_dangling"
+    pman.run_verify(f"ln -s -- bogus {shlex.quote(str(test_dangling))}")
+    pman.mkfifo(test_dangling, exist_ok=True)
+    with pytest.raises(ErrorExists):
+        pman.mkfifo(test_dangling, exist_ok=False)
 
     # Cleanup step.
     pman.rmtree(tmpdir)

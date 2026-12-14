@@ -2041,21 +2041,25 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         what = f"current time{self.hostmsg} acquired via SSH using '{cmd}'"
         return Trivial.str_to_float(stdout, what=what)
 
-    def _shell_test(self, path: str | Path, opt: str) -> bool:
+    def _shell_test(self, path: str | Path, opt: str | Sequence[str]) -> bool:
         """
         Execute the shell 'test' command to check properties of a file or directory.
 
         Args:
             path: The path to the file or directory to test.
-            opt: The option to pass to the 'test' command. For example:
+            opt: The option to pass to the 'test' command, or several options to run one 'test'
+                 command for each. For example:
                  '-f' check if the path exists and is a regular file,
                  '-d' check if the path exists and is a directory.
 
         Returns:
-            True if the 'test' command succeeds (exit code 0), False otherwise.
+            True if the 'test' command succeeds (exit code 0) for at least one option, False
+            otherwise.
         """
 
-        test_cmd = f"test {opt} {shlex.quote(str(path))}"
+        opts = (opt,) if isinstance(opt, str) else opt
+        qpath = shlex.quote(str(path))
+        test_cmd = " || ".join(f"test {test_opt} {qpath}" for test_opt in opts)
         cmd = f"sh -c {shlex.quote(test_cmd)}"
         try:
             stdout, stderr, exitcode = self.run(cmd)
@@ -2075,7 +2079,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkdir()'."""
 
-        if self._shell_test(dirpath, "-e"):
+        # The '-e' option follows symlinks, so add '-L' for dangling symlinks.
+        if self._shell_test(dirpath, ("-e", "-L")):
             if not exist_ok:
                 raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg}")
             if not self._shell_test(dirpath, "-d"):
@@ -2122,7 +2127,8 @@ except OSError as err:
     def mkfifo(self, path: str | Path, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkfifo()'."""
 
-        if self._shell_test(path, "-e"):
+        # The '-e' option follows symlinks, so add '-L' for dangling symlinks.
+        if self._shell_test(path, ("-e", "-L")):
             if exist_ok:
                 return
             raise ErrorExists(f"Path '{path}' already exists{self.hostmsg}")
