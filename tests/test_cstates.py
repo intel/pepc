@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import contextlib
+import io
 import logging
 import typing
 from pathlib import Path
@@ -200,6 +201,27 @@ def test_print_cstates_differing_values(caplog: pytest.LogCaptureFixture):
     residency_lines = [line for line in lines if "target residency" in line]
     assert len(residency_lines) == 1 and " for " not in residency_lines[0], \
            f"Expected one residency line without CPUs:\n{output}"
+
+def test_print_cstates_fobj(caplog: pytest.LogCaptureFixture):
+    """Test that the human output to a file object has the same lines as the output to the log."""
+
+    fobj = io.StringIO()
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        with _PepcPrinter.CStatesPrinter(pobj, cpuinfo) as printer, caplog.at_level(logging.INFO):
+            printer.print_cstates(csnames=["C1E"])
+        with _PepcPrinter.CStatesPrinter(pobj, cpuinfo, fobj=fobj) as printer:
+            printer.print_cstates(csnames=["C1E"])
+
+    log_lines = [rec.getMessage() for rec in caplog.records if rec.name.endswith("._PepcPrinter")]
+    assert len(log_lines) > 1, f"Expected several lines, got: {log_lines}"
+
+    output = fobj.getvalue()
+    assert output.endswith("\n"), f"No newline at the end of the output:\n{output!r}"
+    assert output.splitlines() == log_lines, f"Output to a file object:\n{output}\n" \
+                                             f"Output to the log:\n{log_lines}"
 
 def test_cstates_info_cpu_without_cpuidle(monkeypatch: pytest.MonkeyPatch):
     """

@@ -176,7 +176,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         Args:
             pobj: The properties object to print the properties for (e.g., 'PStates', 'CStates').
             cpuinfo: The 'CPUInfo' object initialized for the same host as 'pobj'.
-            fobj: File object to print output to. Defaults to standard output.
+            fobj: File object to print output to. By default, print the human-readable output as
+                  log messages and the YAML output to standard output.
             fmt: Output format. Supported values are 'human' (human-readable) and 'yaml' (YAML
                  format).
         """
@@ -197,14 +198,14 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
     def _print(self, msg: str):
         """
-        Print a message to the designated output.
+        Print a message as a line to the designated output.
 
         Args:
-            msg: The message to print.
+            msg: The message to print, without a trailing newline.
         """
 
         if self._fobj:
-            self._fobj.write(msg)
+            self._fobj.write(f"{msg}\n")
         else:
             _LOG.info(msg)
 
