@@ -35,6 +35,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorBadOrder,
     ErrorNotSupported,
     ErrorOutOfRange,
+    ErrorVerifyFailed,
 )
 
 if typing.TYPE_CHECKING:
@@ -545,8 +546,17 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         if not self._verify:
             self._sysfs_io.write_paths_int(paths_iter, freq // 1000, what=what, su=True)
         else:
-            self._sysfs_io.write_paths_verify_int(paths_iter, freq // 1000, what=what,
-                                                  retries=retries, sleep=sleep, su=True)
+            try:
+                self._sysfs_io.write_paths_verify_int(paths_iter, freq // 1000, what=what,
+                                                      retries=retries, sleep=sleep, su=True)
+            except ErrorVerifyFailed as err:
+                expected = err.attrs.get("expected")
+                actual = err.attrs.get("actual")
+                if not isinstance(expected, int) or not isinstance(actual, int):
+                    raise
+
+                # The sysfs files use kHz, convert the values to Hz.
+                raise err.copy(expected=expected * 1000, actual=actual * 1000) from err
 
     def _set_freq_sysfs(self, freq: int, ftype: _SysfsFileType, cpus: Sequence[int]):
         """
@@ -560,9 +570,9 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorNotSupported: The CPU frequency sysfs file does not exist.
             ErrorIO: An I/O error occurred, 'attrs' has the CPU number and the sysfs path.
-            ErrorVerifyFailed: The frequency could not be set or verified after retries.
-                               The exception includes the CPU number, sysfs path, expected
-                               value, and actual value read from sysfs.
+            ErrorVerifyFailed: The frequency could not be set or verified after retries. 'attrs'
+                               has the CPU number, the sysfs path, and the written and the read
+                               back frequencies in Hz.
             ErrorOutOfRange: The CPU frequency value is outside the allowed range.
             ErrorBadOrder: Min. CPU frequency is greater than max. CPU frequency and vice versa.
         """

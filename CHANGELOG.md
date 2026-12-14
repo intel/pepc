@@ -60,6 +60,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix sysfs write errors on the local host, such as `pepc pstates config --epp`
   failing with the `performance` governor, reported as "Method '__exit__()'
   failed" without the hint about the governor.
+- Fix `pepc pstates config --min-freq` and `--max-freq` crashing with
+  `TypeError` when the frequency does not read back as written and turbo is
+  disabled. Also show the hint with the supported frequencies, which was never
+  shown.
 
 ### Added
 

@@ -1056,6 +1056,21 @@ for path in paths:
 
         self.cache_add(path, val)
 
+    @staticmethod
+    def _verify_error_vals_to_int(err: ErrorVerifyFailed):
+        """
+        Convert the expected and actual values of a verification error to integers.
+
+        Args:
+            err: The verification error object. Its values that are not integer strings stay
+                 unchanged.
+        """
+
+        for key in ("expected", "actual"):
+            val = err.attrs.get(key)
+            if val is not None and Trivial.is_int(str(val)):
+                err.attrs[key] = int(str(val))
+
     def write_verify_int(self,
                          path: Path,
                          val: str | int,
@@ -1096,11 +1111,7 @@ for path in paths:
             try:
                 self._verify(path, val, what, retries, sleep)
             except ErrorVerifyFailed as err:
-                # Make sure the expected and actual values are of an integer type.
-                err.attrs["expected"] = intval
-                actual = err.attrs.get("actual")
-                if actual is not None and Trivial.is_int(str(actual)):
-                    err.attrs["actual"] = int(str(actual))
+                self._verify_error_vals_to_int(err)
                 raise
 
         self.cache_add(path, val)
@@ -1395,4 +1406,9 @@ for path in paths:
         """
 
         intval = Trivial.str_to_int(val, what=what)
-        self.write_paths_verify(paths, str(intval), what=what, retries=retries, sleep=sleep, su=su)
+        try:
+            self.write_paths_verify(paths, str(intval), what=what, retries=retries, sleep=sleep,
+                                    su=su)
+        except ErrorVerifyFailed as err:
+            self._verify_error_vals_to_int(err)
+            raise

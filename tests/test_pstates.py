@@ -18,7 +18,12 @@ import typing
 import pytest
 
 from pepclibs import EPP, CPUInfo, PStates, _CPPCSysfs, _CPUFreqSysfs
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+    ErrorVerifyFailed,
+)
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -445,6 +450,45 @@ def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):
 
         assert "does not allow for changing it" in str(excinfo.value)
         assert excinfo.value.attrs.get("cpu") == 0
+
+class _DiscardFile(io.StringIO):
+    """A file object that drops writes, like a sysfs file the kernel does not change."""
+
+    def write(self, s: str) -> int:
+        """Drop the written data."""
+
+        return len(s)
+
+def test_max_freq_mismatch_turbo_hint(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a max. CPU frequency that does not read back as written, with turbo disabled,
+    reports a hint about the base frequency.
+    """
+
+    path = "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq"
+
+    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
+        pobj.set_prop_cpus("turbo", "off", cpuinfo.get_cpus())
+
+        orig_open = pman.open
+
+        def _open(fpath: str | Path, mode: str, su: bool = False):
+            """Drop writes to the max. CPU frequency sysfs file of CPU 0."""
+
+            if str(fpath) == path and mode != "r":
+                return _DiscardFile()
+            return orig_open(fpath, mode, su=su)
+
+        monkeypatch.setattr(pman, "open", _open)
+
+        with pytest.raises(ErrorVerifyFailed) as excinfo:
+            pobj.set_prop_cpus("max_freq", 3000000000, [0], mnames=("sysfs",))
+
+        assert "turbo is disabled" in str(excinfo.value)
+        attrs = excinfo.value.attrs
+        assert (attrs.get("expected"), attrs.get("actual")) == (3000000000, 3900000000)
 
 class _FailingFile(io.StringIO):
     """A file object that fails reads, like an ACPI CPPC sysfs file the kernel cannot read."""
