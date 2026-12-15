@@ -20,7 +20,8 @@ from pathlib import Path
 import pytest
 
 from pepclibs import CPUIdle, CPUInfo, CStates
-from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorNotSupported
+from pepclibs.helperlibs import LocalProcessManager, Trivial
+from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorNotSupported, ErrorPermissionDenied
 from pepctools import _PepcPrinter
 from tests import _PropsCommon, _TestsCommon
 
@@ -265,6 +266,84 @@ def test_cstates_info_cpu_without_cpuidle(monkeypatch: pytest.MonkeyPatch):
                                  f"expected {cpus}"
     assert result[1] == {}, f"CPU 1 has no 'cpuidle' directory, but got: {result[1]}"
     assert result[0] and result[2], "CPUs 0 and 2 have no C-states information"
+
+def _make_cpuidle_tree(basepath: Path):
+    """
+    Create a fake '/sys/devices/system/cpu' tree for C-state directory listing tests. CPU 0 has 12
+    C-state directories and entries that are not C-state directories, CPU 1 has no 'cpuidle'
+    directory, and CPU 2 has an empty one.
+
+    Args:
+        basepath: The directory to create the tree in.
+    """
+
+    cpuidle_path = basepath / "cpu0" / "cpuidle"
+    for idx in range(12):
+        (cpuidle_path / f"state{idx}").mkdir(parents=True)
+
+    for name in ("state", "stateX", "driver"):
+        (cpuidle_path / name).mkdir()
+    (cpuidle_path / "state12").write_text("")
+
+    (basepath / "cpu1").mkdir()
+    (basepath / "cpu2" / "cpuidle").mkdir(parents=True)
+
+@pytest.mark.parametrize("remote", (False, True), ids=("local", "remote"))
+def test_cstate_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, remote: bool):
+    """
+    Test that listing C-state directories gives the same result with the local host code and with
+    the remote host code, which runs a Python script on the target host.
+    """
+
+    _make_cpuidle_tree(tmp_path)
+
+    cpus = [2, 0, 1]
+    cpuidle_path = tmp_path / "cpu0" / "cpuidle"
+    expected: list[Path] = []
+    for idx in range(12):
+        expected.append(cpuidle_path / f"state{idx}")
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         CPUIdle.CPUIdle(pman=pman, cpuinfo=cpuinfo, enable_cache=False) as cpuidle:
+        monkeypatch.setattr(cpuidle, "_sysfs_base", tmp_path)
+        # Remote hosts run a script to list the directories. Run it on the local host.
+        monkeypatch.setattr(pman, "is_remote", remote)
+
+        # pylint: disable-next=protected-access
+        result = list(cpuidle._get_cstate_dirs(cpus))
+
+    assert result == expected, f"Bad C-state directories:\n{result}\nexpected:\n{expected}"
+
+@pytest.mark.parametrize("remote", (False, True), ids=("local", "remote"))
+def test_cstate_dirs_permission_denied(tmp_path: Path,
+                                       monkeypatch: pytest.MonkeyPatch,
+                                       remote: bool):
+    """
+    Test that listing C-state directories raises 'ErrorPermissionDenied' for an unreadable
+    'cpuidle' directory with the local host code and with the remote host code.
+    """
+
+    if Trivial.is_root():
+        pytest.skip("The superuser can read a directory without read permissions")
+
+    cpuidle_path = tmp_path / "cpu0" / "cpuidle"
+    (cpuidle_path / "state0").mkdir(parents=True)
+    cpuidle_path.chmod(0)
+
+    try:
+        with LocalProcessManager.LocalProcessManager() as pman, \
+             CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+             CPUIdle.CPUIdle(pman=pman, cpuinfo=cpuinfo, enable_cache=False) as cpuidle:
+            monkeypatch.setattr(cpuidle, "_sysfs_base", tmp_path)
+            # Remote hosts run a script to list the directories. Run it on the local host.
+            monkeypatch.setattr(pman, "is_remote", remote)
+
+            with pytest.raises(ErrorPermissionDenied):
+                # pylint: disable-next=protected-access
+                list(cpuidle._get_cstate_dirs([0]))
+    finally:
+        cpuidle_path.chmod(0o755)
 
 def test_reduce_cpus_ioscope_partial_group():
     """
