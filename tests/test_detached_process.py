@@ -68,7 +68,7 @@ def _cleanup_detached(pman: ProcessManagerType,
 
     pman.rmtree(tmpdir)
 
-def _wait_for_detached(dproc: DetachedProcessType, exited: bool = True):
+def _wait_for_detached(dproc: DetachedProcessType, exited: bool = True) -> None:
     """
     Wait for a detached process to exit or to write its exit code.
 

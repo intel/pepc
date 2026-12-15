@@ -996,7 +996,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         return self._is_root
 
     @staticmethod
-    def _check_env(env: dict[str, str] | None):
+    def _check_env(env: dict[str, str] | None) -> None:
         """
         Check that the environment variable names are valid shell variable names.
 
