@@ -133,6 +133,10 @@ _DEFAULT_DATASETS: Final = MappingProxyType({
     "tests.test_percpucache": ("bdwup0", "srf2"),
     # PM QoS is a Linux kernel feature, not CPU-architecture specific. One dataset is enough.
     "tests.test_pmqos_cmdl": ("bdwup0",),
+    # The remote code paths compare with the local ones. Use the topology shapes of
+    # 'test_optarget', where 'bdwup0' has no MSR support, and 'spr1' as a multi-package server
+    # with HWP package control.
+    "tests.test_remote_paths": ("bdwup0", "adl0", "clxap1", "srf2", "spr1"),
 })
 
 def pytest_addoption(parser: pytest.Parser):
