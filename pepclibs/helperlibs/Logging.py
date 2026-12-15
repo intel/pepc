@@ -400,13 +400,15 @@ class Logger(logging.Logger):
 
         return self
 
-    def configure_log_file(self, fpath: Path, contents: str = "") -> Path:
+    def configure_log_file(self, fpath: Path, contents: str = "", colored: bool = True) -> Path:
         """
         Configure the logger to mirror all stdout and stderr messages to the specified log file.
 
         Args:
             fpath: The file path to mirror the output to.
             contents: The initial contents to write to the log file.
+            colored: Use the colors of the console output in the log file, if the console output
+                     is colored. If 'False', write the log file without colors.
 
         Returns:
             The log file path, same as 'fpath'.
@@ -420,7 +422,7 @@ class Logger(logging.Logger):
                 msg = Error(str(err)).indent(2)
                 raise Error(f"Failed to write to '{fpath}':\n{msg}") from None
 
-        if self.colored:
+        if self.colored and colored:
             colors = self._colors
         else:
             colors = {}
