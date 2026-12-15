@@ -6037,15 +6037,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy78/related_cpus|78
 rw|/sys/devices/system/cpu/cpufreq/policy78/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy78/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy78/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/time_in_state|2800000 140
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/time_in_state|2100000 3
-rw|/sys/devices/system/cpu/cpufreq/policy78/stats/time_in_state|1500000 192977
 rw|/sys/devices/system/cpu/cpufreq/policy78/affected_cpus|78
 rw|/sys/devices/system/cpu/cpufreq/policy78/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy78/cpuinfo_transition_latency|0
@@ -6066,15 +6057,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy11/related_cpus|11
 rw|/sys/devices/system/cpu/cpufreq/policy11/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy11/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy11/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/trans_table|  2100000:         1         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/trans_table|  1500000:         3         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/time_in_state|2800000 380
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/time_in_state|2100000 53
-rw|/sys/devices/system/cpu/cpufreq/policy11/stats/time_in_state|1500000 192706
 rw|/sys/devices/system/cpu/cpufreq/policy11/affected_cpus|11
 rw|/sys/devices/system/cpu/cpufreq/policy11/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy11/cpuinfo_transition_latency|0
@@ -6095,15 +6077,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy102/related_cpus|102
 rw|/sys/devices/system/cpu/cpufreq/policy102/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy102/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy102/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/trans_table|  1500000:         2         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/time_in_state|2800000 197
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/time_in_state|2100000 226
-rw|/sys/devices/system/cpu/cpufreq/policy102/stats/time_in_state|1500000 192690
 rw|/sys/devices/system/cpu/cpufreq/policy102/affected_cpus|102
 rw|/sys/devices/system/cpu/cpufreq/policy102/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy102/cpuinfo_transition_latency|0
@@ -6124,15 +6097,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy8/related_cpus|8
 rw|/sys/devices/system/cpu/cpufreq/policy8/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy8/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy8/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/total_trans|13
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/time_in_state|2800000 46
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/time_in_state|2100000 395
-rw|/sys/devices/system/cpu/cpufreq/policy8/stats/time_in_state|1500000 192699
 rw|/sys/devices/system/cpu/cpufreq/policy8/affected_cpus|8
 rw|/sys/devices/system/cpu/cpufreq/policy8/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy8/cpuinfo_transition_latency|0
@@ -6153,15 +6117,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy68/related_cpus|68
 rw|/sys/devices/system/cpu/cpufreq/policy68/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy68/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy68/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/trans_table|  2800000:         0         1         1 
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/total_trans|4
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/time_in_state|2800000 102
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/time_in_state|2100000 310
-rw|/sys/devices/system/cpu/cpufreq/policy68/stats/time_in_state|1500000 192711
 rw|/sys/devices/system/cpu/cpufreq/policy68/affected_cpus|68
 rw|/sys/devices/system/cpu/cpufreq/policy68/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy68/cpuinfo_transition_latency|0
@@ -6182,15 +6137,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy96/related_cpus|96
 rw|/sys/devices/system/cpu/cpufreq/policy96/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy96/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy96/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/trans_table|  1500000:         6         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/total_trans|16
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/time_in_state|2800000 334
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/time_in_state|2100000 14
-rw|/sys/devices/system/cpu/cpufreq/policy96/stats/time_in_state|1500000 192768
 rw|/sys/devices/system/cpu/cpufreq/policy96/affected_cpus|96
 rw|/sys/devices/system/cpu/cpufreq/policy96/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy96/cpuinfo_transition_latency|0
@@ -6211,15 +6157,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy120/related_cpus|120
 rw|/sys/devices/system/cpu/cpufreq/policy120/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy120/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy120/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/trans_table|  2800000:         0         2         3 
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/time_in_state|2800000 289
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/time_in_state|2100000 45
-rw|/sys/devices/system/cpu/cpufreq/policy120/stats/time_in_state|1500000 192774
 rw|/sys/devices/system/cpu/cpufreq/policy120/affected_cpus|120
 rw|/sys/devices/system/cpu/cpufreq/policy120/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy120/cpuinfo_transition_latency|0
@@ -6240,15 +6177,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy58/related_cpus|58
 rw|/sys/devices/system/cpu/cpufreq/policy58/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy58/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy58/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/total_trans|6
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/time_in_state|2800000 295
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy58/stats/time_in_state|1500000 192831
 rw|/sys/devices/system/cpu/cpufreq/policy58/affected_cpus|58
 rw|/sys/devices/system/cpu/cpufreq/policy58/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy58/cpuinfo_transition_latency|0
@@ -6269,15 +6197,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy86/related_cpus|86
 rw|/sys/devices/system/cpu/cpufreq/policy86/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy86/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy86/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/trans_table|  2100000:         3         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/trans_table|  1500000:         2         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/time_in_state|2800000 336
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/time_in_state|2100000 2
-rw|/sys/devices/system/cpu/cpufreq/policy86/stats/time_in_state|1500000 192781
 rw|/sys/devices/system/cpu/cpufreq/policy86/affected_cpus|86
 rw|/sys/devices/system/cpu/cpufreq/policy86/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy86/cpuinfo_transition_latency|0
@@ -6298,15 +6217,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy110/related_cpus|110
 rw|/sys/devices/system/cpu/cpufreq/policy110/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy110/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy110/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/time_in_state|2800000 246
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy110/stats/time_in_state|1500000 192864
 rw|/sys/devices/system/cpu/cpufreq/policy110/affected_cpus|110
 rw|/sys/devices/system/cpu/cpufreq/policy110/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy110/cpuinfo_transition_latency|0
@@ -6327,15 +6237,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy48/related_cpus|48
 rw|/sys/devices/system/cpu/cpufreq/policy48/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy48/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy48/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/trans_table|  1500000:         5         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/time_in_state|2800000 92
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/time_in_state|2100000 25
-rw|/sys/devices/system/cpu/cpufreq/policy48/stats/time_in_state|1500000 193012
 rw|/sys/devices/system/cpu/cpufreq/policy48/affected_cpus|48
 rw|/sys/devices/system/cpu/cpufreq/policy48/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy48/cpuinfo_transition_latency|0
@@ -6356,15 +6257,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy76/related_cpus|76
 rw|/sys/devices/system/cpu/cpufreq/policy76/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy76/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy76/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/time_in_state|2800000 64
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy76/stats/time_in_state|1500000 193058
 rw|/sys/devices/system/cpu/cpufreq/policy76/affected_cpus|76
 rw|/sys/devices/system/cpu/cpufreq/policy76/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy76/cpuinfo_transition_latency|0
@@ -6385,15 +6277,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy100/related_cpus|100
 rw|/sys/devices/system/cpu/cpufreq/policy100/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy100/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy100/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/total_trans|8
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/time_in_state|2800000 28
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy100/stats/time_in_state|1500000 193086
 rw|/sys/devices/system/cpu/cpufreq/policy100/affected_cpus|100
 rw|/sys/devices/system/cpu/cpufreq/policy100/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy100/cpuinfo_transition_latency|0
@@ -6414,15 +6297,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy38/related_cpus|38
 rw|/sys/devices/system/cpu/cpufreq/policy38/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy38/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy38/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/trans_table|  2800000:         0         1         9 
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/trans_table|  1500000:         8         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/total_trans|25
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/time_in_state|2800000 149
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/time_in_state|2100000 20
-rw|/sys/devices/system/cpu/cpufreq/policy38/stats/time_in_state|1500000 192963
 rw|/sys/devices/system/cpu/cpufreq/policy38/affected_cpus|38
 rw|/sys/devices/system/cpu/cpufreq/policy38/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy38/cpuinfo_transition_latency|0
@@ -6443,15 +6317,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy6/related_cpus|6
 rw|/sys/devices/system/cpu/cpufreq/policy6/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy6/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy6/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state|2800000 58
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state|2100000 6
-rw|/sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state|1500000 193077
 rw|/sys/devices/system/cpu/cpufreq/policy6/affected_cpus|6
 rw|/sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy6/cpuinfo_transition_latency|0
@@ -6472,15 +6337,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy66/related_cpus|66
 rw|/sys/devices/system/cpu/cpufreq/policy66/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy66/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy66/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/trans_table|  1500000:         1         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/time_in_state|2800000 82
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/time_in_state|2100000 38
-rw|/sys/devices/system/cpu/cpufreq/policy66/stats/time_in_state|1500000 193004
 rw|/sys/devices/system/cpu/cpufreq/policy66/affected_cpus|66
 rw|/sys/devices/system/cpu/cpufreq/policy66/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy66/cpuinfo_transition_latency|0
@@ -6501,15 +6357,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy94/related_cpus|94
 rw|/sys/devices/system/cpu/cpufreq/policy94/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy94/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy94/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/trans_table|  1500000:         0         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/time_in_state|2800000 84
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/time_in_state|2100000 346
-rw|/sys/devices/system/cpu/cpufreq/policy94/stats/time_in_state|1500000 192687
 rw|/sys/devices/system/cpu/cpufreq/policy94/affected_cpus|94
 rw|/sys/devices/system/cpu/cpufreq/policy94/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy94/cpuinfo_transition_latency|0
@@ -6530,15 +6377,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy28/related_cpus|28
 rw|/sys/devices/system/cpu/cpufreq/policy28/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy28/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy28/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/trans_table|  2800000:         0         1         6 
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/trans_table|  1500000:         5         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/time_in_state|2800000 182
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/time_in_state|2100000 12
-rw|/sys/devices/system/cpu/cpufreq/policy28/stats/time_in_state|1500000 192940
 rw|/sys/devices/system/cpu/cpufreq/policy28/affected_cpus|28
 rw|/sys/devices/system/cpu/cpufreq/policy28/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy28/cpuinfo_transition_latency|0
@@ -6559,15 +6397,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy119/related_cpus|119
 rw|/sys/devices/system/cpu/cpufreq/policy119/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy119/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy119/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/time_in_state|2800000 203
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/time_in_state|2100000 5
-rw|/sys/devices/system/cpu/cpufreq/policy119/stats/time_in_state|1500000 192901
 rw|/sys/devices/system/cpu/cpufreq/policy119/affected_cpus|119
 rw|/sys/devices/system/cpu/cpufreq/policy119/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy119/cpuinfo_transition_latency|0
@@ -6588,15 +6417,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy56/related_cpus|56
 rw|/sys/devices/system/cpu/cpufreq/policy56/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy56/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy56/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/trans_table|  2800000:         0         1         6 
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/trans_table|  1500000:         6         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/time_in_state|2800000 219
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/time_in_state|2100000 12
-rw|/sys/devices/system/cpu/cpufreq/policy56/stats/time_in_state|1500000 192896
 rw|/sys/devices/system/cpu/cpufreq/policy56/affected_cpus|56
 rw|/sys/devices/system/cpu/cpufreq/policy56/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy56/cpuinfo_transition_latency|0
@@ -6617,15 +6437,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy84/related_cpus|84
 rw|/sys/devices/system/cpu/cpufreq/policy84/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy84/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy84/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/trans_table|  2100000:         3         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/trans_table|  1500000:         0         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/time_in_state|2800000 239
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/time_in_state|2100000 3
-rw|/sys/devices/system/cpu/cpufreq/policy84/stats/time_in_state|1500000 192877
 rw|/sys/devices/system/cpu/cpufreq/policy84/affected_cpus|84
 rw|/sys/devices/system/cpu/cpufreq/policy84/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy84/cpuinfo_transition_latency|0
@@ -6646,15 +6457,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy18/related_cpus|18
 rw|/sys/devices/system/cpu/cpufreq/policy18/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy18/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy18/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/trans_table|  1500000:         0         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/time_in_state|2800000 4
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy18/stats/time_in_state|1500000 193134
 rw|/sys/devices/system/cpu/cpufreq/policy18/affected_cpus|18
 rw|/sys/devices/system/cpu/cpufreq/policy18/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy18/cpuinfo_transition_latency|0
@@ -6675,15 +6477,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy109/related_cpus|109
 rw|/sys/devices/system/cpu/cpufreq/policy109/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy109/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy109/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/total_trans|4
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/time_in_state|2800000 361
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy109/stats/time_in_state|1500000 192751
 rw|/sys/devices/system/cpu/cpufreq/policy109/affected_cpus|109
 rw|/sys/devices/system/cpu/cpufreq/policy109/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy109/cpuinfo_transition_latency|0
@@ -6704,15 +6497,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy46/related_cpus|46
 rw|/sys/devices/system/cpu/cpufreq/policy46/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy46/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy46/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/trans_table|  2800000:         0         0         9 
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/trans_table|  1500000:         9         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/time_in_state|2800000 476
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy46/stats/time_in_state|1500000 192654
 rw|/sys/devices/system/cpu/cpufreq/policy46/affected_cpus|46
 rw|/sys/devices/system/cpu/cpufreq/policy46/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy46/cpuinfo_transition_latency|0
@@ -6733,15 +6517,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy74/related_cpus|74
 rw|/sys/devices/system/cpu/cpufreq/policy74/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy74/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy74/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/trans_table|  1500000:         4         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/time_in_state|2800000 60
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/time_in_state|2100000 3
-rw|/sys/devices/system/cpu/cpufreq/policy74/stats/time_in_state|1500000 193059
 rw|/sys/devices/system/cpu/cpufreq/policy74/affected_cpus|74
 rw|/sys/devices/system/cpu/cpufreq/policy74/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy74/cpuinfo_transition_latency|0
@@ -6762,15 +6537,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy36/related_cpus|36
 rw|/sys/devices/system/cpu/cpufreq/policy36/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy36/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy36/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/trans_table|  1500000:         5         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/time_in_state|2800000 247
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/time_in_state|2100000 33
-rw|/sys/devices/system/cpu/cpufreq/policy36/stats/time_in_state|1500000 192853
 rw|/sys/devices/system/cpu/cpufreq/policy36/affected_cpus|36
 rw|/sys/devices/system/cpu/cpufreq/policy36/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy36/cpuinfo_transition_latency|0
@@ -6791,15 +6557,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy127/related_cpus|127
 rw|/sys/devices/system/cpu/cpufreq/policy127/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy127/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy127/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/trans_table|  2800000:         0         1        10 
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/trans_table|  2100000:         1         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/trans_table|  1500000:        10         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/total_trans|30
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/time_in_state|2800000 946
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/time_in_state|2100000 120
-rw|/sys/devices/system/cpu/cpufreq/policy127/stats/time_in_state|1500000 192040
 rw|/sys/devices/system/cpu/cpufreq/policy127/affected_cpus|127
 rw|/sys/devices/system/cpu/cpufreq/policy127/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy127/cpuinfo_transition_latency|0
@@ -6821,15 +6578,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy4/related_cpus|4
 rw|/sys/devices/system/cpu/cpufreq/policy4/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy4/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy4/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/trans_table|  2800000:         0         0        12 
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/trans_table|  2100000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/trans_table|  1500000:         9         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/total_trans|25
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/time_in_state|2800000 338
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/time_in_state|2100000 3
-rw|/sys/devices/system/cpu/cpufreq/policy4/stats/time_in_state|1500000 192801
 rw|/sys/devices/system/cpu/cpufreq/policy4/affected_cpus|4
 rw|/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_transition_latency|0
@@ -6850,15 +6598,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy64/related_cpus|64
 rw|/sys/devices/system/cpu/cpufreq/policy64/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy64/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy64/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/trans_table|  1500000:         4         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/time_in_state|2800000 91
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/time_in_state|2100000 98
-rw|/sys/devices/system/cpu/cpufreq/policy64/stats/time_in_state|1500000 192935
 rw|/sys/devices/system/cpu/cpufreq/policy64/affected_cpus|64
 rw|/sys/devices/system/cpu/cpufreq/policy64/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy64/cpuinfo_transition_latency|0
@@ -6880,15 +6619,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy92/related_cpus|92
 rw|/sys/devices/system/cpu/cpufreq/policy92/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy92/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy92/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/trans_table|  1500000:         4         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/time_in_state|2800000 384
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy92/stats/time_in_state|1500000 192734
 rw|/sys/devices/system/cpu/cpufreq/policy92/affected_cpus|92
 rw|/sys/devices/system/cpu/cpufreq/policy92/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy92/cpuinfo_transition_latency|0
@@ -6909,15 +6639,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy26/related_cpus|26
 rw|/sys/devices/system/cpu/cpufreq/policy26/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy26/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy26/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/trans_table|  2800000:         0         1         1 
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/trans_table|  1500000:         1         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/total_trans|6
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/time_in_state|2800000 113
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/time_in_state|2100000 140
-rw|/sys/devices/system/cpu/cpufreq/policy26/stats/time_in_state|1500000 192882
 rw|/sys/devices/system/cpu/cpufreq/policy26/affected_cpus|26
 rw|/sys/devices/system/cpu/cpufreq/policy26/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy26/cpuinfo_transition_latency|0
@@ -6938,15 +6659,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy117/related_cpus|117
 rw|/sys/devices/system/cpu/cpufreq/policy117/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy117/scaling_cur_freq|2100000
 rw|/sys/devices/system/cpu/cpufreq/policy117/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/trans_table|  2800000:         0         1         2 
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/time_in_state|2800000 198
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/time_in_state|2100000 228
-rw|/sys/devices/system/cpu/cpufreq/policy117/stats/time_in_state|1500000 192684
 rw|/sys/devices/system/cpu/cpufreq/policy117/affected_cpus|117
 rw|/sys/devices/system/cpu/cpufreq/policy117/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy117/cpuinfo_transition_latency|0
@@ -6967,15 +6679,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy54/related_cpus|54
 rw|/sys/devices/system/cpu/cpufreq/policy54/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy54/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy54/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/trans_table|  2800000:         0         0         7 
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/trans_table|  1500000:         7         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/time_in_state|2800000 338
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy54/stats/time_in_state|1500000 192789
 rw|/sys/devices/system/cpu/cpufreq/policy54/affected_cpus|54
 rw|/sys/devices/system/cpu/cpufreq/policy54/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy54/cpuinfo_transition_latency|0
@@ -6996,15 +6699,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy82/related_cpus|82
 rw|/sys/devices/system/cpu/cpufreq/policy82/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy82/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy82/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/time_in_state|2800000 239
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy82/stats/time_in_state|1500000 192882
 rw|/sys/devices/system/cpu/cpufreq/policy82/affected_cpus|82
 rw|/sys/devices/system/cpu/cpufreq/policy82/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy82/cpuinfo_transition_latency|0
@@ -7025,15 +6719,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy16/related_cpus|16
 rw|/sys/devices/system/cpu/cpufreq/policy16/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy16/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy16/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/trans_table|  2800000:         0         1         7 
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/trans_table|  1500000:         7         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/time_in_state|2800000 545
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/time_in_state|2100000 193
-rw|/sys/devices/system/cpu/cpufreq/policy16/stats/time_in_state|1500000 192400
 rw|/sys/devices/system/cpu/cpufreq/policy16/affected_cpus|16
 rw|/sys/devices/system/cpu/cpufreq/policy16/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy16/cpuinfo_transition_latency|0
@@ -7054,15 +6739,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy107/related_cpus|107
 rw|/sys/devices/system/cpu/cpufreq/policy107/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy107/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy107/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/time_in_state|2800000 416
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy107/stats/time_in_state|1500000 192696
 rw|/sys/devices/system/cpu/cpufreq/policy107/affected_cpus|107
 rw|/sys/devices/system/cpu/cpufreq/policy107/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy107/cpuinfo_transition_latency|0
@@ -7083,15 +6759,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy44/related_cpus|44
 rw|/sys/devices/system/cpu/cpufreq/policy44/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy44/scaling_cur_freq|3717723
 rw|/sys/devices/system/cpu/cpufreq/policy44/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/trans_table|  1500000:         4         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/time_in_state|2800000 1010
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/time_in_state|2100000 8
-rw|/sys/devices/system/cpu/cpufreq/policy44/stats/time_in_state|1500000 192112
 rw|/sys/devices/system/cpu/cpufreq/policy44/affected_cpus|44
 rw|/sys/devices/system/cpu/cpufreq/policy44/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy44/cpuinfo_transition_latency|0
@@ -7112,15 +6779,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy72/related_cpus|72
 rw|/sys/devices/system/cpu/cpufreq/policy72/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy72/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy72/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/trans_table|  2800000:         0         0         9 
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/trans_table|  2100000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/trans_table|  1500000:         9         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/total_trans|26
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/time_in_state|2800000 615
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/time_in_state|2100000 54
-rw|/sys/devices/system/cpu/cpufreq/policy72/stats/time_in_state|1500000 192455
 rw|/sys/devices/system/cpu/cpufreq/policy72/affected_cpus|72
 rw|/sys/devices/system/cpu/cpufreq/policy72/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy72/cpuinfo_transition_latency|0
@@ -7141,15 +6799,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy34/related_cpus|34
 rw|/sys/devices/system/cpu/cpufreq/policy34/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy34/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy34/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/trans_table|  1500000:         1         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/time_in_state|2800000 44
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy34/stats/time_in_state|1500000 193088
 rw|/sys/devices/system/cpu/cpufreq/policy34/affected_cpus|34
 rw|/sys/devices/system/cpu/cpufreq/policy34/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy34/cpuinfo_transition_latency|0
@@ -7170,15 +6819,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy125/related_cpus|125
 rw|/sys/devices/system/cpu/cpufreq/policy125/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy125/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy125/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/time_in_state|2800000 84
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy125/stats/time_in_state|1500000 193024
 rw|/sys/devices/system/cpu/cpufreq/policy125/affected_cpus|125
 rw|/sys/devices/system/cpu/cpufreq/policy125/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy125/cpuinfo_transition_latency|0
@@ -7199,15 +6839,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy2/related_cpus|2
 rw|/sys/devices/system/cpu/cpufreq/policy2/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy2/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy2/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/trans_table|  2800000:         0         1         9 
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/trans_table|  2100000:         2         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/trans_table|  1500000:         7         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/total_trans|24
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/time_in_state|2800000 99
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/time_in_state|2100000 118
-rw|/sys/devices/system/cpu/cpufreq/policy2/stats/time_in_state|1500000 192925
 rw|/sys/devices/system/cpu/cpufreq/policy2/affected_cpus|2
 rw|/sys/devices/system/cpu/cpufreq/policy2/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy2/cpuinfo_transition_latency|0
@@ -7228,15 +6859,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy62/related_cpus|62
 rw|/sys/devices/system/cpu/cpufreq/policy62/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy62/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy62/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/time_in_state|2800000 0
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy62/stats/time_in_state|1500000 193127
 rw|/sys/devices/system/cpu/cpufreq/policy62/affected_cpus|62
 rw|/sys/devices/system/cpu/cpufreq/policy62/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy62/cpuinfo_transition_latency|0
@@ -7257,15 +6879,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy90/related_cpus|90
 rw|/sys/devices/system/cpu/cpufreq/policy90/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy90/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy90/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/trans_table|  1500000:         0         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/time_in_state|2800000 87
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/time_in_state|2100000 318
-rw|/sys/devices/system/cpu/cpufreq/policy90/stats/time_in_state|1500000 192713
 rw|/sys/devices/system/cpu/cpufreq/policy90/affected_cpus|90
 rw|/sys/devices/system/cpu/cpufreq/policy90/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy90/cpuinfo_transition_latency|0
@@ -7286,15 +6899,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy24/related_cpus|24
 rw|/sys/devices/system/cpu/cpufreq/policy24/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy24/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy24/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/trans_table|  2800000:         0         2         3 
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/trans_table|  2100000:         1         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/trans_table|  1500000:         3         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/total_trans|16
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/time_in_state|2800000 158
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/time_in_state|2100000 84
-rw|/sys/devices/system/cpu/cpufreq/policy24/stats/time_in_state|1500000 192894
 rw|/sys/devices/system/cpu/cpufreq/policy24/affected_cpus|24
 rw|/sys/devices/system/cpu/cpufreq/policy24/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy24/cpuinfo_transition_latency|0
@@ -7315,15 +6919,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy115/related_cpus|115
 rw|/sys/devices/system/cpu/cpufreq/policy115/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy115/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy115/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/time_in_state|2800000 27
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy115/stats/time_in_state|1500000 193084
 rw|/sys/devices/system/cpu/cpufreq/policy115/affected_cpus|115
 rw|/sys/devices/system/cpu/cpufreq/policy115/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy115/cpuinfo_transition_latency|0
@@ -7344,15 +6939,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy52/related_cpus|52
 rw|/sys/devices/system/cpu/cpufreq/policy52/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy52/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy52/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/trans_table|  1500000:         6         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/time_in_state|2800000 483
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy52/stats/time_in_state|1500000 192645
 rw|/sys/devices/system/cpu/cpufreq/policy52/affected_cpus|52
 rw|/sys/devices/system/cpu/cpufreq/policy52/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy52/cpuinfo_transition_latency|0
@@ -7373,15 +6959,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy80/related_cpus|80
 rw|/sys/devices/system/cpu/cpufreq/policy80/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy80/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy80/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/time_in_state|2800000 42
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy80/stats/time_in_state|1500000 193079
 rw|/sys/devices/system/cpu/cpufreq/policy80/affected_cpus|80
 rw|/sys/devices/system/cpu/cpufreq/policy80/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy80/cpuinfo_transition_latency|0
@@ -7402,15 +6979,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy14/related_cpus|14
 rw|/sys/devices/system/cpu/cpufreq/policy14/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy14/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy14/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/trans_table|  1500000:         3         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/time_in_state|2800000 76
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/time_in_state|2100000 152
-rw|/sys/devices/system/cpu/cpufreq/policy14/stats/time_in_state|1500000 192911
 rw|/sys/devices/system/cpu/cpufreq/policy14/affected_cpus|14
 rw|/sys/devices/system/cpu/cpufreq/policy14/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy14/cpuinfo_transition_latency|0
@@ -7431,15 +6999,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy105/related_cpus|105
 rw|/sys/devices/system/cpu/cpufreq/policy105/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy105/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy105/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/total_trans|4
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/time_in_state|2800000 533
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy105/stats/time_in_state|1500000 192581
 rw|/sys/devices/system/cpu/cpufreq/policy105/affected_cpus|105
 rw|/sys/devices/system/cpu/cpufreq/policy105/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy105/cpuinfo_transition_latency|0
@@ -7460,15 +7019,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy42/related_cpus|42
 rw|/sys/devices/system/cpu/cpufreq/policy42/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy42/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy42/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/trans_table|  2800000:         0         0         7 
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/trans_table|  1500000:         6         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/time_in_state|2800000 446
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/time_in_state|2100000 18
-rw|/sys/devices/system/cpu/cpufreq/policy42/stats/time_in_state|1500000 192667
 rw|/sys/devices/system/cpu/cpufreq/policy42/affected_cpus|42
 rw|/sys/devices/system/cpu/cpufreq/policy42/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy42/cpuinfo_transition_latency|0
@@ -7489,15 +7039,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy70/related_cpus|70
 rw|/sys/devices/system/cpu/cpufreq/policy70/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy70/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy70/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/trans_table|  1500000:         1         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/time_in_state|2800000 15
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/time_in_state|2100000 105
-rw|/sys/devices/system/cpu/cpufreq/policy70/stats/time_in_state|1500000 193003
 rw|/sys/devices/system/cpu/cpufreq/policy70/affected_cpus|70
 rw|/sys/devices/system/cpu/cpufreq/policy70/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy70/cpuinfo_transition_latency|0
@@ -7518,15 +7059,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy99/related_cpus|99
 rw|/sys/devices/system/cpu/cpufreq/policy99/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy99/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy99/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/trans_table|  1500000:         5         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/total_trans|16
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/time_in_state|2800000 990
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/time_in_state|2100000 26
-rw|/sys/devices/system/cpu/cpufreq/policy99/stats/time_in_state|1500000 192101
 rw|/sys/devices/system/cpu/cpufreq/policy99/affected_cpus|99
 rw|/sys/devices/system/cpu/cpufreq/policy99/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy99/cpuinfo_transition_latency|0
@@ -7547,15 +7079,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy32/related_cpus|32
 rw|/sys/devices/system/cpu/cpufreq/policy32/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy32/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy32/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/trans_table|  2800000:         0         1        11 
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/trans_table|  2100000:         1         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/trans_table|  1500000:        11         5         0 
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/total_trans|34
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/time_in_state|2800000 717
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/time_in_state|2100000 201
-rw|/sys/devices/system/cpu/cpufreq/policy32/stats/time_in_state|1500000 192215
 rw|/sys/devices/system/cpu/cpufreq/policy32/affected_cpus|32
 rw|/sys/devices/system/cpu/cpufreq/policy32/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy32/cpuinfo_transition_latency|0
@@ -7576,15 +7099,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy123/related_cpus|123
 rw|/sys/devices/system/cpu/cpufreq/policy123/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy123/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy123/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/total_trans|4
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/time_in_state|2800000 375
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy123/stats/time_in_state|1500000 192734
 rw|/sys/devices/system/cpu/cpufreq/policy123/affected_cpus|123
 rw|/sys/devices/system/cpu/cpufreq/policy123/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy123/cpuinfo_transition_latency|0
@@ -7605,15 +7119,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy0/related_cpus|0
 rw|/sys/devices/system/cpu/cpufreq/policy0/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy0/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/trans_table|  2800000:         0         2         7 
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/trans_table|  2100000:         2         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/trans_table|  1500000:         6         5         0 
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/total_trans|27
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state|2800000 247
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state|2100000 354
-rw|/sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state|1500000 192543
 rw|/sys/devices/system/cpu/cpufreq/policy0/affected_cpus|0
 rw|/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_transition_latency|0
@@ -7634,15 +7139,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy60/related_cpus|60
 rw|/sys/devices/system/cpu/cpufreq/policy60/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy60/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy60/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/trans_table|  2800000:         0         0         7 
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/trans_table|  1500000:         6         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/time_in_state|2800000 522
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/time_in_state|2100000 44
-rw|/sys/devices/system/cpu/cpufreq/policy60/stats/time_in_state|1500000 192560
 rw|/sys/devices/system/cpu/cpufreq/policy60/affected_cpus|60
 rw|/sys/devices/system/cpu/cpufreq/policy60/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy60/cpuinfo_transition_latency|0
@@ -7663,15 +7159,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy89/related_cpus|89
 rw|/sys/devices/system/cpu/cpufreq/policy89/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy89/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy89/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/time_in_state|2800000 453
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/time_in_state|2100000 7
-rw|/sys/devices/system/cpu/cpufreq/policy89/stats/time_in_state|1500000 192658
 rw|/sys/devices/system/cpu/cpufreq/policy89/affected_cpus|89
 rw|/sys/devices/system/cpu/cpufreq/policy89/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy89/cpuinfo_transition_latency|0
@@ -7692,15 +7179,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy22/related_cpus|22
 rw|/sys/devices/system/cpu/cpufreq/policy22/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy22/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy22/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/trans_table|  2100000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/trans_table|  1500000:         1         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/time_in_state|2800000 40
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/time_in_state|2100000 2
-rw|/sys/devices/system/cpu/cpufreq/policy22/stats/time_in_state|1500000 193095
 rw|/sys/devices/system/cpu/cpufreq/policy22/affected_cpus|22
 rw|/sys/devices/system/cpu/cpufreq/policy22/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy22/cpuinfo_transition_latency|0
@@ -7721,15 +7199,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy113/related_cpus|113
 rw|/sys/devices/system/cpu/cpufreq/policy113/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy113/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy113/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/time_in_state|2800000 410
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy113/stats/time_in_state|1500000 192703
 rw|/sys/devices/system/cpu/cpufreq/policy113/affected_cpus|113
 rw|/sys/devices/system/cpu/cpufreq/policy113/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy113/cpuinfo_transition_latency|0
@@ -7750,15 +7219,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy50/related_cpus|50
 rw|/sys/devices/system/cpu/cpufreq/policy50/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy50/scaling_cur_freq|3719695
 rw|/sys/devices/system/cpu/cpufreq/policy50/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/trans_table|  2800000:         0         0         7 
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/trans_table|  1500000:         7         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/time_in_state|2800000 372
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy50/stats/time_in_state|1500000 192758
 rw|/sys/devices/system/cpu/cpufreq/policy50/affected_cpus|50
 rw|/sys/devices/system/cpu/cpufreq/policy50/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy50/cpuinfo_transition_latency|0
@@ -7779,15 +7239,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy79/related_cpus|79
 rw|/sys/devices/system/cpu/cpufreq/policy79/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy79/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy79/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/time_in_state|2800000 232
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/time_in_state|2100000 29
-rw|/sys/devices/system/cpu/cpufreq/policy79/stats/time_in_state|1500000 192861
 rw|/sys/devices/system/cpu/cpufreq/policy79/affected_cpus|79
 rw|/sys/devices/system/cpu/cpufreq/policy79/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy79/cpuinfo_transition_latency|0
@@ -7808,15 +7259,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy12/related_cpus|12
 rw|/sys/devices/system/cpu/cpufreq/policy12/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy12/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy12/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/total_trans|8
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/time_in_state|2800000 160
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy12/stats/time_in_state|1500000 192978
 rw|/sys/devices/system/cpu/cpufreq/policy12/affected_cpus|12
 rw|/sys/devices/system/cpu/cpufreq/policy12/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy12/cpuinfo_transition_latency|0
@@ -7837,15 +7279,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy103/related_cpus|103
 rw|/sys/devices/system/cpu/cpufreq/policy103/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy103/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy103/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/trans_table|  2800000:         0         1         2 
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/trans_table|  2100000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/trans_table|  1500000:         1         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/time_in_state|2800000 244
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/time_in_state|2100000 15
-rw|/sys/devices/system/cpu/cpufreq/policy103/stats/time_in_state|1500000 192856
 rw|/sys/devices/system/cpu/cpufreq/policy103/affected_cpus|103
 rw|/sys/devices/system/cpu/cpufreq/policy103/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy103/cpuinfo_transition_latency|0
@@ -7866,15 +7299,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy40/related_cpus|40
 rw|/sys/devices/system/cpu/cpufreq/policy40/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy40/scaling_cur_freq|1492497
 rw|/sys/devices/system/cpu/cpufreq/policy40/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/trans_table|  1500000:         4         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/time_in_state|2800000 270
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy40/stats/time_in_state|1500000 192863
 rw|/sys/devices/system/cpu/cpufreq/policy40/affected_cpus|40
 rw|/sys/devices/system/cpu/cpufreq/policy40/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy40/cpuinfo_transition_latency|0
@@ -7895,15 +7319,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy9/related_cpus|9
 rw|/sys/devices/system/cpu/cpufreq/policy9/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy9/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy9/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/trans_table|  2800000:         0         0        15 
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/trans_table|  2100000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/trans_table|  1500000:        15         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/total_trans|38
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/time_in_state|2800000 407
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/time_in_state|2100000 384
-rw|/sys/devices/system/cpu/cpufreq/policy9/stats/time_in_state|1500000 192350
 rw|/sys/devices/system/cpu/cpufreq/policy9/affected_cpus|9
 rw|/sys/devices/system/cpu/cpufreq/policy9/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy9/cpuinfo_transition_latency|0
@@ -7924,15 +7339,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy69/related_cpus|69
 rw|/sys/devices/system/cpu/cpufreq/policy69/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy69/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy69/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/time_in_state|2800000 16
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy69/stats/time_in_state|1500000 193109
 rw|/sys/devices/system/cpu/cpufreq/policy69/affected_cpus|69
 rw|/sys/devices/system/cpu/cpufreq/policy69/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy69/cpuinfo_transition_latency|0
@@ -7953,15 +7359,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy97/related_cpus|97
 rw|/sys/devices/system/cpu/cpufreq/policy97/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy97/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy97/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/trans_table|  1500000:         2         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/time_in_state|2800000 225
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/time_in_state|2100000 74
-rw|/sys/devices/system/cpu/cpufreq/policy97/stats/time_in_state|1500000 192818
 rw|/sys/devices/system/cpu/cpufreq/policy97/affected_cpus|97
 rw|/sys/devices/system/cpu/cpufreq/policy97/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy97/cpuinfo_transition_latency|0
@@ -7982,15 +7379,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy30/related_cpus|30
 rw|/sys/devices/system/cpu/cpufreq/policy30/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy30/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy30/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/total_trans|11
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/time_in_state|2800000 483
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/time_in_state|2100000 6
-rw|/sys/devices/system/cpu/cpufreq/policy30/stats/time_in_state|1500000 192646
 rw|/sys/devices/system/cpu/cpufreq/policy30/affected_cpus|30
 rw|/sys/devices/system/cpu/cpufreq/policy30/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy30/cpuinfo_transition_latency|0
@@ -8011,15 +7399,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy121/related_cpus|121
 rw|/sys/devices/system/cpu/cpufreq/policy121/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy121/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy121/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/trans_table|  1500000:         0         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/time_in_state|2800000 78
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/time_in_state|2100000 5
-rw|/sys/devices/system/cpu/cpufreq/policy121/stats/time_in_state|1500000 193027
 rw|/sys/devices/system/cpu/cpufreq/policy121/affected_cpus|121
 rw|/sys/devices/system/cpu/cpufreq/policy121/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy121/cpuinfo_transition_latency|0
@@ -8040,15 +7419,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy59/related_cpus|59
 rw|/sys/devices/system/cpu/cpufreq/policy59/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy59/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy59/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/time_in_state|2800000 250
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy59/stats/time_in_state|1500000 192877
 rw|/sys/devices/system/cpu/cpufreq/policy59/affected_cpus|59
 rw|/sys/devices/system/cpu/cpufreq/policy59/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy59/cpuinfo_transition_latency|0
@@ -8069,15 +7439,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy87/related_cpus|87
 rw|/sys/devices/system/cpu/cpufreq/policy87/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy87/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy87/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/trans_table|  2800000:         0         0         7 
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/trans_table|  2100000:         2         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/trans_table|  1500000:         4         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/time_in_state|2800000 189
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/time_in_state|2100000 155
-rw|/sys/devices/system/cpu/cpufreq/policy87/stats/time_in_state|1500000 192776
 rw|/sys/devices/system/cpu/cpufreq/policy87/affected_cpus|87
 rw|/sys/devices/system/cpu/cpufreq/policy87/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy87/cpuinfo_transition_latency|0
@@ -8098,15 +7459,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy20/related_cpus|20
 rw|/sys/devices/system/cpu/cpufreq/policy20/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy20/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy20/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/trans_table|  2800000:         0         2         5 
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/trans_table|  2100000:         4         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/trans_table|  1500000:         2         5         0 
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/total_trans|21
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/time_in_state|2800000 141
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/time_in_state|2100000 95
-rw|/sys/devices/system/cpu/cpufreq/policy20/stats/time_in_state|1500000 192902
 rw|/sys/devices/system/cpu/cpufreq/policy20/affected_cpus|20
 rw|/sys/devices/system/cpu/cpufreq/policy20/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy20/cpuinfo_transition_latency|0
@@ -8127,15 +7479,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy111/related_cpus|111
 rw|/sys/devices/system/cpu/cpufreq/policy111/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy111/scaling_cur_freq|3717893
 rw|/sys/devices/system/cpu/cpufreq/policy111/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/time_in_state|2800000 235
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy111/stats/time_in_state|1500000 192876
 rw|/sys/devices/system/cpu/cpufreq/policy111/affected_cpus|111
 rw|/sys/devices/system/cpu/cpufreq/policy111/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy111/cpuinfo_transition_latency|0
@@ -8156,15 +7499,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy49/related_cpus|49
 rw|/sys/devices/system/cpu/cpufreq/policy49/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy49/scaling_cur_freq|1496228
 rw|/sys/devices/system/cpu/cpufreq/policy49/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/trans_table|  2800000:         0         0         9 
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/trans_table|  1500000:         8         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/time_in_state|2800000 170
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy49/stats/time_in_state|1500000 192960
 rw|/sys/devices/system/cpu/cpufreq/policy49/affected_cpus|49
 rw|/sys/devices/system/cpu/cpufreq/policy49/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy49/cpuinfo_transition_latency|0
@@ -8185,15 +7519,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy77/related_cpus|77
 rw|/sys/devices/system/cpu/cpufreq/policy77/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy77/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy77/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/trans_table|  1500000:         4         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/time_in_state|2800000 223
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/time_in_state|2100000 58
-rw|/sys/devices/system/cpu/cpufreq/policy77/stats/time_in_state|1500000 192842
 rw|/sys/devices/system/cpu/cpufreq/policy77/affected_cpus|77
 rw|/sys/devices/system/cpu/cpufreq/policy77/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy77/cpuinfo_transition_latency|0
@@ -8214,15 +7539,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy10/related_cpus|10
 rw|/sys/devices/system/cpu/cpufreq/policy10/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy10/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy10/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/trans_table|  2800000:         0         2        10 
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/trans_table|  2100000:         5         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/trans_table|  1500000:         6         6         0 
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/total_trans|32
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/time_in_state|2800000 705
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/time_in_state|2100000 80
-rw|/sys/devices/system/cpu/cpufreq/policy10/stats/time_in_state|1500000 192356
 rw|/sys/devices/system/cpu/cpufreq/policy10/affected_cpus|10
 rw|/sys/devices/system/cpu/cpufreq/policy10/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy10/cpuinfo_transition_latency|0
@@ -8243,15 +7559,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy101/related_cpus|101
 rw|/sys/devices/system/cpu/cpufreq/policy101/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy101/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy101/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/trans_table|  1500000:         4         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/total_trans|13
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/time_in_state|2800000 166
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/time_in_state|2100000 2
-rw|/sys/devices/system/cpu/cpufreq/policy101/stats/time_in_state|1500000 192948
 rw|/sys/devices/system/cpu/cpufreq/policy101/affected_cpus|101
 rw|/sys/devices/system/cpu/cpufreq/policy101/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy101/cpuinfo_transition_latency|0
@@ -8272,15 +7579,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy39/related_cpus|39
 rw|/sys/devices/system/cpu/cpufreq/policy39/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy39/scaling_cur_freq|3093139
 rw|/sys/devices/system/cpu/cpufreq/policy39/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/trans_table|  1500000:         2         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/time_in_state|2800000 128
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/time_in_state|2100000 30
-rw|/sys/devices/system/cpu/cpufreq/policy39/stats/time_in_state|1500000 192975
 rw|/sys/devices/system/cpu/cpufreq/policy39/affected_cpus|39
 rw|/sys/devices/system/cpu/cpufreq/policy39/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy39/cpuinfo_transition_latency|0
@@ -8301,15 +7599,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy7/related_cpus|7
 rw|/sys/devices/system/cpu/cpufreq/policy7/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy7/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy7/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/trans_table|  2800000:         0         1         6 
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/trans_table|  2100000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/trans_table|  1500000:         6         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/total_trans|22
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/time_in_state|2800000 449
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/time_in_state|2100000 353
-rw|/sys/devices/system/cpu/cpufreq/policy7/stats/time_in_state|1500000 192339
 rw|/sys/devices/system/cpu/cpufreq/policy7/affected_cpus|7
 rw|/sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy7/cpuinfo_transition_latency|0
@@ -8330,15 +7619,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy67/related_cpus|67
 rw|/sys/devices/system/cpu/cpufreq/policy67/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy67/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy67/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/trans_table|  2100000:         2         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/trans_table|  1500000:         2         5         0 
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/time_in_state|2800000 162
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/time_in_state|2100000 32
-rw|/sys/devices/system/cpu/cpufreq/policy67/stats/time_in_state|1500000 192931
 rw|/sys/devices/system/cpu/cpufreq/policy67/affected_cpus|67
 rw|/sys/devices/system/cpu/cpufreq/policy67/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy67/cpuinfo_transition_latency|0
@@ -8359,15 +7639,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy95/related_cpus|95
 rw|/sys/devices/system/cpu/cpufreq/policy95/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy95/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy95/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/trans_table|  1500000:         4         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/time_in_state|2800000 374
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy95/stats/time_in_state|1500000 192744
 rw|/sys/devices/system/cpu/cpufreq/policy95/affected_cpus|95
 rw|/sys/devices/system/cpu/cpufreq/policy95/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy95/cpuinfo_transition_latency|0
@@ -8388,15 +7659,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy29/related_cpus|29
 rw|/sys/devices/system/cpu/cpufreq/policy29/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy29/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy29/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/trans_table|  1500000:         3         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/time_in_state|2800000 227
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy29/stats/time_in_state|1500000 192909
 rw|/sys/devices/system/cpu/cpufreq/policy29/affected_cpus|29
 rw|/sys/devices/system/cpu/cpufreq/policy29/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy29/cpuinfo_transition_latency|0
@@ -8417,15 +7679,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy57/related_cpus|57
 rw|/sys/devices/system/cpu/cpufreq/policy57/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy57/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy57/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/trans_table|  2800000:         0         1         5 
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/trans_table|  1500000:         5         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/total_trans|16
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/time_in_state|2800000 692
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/time_in_state|2100000 34
-rw|/sys/devices/system/cpu/cpufreq/policy57/stats/time_in_state|1500000 192401
 rw|/sys/devices/system/cpu/cpufreq/policy57/affected_cpus|57
 rw|/sys/devices/system/cpu/cpufreq/policy57/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy57/cpuinfo_transition_latency|0
@@ -8446,15 +7699,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy85/related_cpus|85
 rw|/sys/devices/system/cpu/cpufreq/policy85/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy85/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy85/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/trans_table|  1500000:         1         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/time_in_state|2800000 117
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/time_in_state|2100000 49
-rw|/sys/devices/system/cpu/cpufreq/policy85/stats/time_in_state|1500000 192955
 rw|/sys/devices/system/cpu/cpufreq/policy85/affected_cpus|85
 rw|/sys/devices/system/cpu/cpufreq/policy85/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy85/cpuinfo_transition_latency|0
@@ -8475,15 +7719,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy19/related_cpus|19
 rw|/sys/devices/system/cpu/cpufreq/policy19/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy19/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy19/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/trans_table|  2800000:         0         1         3 
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/time_in_state|2800000 11
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/time_in_state|2100000 89
-rw|/sys/devices/system/cpu/cpufreq/policy19/stats/time_in_state|1500000 193040
 rw|/sys/devices/system/cpu/cpufreq/policy19/affected_cpus|19
 rw|/sys/devices/system/cpu/cpufreq/policy19/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy19/cpuinfo_transition_latency|0
@@ -8504,15 +7739,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy47/related_cpus|47
 rw|/sys/devices/system/cpu/cpufreq/policy47/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy47/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy47/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/time_in_state|2800000 261
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/time_in_state|2100000 1
-rw|/sys/devices/system/cpu/cpufreq/policy47/stats/time_in_state|1500000 192869
 rw|/sys/devices/system/cpu/cpufreq/policy47/affected_cpus|47
 rw|/sys/devices/system/cpu/cpufreq/policy47/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy47/cpuinfo_transition_latency|0
@@ -8533,15 +7759,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy75/related_cpus|75
 rw|/sys/devices/system/cpu/cpufreq/policy75/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy75/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy75/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/trans_table|  1500000:         2         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/time_in_state|2800000 121
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/time_in_state|2100000 262
-rw|/sys/devices/system/cpu/cpufreq/policy75/stats/time_in_state|1500000 192741
 rw|/sys/devices/system/cpu/cpufreq/policy75/affected_cpus|75
 rw|/sys/devices/system/cpu/cpufreq/policy75/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy75/cpuinfo_transition_latency|0
@@ -8562,15 +7779,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy37/related_cpus|37
 rw|/sys/devices/system/cpu/cpufreq/policy37/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy37/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy37/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/trans_table|  2800000:         0         3         2 
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/trans_table|  2100000:         2         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/trans_table|  1500000:         3         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/total_trans|17
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/time_in_state|2800000 392
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/time_in_state|2100000 54
-rw|/sys/devices/system/cpu/cpufreq/policy37/stats/time_in_state|1500000 192688
 rw|/sys/devices/system/cpu/cpufreq/policy37/affected_cpus|37
 rw|/sys/devices/system/cpu/cpufreq/policy37/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy37/cpuinfo_transition_latency|0
@@ -8591,15 +7799,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy5/related_cpus|5
 rw|/sys/devices/system/cpu/cpufreq/policy5/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy5/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy5/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/trans_table|  2800000:         0         2         6 
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/trans_table|  2100000:         1         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/trans_table|  1500000:         6         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/total_trans|24
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/time_in_state|2800000 574
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/time_in_state|2100000 314
-rw|/sys/devices/system/cpu/cpufreq/policy5/stats/time_in_state|1500000 192256
 rw|/sys/devices/system/cpu/cpufreq/policy5/affected_cpus|5
 rw|/sys/devices/system/cpu/cpufreq/policy5/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy5/cpuinfo_transition_latency|0
@@ -8620,15 +7819,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy65/related_cpus|65
 rw|/sys/devices/system/cpu/cpufreq/policy65/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy65/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy65/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/trans_table|  1500000:         4         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/total_trans|16
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/time_in_state|2800000 85
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/time_in_state|2100000 28
-rw|/sys/devices/system/cpu/cpufreq/policy65/stats/time_in_state|1500000 193013
 rw|/sys/devices/system/cpu/cpufreq/policy65/affected_cpus|65
 rw|/sys/devices/system/cpu/cpufreq/policy65/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy65/cpuinfo_transition_latency|0
@@ -8649,15 +7839,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy93/related_cpus|93
 rw|/sys/devices/system/cpu/cpufreq/policy93/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy93/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy93/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/time_in_state|2800000 306
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy93/stats/time_in_state|1500000 192813
 rw|/sys/devices/system/cpu/cpufreq/policy93/affected_cpus|93
 rw|/sys/devices/system/cpu/cpufreq/policy93/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy93/cpuinfo_transition_latency|0
@@ -8678,15 +7859,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy27/related_cpus|27
 rw|/sys/devices/system/cpu/cpufreq/policy27/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy27/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy27/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/trans_table|  2800000:         0         1         3 
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/trans_table|  1500000:         3         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/time_in_state|2800000 98
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/time_in_state|2100000 330
-rw|/sys/devices/system/cpu/cpufreq/policy27/stats/time_in_state|1500000 192708
 rw|/sys/devices/system/cpu/cpufreq/policy27/affected_cpus|27
 rw|/sys/devices/system/cpu/cpufreq/policy27/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy27/cpuinfo_transition_latency|0
@@ -8707,15 +7879,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy118/related_cpus|118
 rw|/sys/devices/system/cpu/cpufreq/policy118/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy118/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy118/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/time_in_state|2800000 79
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy118/stats/time_in_state|1500000 193033
 rw|/sys/devices/system/cpu/cpufreq/policy118/affected_cpus|118
 rw|/sys/devices/system/cpu/cpufreq/policy118/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy118/cpuinfo_transition_latency|0
@@ -8736,15 +7899,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy55/related_cpus|55
 rw|/sys/devices/system/cpu/cpufreq/policy55/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy55/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy55/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/time_in_state|2800000 14
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/time_in_state|2100000 2
-rw|/sys/devices/system/cpu/cpufreq/policy55/stats/time_in_state|1500000 193113
 rw|/sys/devices/system/cpu/cpufreq/policy55/affected_cpus|55
 rw|/sys/devices/system/cpu/cpufreq/policy55/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy55/cpuinfo_transition_latency|0
@@ -8765,15 +7919,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy83/related_cpus|83
 rw|/sys/devices/system/cpu/cpufreq/policy83/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy83/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy83/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/trans_table|  1500000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/total_trans|5
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/time_in_state|2800000 60
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy83/stats/time_in_state|1500000 193062
 rw|/sys/devices/system/cpu/cpufreq/policy83/affected_cpus|83
 rw|/sys/devices/system/cpu/cpufreq/policy83/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy83/cpuinfo_transition_latency|0
@@ -8794,15 +7939,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy17/related_cpus|17
 rw|/sys/devices/system/cpu/cpufreq/policy17/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy17/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy17/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/trans_table|  1500000:         4         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/total_trans|12
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/time_in_state|2800000 25
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/time_in_state|2100000 5
-rw|/sys/devices/system/cpu/cpufreq/policy17/stats/time_in_state|1500000 193110
 rw|/sys/devices/system/cpu/cpufreq/policy17/affected_cpus|17
 rw|/sys/devices/system/cpu/cpufreq/policy17/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy17/cpuinfo_transition_latency|0
@@ -8823,15 +7959,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy108/related_cpus|108
 rw|/sys/devices/system/cpu/cpufreq/policy108/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy108/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy108/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/trans_table|  1500000:         3         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/total_trans|6
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/time_in_state|2800000 407
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy108/stats/time_in_state|1500000 192707
 rw|/sys/devices/system/cpu/cpufreq/policy108/affected_cpus|108
 rw|/sys/devices/system/cpu/cpufreq/policy108/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy108/cpuinfo_transition_latency|0
@@ -8852,15 +7979,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy45/related_cpus|45
 rw|/sys/devices/system/cpu/cpufreq/policy45/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy45/scaling_cur_freq|3717285
 rw|/sys/devices/system/cpu/cpufreq/policy45/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/trans_table|  2800000:         0         1         7 
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/trans_table|  1500000:         6         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/total_trans|19
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/time_in_state|2800000 392
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/time_in_state|2100000 51
-rw|/sys/devices/system/cpu/cpufreq/policy45/stats/time_in_state|1500000 192688
 rw|/sys/devices/system/cpu/cpufreq/policy45/affected_cpus|45
 rw|/sys/devices/system/cpu/cpufreq/policy45/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy45/cpuinfo_transition_latency|0
@@ -8881,15 +7999,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy73/related_cpus|73
 rw|/sys/devices/system/cpu/cpufreq/policy73/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy73/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy73/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/trans_table|  2100000:         2         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/trans_table|  1500000:         2         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/total_trans|15
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/time_in_state|2800000 257
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/time_in_state|2100000 219
-rw|/sys/devices/system/cpu/cpufreq/policy73/stats/time_in_state|1500000 192649
 rw|/sys/devices/system/cpu/cpufreq/policy73/affected_cpus|73
 rw|/sys/devices/system/cpu/cpufreq/policy73/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy73/cpuinfo_transition_latency|0
@@ -8910,15 +8019,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy35/related_cpus|35
 rw|/sys/devices/system/cpu/cpufreq/policy35/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy35/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy35/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/trans_table|  1500000:         0         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/total_trans|6
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/time_in_state|2800000 16
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/time_in_state|2100000 32
-rw|/sys/devices/system/cpu/cpufreq/policy35/stats/time_in_state|1500000 193086
 rw|/sys/devices/system/cpu/cpufreq/policy35/affected_cpus|35
 rw|/sys/devices/system/cpu/cpufreq/policy35/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy35/cpuinfo_transition_latency|0
@@ -8939,15 +8039,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy126/related_cpus|126
 rw|/sys/devices/system/cpu/cpufreq/policy126/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy126/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy126/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/time_in_state|2800000 87
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy126/stats/time_in_state|1500000 193022
 rw|/sys/devices/system/cpu/cpufreq/policy126/affected_cpus|126
 rw|/sys/devices/system/cpu/cpufreq/policy126/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy126/cpuinfo_transition_latency|0
@@ -8968,15 +8059,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy3/related_cpus|3
 rw|/sys/devices/system/cpu/cpufreq/policy3/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy3/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy3/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/trans_table|  2100000:         1         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/trans_table|  1500000:         3         3         0 
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/time_in_state|2800000 722
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/time_in_state|2100000 23
-rw|/sys/devices/system/cpu/cpufreq/policy3/stats/time_in_state|1500000 192399
 rw|/sys/devices/system/cpu/cpufreq/policy3/affected_cpus|3
 rw|/sys/devices/system/cpu/cpufreq/policy3/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy3/cpuinfo_transition_latency|0
@@ -8997,15 +8079,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy63/related_cpus|63
 rw|/sys/devices/system/cpu/cpufreq/policy63/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy63/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy63/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/trans_table|  1500000:         4         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/total_trans|14
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/time_in_state|2800000 263
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/time_in_state|2100000 18
-rw|/sys/devices/system/cpu/cpufreq/policy63/stats/time_in_state|1500000 192846
 rw|/sys/devices/system/cpu/cpufreq/policy63/affected_cpus|63
 rw|/sys/devices/system/cpu/cpufreq/policy63/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy63/cpuinfo_transition_latency|0
@@ -9026,15 +8099,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy91/related_cpus|91
 rw|/sys/devices/system/cpu/cpufreq/policy91/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy91/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy91/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/trans_table|  1500000:         2         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/time_in_state|2800000 163
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/time_in_state|2100000 9
-rw|/sys/devices/system/cpu/cpufreq/policy91/stats/time_in_state|1500000 192947
 rw|/sys/devices/system/cpu/cpufreq/policy91/affected_cpus|91
 rw|/sys/devices/system/cpu/cpufreq/policy91/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy91/cpuinfo_transition_latency|0
@@ -9055,15 +8119,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy25/related_cpus|25
 rw|/sys/devices/system/cpu/cpufreq/policy25/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy25/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy25/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/trans_table|  1500000:         4         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/total_trans|10
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/time_in_state|2800000 207
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/time_in_state|2100000 7
-rw|/sys/devices/system/cpu/cpufreq/policy25/stats/time_in_state|1500000 192924
 rw|/sys/devices/system/cpu/cpufreq/policy25/affected_cpus|25
 rw|/sys/devices/system/cpu/cpufreq/policy25/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy25/cpuinfo_transition_latency|0
@@ -9084,15 +8139,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy116/related_cpus|116
 rw|/sys/devices/system/cpu/cpufreq/policy116/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy116/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy116/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/time_in_state|2800000 79
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy116/stats/time_in_state|1500000 193033
 rw|/sys/devices/system/cpu/cpufreq/policy116/affected_cpus|116
 rw|/sys/devices/system/cpu/cpufreq/policy116/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy116/cpuinfo_transition_latency|0
@@ -9113,15 +8159,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy53/related_cpus|53
 rw|/sys/devices/system/cpu/cpufreq/policy53/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy53/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy53/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/trans_table|  1500000:         4         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/total_trans|11
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/time_in_state|2800000 311
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/time_in_state|2100000 6
-rw|/sys/devices/system/cpu/cpufreq/policy53/stats/time_in_state|1500000 192813
 rw|/sys/devices/system/cpu/cpufreq/policy53/affected_cpus|53
 rw|/sys/devices/system/cpu/cpufreq/policy53/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy53/cpuinfo_transition_latency|0
@@ -9142,15 +8179,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy81/related_cpus|81
 rw|/sys/devices/system/cpu/cpufreq/policy81/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy81/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy81/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/trans_table|  1500000:         5         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/total_trans|11
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/time_in_state|2800000 354
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy81/stats/time_in_state|1500000 192769
 rw|/sys/devices/system/cpu/cpufreq/policy81/affected_cpus|81
 rw|/sys/devices/system/cpu/cpufreq/policy81/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy81/cpuinfo_transition_latency|0
@@ -9171,15 +8199,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy15/related_cpus|15
 rw|/sys/devices/system/cpu/cpufreq/policy15/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy15/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy15/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/time_in_state|2800000 111
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy15/stats/time_in_state|1500000 193030
 rw|/sys/devices/system/cpu/cpufreq/policy15/affected_cpus|15
 rw|/sys/devices/system/cpu/cpufreq/policy15/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy15/cpuinfo_transition_latency|0
@@ -9200,15 +8219,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy106/related_cpus|106
 rw|/sys/devices/system/cpu/cpufreq/policy106/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy106/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy106/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/total_trans|2
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/time_in_state|2800000 529
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy106/stats/time_in_state|1500000 192587
 rw|/sys/devices/system/cpu/cpufreq/policy106/affected_cpus|106
 rw|/sys/devices/system/cpu/cpufreq/policy106/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy106/cpuinfo_transition_latency|0
@@ -9229,15 +8239,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy43/related_cpus|43
 rw|/sys/devices/system/cpu/cpufreq/policy43/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy43/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy43/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/time_in_state|2800000 184
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/time_in_state|2100000 3
-rw|/sys/devices/system/cpu/cpufreq/policy43/stats/time_in_state|1500000 192945
 rw|/sys/devices/system/cpu/cpufreq/policy43/affected_cpus|43
 rw|/sys/devices/system/cpu/cpufreq/policy43/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy43/cpuinfo_transition_latency|0
@@ -9258,15 +8259,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy71/related_cpus|71
 rw|/sys/devices/system/cpu/cpufreq/policy71/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy71/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy71/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/trans_table|  2800000:         0         2         6 
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/trans_table|  2100000:         1         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/trans_table|  1500000:         6         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/total_trans|20
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/time_in_state|2800000 1329
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/time_in_state|2100000 279
-rw|/sys/devices/system/cpu/cpufreq/policy71/stats/time_in_state|1500000 191517
 rw|/sys/devices/system/cpu/cpufreq/policy71/affected_cpus|71
 rw|/sys/devices/system/cpu/cpufreq/policy71/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy71/cpuinfo_transition_latency|0
@@ -9287,15 +8279,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy33/related_cpus|33
 rw|/sys/devices/system/cpu/cpufreq/policy33/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy33/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy33/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/trans_table|  2100000:         1         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/trans_table|  1500000:         4         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/total_trans|13
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/time_in_state|2800000 181
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/time_in_state|2100000 4
-rw|/sys/devices/system/cpu/cpufreq/policy33/stats/time_in_state|1500000 192951
 rw|/sys/devices/system/cpu/cpufreq/policy33/affected_cpus|33
 rw|/sys/devices/system/cpu/cpufreq/policy33/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy33/cpuinfo_transition_latency|0
@@ -9316,15 +8299,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy124/related_cpus|124
 rw|/sys/devices/system/cpu/cpufreq/policy124/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy124/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy124/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/trans_table|  2800000:         0         2         1 
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/trans_table|  2100000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/time_in_state|2800000 23
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/time_in_state|2100000 209
-rw|/sys/devices/system/cpu/cpufreq/policy124/stats/time_in_state|1500000 192878
 rw|/sys/devices/system/cpu/cpufreq/policy124/affected_cpus|124
 rw|/sys/devices/system/cpu/cpufreq/policy124/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy124/cpuinfo_transition_latency|0
@@ -9345,15 +8319,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy1/related_cpus|1
 rw|/sys/devices/system/cpu/cpufreq/policy1/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy1/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy1/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/trans_table|  2100000:         1         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/trans_table|  1500000:         3         7         0 
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/total_trans|22
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/time_in_state|2800000 42
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/time_in_state|2100000 203
-rw|/sys/devices/system/cpu/cpufreq/policy1/stats/time_in_state|1500000 192900
 rw|/sys/devices/system/cpu/cpufreq/policy1/affected_cpus|1
 rw|/sys/devices/system/cpu/cpufreq/policy1/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy1/cpuinfo_transition_latency|0
@@ -9374,15 +8339,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy61/related_cpus|61
 rw|/sys/devices/system/cpu/cpufreq/policy61/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy61/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy61/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/trans_table|  2100000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/trans_table|  1500000:         0         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/total_trans|4
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/time_in_state|2800000 362
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/time_in_state|2100000 2
-rw|/sys/devices/system/cpu/cpufreq/policy61/stats/time_in_state|1500000 192764
 rw|/sys/devices/system/cpu/cpufreq/policy61/affected_cpus|61
 rw|/sys/devices/system/cpu/cpufreq/policy61/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy61/cpuinfo_transition_latency|0
@@ -9403,15 +8359,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy23/related_cpus|23
 rw|/sys/devices/system/cpu/cpufreq/policy23/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy23/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy23/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/trans_table|  2100000:         3         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/trans_table|  1500000:         2         5         0 
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/total_trans|18
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/time_in_state|2800000 622
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/time_in_state|2100000 102
-rw|/sys/devices/system/cpu/cpufreq/policy23/stats/time_in_state|1500000 192414
 rw|/sys/devices/system/cpu/cpufreq/policy23/affected_cpus|23
 rw|/sys/devices/system/cpu/cpufreq/policy23/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy23/cpuinfo_transition_latency|0
@@ -9432,15 +8379,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy114/related_cpus|114
 rw|/sys/devices/system/cpu/cpufreq/policy114/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy114/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy114/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/total_trans|1
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/time_in_state|2800000 409
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy114/stats/time_in_state|1500000 192704
 rw|/sys/devices/system/cpu/cpufreq/policy114/affected_cpus|114
 rw|/sys/devices/system/cpu/cpufreq/policy114/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy114/cpuinfo_transition_latency|0
@@ -9461,15 +8399,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy51/related_cpus|51
 rw|/sys/devices/system/cpu/cpufreq/policy51/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy51/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy51/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/trans_table|  2800000:         0         0         4 
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/total_trans|9
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/time_in_state|2800000 108
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/time_in_state|2100000 10
-rw|/sys/devices/system/cpu/cpufreq/policy51/stats/time_in_state|1500000 193013
 rw|/sys/devices/system/cpu/cpufreq/policy51/affected_cpus|51
 rw|/sys/devices/system/cpu/cpufreq/policy51/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy51/cpuinfo_transition_latency|0
@@ -9490,15 +8419,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy13/related_cpus|13
 rw|/sys/devices/system/cpu/cpufreq/policy13/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy13/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy13/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/trans_table|  2800000:         0         0         3 
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/trans_table|  1500000:         2         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/total_trans|7
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/time_in_state|2800000 117
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/time_in_state|2100000 10
-rw|/sys/devices/system/cpu/cpufreq/policy13/stats/time_in_state|1500000 193014
 rw|/sys/devices/system/cpu/cpufreq/policy13/affected_cpus|13
 rw|/sys/devices/system/cpu/cpufreq/policy13/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy13/cpuinfo_transition_latency|0
@@ -9519,15 +8439,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy104/related_cpus|104
 rw|/sys/devices/system/cpu/cpufreq/policy104/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy104/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy104/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/trans_table|  2800000:         0         0         6 
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/trans_table|  1500000:         5         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/total_trans|11
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/time_in_state|2800000 261
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy104/stats/time_in_state|1500000 192855
 rw|/sys/devices/system/cpu/cpufreq/policy104/affected_cpus|104
 rw|/sys/devices/system/cpu/cpufreq/policy104/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy104/cpuinfo_transition_latency|0
@@ -9548,15 +8459,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy41/related_cpus|41
 rw|/sys/devices/system/cpu/cpufreq/policy41/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy41/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy41/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/trans_table|  2800000:         0         0         5 
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/trans_table|  2100000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/trans_table|  1500000:         4         2         0 
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/total_trans|13
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/time_in_state|2800000 441
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/time_in_state|2100000 50
-rw|/sys/devices/system/cpu/cpufreq/policy41/stats/time_in_state|1500000 192643
 rw|/sys/devices/system/cpu/cpufreq/policy41/affected_cpus|41
 rw|/sys/devices/system/cpu/cpufreq/policy41/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy41/cpuinfo_transition_latency|0
@@ -9577,15 +8479,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy98/related_cpus|98
 rw|/sys/devices/system/cpu/cpufreq/policy98/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy98/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy98/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/trans_table|  2800000:         0         1         4 
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/trans_table|  2100000:         2         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/trans_table|  1500000:         3         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/total_trans|11
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/time_in_state|2800000 691
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy98/stats/time_in_state|1500000 192427
 rw|/sys/devices/system/cpu/cpufreq/policy98/affected_cpus|98
 rw|/sys/devices/system/cpu/cpufreq/policy98/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy98/cpuinfo_transition_latency|0
@@ -9606,15 +8499,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy31/related_cpus|31
 rw|/sys/devices/system/cpu/cpufreq/policy31/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy31/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy31/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/time_in_state|2800000 23
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy31/stats/time_in_state|1500000 193114
 rw|/sys/devices/system/cpu/cpufreq/policy31/affected_cpus|31
 rw|/sys/devices/system/cpu/cpufreq/policy31/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy31/cpuinfo_transition_latency|0
@@ -9635,15 +8519,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy122/related_cpus|122
 rw|/sys/devices/system/cpu/cpufreq/policy122/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy122/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy122/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/trans_table|  2800000:         0         0         2 
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/total_trans|3
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/time_in_state|2800000 185
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy122/stats/time_in_state|1500000 192926
 rw|/sys/devices/system/cpu/cpufreq/policy122/affected_cpus|122
 rw|/sys/devices/system/cpu/cpufreq/policy122/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy122/cpuinfo_transition_latency|0
@@ -9664,15 +8539,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy88/related_cpus|88
 rw|/sys/devices/system/cpu/cpufreq/policy88/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy88/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy88/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/trans_table|  2800000:         0         1         0 
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/trans_table|  2100000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/trans_table|  1500000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/total_trans|2
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/time_in_state|2800000 156
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/time_in_state|2100000 98
-rw|/sys/devices/system/cpu/cpufreq/policy88/stats/time_in_state|1500000 192867
 rw|/sys/devices/system/cpu/cpufreq/policy88/affected_cpus|88
 rw|/sys/devices/system/cpu/cpufreq/policy88/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy88/cpuinfo_transition_latency|0
@@ -9693,15 +8559,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy21/related_cpus|21
 rw|/sys/devices/system/cpu/cpufreq/policy21/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy21/scaling_cur_freq|1500000
 rw|/sys/devices/system/cpu/cpufreq/policy21/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/trans_table|  2800000:         0         0         8 
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/trans_table|  2100000:         3         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/trans_table|  1500000:         4         4         0 
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/total_trans|20
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/time_in_state|2800000 195
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/time_in_state|2100000 91
-rw|/sys/devices/system/cpu/cpufreq/policy21/stats/time_in_state|1500000 192853
 rw|/sys/devices/system/cpu/cpufreq/policy21/affected_cpus|21
 rw|/sys/devices/system/cpu/cpufreq/policy21/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy21/cpuinfo_transition_latency|0
@@ -9722,15 +8579,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy112/related_cpus|112
 rw|/sys/devices/system/cpu/cpufreq/policy112/cpb|1
 rw|/sys/devices/system/cpu/cpufreq/policy112/scaling_cur_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy112/scaling_setspeed|<unsupported>
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/trans_table|   From  :    To
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/trans_table|         :   2800000   2100000   1500000 
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/trans_table|  2800000:         0         0         1 
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/trans_table|  2100000:         0         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/trans_table|  1500000:         1         0         0 
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/total_trans|2
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/time_in_state|2800000 197
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/time_in_state|2100000 0
-rw|/sys/devices/system/cpu/cpufreq/policy112/stats/time_in_state|1500000 192917
 rw|/sys/devices/system/cpu/cpufreq/policy112/affected_cpus|112
 rw|/sys/devices/system/cpu/cpufreq/policy112/scaling_max_freq|2800000
 rw|/sys/devices/system/cpu/cpufreq/policy112/cpuinfo_transition_latency|0

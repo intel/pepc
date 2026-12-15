@@ -853,8 +853,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_avg_freq|1200000
 rw|/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq|4800000
 rw|/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy0/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy0/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy0/related_cpus|0
 rw|/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq|1200000
@@ -869,8 +867,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy1/cpuinfo_avg_freq|1200422
 rw|/sys/devices/system/cpu/cpufreq/policy1/cpuinfo_max_freq|4800000
 rw|/sys/devices/system/cpu/cpufreq/policy1/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy1/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy1/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy1/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy1/related_cpus|1
 rw|/sys/devices/system/cpu/cpufreq/policy1/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy1/scaling_cur_freq|1200422
@@ -885,8 +881,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy10/cpuinfo_avg_freq|1399631
 rw|/sys/devices/system/cpu/cpufreq/policy10/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy10/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy10/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy10/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy10/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy10/related_cpus|10
 rw|/sys/devices/system/cpu/cpufreq/policy10/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy10/scaling_cur_freq|1399631
@@ -901,8 +895,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy11/cpuinfo_avg_freq|1401437
 rw|/sys/devices/system/cpu/cpufreq/policy11/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy11/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy11/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy11/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy11/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy11/related_cpus|11
 rw|/sys/devices/system/cpu/cpufreq/policy11/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy11/scaling_cur_freq|1625708
@@ -917,8 +909,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy12/cpuinfo_avg_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy12/cpuinfo_max_freq|2100000
 rw|/sys/devices/system/cpu/cpufreq/policy12/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy12/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy12/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy12/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy12/related_cpus|12
 rw|/sys/devices/system/cpu/cpufreq/policy12/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy12/scaling_cur_freq|400000
@@ -933,8 +923,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy13/cpuinfo_avg_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy13/cpuinfo_max_freq|2100000
 rw|/sys/devices/system/cpu/cpufreq/policy13/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy13/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy13/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy13/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy13/related_cpus|13
 rw|/sys/devices/system/cpu/cpufreq/policy13/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy13/scaling_cur_freq|400000
@@ -949,8 +937,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy2/cpuinfo_avg_freq|4450942
 rw|/sys/devices/system/cpu/cpufreq/policy2/cpuinfo_max_freq|4800000
 rw|/sys/devices/system/cpu/cpufreq/policy2/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy2/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy2/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy2/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy2/related_cpus|2
 rw|/sys/devices/system/cpu/cpufreq/policy2/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy2/scaling_cur_freq|4450942
@@ -965,8 +951,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy3/cpuinfo_avg_freq|3067484
 rw|/sys/devices/system/cpu/cpufreq/policy3/cpuinfo_max_freq|4800000
 rw|/sys/devices/system/cpu/cpufreq/policy3/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy3/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy3/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy3/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy3/related_cpus|3
 rw|/sys/devices/system/cpu/cpufreq/policy3/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy3/scaling_cur_freq|3067484
@@ -981,8 +965,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_avg_freq|1404030
 rw|/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy4/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy4/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy4/related_cpus|4
 rw|/sys/devices/system/cpu/cpufreq/policy4/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy4/scaling_cur_freq|1404030
@@ -997,8 +979,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy5/cpuinfo_avg_freq|1401132
 rw|/sys/devices/system/cpu/cpufreq/policy5/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy5/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy5/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy5/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy5/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy5/related_cpus|5
 rw|/sys/devices/system/cpu/cpufreq/policy5/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy5/scaling_cur_freq|1401132
@@ -1013,8 +993,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy6/cpuinfo_avg_freq|1400428
 rw|/sys/devices/system/cpu/cpufreq/policy6/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy6/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy6/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy6/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy6/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy6/related_cpus|6
 rw|/sys/devices/system/cpu/cpufreq/policy6/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy6/scaling_cur_freq|1400428
@@ -1029,8 +1007,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy7/cpuinfo_avg_freq|1603094
 rw|/sys/devices/system/cpu/cpufreq/policy7/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy7/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy7/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy7/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy7/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy7/related_cpus|7
 rw|/sys/devices/system/cpu/cpufreq/policy7/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy7/scaling_cur_freq|1603094
@@ -1045,8 +1021,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy8/cpuinfo_avg_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy8/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy8/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy8/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy8/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy8/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy8/related_cpus|8
 rw|/sys/devices/system/cpu/cpufreq/policy8/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy8/scaling_cur_freq|400000
@@ -1061,8 +1035,6 @@ rw|/sys/devices/system/cpu/cpufreq/policy9/cpuinfo_avg_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy9/cpuinfo_max_freq|3800000
 rw|/sys/devices/system/cpu/cpufreq/policy9/cpuinfo_min_freq|400000
 rw|/sys/devices/system/cpu/cpufreq/policy9/cpuinfo_transition_latency|0
-rw|/sys/devices/system/cpu/cpufreq/policy9/energy_performance_available_preferences|default performance balance_performance balance_power power 
-rw|/sys/devices/system/cpu/cpufreq/policy9/energy_performance_preference|balance_performance
 rw|/sys/devices/system/cpu/cpufreq/policy9/related_cpus|9
 rw|/sys/devices/system/cpu/cpufreq/policy9/scaling_available_governors|performance powersave
 rw|/sys/devices/system/cpu/cpufreq/policy9/scaling_cur_freq|400000
