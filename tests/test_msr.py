@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import logging
 import typing
 
 import pytest
@@ -419,6 +420,32 @@ def test_msr_driver_not_loaded_on_superuser_check_failure(monkeypatch: pytest.Mo
 
         assert calls.count("load") == calls.count("unload"), \
                f"The 'msr' driver was left loaded, driver calls {calls}"
+
+def test_msr_emulation_write_no_warnings(caplog: pytest.LogCaptureFixture):
+    """Test that writing an MSR outside a transaction on an emulated host logs no warnings."""
+
+    regaddr = 0x774
+    cpus = [0, 1]
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         MSR.MSR(cpuinfo, pman=pman, enable_cache=False) as msr:
+        orig_val = msr.read_cpu(regaddr, cpus[0])
+
+        caplog.clear()
+        with caplog.at_level(logging.WARNING):
+            msr.write(regaddr, orig_val ^ 1, cpus)
+
+        warnings: list[str] = []
+        for record in caplog.records:
+            if record.levelno >= logging.WARNING:
+                warnings.append(record.getMessage())
+
+        assert not warnings, f"Writing MSR {regaddr:#x} logged warnings:\n{warnings}"
+
+        for cpu, val in msr.read(regaddr, cpus):
+            assert val == orig_val ^ 1, f"Read {val:#x} from MSR {regaddr:#x} on CPU {cpu}, " \
+                                        f"expected {orig_val ^ 1:#x}"
 
 def test_msr_transaction_flush_failure(monkeypatch: pytest.MonkeyPatch):
     """

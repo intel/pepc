@@ -629,7 +629,7 @@ for cpu in cpus:
             path = self.format_msr_device_path(cpu)
             _LOG.debug("Emulation: Write: CPU%d: MSR 0x%x: 0x%x to '%s'%s",
                        cpu, regaddr, regval, path, self._pman.hostmsg)
-            with self._pman.openb(path, "r+") as fobj:
+            with self._pman.openb(path, "r+b") as fobj:
                 try:
                     fobj.seek(regaddr)
                     fobj.write(regval_bytes)
