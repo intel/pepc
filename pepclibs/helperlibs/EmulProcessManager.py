@@ -227,6 +227,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """
 
         inlinefile_path = self._dataset_path / yinfo["dirname"] / yinfo["inlinefiles"]
+        seen_paths: set[str] = set()
 
         for line in self._get_inlinefile_lines(inlinefile_path):
             # Format: <mode>|<sysfs_path>|<value>.
@@ -239,6 +240,11 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             if mode not in ("ro", "rw"):
                 raise Error(f"Unexpected mode '{mode}' in file '{inlinefile_path}':\n  "
                             f"Expected 'ro' or 'rw', received:\n'{line}'")
+
+            if path in seen_paths:
+                raise Error(f"Duplicate path '{path}' in file '{inlinefile_path}', line:\n"
+                            f"'{line}'")
+            seen_paths.add(path)
 
             readonly = mode == "ro"
 

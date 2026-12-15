@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs import EmulProcessManager, Trivial
 from pepclibs.helperlibs.emul import _CPUOnlineEmulFile
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -208,3 +208,17 @@ def test_emul_cpu_online_files(tmp_path: Path):
         contents = fobj.readline()
     cpus = Trivial.parse_int_list(contents)
     assert cpus == [0, 1, 3, 10], f"Bad global CPU online file contents '{contents}'"
+
+def test_emul_duplicate_inlinefile_path(tmp_path: Path):
+    """Test that loading a dataset that lists a sysfs path twice in the inline files fails."""
+
+    path = "/sys/devices/system/cpu/cpu0/topology/die_id"
+
+    (tmp_path / "config.yml").write_text("sysfs:\n  dirname: sys\n  inlinefiles: inline.txt\n",
+                                         encoding="utf-8")
+    (tmp_path / "sys").mkdir()
+    (tmp_path / "sys" / "inline.txt").write_text(f"ro|{path}|0\nro|{path}|1\n", encoding="utf-8")
+
+    with EmulProcessManager.EmulProcessManager() as pman, \
+         pytest.raises(Error, match="Duplicate path"):
+        pman.init_emul_data(tmp_path)
