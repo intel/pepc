@@ -319,6 +319,29 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert transport.chan.closed.is_set()
     assert "testhost" in str(excinfo.value)
 
+def test_ssh_file_lines(tmp_path: Path):
+    """Test reading lines from a file over SFTP, in text and binary mode."""
+
+    # Pylint takes 'SudoFile' for the type 'open()' returns, and 'SudoFile' has no 'readline()'.
+    # pylint: disable=no-member
+
+    blines =_FakeSSHServer.LINES_DATA.splitlines(keepends=True)
+    lines = [bline.decode() for bline in blines]
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with pman.open("/lines", "r") as fobj:
+            assert fobj.readline() == lines[0]
+            assert fobj.readlines() == lines[1:]
+        with pman.open("/lines", "r") as fobj:
+            assert list(fobj) == lines
+
+        with pman.openb("/lines", "rb") as fobjb:
+            assert fobjb.readline() == blines[0]
+            assert fobjb.readlines() == blines[1:]
+        with pman.openb("/lines", "rb") as fobjb:
+            assert list(fobjb) == blines
+
 def test_ssh_exit_signal(tmp_path: Path):
     """
     Test that the exit code of a remote command killed by a signal is the negative signal number,

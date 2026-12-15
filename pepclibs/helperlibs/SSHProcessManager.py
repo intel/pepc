@@ -16,6 +16,7 @@ purposes. No security audit had been done. Not for production use.
 Public classes overview.
 
     - 'SSHProcess' - a process created by 'SSHProcessManager'.
+    - 'SSHFile' - a file on a remote host, opened via SFTP by 'SSHProcessManager'.
     - 'SSHProcessManager' - the process manager for a remote host, using SSH.
 """
 
@@ -34,15 +35,22 @@ import socket
 import stat
 import threading
 import time
-import types
 import typing
 from pathlib import Path
+from typing import AnyStr
 
 try:
     import paramiko
 except ImportError:
     from pepclibs.helperlibs import DummyParamiko as paramiko  # type: ignore[no-redef]
-from pepclibs.helperlibs import ClassHelpers, DummyParamiko, Logging, Trivial, _ProcessManagerBase
+from pepclibs.helperlibs import (
+    ClassHelpers,
+    DummyParamiko,
+    Logging,
+    Trivial,
+    _ProcessManagerBase,
+    _ProcessManagerFileBase,
+)
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorConnect,
@@ -54,7 +62,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Sequence
-    from typing import IO, Final, cast
+    from typing import IO, Any, Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -645,6 +653,155 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         self._dbg("SSHProcess._read_pid(): PID is %s for the following command: %s", pid, self.cmd)
         self.pid = int(pid)
+
+# pylint: disable-next=inherit-non-class
+class SSHFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
+    """
+    A file on a remote host, opened via SFTP by 'SSHProcessManager'.
+
+    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    overview.
+
+    Notes:
+        - Every method waits for the remote host at most for the default timeout of the process
+          manager, and raises 'ErrorTimeOut' after that.
+        - Paramiko SFTP files are binary. In text mode, 'read()' decodes and 'write()' encodes the
+          data as UTF-8. Paramiko 'readline()' decodes the lines itself.
+    """
+
+    def __init__(self,
+                 fobj: paramiko.SFTPFile | IO[bytes],
+                 path: str,
+                 mode: str,
+                 hostmsg: str,
+                 chan: paramiko.Channel,
+                 get_timeout: Callable[[], float],
+                 drop_sftp: Callable[[], None]):
+        """
+        Initialize a class instance.
+
+        Args:
+            fobj: The paramiko SFTP file object to wrap.
+            path: Same as in 'ProcessManagerFileBase.__init__()'.
+            mode: Same as in 'ProcessManagerFileBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            chan: The channel of the SFTP session of the file.
+            get_timeout: A callable returning the timeout for the remote host replies, in seconds.
+            drop_sftp: A callable closing the SFTP session of the file.
+        """
+
+        super().__init__(fobj, path, mode, hostmsg)
+
+        self._chan = chan
+        self._get_timeout = get_timeout
+        self._drop_sftp = drop_sftp
+
+    def _translate_error(self, err: Exception, method: str) -> Error:
+        """
+        Translate an exception raised by the underlying file object into an 'Error' exception.
+
+        Args:
+            err: The exception raised by the underlying file object.
+            method: The name of the method that raised the exception.
+
+        Returns:
+            An 'ErrorTimeOut' object for a 'socket.timeout', otherwise the same as in the base
+            class.
+        """
+
+        if isinstance(err, socket.timeout):
+            return ErrorTimeOut(f"{self._get_err_prefix(method)}: No reply within "
+                                f"{self._get_timeout():g} seconds")
+        return super()._translate_error(err, method)
+
+    def _call(self, method: str, func: Callable[..., Any], *args: Any) -> Any:
+        """
+        Call a method of the underlying file object with a timeout and translate its exceptions.
+
+        Args:
+            method: Same as in 'ProcessManagerFileBase._call()'.
+            func: Same as in 'ProcessManagerFileBase._call()'.
+            *args: Same as in 'ProcessManagerFileBase._call()'.
+
+        Returns:
+            The value 'func' returns.
+
+        Raises:
+            ErrorTimeOut: The remote host did not reply in time.
+        """
+
+        self._chan.settimeout(self._get_timeout())
+        try:
+            return super()._call(method, func, *args)
+        except ErrorTimeOut:
+            # The remote host may reply later, and the late reply would break the SFTP session.
+            self._drop_sftp()
+            raise
+
+    def read(self, size: int = -1) -> AnyStr:
+        """Read and return up to 'size' bytes, or until the end of the file."""
+
+        data = self._call("read", self._fobj.read, size)
+        if "b" in self.mode:
+            return data
+
+        try:
+            return data.decode("utf-8")
+        except UnicodeDecodeError as err:
+            msg = Error(str(err)).indent(2)
+            errmsg = self._get_err_prefix("read")
+            raise Error(f"{errmsg}: Failed to decode data after reading:\n{msg}") from err
+
+    def readlines(self, hint: int = -1) -> list[AnyStr]:
+        """Read and return the lines, stop after 'hint' bytes."""
+
+        # Paramiko stops after the first line for a negative hint, and it takes 'None' for no limit.
+        sizehint = hint if hint > 0 else None
+        return self._call("readlines", self._fobj.readlines, sizehint)
+
+    def write(self, data: AnyStr) -> int:
+        """Write 'data' and return the number of bytes or characters written."""
+
+        if "b" not in self.mode:
+            if not isinstance(data, str):
+                errmsg = self._get_err_prefix("write")
+                raise Error(f"{errmsg}: The data to write must be a string, but not "
+                            f"{type(data).__name__}")
+
+            try:
+                bdata = data.encode("utf-8")
+            except UnicodeEncodeError as err:
+                msg = Error(str(err)).indent(2)
+                errmsg = self._get_err_prefix("write")
+                raise Error(f"{errmsg}:\nFailed to encode data before writing:\n{msg}") from err
+
+            self._call("write", self._fobj.write, bdata)
+        else:
+            self._call("write", self._fobj.write, data)
+
+        # Paramiko 'write()' returns 'None'. It writes all the data or raises an exception.
+        return len(data)
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        """Change the file position to 'offset', relative to 'whence', and return the position."""
+
+        # Paramiko 'seek()' returns 'None'.
+        self._call("seek", self._fobj.seek, offset, whence)
+        return self.tell()
+
+    def truncate(self, size: int | None = None) -> int:
+        """Truncate the file to at most 'size' bytes, the current position by default."""
+
+        # Paramiko 'truncate()' requires the size and returns 'None'. With 'None', it silently
+        # leaves the file unchanged.
+        if size is None:
+            size = self.tell()
+
+        # Paramiko 'truncate()' does not flush the buffered data, which could extend the file after
+        # truncating it.
+        self.flush()
+        self._call("truncate", self._fobj.truncate, size)
+        return size
 
 class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     """
@@ -1900,109 +2057,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _open(self, path: str | Path, mode: str) -> IO:
         """Refer to 'ProcessManagerBase._open()'."""
 
-        def _read_(fobj: IO, size: int | None = None) -> bytes | str:
-            """
-            Read data from a file object with enhanced exception handling and text mode support.
-
-            Args:
-                fobj: The file object to read from.
-                size: The number of bytes to read. If None, reads until EOF.
-
-            Returns:
-                The data read from the file object. Return a string if the file is in text mode,
-                otherwise return bytes.
-            """
-
-            orig_fread = getattr(fobj, "_orig_fread_")  # noqa: B009
-
-            # Paramiko SFTP file objects support only binary mode, and the "b" flag is ignored.
-            chan.settimeout(self._default_timeout)
-            try:
-                data: bytes = orig_fread(size=size)
-            except socket.timeout as err:
-                raise get_timeout_error(fobj, "read") from err
-
-            orig_fmode = getattr(fobj, "_orig_fmode_")  # noqa: B009
-            if "b" not in orig_fmode:
-                try:
-                    return data.decode("utf-8")
-                except BaseException as err:
-                    msg = Error(str(err)).indent(2)
-                    errmsg = get_err_prefix(fobj, "read")
-                    raise Error(f"{errmsg}: Failed to decode data after reading:\n{msg}") from err
-
-            return data
-
-        def _write_(fobj: IO, data: str | bytes):
-            """
-            Write data to a SFTP-backed file object with enhanced exception handling and text mode
-            support.
-
-            Args:
-                fobj: The file object to write to.
-                data: The data to write.
-
-            Returns:
-                Count of bytes or characters written to the file object.
-            """
-
-            orig_fmode = getattr(fobj, "_orig_fmode_")  # noqa: B009
-
-            if "b" not in orig_fmode:
-                if not isinstance(data, str):
-                    errmsg = get_err_prefix(fobj, "write")
-                    raise Error(f"{errmsg}: The data to write must be a string, but not "
-                                f"{type(data).__name__}") from None
-
-                try:
-                    data = data.encode("utf-8")
-                except BaseException as err:
-                    msg = Error(str(err)).indent(2)
-                    errmsg = get_err_prefix(fobj, "write")
-                    raise Error(f"{errmsg}:\nFailed to encode data before writing:\n"
-                                f"{msg}") from err
-
-            orig_fwrite = getattr(fobj, "_orig_fwrite_")  # noqa: B009
-            chan.settimeout(self._default_timeout)
-            try:
-                return orig_fwrite(data)
-            except socket.timeout as err:
-                raise get_timeout_error(fobj, "write") from err
-
-        def get_timeout_error(fobj: IO, method: str) -> ErrorTimeOut:
-            """
-            Close the SFTP session after a timeout and return the exception to raise.
-
-            Args:
-                fobj: The file object associated with the timed out operation.
-                method: The name of the method that timed out.
-
-            Returns:
-                The 'ErrorTimeOut' exception object.
-            """
-
-            # The remote host may reply later, and the late reply would break the SFTP session.
-            self._drop_sftp(chan)
-
-            errmsg = get_err_prefix(fobj, method)
-            return ErrorTimeOut(f"{errmsg}{self.hostmsg}: No reply within "
-                                f"{self._default_timeout:g} seconds")
-
-        def get_err_prefix(fobj: IO, method: str) -> str:
-            """
-            Generate an error message prefix for a failed file operation.
-
-            Args:
-                fobj: The file object associated with the failed operation.
-                method: The name of the method that failed.
-
-            Returns:
-                An error message prefix containing the method name and the original file path.
-            """
-
-            orig_fpath = getattr(fobj, "_orig_fpath_")  # noqa: B009
-            return f"Method '{method}()' failed for file '{orig_fpath}'"
-
         path = str(path)
         sftp, chan = self._get_sftp()
 
@@ -2016,21 +2070,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException as err:
             raise self._get_open_error(err, errmsg) from err
 
-        # Save the path and the mode in the file object.
-        setattr(fobj, "_orig_fpath_", path)  # noqa: B010
-        setattr(fobj, "_orig_fmode_", mode)  # noqa: B010
-
-        # Replace read and write methods.
-        setattr(fobj, "_orig_fread_", fobj.read)  # noqa: B010
-        setattr(fobj, "read", types.MethodType(_read_, fobj))  # noqa: B010
-        setattr(fobj, "_orig_fwrite_", fobj.write)  # noqa: B010
-        setattr(fobj, "write", types.MethodType(_write_, fobj))  # noqa: B010
-
-        # Make sure methods of 'fobj' always raise the 'Error' exception.
-        wfobj = ClassHelpers.WrapExceptions(fobj, get_err_prefix=get_err_prefix)
-        if typing.TYPE_CHECKING:
-            return cast(IO, wfobj)
-        return wfobj
+        drop_sftp = functools.partial(self._drop_sftp, chan)
+        return SSHFile(fobj, path, mode, self.hostmsg, chan, self.get_default_timeout, drop_sftp)
 
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""

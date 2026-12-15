@@ -12,6 +12,7 @@ and remotely.
 
 Public classes overview.
 
+    - 'LocalFile' - a file on the local host, opened by 'LocalProcessManager'.
     - 'LocalProcess' - a process created by 'LocalProcessManager'.
     - 'LocalProcessManager' - the process manager for the local host.
 """
@@ -29,8 +30,9 @@ import tempfile
 import time
 import typing
 from pathlib import Path
+from typing import AnyStr
 
-from pepclibs.helperlibs import ClassHelpers, Logging, Trivial, _ProcessManagerBase
+from pepclibs.helperlibs import Logging, Trivial, _ProcessManagerBase, _ProcessManagerFileBase
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorExists,
@@ -41,7 +43,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import IO, cast
+    from typing import IO
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -50,6 +52,24 @@ if typing.TYPE_CHECKING:
     )
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# pylint: disable-next=inherit-non-class
+class LocalFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
+    """
+    A file on the local host, opened by 'LocalProcessManager'.
+
+    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    overview. Unlike in the base class, 'isatty()' and 'fileno()' call the same methods of the
+    underlying file object.
+    """
+
+    def isatty(self) -> bool:
+        """Whether the file is interactive."""
+        return self._call("isatty", self._fobj.isatty)
+
+    def fileno(self) -> int:
+        """Return the underlying file descriptor."""
+        return self._call("fileno", self._fobj.fileno)
 
 class LocalProcess(_ProcessManagerBase.ProcessBase):
     """
@@ -429,11 +449,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException as err:
             raise self._get_open_error(err, errmsg) from err
 
-        # Make sure all file methods raise only exceptions derived from 'Error'.
-        wfobj = ClassHelpers.WrapExceptions(fobj, get_err_prefix=_ProcessManagerBase.get_err_prefix)
-        if typing.TYPE_CHECKING:
-            return cast(IO, wfobj)
-        return wfobj
+        return LocalFile(fobj, str(path), mode, self.hostmsg)
 
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""

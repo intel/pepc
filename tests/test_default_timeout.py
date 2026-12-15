@@ -100,6 +100,20 @@ def test_sftp_default_timeout(tmp_path: Path):
         # A new SFTP session replaces the one that timed out.
         assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
 
+def test_sftp_line_read_timeout(tmp_path: Path):
+    """Test that the SFTP line read methods and iteration honor the default timeout."""
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        start_time = time.monotonic()
+        for method in ("readline", "readlines", "__next__"):
+            with pman.open("/frozen-read", "r") as fobj, pytest.raises(ErrorTimeOut):
+                getattr(fobj, method)()
+        assert time.monotonic() - start_time < 10
+
+        # A new SFTP session replaces the one that timed out.
+        assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
+
 def test_sftp_session_timeout(tmp_path: Path):
     """Test that establishing an SFTP session does not wait forever for a frozen host."""
 

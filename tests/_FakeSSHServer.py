@@ -23,6 +23,7 @@ Public functions overview.
 Public constants overview.
 
     - 'HELLO_DATA' - the contents of the '/hello' file of the test SFTP server.
+    - 'LINES_DATA' - the contents of the '/lines' file of the test SFTP server.
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
 HELLO_DATA: Final = b"hello"
+LINES_DATA: Final = b"line 1\nline 2\nline 3\n"
 
 class _SFTPHandle(paramiko.SFTPHandle):
     """An SFTP file handle of the test SFTP server."""
@@ -71,6 +73,7 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
     """
     The test SFTP server interface. Provide the following files:
         - '/hello': A file with the 'HELLO_DATA' contents.
+        - '/lines': A file with the 'LINES_DATA' contents.
         - '/frozen-read': A file that freezes on read.
         - '/frozen-open': A file that freezes on open.
         - '/missing': A file that does not exist.
@@ -101,6 +104,8 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
             self._unfreeze.wait()
         if path == "/frozen-read":
             return _SFTPHandle(b"", self._unfreeze)
+        if path == "/lines":
+            return _SFTPHandle(LINES_DATA, None)
         return _SFTPHandle(HELLO_DATA, None)
 
 class _ServerInterface(paramiko.ServerInterface):
