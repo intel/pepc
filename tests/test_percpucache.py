@@ -20,11 +20,14 @@ from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import Final
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
+
+_SNAMES: Final[tuple[ScopeNameType, ...]] = (*CPUInfo.SCOPE_NAMES, "global")
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
@@ -51,7 +54,7 @@ def test_percpucache_scope(params: _TestParamsTypedDict):
     test_cpu = cpus[0]
     pcache = _PerCPUCache.PerCPUCache(cpuinfo=cpuinfo)
 
-    for sname in CPUInfo.SCOPE_NAMES:
+    for sname in _SNAMES:
         # Use unique objects to ensure each scope test is independent.
         val = object()
         key = (sname, "test_key")
@@ -88,7 +91,7 @@ def test_percpucache_remove(params: _TestParamsTypedDict):
     test_cpu = cpus[0]
     pcache = _PerCPUCache.PerCPUCache(cpuinfo=cpuinfo)
 
-    for sname in CPUInfo.SCOPE_NAMES:
+    for sname in _SNAMES:
         val = object()
         key = (sname, "remove_test")
 
@@ -121,8 +124,7 @@ def test_percpucache_remove_not_cached(params: _TestParamsTypedDict):
     test_cpu = cpuinfo.get_cpus()[0]
     pcache = _PerCPUCache.PerCPUCache(cpuinfo=cpuinfo)
 
-    snames: tuple[ScopeNameType, ...] = (*CPUInfo.SCOPE_NAMES, "global")
-    for sname in snames:
+    for sname in _SNAMES:
         key = (sname, "not_cached")
         pcache.remove(key, test_cpu, sname=sname)
 
