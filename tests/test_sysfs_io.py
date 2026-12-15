@@ -16,7 +16,13 @@ from pathlib import Path
 import pytest
 
 from pepclibs import _SysfsIO
-from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorNotFound, ErrorVerifyFailed
+from pepclibs.helperlibs import LocalProcessManager
+from pepclibs.helperlibs.Exceptions import (
+    ErrorIO,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorVerifyFailed,
+)
 from tests import _TestsCommon
 
 
@@ -86,3 +92,24 @@ def test_read_file_vanished(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _VanishedFile())
 
         assert sysfs_io.read(path, val_if_not_found="none") == "none"
+
+def test_optimized_write_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that writing a missing sysfs file with optimized I/O raises 'ErrorNotSupported', like
+    writing it without optimized I/O.
+    """
+
+    path = tmp_path / "energy_perf_bias"
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        # Remote hosts use optimized I/O. Force it to run the optimized code on the local host.
+        monkeypatch.setattr(sysfs_io, "_optimize_io", True)
+
+        with pytest.raises(ErrorNotSupported):
+            sysfs_io.write_paths((path,), "0")
+
+        sysfs_io.start_transaction()
+        sysfs_io.write(path, "0")
+        with pytest.raises(ErrorNotSupported):
+            sysfs_io.commit_transaction()

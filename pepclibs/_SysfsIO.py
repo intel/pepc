@@ -397,6 +397,8 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorPermissionDenied: No permissions to write to a sysfs file.
+            ErrorNotSupported: A sysfs file to write does not exist.
+            ErrorIO: Writing or reading back a sysfs file failed.
             ErrorVerifyFailed: Verification of any write operation fails.
         """
 
@@ -414,6 +416,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
             fobj.write(val)
     except PermissionError as err:
         print("ERROR: Permission: Path: %s: Error: %s" % (path, err))
+        raise SystemExit(0)
+    except FileNotFoundError as err:
+        print("ERROR: NotFound: Path: %s: Error: %s" % (path, err))
         raise SystemExit(0)
     except Exception as err:
         print("ERROR: Write: Path: %s: Error: %s" % (path, err))
@@ -483,7 +488,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             raise ErrorPermissionDenied(f"No permissions to access{what} sysfs file '{path}'"
                                         f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
-        mobj = re.match(r"ERROR: (Write|Read): Path: ([^:]+): Error: (.+)", stdout)
+        mobj = re.match(r"ERROR: (NotFound|Write|Read): Path: ([^:]+): Error: (.+)", stdout)
         if mobj:
             error_type = mobj.group(1)
             path = Path(mobj.group(2))
@@ -493,6 +498,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
             val = val_info["val"]
             what = val_info["what"]
             what = "" if not what else f" {what}"
+            if error_type == "NotFound":
+                raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file "
+                                        f"'{path}'{self._pman.hostmsg}:\n{stdout}", path=path)
             if error_type == "Write":
                 raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                               f"{self._pman.hostmsg}:\n{stdout}", path=path)
@@ -1127,6 +1135,11 @@ for path in paths:
             what: Optional short description of what is being written, included in exception
                   messages.
             su: If 'True', run the script as superuser (root).
+
+        Raises:
+            ErrorPermissionDenied: No permissions to access a sysfs file.
+            ErrorNotSupported: A sysfs file does not exist.
+            ErrorIO: Writing a sysfs file failed.
         """
 
         python_path = self._pman.get_python_path()
@@ -1143,6 +1156,9 @@ for path in paths:
             fobj.write("{val}")
     except PermissionError as err:
         print("ERROR: Permission: Path: %s: Error: %s" % (path, err))
+        break
+    except FileNotFoundError as err:
+        print("ERROR: NotFound: Path: %s: Error: %s" % (path, err))
         break
     except Exception as err:
         print("ERROR: Write: Path: %s: Error: %s" % (path, err))
@@ -1178,7 +1194,7 @@ for path in paths:
             raise Error(generic_errmsg)
         stdout = stdout_lines[0].strip()
 
-        regex = re.compile(r"ERROR: (Permission|Write): Path: ([^:]+): Error: (.+)")
+        regex = re.compile(r"ERROR: (Permission|NotFound|Write): Path: ([^:]+): Error: (.+)")
         mobj = regex.match(stdout)
         if not mobj:
             raise Error(generic_errmsg)
@@ -1192,6 +1208,9 @@ for path in paths:
         if errtype == "Permission":
             raise ErrorPermissionDenied(f"No permissions to access{what} sysfs file '{path}'"
                                         f"{self._pman.hostmsg}:\n{stdout}", path=path)
+        if errtype == "NotFound":
+            raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
+                                    f"{self._pman.hostmsg}:\n{stdout}", path=path)
         raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                       f"{self._pman.hostmsg}:\n{stdout}", path=path)
 

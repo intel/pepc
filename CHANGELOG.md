@@ -68,6 +68,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   SSH connection fails right after pepc loaded the driver.
 - Fix pepc crashing with `ValueError` when a `/proc/cpuinfo` line has more than
   one colon, for example a CPU model name with a colon.
+- Fix `pepc pstates config` failing with an I/O error on remote hosts without
+  the sysfs file of a property, such as `--epb` on AMD systems. Report the
+  property as not supported, as on the local host.
 
 ### Added
 
