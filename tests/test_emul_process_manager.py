@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Trivial
-from pepclibs.helperlibs.emul import _CPUOnlineEmulFile
+from pepclibs.helperlibs.emul import _CPUOnlineEmulFile, _EmulFileBase, _EmulFileIO
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -28,6 +28,7 @@ from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
+    from typing import IO
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
@@ -62,6 +63,27 @@ def test_emul_file_io_error(tmp_path: Path):
                 fobj.write("1")
             assert path in str(excinfo.value), \
                    f"No path '{path}' in the error message:\n{excinfo.value}"
+
+def test_emul_open_failure_closes(tmp_path: Path):
+    """Test that a failed 'open()' of an emulated file closes the backing file."""
+
+    fobjs: list[IO] = []
+
+    class _FailingEmulFile(_EmulFileBase.EmulFileBase):
+        """An emulated file that fails to create the opened emulated file object."""
+
+        def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO:
+            """Save the backing file object and fail."""
+
+            fobjs.append(fobj)
+            raise Error("Test failure")
+
+    emul_file = _FailingEmulFile(Path("/test"), tmp_path)
+    with pytest.raises(Error, match="Test failure"):
+        emul_file.open("r", "")
+
+    assert fobjs, "The backing file was not opened"
+    assert fobjs[0].closed, "A failed 'open()' left the backing file open"
 
 def test_emul_lsdir_paths():
     """Test that 'lsdir()' of an emulated host yields absolute paths of the emulated host."""

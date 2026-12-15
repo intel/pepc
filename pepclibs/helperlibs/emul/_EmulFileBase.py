@@ -155,4 +155,11 @@ class EmulFileBase:
                                         f"'{mode}'")
 
         fobj = self._open(mode)
-        return self._create_fileio(fobj, mode, hostmsg)
+
+        # Do not leak the backing file if creating the opened emulated file fails, including on
+        # Ctrl-C.
+        try:
+            return self._create_fileio(fobj, mode, hostmsg)
+        except BaseException:
+            fobj.close()
+            raise
