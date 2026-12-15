@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.12] - 2026-12-15
+
+### Fixed
+
 - Fix YAML files with an `include` statement before other keys losing the
   included values of those keys.
 - Fix `pepc pstates info --frequencies` reporting "not supported" with the
@@ -71,10 +81,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates config` failing with an I/O error on remote hosts without
   the sysfs file of a property, such as `--epb` on AMD systems. Report the
   property as not supported, as on the local host.
-
-### Added
-
-### Removed
 
 ### Changed
 
