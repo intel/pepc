@@ -1788,8 +1788,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         Args:
             path: The path to the file to open.
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
-                  Python 'open()' function. The "b" character is implied in the mode for this
-                  method, so it does not have to be included in the 'mode' argument.
+                  Python 'open()' function. Must include the "b" character, for example "rb"
+                  or "r+b".
             su: Whether to open the file with superuser privileges.
 
         Returns:
