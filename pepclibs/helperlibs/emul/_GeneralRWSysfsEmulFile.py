@@ -14,36 +14,42 @@ from the current file offset.
 
 Public classes overview.
 
+    - 'SysfsFileIO' - an opened emulated sysfs file.
     - 'GeneralRWSysfsEmulFile' - an emulated general sysfs read-write file.
 """
 
 from __future__ import annotations
 
-import types
 import typing
 
-from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Callable
+    from typing import IO
 
-def _generic_sysfs_emul_file_write(self: IO[str], data: str) -> int:
+# pylint: disable-next=inherit-non-class
+class SysfsFileIO(_EmulFileIO.EmulFileIO[str]):
     """
-    Write data to the emulated sysfs file.
+    An opened emulated sysfs file. A write replaces the file contents, like in sysfs.
 
-    Args:
-        self: The file object of the sysfs file to write to.
-        data: The string to write to the sysfs file.
-
-    Returns:
-        The number of characters written to the file.
+    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    overview.
     """
 
-    self.truncate(len(data))
-    self.seek(0)
+    def write(self, data: str) -> int:
+        """
+        Replace the file contents with 'data'.
 
-    orig_write: Callable[[str], int] = getattr(self, "__orig_write")
-    return orig_write(data)
+        Args:
+            data: The string to write to the sysfs file.
+
+        Returns:
+            The number of characters written to the file.
+        """
+
+        self.truncate(len(data))
+        self.seek(0)
+        return super().write(data)
 
 class GeneralRWSysfsEmulFile(_EmulFileBase.EmulFileBase):
     """
@@ -52,23 +58,6 @@ class GeneralRWSysfsEmulFile(_EmulFileBase.EmulFileBase):
     Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
     """
 
-    def open(self, mode: str) -> IO[str]:
-        """
-        Open the emulated sysfs file.
-
-        Args:
-            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
-                  Python 'open()' function.
-
-        Returns:
-            An emulated file object with a patched 'write()' method.
-        """
-
-        fobj = super().open(mode)
-
-        # Save the original 'write()' method and set up the new 'write()' method by monkey-patching
-        # the file object.
-        setattr(fobj, "__orig_write", fobj.write)
-        setattr(fobj, "write", types.MethodType(_generic_sysfs_emul_file_write, fobj))  # noqa: B010
-
-        return fobj
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> SysfsFileIO:
+        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
+        return SysfsFileIO(fobj, str(self.path), mode, hostmsg)

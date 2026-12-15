@@ -27,10 +27,11 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
+from pepclibs.helperlibs.emul import _EmulFileIO
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
-    from typing import IO
+    from typing import IO, Any
 
 class EmulFileBase:
     """
@@ -38,12 +39,12 @@ class EmulFileBase:
     emulated host.
 
     An object of this class is not a file object. It holds the path, whether the file is read-only,
-    and the backing file, and 'open()' opens the backing file. Subclasses model the kernel behavior
-    of special files.
+    and the backing file. 'open()' opens the backing file and returns an opened emulated file
+    object. Subclasses model the kernel behavior of special files.
 
     Public methods overview.
 
-    - 'open()' - open the backing file and return its file object.
+    - 'open()' - open the emulated file and return an opened emulated file object.
     """
 
     def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
@@ -113,16 +114,35 @@ class EmulFileBase:
 
         return fobj
 
-    def open(self, mode: str) -> IO:
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
         """
-        Open the backing file, with the checks of the emulated file.
+        Create the opened emulated file object for the file object of the backing file.
+
+        Args:
+            fobj: The file object of the backing file.
+            mode: The mode the backing file was opened with.
+            hostmsg: The host description for messages, same as in
+                     'ProcessManagerFileBase.__init__()'.
+
+        Returns:
+            An 'EmulFileIO' object without special behavior. Subclasses return an 'EmulFileIO'
+            subclass object with the kernel behavior of the file.
+        """
+
+        return _EmulFileIO.EmulFileIO(fobj, str(self.path), mode, hostmsg)
+
+    def open(self, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
+        """
+        Open the emulated file.
 
         Args:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
+            hostmsg: The host description for messages, same as in
+                     'ProcessManagerFileBase.__init__()'.
 
         Returns:
-            The file object of the backing file.
+            The opened emulated file object.
 
         Raises:
             ErrorPermissionDenied: The file is read-only and 'mode' allows writing.
@@ -134,4 +154,5 @@ class EmulFileBase:
             raise ErrorPermissionDenied(f"Cannot open read-only file '{self.path}' with mode "
                                         f"'{mode}'")
 
-        return self._open(mode)
+        fobj = self._open(mode)
+        return self._create_fileio(fobj, mode, hostmsg)

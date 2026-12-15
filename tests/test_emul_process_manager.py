@@ -213,14 +213,14 @@ def test_emul_cpu_online_files(tmp_path: Path):
                                                   tmp_path, readonly=True, data="0-3,10\n")
 
     expected = "\n\n".join(blocks[cpu] for cpu in (0, 1, 3, 10))
-    with cpuinfo.open("r") as fobj:
+    with cpuinfo.open("r", "") as fobj:
         contents = fobj.read()
     assert contents == expected, f"Bad '/proc/cpuinfo' contents:\n{contents}"
-    with cpuinfo.open("r") as fobj:
+    with cpuinfo.open("r", "") as fobj:
         contents = "".join(fobj)
     assert contents == expected, f"Bad '/proc/cpuinfo' contents when iterating:\n{contents}"
 
-    with online.open("r") as fobj:
+    with online.open("r", "") as fobj:
         contents = fobj.readline()
     cpus = Trivial.parse_int_list(contents)
     assert cpus == [0, 1, 3, 10], f"Bad global CPU online file contents '{contents}'"

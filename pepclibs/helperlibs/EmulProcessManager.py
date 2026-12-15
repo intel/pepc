@@ -36,7 +36,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
-from pepclibs.helperlibs.emul import EmulCommon, _EmulFile, _EmulFileIO
+from pepclibs.helperlibs.emul import EmulCommon, _EmulFile
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
@@ -443,8 +443,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
         path = str(path)
         if path in self._emd["files"]:
-            fobj = self._emd["files"][path].open(mode)
-            return _EmulFileIO.EmulFileIO(fobj, path, mode, self.hostmsg)
+            return self._emd["files"][path].open(mode, self.hostmsg)
 
         raise ErrorNotFound(f"File '{path}' not found in emulated filesystem{self.hostmsg}")
 

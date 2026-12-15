@@ -25,7 +25,9 @@ from pepclibs.helperlibs.emul import _EmulFileBase
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
-    from typing import IO
+    from typing import Any
+
+    from pepclibs.helperlibs.emul import _EmulFileIO
 
 def _get_online_cpus(basepath: Path) -> list[int]:
     """
@@ -130,17 +132,17 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
 
         return Trivial.rangify(online_cpus)
 
-    def open(self, mode: str) -> IO[str]:
+    def open(self, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
         """
         Open the emulated file. Generate the contents for the current CPU online state first, so
         that all read methods of the file object, such as 'read()' and 'readline()', return them.
 
         Args:
-            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
-                  Python 'open()' function.
+            mode: Same as in 'EmulFileBase.open()'.
+            hostmsg: Same as in 'EmulFileBase.open()'.
 
         Returns:
-            An emulated file object.
+            The opened emulated file object.
         """
 
         contents = self._get_contents()
@@ -152,4 +154,4 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to update emulated file '{self.fullpath}':\n{errmsg}") from err
 
-        return super().open(mode)
+        return super().open(mode, hostmsg)

@@ -10,67 +10,112 @@ Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files.
 
 Public classes overview.
 
+    - 'TPMIFileIO' - an opened emulated TPMI debugfs 'mem_write' file.
     - 'TPMIEmulFile' - an emulated TPMI debugfs 'mem_write' file.
 """
 
 from __future__ import annotations
 
 import re
-import types
 import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO
 
-def _mem_write_emul_file_write(self: IO[str], data: str) -> int:
+# pylint: disable-next=inherit-non-class
+class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
     """
-    Write data to an emulated TPMI 'mem_write' debugfs file.
+    An opened emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file instead of
+    the 'mem_write' file.
 
-    Args:
-        self: The file object of the TPMI 'mem_write' debugfs file to write to.
-        data: The string to write to the TPMI 'mem_write' debugfs file.
-
-    Returns:
-        The number of characters written to the file.
+    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    overview.
     """
 
-    split = data.split(",")
-    if len(split) != 3:
-        raise Error(f"Invalid TPMI 'mem_write' file data format '{data}'")
+    def __init__(self,
+                 fobj: IO,
+                 path: str,
+                 mode: str,
+                 hostmsg: str,
+                 md_fullpath: Path,
+                 mdmap: dict[int, dict[int, int]]):
+        """
+        Initialize a class instance.
 
-    instance_str, offset_str, value_str = split
+        Args:
+            fobj: Same as in 'ProcessManagerFileBase.__init__()'.
+            path: Same as in 'ProcessManagerFileBase.__init__()'.
+            mode: Same as in 'ProcessManagerFileBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            md_fullpath: The backing file of the 'mem_dump' file.
+            mdmap: The 'mem_dump' file map, same as 'TPMIEmulFile._mdmap'.
+        """
 
-    instance = Trivial.str_to_int(instance_str, what="TPMI instance")
-    offset = Trivial.str_to_int(offset_str, what=f"TPMI instance {instance_str} offset")
-    value = Trivial.str_to_int(value_str, base=16,
-                               what=f"TPMI instance {instance_str}, offset {offset_str} value")
+        super().__init__(fobj, path, mode, hostmsg)
 
-    # The value has to be a 32-bit value.
-    if value < 0 or value > 0xffffffff:
-        raise Error(f"Bad value for TPMI 'mem_write' file in '{data}': Must be a 32-bit integer")
+        self._md_fullpath = md_fullpath
+        self._mdmap = mdmap
 
-    # Format a string for the 'mem_dump' file. The value has to be in hex format, without the 0x
-    # prefix, and include exactly 8 digits.
-    value_str = f"{value:08x}"
+    def _update_mem_dump(self, instance: int, offset: int, value_str: str):
+        """
+        Write a value to the 'mem_dump' file.
 
-    md_fullpath: Path = getattr(self, "__md_fullpath")
-    mdmap: dict[int, dict[int, int]] = getattr(self, "__mdmap")
+        Args:
+            instance: The TPMI instance number.
+            offset: The offset of the value in the TPMI instance.
+            value_str: The value to write, formatted like in the 'mem_dump' file.
+        """
 
-    try:
-        with open(md_fullpath, "r+", encoding="utf-8") as fobj:
-            fobj.seek(mdmap[instance][offset])
-            fobj.write(value_str)
-    except OSError as err:
-        errmsg = Error(str(err)).indent(2)
-        raise type(err)(f"Failed to update the 'mem_dump' file at {md_fullpath}:\n"
-                        f"{errmsg}") from err
+        try:
+            with open(self._md_fullpath, "r+", encoding="utf-8") as fobj:
+                fobj.seek(self._mdmap[instance][offset])
+                fobj.write(value_str)
+        except OSError as err:
+            errmsg = Error(str(err)).indent(2)
+            raise type(err)(f"Failed to update the 'mem_dump' file at {self._md_fullpath}:\n"
+                            f"{errmsg}") from err
 
-    return len(data)
+    def write(self, data: str) -> int:
+        """
+        Write a value to the TPMI memory, formatted as "<instance>,<offset>,<value>".
+
+        Args:
+            data: The string to write to the TPMI 'mem_write' debugfs file.
+
+        Returns:
+            The number of characters written to the file.
+        """
+
+        split = data.split(",")
+        if len(split) != 3:
+            raise Error(f"Invalid TPMI 'mem_write' file data format '{data}'")
+
+        instance_str, offset_str, value_str = split
+
+        instance = Trivial.str_to_int(instance_str, what="TPMI instance")
+        offset = Trivial.str_to_int(offset_str, what=f"TPMI instance {instance_str} offset")
+        value = Trivial.str_to_int(value_str, base=16,
+                                   what=f"TPMI instance {instance_str}, offset {offset_str} value")
+
+        # The value has to be a 32-bit value.
+        if value < 0 or value > 0xffffffff:
+            raise Error(f"Bad value for TPMI 'mem_write' file in '{data}': Must be a 32-bit "
+                        f"integer")
+
+        # Format a string for the 'mem_dump' file. The value has to be in hex format, without the
+        # 0x prefix, and include exactly 8 digits.
+        value_str = f"{value:08x}"
+
+        # Translate the exceptions of the update, for example 'KeyError' for an unknown instance or
+        # offset, like the exceptions of the backing file.
+        self._call("write", self._update_mem_dump, instance, offset, value_str)
+
+        return len(data)
 
 class TPMIEmulFile(_EmulFileBase.EmulFileBase):
     """
@@ -169,19 +214,8 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
             raise Error(f"Failed to build 'mem_dump' file map from '{self._md_fullpath}':\n"
                         f"{errmsg}") from err
 
-    def open(self, mode: str) -> IO[str]:
-        """
-        Open the emulated TPMI 'mem_write' file.
-
-        Args:
-            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
-                  Python 'open()' function.
-
-        Returns:
-            An emulated file object with a patched 'write()' method.
-        """
-
-        fobj = super().open(mode)
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFileIO:
+        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
 
         if not self._md_fullpath.exists():
             raise Error(f"No 'mem_dump' TPMI file found at '{self._md_fullpath}'")
@@ -189,10 +223,4 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
         if not self._mdmap:
             self._build_mdmap()
 
-        setattr(fobj, "__md_fullpath", self._md_fullpath)
-        setattr(fobj, "__mdmap", self._mdmap)
-
-        # Monkey-patch the 'write()' method of the file object.
-        setattr(fobj, "write", types.MethodType(_mem_write_emul_file_write, fobj))  # noqa: B010
-
-        return fobj
+        return TPMIFileIO(fobj, str(self.path), mode, hostmsg, self._md_fullpath, self._mdmap)

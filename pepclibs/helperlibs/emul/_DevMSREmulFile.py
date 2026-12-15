@@ -13,87 +13,103 @@ and writing CPU Model Specific Registers (MSRs).
 
 Public classes overview.
 
+    - 'DevMSRFileIO' - an opened emulated '/dev/cpu/*/msr' character device file.
     - 'DevMSREmulFile' - an emulated '/dev/cpu/*/msr' character device file.
 """
 
 from __future__ import annotations
 
-import types
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Callable
+    from typing import IO
 
-def _dev_msr_emul_file_seek(self: IO[bytes], addr: int, whence: int = 0) -> int:
+# pylint: disable-next=inherit-non-class
+class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
     """
-    Seek to an MSR offset in the emulated MSR file, mimicking '/dev/msr/*' seek behavior.
+    An opened emulated '/dev/cpu/*/msr' character device file. The file position is the MSR
+    address, and reading or writing an MSR that the emulation data does not have fails.
 
-    Args:
-        addr: The MSR address to seek to.
-        whence: Defines the reference point for the offset. Same as in the standard file 'seek()'
-                method.
-
-    Returns:
-        The new absolute position of the file pointer.
+    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    overview.
     """
 
-    orig_seek: Callable[[int, int], int] = getattr(self, "__orig_seek")
-    return orig_seek(addr * 8, whence)
+    def __init__(self, fobj: IO, path: str, mode: str, hostmsg: str, addrs: frozenset[int]):
+        """
+        Initialize a class instance.
 
-def _dev_msr_emul_file_check_addr(self: IO[bytes], operation: str):
-    """
-    Check that the emulated MSR file has the MSR at the current file position. Raise an error
-    otherwise, like '/dev/cpu/*/msr' fails with EIO for an MSR that the CPU does not have.
+        Args:
+            fobj: Same as in 'ProcessManagerFileBase.__init__()'.
+            path: Same as in 'ProcessManagerFileBase.__init__()'.
+            mode: Same as in 'ProcessManagerFileBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            addrs: The addresses of the MSRs that the emulation data has.
+        """
 
-    Args:
-        self: The file object of the emulated MSR file.
-        operation: The name of the operation for the error message, such as "read".
-    """
+        super().__init__(fobj, path, mode, hostmsg)
 
-    pos = self.tell()
-    addrs: frozenset[int] = getattr(self, "__msr_addrs")
+        self._addrs = addrs
 
-    if pos % 8 or pos // 8 not in addrs:
-        raise Error(f"Cannot {operation} MSR '{pos // 8:#x}': The emulation data does not have "
-                    f"this MSR")
+    def seek(self, offset: int, whence: int = 0) -> int:
+        """
+        Seek to an MSR, mimicking '/dev/cpu/*/msr' seek behavior.
 
-def _dev_msr_emul_file_read(self: IO[bytes], size: int = -1) -> bytes:
-    """
-    Read an MSR value from the emulated MSR file at the current file position.
+        Args:
+            offset: The MSR address to seek to.
+            whence: Defines the reference point for the offset. Same as in the standard file
+                    'seek()' method.
 
-    Args:
-        self: The file object of the emulated MSR file.
-        size: Number of bytes to read. Same as in the standard file 'read()' method.
+        Returns:
+            The new absolute position in the backing file.
+        """
 
-    Returns:
-        The bytes read from the file.
-    """
+        return super().seek(offset * 8, whence)
 
-    _dev_msr_emul_file_check_addr(self, "read")
+    def _check_addr(self, operation: str):
+        """
+        Check that the emulation data has the MSR at the current file position. Raise an error
+        otherwise, like '/dev/cpu/*/msr' fails with EIO for an MSR that the CPU does not have.
 
-    orig_read: Callable[[int], bytes] = getattr(self, "__orig_read")
-    return orig_read(size)
+        Args:
+            operation: The name of the operation for the error message, such as "read".
+        """
 
-def _dev_msr_emul_file_write(self: IO[bytes], data: bytes) -> int:
-    """
-    Write an MSR value to the emulated MSR file at the current file position.
+        pos = self.tell()
+        if pos % 8 or pos // 8 not in self._addrs:
+            raise Error(f"Cannot {operation} MSR '{pos // 8:#x}': The emulation data does not "
+                        f"have this MSR")
 
-    Args:
-        self: The file object of the emulated MSR file.
-        data: The bytes to write.
+    def read(self, size: int = -1) -> bytes:
+        """
+        Read the MSR value at the current file position.
 
-    Returns:
-        The number of bytes written.
-    """
+        Args:
+            size: Number of bytes to read. Same as in the standard file 'read()' method.
 
-    _dev_msr_emul_file_check_addr(self, "write")
+        Returns:
+            The bytes read from the file.
+        """
 
-    orig_write: Callable[[bytes], int] = getattr(self, "__orig_write")
-    return orig_write(data)
+        self._check_addr("read")
+        return super().read(size)
+
+    def write(self, data: bytes) -> int: # type: ignore[override]
+        """
+        Write an MSR value at the current file position.
+
+        Args:
+            data: The bytes to write.
+
+        Returns:
+            The number of bytes written.
+        """
+
+        self._check_addr("write")
+        return super().write(data)
 
 class DevMSREmulFile(_EmulFileBase.EmulFileBase):
     """
@@ -145,27 +161,6 @@ class DevMSREmulFile(_EmulFileBase.EmulFileBase):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to prepare MSR file '{self.fullpath}':\n{errmsg}") from err
 
-    def open(self, mode: str) -> IO[bytes]:
-        """
-        Open the emulated MSR device file.
-
-        Args:
-            mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
-                  Python 'open()' function.
-
-        Returns:
-            An emulated file object with patched 'seek()', 'read()', and 'write()' methods.
-        """
-
-        fobj = super().open(mode)
-
-        # Save the original methods and set up the new methods by monkey-patching the file object.
-        setattr(fobj, "__msr_addrs", self._addrs)
-        setattr(fobj, "__orig_seek", fobj.seek)
-        setattr(fobj, "seek", types.MethodType(_dev_msr_emul_file_seek, fobj))  # noqa: B010
-        setattr(fobj, "__orig_read", fobj.read)
-        setattr(fobj, "read", types.MethodType(_dev_msr_emul_file_read, fobj))  # noqa: B010
-        setattr(fobj, "__orig_write", fobj.write)
-        setattr(fobj, "write", types.MethodType(_dev_msr_emul_file_write, fobj))  # noqa: B010
-
-        return fobj
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFileIO:
+        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
+        return DevMSRFileIO(fobj, str(self.path), mode, hostmsg, self._addrs)
