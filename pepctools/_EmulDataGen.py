@@ -157,8 +157,10 @@ _SYSFS_INLINE_CMDS: Final[tuple[_SysfsInlineCmdTypedDict, ...]] = (
                 r"/sys/devices/system/cpu/cpu[0-9]*/cpuidle/state[0-9]/* "
                 r"/sys/devices/system/cpu/cpuidle/*",
      "readonly": False},
-    # P-states: cpufreq (all files under the directory tree).
+    # P-states: cpufreq (all files under the directory tree). Exclude the read-only available EPP
+    # policies collected below, and the multi-line statistics files, which pepc does not use.
     {"command": r"grep -Z -H --directories=recurse '.*' "
+                r"--exclude=energy_performance_available_preferences --exclude-dir=stats "
                 r"/sys/devices/system/cpu/cpufreq",
      "readonly": False},
     # P-states: Intel P-state driver.
@@ -176,10 +178,6 @@ _SYSFS_INLINE_CMDS: Final[tuple[_SysfsInlineCmdTypedDict, ...]] = (
     # P-states: ACPI CPPC (excluding counter files).
     {"command": r"grep -Z -H '.*' "
                 r"/sys/devices/system/cpu/cpu[0-9]*/acpi_cppc/* --exclude '*_ctrs'",
-     "readonly": False},
-    # P-states: energy performance preference (EPP).
-    {"command": r"grep -Z -H '.*' "
-                r"/sys/devices/system/cpu/cpufreq/policy[0-9]*/energy_performance_preference",
      "readonly": False},
     # P-states: available EPP policies (read-only).
     {"command": r"grep -Z -H '.*' "
@@ -482,6 +480,9 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
             # addresses like '0000:00:00.0').
             fobj.write("# Format: <ro|rw>|<sysfs_path>|<value>\n")
 
+            # The commands that collected each sysfs path, for detecting duplicate paths.
+            path_cmds: dict[str, str] = {}
+
             for entry in _SYSFS_INLINE_CMDS:
                 res = pman.run(entry["command"])
                 if res.exitcode != 0:
@@ -496,6 +497,18 @@ def _collect_sysfs(pman: ProcessManagerType, basedir: Path, config_yml: EDConfTy
                     # 'grep -Z -H' separates the path and value with a '\0' byte, which avoids
                     # ambiguity when the path or value contains ':'.
                     sysfs_path, _, value = line.partition("\0")
+
+                    # A path cannot have more than one entry, the inline data format has no
+                    # multi-line values and no way to merge entries.
+                    first_cmd = path_cmds.get(sysfs_path)
+                    if first_cmd == entry["command"]:
+                        raise Error(f"Sysfs file '{sysfs_path}'{pman.hostmsg} has more than one "
+                                    f"line, collected by command:\n  {first_cmd}")
+                    if first_cmd is not None:
+                        raise Error(f"Sysfs file '{sysfs_path}'{pman.hostmsg} is collected by "
+                                    f"two commands:\n  {first_cmd}\n  {entry['command']}")
+
+                    path_cmds[sysfs_path] = entry["command"]
                     fobj.write(f"{mode}|{sysfs_path}|{value}\n")
     except OSError as err:
         raise Error(f"Failed to perform I/O on file '{path}'{pman.hostmsg}:\n"
