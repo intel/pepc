@@ -173,7 +173,7 @@ def _verify_after_set_per_die(pobj: PropsClassType,
         exp_val = val
         if val in ("min", "max") and "freq" in pname:
             limit_pname = f"{val}_freq_limit"
-            exp_val = pobj.get_die_prop(limit_pname, pvinfo["package"], pvinfo["die"])["val"]
+            exp_val = pobj.get_die_prop(limit_pname, pvinfo["die"], pvinfo["package"])["val"]
 
         pkg = pvinfo["package"]
         die = pvinfo["die"]

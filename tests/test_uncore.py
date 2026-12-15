@@ -95,8 +95,11 @@ def test_uncore_set_and_verify(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    props_vals = _get_set_and_verify_data()
-    _PropsCommon.set_and_verify(params, props_vals, 0)
+    # The last CPU is in the last package and die, where the package and die numbers often differ.
+    cpus = params["cpuinfo"].get_cpus()
+    for cpu in sorted({0, cpus[-1]}):
+        props_vals = _get_set_and_verify_data()
+        _PropsCommon.set_and_verify(params, props_vals, cpu)
 
 def test_uncore_get_all_props(params: PropsTestParamsTypedDict):
     """
