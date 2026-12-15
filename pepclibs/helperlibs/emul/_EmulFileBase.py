@@ -7,14 +7,19 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Base class for emulated file objects.
-
-Emulated file classes provide a single public method: 'open()'. This method returns a file-like
-object for the emulated file, allowing users to perform standard I/O operations.
+Provide 'EmulFileBase', the base class for emulated files.
 
 Public classes overview.
 
-    - 'EmulFileBase' - the base class for emulated file classes.
+    - 'EmulFileBase' - the base class for emulated files.
+
+Terminology:
+    - Emulated file: A file of the emulated host, such as a sysfs file. There is one 'EmulFileBase'
+      object per path, and it exists as long as the emulated host.
+    - Backing file: The real file in the base directory that holds the contents of an emulated
+      file.
+    - Opened emulated file: The file object that opening an emulated file returns, an
+      '_EmulFileIO.EmulFileIO' object. Each 'open()' creates a new one.
 """
 
 from __future__ import annotations
@@ -29,12 +34,16 @@ if typing.TYPE_CHECKING:
 
 class EmulFileBase:
     """
-    Base class for emulated file classes. Represents a regular read-only or read-write file in the
-    base directory.
+    The base class for emulated files. Represent a regular read-only or read-write file of the
+    emulated host.
+
+    An object of this class is not a file object. It holds the path, whether the file is read-only,
+    and the backing file, and 'open()' opens the backing file. Subclasses model the kernel behavior
+    of special files.
 
     Public methods overview.
 
-    - 'open()' - open the emulated file and return a file-like object.
+    - 'open()' - open the backing file and return its file object.
     """
 
     def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
@@ -68,14 +77,14 @@ class EmulFileBase:
 
     def _open(self, mode: str) -> IO:
         """
-        Open the emulated file in the base directory.
+        Open the backing file.
 
         Args:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
 
         Returns:
-            A file object.
+            The Python file object of the backing file.
         """
 
         encoding: str | None
@@ -106,14 +115,14 @@ class EmulFileBase:
 
     def open(self, mode: str) -> IO:
         """
-        Open the emulated file.
+        Open the backing file, with the checks of the emulated file.
 
         Args:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
 
         Returns:
-            A file object.
+            The file object of the backing file.
 
         Raises:
             ErrorPermissionDenied: The file is read-only and 'mode' allows writing.

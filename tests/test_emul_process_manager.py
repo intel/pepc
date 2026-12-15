@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs import EmulProcessManager, Trivial
+from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Trivial
 from pepclibs.helperlibs.emul import _CPUOnlineEmulFile
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -46,6 +46,22 @@ def test_emul_open_readonly():
 
             assert pman.read_file(path) == contents, \
                    f"Opening read-only file '{path}' with mode '{mode}' changed its contents"
+
+def test_emul_file_io_error(tmp_path: Path):
+    """Test that emulated file I/O errors are 'Error' exceptions, like on the local host."""
+
+    local_path = tmp_path / "file"
+    local_path.write_text("1", encoding="utf-8")
+
+    with _TestsCommon.get_pman("emulation:cpx0", username="") as emul_pman, \
+         LocalProcessManager.LocalProcessManager() as local_pman:
+        pmans_and_paths = ((emul_pman, "/sys/devices/system/cpu/cpu0/topology/die_id"),
+                           (local_pman, str(local_path)))
+        for pman, path in pmans_and_paths:
+            with pman.open(path, "r") as fobj, pytest.raises(Error) as excinfo:
+                fobj.write("1")
+            assert path in str(excinfo.value), \
+                   f"No path '{path}' in the error message:\n{excinfo.value}"
 
 def test_emul_lsdir_paths():
     """Test that 'lsdir()' of an emulated host yields absolute paths of the emulated host."""
