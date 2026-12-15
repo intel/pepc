@@ -13,21 +13,19 @@ Public classes overview.
 
     - 'ScalingGovernorFileIO' - an opened emulated 'scaling_governor' sysfs file.
     - 'EPPFileIO' - an opened emulated 'energy_performance_preference' sysfs file.
-    - 'ScalingGovernorEmulFile' - an emulated 'scaling_governor' sysfs file.
-    - 'EPPEmulFile' - an emulated 'energy_performance_preference' sysfs file.
 """
 
 from __future__ import annotations
 
 import typing
+from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.emul import _GeneralRWSysfsEmulFile
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
-    from pathlib import Path
-    from typing import IO, Final
+    from typing import Final
 
 # The cpufreq drivers that accept raw EPP values in addition to the EPP policy names.
 _RAW_EPP_DRIVERS: Final = frozenset(("intel_pstate", "intel_cpufreq"))
@@ -41,22 +39,6 @@ class _ValidatedCPUFreqFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
     overview.
     """
 
-    def __init__(self, fobj: IO, path: str, mode: str, hostmsg: str, dirpath: Path):
-        """
-        Initialize a class instance.
-
-        Args:
-            fobj: Same as in 'ProcessManagerFileBase.__init__()'.
-            path: Same as in 'ProcessManagerFileBase.__init__()'.
-            mode: Same as in 'ProcessManagerFileBase.__init__()'.
-            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
-            dirpath: The directory of the backing files of the cpufreq policy sysfs files.
-        """
-
-        super().__init__(fobj, path, mode, hostmsg)
-
-        self._dirpath = dirpath
-
     def _read_sibling_file(self, name: str) -> str:
         """
         Read a sysfs file of the same cpufreq policy.
@@ -68,7 +50,8 @@ class _ValidatedCPUFreqFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
             The contents of the sysfs file, without the surrounding white space.
         """
 
-        path = self._dirpath / name
+        # The emulated sysfs files of a cpufreq policy have their backing files in one directory.
+        path = Path(self._fobj.name).parent / name
         try:
             return path.read_text(encoding="utf-8").strip()
         except (OSError, UnicodeDecodeError) as err:
@@ -142,25 +125,3 @@ class EPPFileIO(_ValidatedCPUFreqFileIO):
             Trivial.str_to_int_in_range(value, 0, 255, what="EPP value")
 
         return super().write(data)
-
-class ScalingGovernorEmulFile(_GeneralRWSysfsEmulFile.GeneralRWSysfsEmulFile):
-    """
-    Emulate the 'scaling_governor' sysfs file of a cpufreq policy.
-
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
-    """
-
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> ScalingGovernorFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
-        return ScalingGovernorFileIO(fobj, str(self.path), mode, hostmsg, self.fullpath.parent)
-
-class EPPEmulFile(_GeneralRWSysfsEmulFile.GeneralRWSysfsEmulFile):
-    """
-    Emulate the 'energy_performance_preference' sysfs file of a cpufreq policy.
-
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
-    """
-
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> EPPFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
-        return EPPFileIO(fobj, str(self.path), mode, hostmsg, self.fullpath.parent)

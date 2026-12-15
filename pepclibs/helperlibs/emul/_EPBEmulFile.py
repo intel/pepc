@@ -7,13 +7,12 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'EPBEmulFile' class to emulate EPB sysfs files, for example
+Provide 'EPBFileIO' class to emulate EPB sysfs files, for example
 '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
 
 Public classes overview.
 
     - 'EPBFileIO' - an opened emulated EPB sysfs file.
-    - 'EPBEmulFile' - an emulated EPB sysfs file.
 """
 
 from __future__ import annotations
@@ -22,10 +21,10 @@ import typing
 from types import MappingProxyType
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _EmulFileBase, _GeneralRWSysfsEmulFile
+from pepclibs.helperlibs.emul import _GeneralRWSysfsEmulFile
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Final
+    from typing import Final
 
 # Dictionary mapping EPB policy names to their corresponding EPB values.
 _EPB_POLICIES: Final = MappingProxyType({
@@ -67,14 +66,3 @@ class EPBFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
             Trivial.str_to_int_in_range(value, 0, 15, what="EPB value")
 
         return super().write(data)
-
-class EPBEmulFile(_EmulFileBase.EmulFileBase):
-    """
-    Emulate EPB sysfs files, for example '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
-
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
-    """
-
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> EPBFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
-        return EPBFileIO(fobj, str(self.path), mode, hostmsg)

@@ -40,14 +40,20 @@ class EmulFileBase:
 
     An object of this class is not a file object. It holds the path, whether the file is read-only,
     and the backing file. 'open()' opens the backing file and returns an opened emulated file
-    object. Subclasses model the kernel behavior of special files.
+    object of the 'fileio_cls' class, which models the kernel behavior of the file. Subclasses
+    model files that keep state across 'open()' calls.
 
     Public methods overview.
 
     - 'open()' - open the emulated file and return an opened emulated file object.
     """
 
-    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
+    def __init__(self,
+                 path: Path,
+                 basepath: Path,
+                 readonly: bool = False,
+                 data: str = "",
+                 fileio_cls: type[_EmulFileIO.EmulFileIO[Any]] = _EmulFileIO.EmulFileIO):
         """
         Initialize a class instance.
 
@@ -56,11 +62,13 @@ class EmulFileBase:
             basepath: Path to the base directory (where the emulated files are stored).
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
+            fileio_cls: The class of the opened emulated file objects.
         """
 
         self.path = path
         self.basepath = basepath
         self.readonly = readonly
+        self._fileio_cls = fileio_cls
 
         # Note about 'lstrip()': 'self.path' is usually an absolute path starting with '/', and
         # joining it directly with 'self.basepath' would ignore the base path. For example,
@@ -125,11 +133,10 @@ class EmulFileBase:
                      'ProcessManagerFileBase.__init__()'.
 
         Returns:
-            An 'EmulFileIO' object without special behavior. Subclasses return an 'EmulFileIO'
-            subclass object with the kernel behavior of the file.
+            An object of the 'fileio_cls' class.
         """
 
-        return _EmulFileIO.EmulFileIO(fobj, str(self.path), mode, hostmsg)
+        return self._fileio_cls(fobj, str(self.path), mode, hostmsg)
 
     def open(self, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
         """

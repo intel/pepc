@@ -25,6 +25,7 @@ from pepclibs.helperlibs.emul import (
     _CPUOnlineEmulFile,
     _DevMSREmulFile,
     _EmulFileBase,
+    _EmulFileIO,
     _EPBEmulFile,
     _GeneralRWSysfsEmulFile,
     _TPMIEmulFile,
@@ -32,6 +33,31 @@ from pepclibs.helperlibs.emul import (
 
 if typing.TYPE_CHECKING:
     from typing import Any
+
+def _get_fileio_cls(path: str) -> type[_EmulFileIO.EmulFileIO[Any]]:
+    """
+    Return the 'EmulFileIO' class for an emulated file without state across 'open()' calls.
+
+    Args:
+        path: Path to the file to emulate.
+
+    Returns:
+        The 'EmulFileIO' subclass that models the kernel behavior of the file, or 'EmulFileIO' for
+        a regular file.
+    """
+
+    if path.endswith("/energy_perf_bias"):
+        return _EPBEmulFile.EPBFileIO
+    if path.endswith("pcie_aspm/parameters/policy"):
+        return _ASPMPolicyEmulFile.ASPMPolicyFileIO
+    if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
+        if path.endswith("/scaling_governor"):
+            return _CPUFreqEmulFile.ScalingGovernorFileIO
+        if path.endswith("/energy_performance_preference"):
+            return _CPUFreqEmulFile.EPPFileIO
+    if path.startswith("/sys/"):
+        return _GeneralRWSysfsEmulFile.SysfsFileIO
+    return _EmulFileIO.EmulFileIO
 
 def get_emul_file(path: str,
                   basepath: Path,
@@ -53,23 +79,13 @@ def get_emul_file(path: str,
     if path == "/proc/cpuinfo" or path.endswith("/sys/devices/system/cpu/online"):
         return _CPUOnlineEmulFile.CPUOnlineEmulFile(Path(path), basepath, readonly=readonly,
                                                     data=data)
-    if path.endswith("/energy_perf_bias"):
-        return _EPBEmulFile.EPBEmulFile(Path(path), basepath, readonly=readonly, data=data)
-    if path.endswith("pcie_aspm/parameters/policy"):
-        return _ASPMPolicyEmulFile.ASPMPolicyEmulFile(Path(path), basepath, readonly=readonly,
-                                                      data=data)
-    if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
-        if path.endswith("/scaling_governor"):
-            return _CPUFreqEmulFile.ScalingGovernorEmulFile(Path(path), basepath,
-                                                            readonly=readonly, data=data)
-        if path.endswith("/energy_performance_preference"):
-            return _CPUFreqEmulFile.EPPEmulFile(Path(path), basepath, readonly=readonly,
-                                                data=data)
     if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
         return _TPMIEmulFile.TPMIEmulFile(Path(path), basepath, readonly=readonly, data=data)
-    if path.startswith("/sys/"):
-        return _GeneralRWSysfsEmulFile.GeneralRWSysfsEmulFile(Path(path), basepath,
-                                                              readonly=readonly, data=data)
-    if path.endswith("/msr"):
+
+    # Sysfs files named 'msr' are regular sysfs files, not MSR device files.
+    if not path.startswith("/sys/") and path.endswith("/msr"):
         return _DevMSREmulFile.DevMSREmulFile(Path(path), basepath, readonly=readonly, data=data)
-    return _EmulFileBase.EmulFileBase(Path(path), basepath, readonly=readonly, data=data)
+
+    fileio_cls = _get_fileio_cls(path)
+    return _EmulFileBase.EmulFileBase(Path(path), basepath, readonly=readonly, data=data,
+                                      fileio_cls=fileio_cls)

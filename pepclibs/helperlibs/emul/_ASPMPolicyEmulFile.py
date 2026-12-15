@@ -7,24 +7,19 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'ASPMPolicyEmulFile' class to emulate the global PCI ASPM policy file
+Provide 'ASPMPolicyFileIO' class to emulate the global PCI ASPM policy file
 ('/sys/module/pcie_aspm/parameters/policy').
 
 Public classes overview.
 
     - 'ASPMPolicyFileIO' - the opened emulated global PCI ASPM policy file.
-    - 'ASPMPolicyEmulFile' - the emulated global PCI ASPM policy file.
 """
 
 from __future__ import annotations
 
-import typing
-
-from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFileIO
 from pepclibs.helperlibs.Exceptions import Error
 
-if typing.TYPE_CHECKING:
-    from typing import IO
 
 # pylint: disable-next=inherit-non-class
 class ASPMPolicyFileIO(_EmulFileIO.EmulFileIO[str]):
@@ -67,14 +62,3 @@ class ASPMPolicyFileIO(_EmulFileIO.EmulFileIO[str]):
         self.truncate(len(policies))
         self.seek(0)
         return super().write(policies)
-
-class ASPMPolicyEmulFile(_EmulFileBase.EmulFileBase):
-    """
-    Emulate the global PCI ASPM policy file ('/sys/module/pcie_aspm/parameters/policy').
-
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
-    """
-
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> ASPMPolicyFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
-        return ASPMPolicyFileIO(fobj, str(self.path), mode, hostmsg)
