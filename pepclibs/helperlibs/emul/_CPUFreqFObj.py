@@ -11,8 +11,8 @@ Provide classes to emulate cpufreq policy sysfs files that accept only some valu
 
 Public classes overview.
 
-    - 'ScalingGovernorFileIO' - an opened emulated 'scaling_governor' sysfs file.
-    - 'EPPFileIO' - an opened emulated 'energy_performance_preference' sysfs file.
+    - 'ScalingGovernorFObj' - an opened emulated 'scaling_governor' sysfs file.
+    - 'EPPFObj' - an opened emulated 'energy_performance_preference' sysfs file.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 # The cpufreq drivers that accept raw EPP values in addition to the EPP policy names.
 _RAW_EPP_DRIVERS: Final = frozenset(("intel_pstate", "intel_cpufreq"))
 
-class _ValidatedCPUFreqFileIO(_SysfsFObj.SysfsFObj):
+class _ValidatedCPUFreqFObj(_SysfsFObj.SysfsFObj):
     """
     The base class for opened emulated cpufreq policy sysfs files that validate the written value
     using the other sysfs files of the policy.
@@ -58,7 +58,7 @@ class _ValidatedCPUFreqFileIO(_SysfsFObj.SysfsFObj):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to read emulated sysfs file '{path}':\n{errmsg}") from err
 
-class ScalingGovernorFileIO(_ValidatedCPUFreqFileIO):
+class ScalingGovernorFObj(_ValidatedCPUFreqFObj):
     """
     An opened emulated 'scaling_governor' sysfs file. A write accepts only the available governors.
 
@@ -88,7 +88,7 @@ class ScalingGovernorFileIO(_ValidatedCPUFreqFileIO):
 
         return super().write(data)
 
-class EPPFileIO(_ValidatedCPUFreqFileIO):
+class EPPFObj(_ValidatedCPUFreqFObj):
     """
     An opened emulated 'energy_performance_preference' sysfs file. A write accepts only the
     available EPP policies and, with some cpufreq drivers, raw EPP values.

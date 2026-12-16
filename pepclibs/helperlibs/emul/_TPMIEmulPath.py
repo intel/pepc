@@ -10,7 +10,7 @@ Provide 'TPMIEmulPath' class to emulate TPMI debugfs 'mem_write' files.
 
 Public classes overview.
 
-    - 'TPMIFileIO' - an opened emulated TPMI debugfs 'mem_write' file.
+    - 'TPMIFObj' - an opened emulated TPMI debugfs 'mem_write' file.
     - 'TPMIEmulPath' - an emulated TPMI debugfs 'mem_write' file.
 """
 
@@ -28,7 +28,7 @@ if typing.TYPE_CHECKING:
     from typing import IO
 
 # pylint: disable-next=inherit-non-class
-class TPMIFileIO(_EmulFObj.EmulFObj[str]):
+class TPMIFObj(_EmulFObj.EmulFObj[str]):
     """
     An opened emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file instead of
     the 'mem_write' file.
@@ -215,7 +215,7 @@ class TPMIEmulPath(_EmulPath.EmulPath):
             raise Error(f"Failed to build 'mem_dump' file map from '{self._md_fullpath}':\n"
                         f"{errmsg}") from err
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFileIO:
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
         """Refer to '_EmulPath.EmulPath._create_fileio()'."""
 
         if not self._md_fullpath.exists():
@@ -224,4 +224,4 @@ class TPMIEmulPath(_EmulPath.EmulPath):
         if not self._mdmap:
             self._build_mdmap()
 
-        return TPMIFileIO(fobj, str(self.path), mode, hostmsg, self._md_fullpath, self._mdmap)
+        return TPMIFObj(fobj, str(self.path), mode, hostmsg, self._md_fullpath, self._mdmap)

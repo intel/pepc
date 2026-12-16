@@ -39,7 +39,7 @@ from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.emul import (
     EmulCommon,
     _ASPMPolicyFObj,
-    _CPUFreqEmulFile,
+    _CPUFreqFObj,
     _CPUOnlineEmulPath,
     _DevMSREmulPath,
     _EmulFObj,
@@ -98,9 +98,9 @@ def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
         return _ASPMPolicyFObj.ASPMPolicyFObj
     if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
         if path.endswith("/scaling_governor"):
-            return _CPUFreqEmulFile.ScalingGovernorFileIO
+            return _CPUFreqFObj.ScalingGovernorFObj
         if path.endswith("/energy_performance_preference"):
-            return _CPUFreqEmulFile.EPPFileIO
+            return _CPUFreqFObj.EPPFObj
     if path.startswith("/sys/"):
         return _SysfsFObj.SysfsFObj
     return _EmulFObj.EmulFObj

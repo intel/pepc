@@ -13,7 +13,7 @@ and writing CPU Model Specific Registers (MSRs).
 
 Public classes overview.
 
-    - 'DevMSRFileIO' - an opened emulated '/dev/cpu/*/msr' character device file.
+    - 'DevMSRFObj' - an opened emulated '/dev/cpu/*/msr' character device file.
     - 'DevMSREmulPath' - an emulated '/dev/cpu/*/msr' character device file.
 """
 
@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
     from typing import IO
 
 # pylint: disable-next=inherit-non-class
-class DevMSRFileIO(_EmulFObj.EmulFObj[bytes]):
+class DevMSRFObj(_EmulFObj.EmulFObj[bytes]):
     """
     An opened emulated '/dev/cpu/*/msr' character device file. The file position is the MSR
     address, and reading or writing an MSR that the emulation data does not have fails.
@@ -165,6 +165,6 @@ class DevMSREmulPath(_EmulPath.EmulPath):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to prepare MSR file '{self.fullpath}':\n{errmsg}") from err
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFileIO:
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
         """Refer to '_EmulPath.EmulPath._create_fileio()'."""
-        return DevMSRFileIO(fobj, str(self.path), mode, hostmsg, self._addrs)
+        return DevMSRFObj(fobj, str(self.path), mode, hostmsg, self._addrs)
