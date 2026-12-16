@@ -7,15 +7,19 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- Fix `pepc aspm config --l1-aspm` via `sudo` reporting a failed command instead
-  of "not found" or "not supported" for a missing PCI device or `link`
-  directory.
-
 ### Added
 
 ### Removed
 
 ### Changed
+
+## [2.0.13] - 2026-12-16
+
+### Fixed
+
+- Fix `pepc aspm config --l1-aspm` via `sudo` reporting a failed command instead
+  of "not found" or "not supported" for a missing PCI device or `link`
+  directory.
 
 ## [2.0.12] - 2026-12-15
 
