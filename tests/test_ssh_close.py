@@ -56,6 +56,7 @@ def test_close_frozen(tmp_path: Path, frozen: str):
                                      port=jump_relay.port) as jump_pman:
         pman = _FakeSSHServer.get_ssh_pman(server, tmp_path / "peer", port=relay.port,
                                            jump_pman=jump_pman)
+        pman.connection_timeout = 1
 
         # Open an SFTP session, and start commands in a new SSH session and in the interactive
         # shell, so that 'close()' closes them all.

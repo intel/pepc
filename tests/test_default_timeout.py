@@ -119,6 +119,9 @@ def test_sftp_session_timeout(tmp_path: Path):
 
     server = _FakeSSHServer.FakeSSHServer(freeze_subsystem=True)
     with server, _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        # Opening the SFTP session waits for the connection timeout.
+        pman.connection_timeout = 1
+
         start_time = time.monotonic()
         with pytest.raises(ErrorTimeOut):
             pman.read_file("/hello")
