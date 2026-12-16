@@ -27,7 +27,7 @@ def _assert(fobj: IO[str], expected: str):
     Verify that the contents of the given file object match the expected string.
 
     Args:
-        fobj: A file-like object to be checked.
+        fobj: The file object to check.
         expected: The expected string content to compare against.
     """
 
@@ -122,8 +122,8 @@ def test_yaml_load(tmp_path: Path):
             *_: Additional arguments (unused).
 
         Returns:
-            A tuple containing the path to the rendered version of the YAML file and a file-like
-            object that can be used for reading the rendered contents.
+            A tuple containing the path to the rendered version of the YAML file and a file object
+            that can be used for reading the rendered contents.
         """
 
         contents: str = fobj.read()

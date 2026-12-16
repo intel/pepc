@@ -41,16 +41,15 @@ if typing.TYPE_CHECKING:
             func: The function to call for rendering the file. It accepts the following arguments.
                     - 'path': The path to the file to render, used for logging, messages, may be
                               resolving some relative paths, but not for reading the contents.
-                    - 'fobj': A file-like object for the file to render, will be used for reading
-                              the contents of the file.
+                    - 'fobj': A file object of the file to render, will be used for reading the
+                              contents of the file.
                   The function returns a tuple containing the following:
                     - 'path': The path to the rendered file.
-                    - 'fobj': An optional file-like object for the rendered file. If provided, it
-                              will be used for reading the contents of the rendered file, and 'path'
-                              will not be used for reading the contents (will only be used for
-                              logging and resolving relative 'include' paths) If not provided (None
-                              value), 'path' will be used for reading the contents of the rendered
-                              file.
+                    - 'fobj': An optional file object of the rendered file. If provided, it will be
+                              used for reading the contents of the rendered file, and 'path' will
+                              not be used for reading the contents (will only be used for logging
+                              and resolving relative 'include' paths) If not provided (None value),
+                              'path' will be used for reading the contents of the rendered file.
             args: The arguments to pass to the 'func' function.
         """
 
@@ -353,7 +352,7 @@ def _load(fobj: IO[str],
     Load and parse a YAML file.
 
     Args:
-        fobj: The file-like object to read the YAML content from.
+        fobj: The file object to read the YAML content from.
         path: The path to the YAML file, used for error messages and resolving relative "include"
               paths. Not used for reading the contents.
         included: A dictionary with keys being the paths of the YAML files in the current chain of
@@ -470,9 +469,9 @@ def load(path: str | Path,
 
     Args:
         path: The path to the YAML file to load.
-        fobj: Optional file-like object to read the YAML contents from. If provided, the data
-               will be read from this object instead of the file at 'path', and 'path' will be used
-               for resolving relative "include" paths.
+        fobj: Optional file object to read the YAML contents from. If provided, the data will be
+              read from this object instead of the file at 'path', and 'path' will be used for
+              resolving relative "include" paths.
         render: Optional argument for rendering the file before loading it.
 
     Returns:

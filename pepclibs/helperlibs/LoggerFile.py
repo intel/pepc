@@ -6,11 +6,11 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'LoggerFile', a write-only file-like object that routes written data to the logger.
+Provide 'LoggerFile', a write-only file object that routes written data to the logger.
 
 Public classes overview.
 
-    - 'LoggerFile' - a write-only file-like object that routes written data to the logger.
+    - 'LoggerFile' - a write-only file object that routes written data to the logger.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 class LoggerFile(IO[str]):
     """
-    A write-only file-like object that routes data to the logger.
+    A write-only file object that routes data to the logger.
 
     The intended use case is to capture output of a command run via a process manager and route it
     through the logging system.

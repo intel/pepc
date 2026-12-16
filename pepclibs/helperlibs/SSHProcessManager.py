@@ -1530,7 +1530,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             stdin = chan.makefile("wb")
         except BaseException as err:
             msg = Error(str(err)).indent(2)
-            raise Error(f"Failed to create the stdin file-like object for the following "
+            raise Error(f"Failed to create the stdin file object for the following "
                         f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
 
         if mix_output:

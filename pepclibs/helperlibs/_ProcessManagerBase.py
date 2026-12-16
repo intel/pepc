@@ -17,7 +17,7 @@ Public classes overview.
 
 Public functions overview.
 
-    - 'get_err_prefix()' - generate an exception message prefix for a file-like object.
+    - 'get_err_prefix()' - generate an exception message prefix for a file object.
 
 Public constants overview.
 
@@ -82,11 +82,11 @@ DEFAULT_RSYNC_OPTS: Final = "-rlD"
 
 def get_err_prefix(fobj: IO, method_name: str) -> str:
     """
-    Generate an exception message prefix for a file-like object that will be wrapped by
+    Generate an exception message prefix for a file object that will be wrapped by
     'ClassHelpers.WrapExceptions'.
 
     Args:
-        fobj: The file-like object to generate the prefix for.
+        fobj: The file object to generate the prefix for.
         method_name: The name of the method that raised the exception.
 
     Returns:
@@ -379,15 +379,15 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Handle a queue item returned by '_get_next_queue_item()'.
 
         Extract full lines from a stream output data (taking into account the partial line from the
-        previous invocation) and write them to the given file-like objects. Update the internal
-        state (partial line, line counters, etc).
+        previous invocation) and write them to the given file objects. Update the internal state
+        (partial line, line counters, etc).
 
         Args:
             streamid: The stream ID the data belongs to.
             data: The stream output data to handle.
             capture_output: Whether to store the processed lines in the internal output buffer.
-            output_fobjs: Tuple of file-like objects for writing the full lines, one for each stream
-                          (do not write if 'None').
+            output_fobjs: Tuple of file objects for writing the full lines, one for each stream (do
+                          not write if 'None').
         """
 
         self._dbg("ProcessBase._handle_queue_item(): Got data from stream %d:\n%s",
@@ -513,8 +513,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         Args:
             timeout: Maximum time to wait for the process to complete. If 0, wait indefinitely.
             capture_output: If True, capture and return the process stdout and stderr.
-            output_fobjs: A tuple of file-like objects to write stdout and stderr to, respectively.
-                          Not affected by 'capture_output'.
+            output_fobjs: A tuple of file objects to write stdout and stderr to, respectively. Not
+                          affected by 'capture_output'.
             lines: A tuple specifying the maximum number of lines to capture from stdout and stderr.
 
         Returns:
@@ -568,9 +568,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                      and return immediately. Save the used timeout in 'self.timeout'.
             capture_output: Determine whether to capture the process output. If False, discard the
                             output and return empty strings for stdout and stderr.
-            output_fobjs: A tuple of two file-like objects to echo the process stdout and stderr
-                          output to. If not specified, do not echo the output. This argument is
-                          independent of 'capture_output'.
+            output_fobjs: A tuple of two file objects to echo the process stdout and stderr output
+                          to. If not specified, do not echo the output. This argument is independent
+                          of 'capture_output'.
             lines: The number of lines from stdout and stderr to wait for. A tuple where the first
                    element is the stdout line limit and the second is the stderr line limit. For
                    example, 'lines=(1, 5)' will wait for one full line in stdout or five full lines
@@ -1093,9 +1093,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    asynchronous process can run in an interactive shell at a time. It takes less
                    time to start a new process in an existing interactive shell, because it does not
                    require creating a new shell.
-            stdin: Standard input stream for the process (file-like object).
-            stdout: Standard output stream for the process (file-like object).
-            stderr: Standard error stream for the process (file-like object).
+            stdin: The file object for the standard input of the process.
+            stdout: The file object for the standard output of the process.
+            stderr: The file object for the standard error of the process.
             env: Environment variables to add to the environment of the process. The names must be
                  valid shell variable names.
             newgrp: Create a new group for the process, as opposed to using the parent process
@@ -1202,9 +1202,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             mix_output: If True, combine standard output and error streams into stdout.
             join: Return captured output as a single string if True, or as a list of lines if False.
                   Trailing newlines are preserved.
-            output_fobjs: A tuple of two file-like objects to echo stdout and stderr. If
-                         'mix_output' is True, the second object is ignored, and all output is
-                         echoed to the first. Not affected by 'capture_output'.
+            output_fobjs: A tuple of two file objects to echo stdout and stderr. If 'mix_output' is
+                          True, the second object is ignored, and all output is echoed to the first.
+                          Not affected by 'capture_output'.
             cwd: The working directory for the process.
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
@@ -1314,7 +1314,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             capture_output: Whether to capture the command output.
             mix_output: Whether to merge stdout and stderr into a single stream.
             join: Whether to join the output streams
-            output_fobjs: File-like objects to write the command stdout and stderr to.
+            output_fobjs: File objects to write the command stdout and stderr to.
             cwd: The working directory to execute the command in.
             intsh: Use an existing interactive shell if True, or a new shell if False. The former
                    requires less time to start a new process, as it does not require creating a new
@@ -1534,8 +1534,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             remotedst: Set to True if the destination path is on the remote host.
             exclude: Rsync exclude patterns. Each pattern is passed as a separate '--exclude'
                      option to 'rsync'. Refer to the 'Exclude patterns' note below for details.
-            output_fobjs: A tuple of two file-like objects to echo stdout and stderr of the
-                          underlying 'rsync' process. Passed as-is to 'run_verify()'.
+            output_fobjs: A tuple of two file objects to echo stdout and stderr of the underlying
+                          'rsync' process. Passed as-is to 'run_verify()'.
 
         Notes:
             - Refer to the 'rsync' tool documentation for a detailed description of the options.
@@ -1696,7 +1696,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def _open(self, path: str | Path, mode: str) -> IO:
         """
-        Open a file at the specified path and return a file-like object.
+        Open a file at the specified path and return its file object.
 
         Args:
             path: The path to the file to open.
@@ -1705,7 +1705,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                   'openb()').
 
         Returns:
-            A file-like object for the opened file.
+            The file object of the opened file.
         """
 
         raise NotImplementedError("ProcessManagerBase._open()")
@@ -1748,8 +1748,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def open(self, path: str | Path, mode: str, su: bool = False) -> IO[str]:
         """
-        Open a file at the specified path and return the file-like object in text mode with "utf-8"
-        encoding.
+        Open a file at the specified path in text mode with "utf-8" encoding and return its file
+        object.
 
         Args:
             path: The path to the file to open.
@@ -1758,7 +1758,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             su: Whether to open the file with superuser privileges.
 
         Returns:
-            A file-like object corresponding to the opened file.
+            The file object of the opened file.
 
         Raises:
             ErrorPermissionDenied: Permission denied to open the file.
@@ -1783,7 +1783,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
     def openb(self, path: str | Path, mode: str, su: bool = False) -> IO[bytes]:
         """
-        Open a file at the specified path in binary mode and return the file-like object.
+        Open a file at the specified path in binary mode and return its file object.
 
         Args:
             path: The path to the file to open.
@@ -1793,7 +1793,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             su: Whether to open the file with superuser privileges.
 
         Returns:
-            A file-like object corresponding to the opened file in binary mode.
+            The file object of the opened file, in binary mode.
 
         Raises:
             ErrorPermissionDenied: Permission denied to open the file.
