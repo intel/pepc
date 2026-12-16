@@ -161,7 +161,9 @@ class TCPRelay(ClassHelpers.SimpleCloseContext):
         while not self._closing.is_set():
             try:
                 client, _ = self._listener.accept()
-            except TimeoutError:
+            except socket.timeout:
+                # Do not catch 'TimeoutError' instead: Python 3.9 raises 'socket.timeout' here,
+                # which is not a 'TimeoutError' subclass before Python 3.10.
                 continue
             except OSError:
                 return
