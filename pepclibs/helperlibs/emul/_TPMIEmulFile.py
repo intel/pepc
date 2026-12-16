@@ -21,7 +21,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFileIO, _EmulPath
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
@@ -117,7 +117,7 @@ class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
 
         return len(data)
 
-class TPMIEmulFile(_EmulFileBase.EmulFileBase):
+class TPMIEmulFile(_EmulPath.EmulPath):
     """
     Emulate TPMI 'mem_write' debugfs files.
 
@@ -128,7 +128,7 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
 
     The goal of this class is to update the 'mem_dump' file when a 'mem_write' file is written to.
 
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
+    Refer to '_EmulPath.EmulPath' docstring for public methods overview.
 
     Example file path handled by this class:
         /sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_write
@@ -215,7 +215,7 @@ class TPMIEmulFile(_EmulFileBase.EmulFileBase):
                         f"{errmsg}") from err
 
     def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
+        """Refer to '_EmulPath.EmulPath._create_fileio()'."""
 
         if not self._md_fullpath.exists():
             raise Error(f"No 'mem_dump' TPMI file found at '{self._md_fullpath}'")

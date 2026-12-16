@@ -44,7 +44,7 @@ if typing.TYPE_CHECKING:
     from typing import IO, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
-    from pepclibs.helperlibs.emul import _EmulFileBase
+    from pepclibs.helperlibs.emul import _EmulPath
     from pepclibs.helperlibs.emul.EmulCommon import (
         EDConfMSRTypedDict,
         EDConfProcfsTypedDict,
@@ -57,12 +57,11 @@ if typing.TYPE_CHECKING:
         The main emulation data dictionary that holds all emulated resources.
 
         Attributes:
-            files: Dictionary mapping absolute paths of emulated files (e.g.,
-                   "/sys/devices/system/cpu/online", "/dev/cpu/0/msr") to corresponding emulated
-                   file objects (e.g., 'EmulFileBase' instances).
+            files: Dictionary mapping absolute paths of emulated files (e.g., "/dev/cpu/0/msr",
+                   "/sys/devices/system/cpu/online") to their 'EmulPath' objects.
         """
 
-        files: dict[str, _EmulFileBase.EmulFileBase]
+        files: dict[str, _EmulPath.EmulPath]
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -198,7 +197,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         procfs_dir_path = self._dataset_path / yinfo["dirname"]
         rw_patterns = yinfo.get("rw_patterns", [])
 
-        # Note: Directories are automatically created by 'EmulFileBase', so iterate only files.
+        # Note: Directories are automatically created by 'EmulPath', so iterate only files.
         for filepath in self._iter_files_recursive(procfs_dir_path):
             # Example path values:
             #   filepath:   /dataset_path/proc/cpuinfo
@@ -284,7 +283,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                 cfgfile_path = self._dataset_path / EmulCommon.EMUL_CONFIG_FNAME
                 raise Error(f"Path '{relpath}' specified in '{cfgfile_path}' does not exist")
 
-            # Note: Directories are automatically created by 'EmulFileBase', so iterate only files.
+            # Note: Directories are automatically created by 'EmulPath', so iterate only files.
             for filepath in self._iter_files_recursive(rcopy_base):
                 # Example path values:
                 #   filepath:   /dataset_path/sys/kernel/debug/tpmi-0000:80:03.1/tpmi-id-0c/mem_dump

@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Trivial
-from pepclibs.helperlibs.emul import _CPUOnlineEmulFile, _EmulFileBase, _EmulFileIO
+from pepclibs.helperlibs.emul import _CPUOnlineEmulFile, _EmulFileIO, _EmulPath
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -69,7 +69,7 @@ def test_emul_open_failure_closes(tmp_path: Path):
 
     fobjs: list[IO] = []
 
-    class _FailingEmulFile(_EmulFileBase.EmulFileBase):
+    class _FailingEmulPath(_EmulPath.EmulPath):
         """An emulated file that fails to create the opened emulated file object."""
 
         def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO:
@@ -78,9 +78,9 @@ def test_emul_open_failure_closes(tmp_path: Path):
             fobjs.append(fobj)
             raise Error("Test failure")
 
-    emul_file = _FailingEmulFile(Path("/test"), tmp_path)
+    emul_path = _FailingEmulPath(Path("/test"), tmp_path)
     with pytest.raises(Error, match="Test failure"):
-        emul_file.open("r", "")
+        emul_path.open("r", "")
 
     assert fobjs, "The backing file was not opened"
     assert fobjs[0].closed, "A failed 'open()' left the backing file open"

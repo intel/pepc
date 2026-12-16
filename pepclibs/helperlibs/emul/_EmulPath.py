@@ -7,19 +7,42 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'EmulFileBase', the base class for emulated files.
+Provide 'EmulPath', an emulated file.
+
+An emulated file has three parts. The diagram shows them for an EPB sysfs file.
+
+    Emulated host                              Real host, base directory
+    -------------                              -------------------------
+    EmulPath, one per file                     Backing file
+    +--------------------------------------+   +------------------------------------------+
+    | path: /sys/.../energy_perf_bias      |   | <basedir>/sys/.../energy_perf_bias       |
+    | readonly: False                      |   | Holds the contents, for example "6".     |
+    | fullpath: the backing file           |-->|                                          |
+    | fileio_cls: EPBFileIO                |   +------------------------------------------+
+    +--------------------------------------+                         ^
+        |                                                            |
+        | Each 'open()' returns a new opened emulated file.          |
+        v                                                            |
+    +--------------------------------------+                         |
+    | EPBFileIO, mode "r", position 0      |-------------------------+
+    +--------------------------------------+   Reads and writes go to the backing file, with
+    | EPBFileIO, mode "w", position 2      |   the kernel behavior on top, for example
+    +--------------------------------------+   'write("power")' stores "15".
+
+In kernel terms, the emulated file is the inode, the opened emulated file is the 'struct file', and
+the backing file is the storage behind the inode.
 
 Public classes overview.
 
-    - 'EmulFileBase' - the base class for emulated files.
+    - 'EmulPath' - an emulated file, open or not.
 
 Terminology:
-    - Emulated file: A file of the emulated host, such as a sysfs file. There is one 'EmulFileBase'
-      object per path, and it exists as long as the emulated host.
+    - Emulated file: A file of the emulated host, such as a sysfs file, open or not. 'EmulPath'
+      objects represent emulated files, one per file, and exist as long as the emulated host.
     - Backing file: The real file in the base directory that holds the contents of an emulated
-      file.
-    - Opened emulated file: The file object that opening an emulated file returns, an
-      '_EmulFileIO.EmulFileIO' object. Each 'open()' creates a new one.
+      file. Users of the emulated host do not see it.
+    - Opened emulated file: The file object that one 'open()' of an emulated file returns, an
+      '_EmulFileIO.EmulFileIO' object, with its own mode and position.
 """
 
 from __future__ import annotations
@@ -33,13 +56,13 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermission
 if typing.TYPE_CHECKING:
     from typing import IO, Any
 
-class EmulFileBase:
+class EmulPath:
     """
-    The base class for emulated files. Represent a regular read-only or read-write file of the
-    emulated host.
+    An emulated file, open or not. By default, the emulated file is a regular read-only or
+    read-write file of the emulated host.
 
     An object of this class is not a file object. It holds the path, whether the file is read-only,
-    and the backing file. 'open()' opens the backing file and returns an opened emulated file
+    and the backing file. 'open()' opens the backing file and returns a new opened emulated file
     object of the 'fileio_cls' class, which models the kernel behavior of the file. Subclasses
     model files that keep state across 'open()' calls.
 

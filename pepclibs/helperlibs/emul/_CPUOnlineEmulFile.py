@@ -21,7 +21,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _EmulFileBase
+from pepclibs.helperlibs.emul import _EmulPath
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
@@ -69,13 +69,13 @@ def _get_online_cpus(basepath: Path) -> list[int]:
 
     return sorted(online_cpus)
 
-class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
+class CPUOnlineEmulFile(_EmulPath.EmulPath):
     """
     Emulate files containing per-CPU information, such as '/proc/cpuinfo' and
     '/sys/devices/system/cpu/online' file. The problem with these files is that when a CPU goes
     online or offline, the contents of these files change.
 
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
+    Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """
 
     def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
@@ -138,8 +138,8 @@ class CPUOnlineEmulFile(_EmulFileBase.EmulFileBase):
         that all read methods of the file object, such as 'read()' and 'readline()', return them.
 
         Args:
-            mode: Same as in 'EmulFileBase.open()'.
-            hostmsg: Same as in 'EmulFileBase.open()'.
+            mode: Same as in 'EmulPath.open()'.
+            hostmsg: Same as in 'EmulPath.open()'.
 
         Returns:
             The opened emulated file object.

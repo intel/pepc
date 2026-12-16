@@ -7,11 +7,11 @@
 #          Adam Hawley <adam.james.hawley@intel.com>
 
 """
-Provide the factory function to create emulated file objects.
+Provide the factory function to create 'EmulPath' objects.
 
 Public functions overview.
 
-    - 'get_emul_file()' - create an emulated file object for a path.
+    - 'get_emul_file()' - create the 'EmulPath' object for a path.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from pepclibs.helperlibs.emul import (
     _CPUFreqEmulFile,
     _CPUOnlineEmulFile,
     _DevMSREmulFile,
-    _EmulFileBase,
     _EmulFileIO,
+    _EmulPath,
     _EPBEmulFile,
     _GeneralRWSysfsEmulFile,
     _TPMIEmulFile,
@@ -62,9 +62,9 @@ def _get_fileio_cls(path: str) -> type[_EmulFileIO.EmulFileIO[Any]]:
 def get_emul_file(path: str,
                   basepath: Path,
                   data: Any = "",
-                  readonly: bool = False) -> _EmulFileBase.EmulFileBase:
+                  readonly: bool = False) -> _EmulPath.EmulPath:
     """
-    Create and return an emulated file object for the specified path.
+    Create and return the 'EmulPath' object for the specified path.
 
     Args:
         path: Path to the file to emulate.
@@ -73,7 +73,7 @@ def get_emul_file(path: str,
         readonly: Whether the emulated file should be read-only.
 
     Returns:
-        An emulated file object representing the specified file.
+        An 'EmulPath' object, or an object of an 'EmulPath' subclass for some files.
     """
 
     if path == "/proc/cpuinfo" or path.endswith("/sys/devices/system/cpu/online"):
@@ -87,5 +87,5 @@ def get_emul_file(path: str,
         return _DevMSREmulFile.DevMSREmulFile(Path(path), basepath, readonly=readonly, data=data)
 
     fileio_cls = _get_fileio_cls(path)
-    return _EmulFileBase.EmulFileBase(Path(path), basepath, readonly=readonly, data=data,
-                                      fileio_cls=fileio_cls)
+    return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data,
+                              fileio_cls=fileio_cls)

@@ -22,7 +22,7 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs.emul import _EmulFileBase, _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFileIO, _EmulPath
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
@@ -111,12 +111,12 @@ class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
         self._check_addr("write")
         return super().write(data)
 
-class DevMSREmulFile(_EmulFileBase.EmulFileBase):
+class DevMSREmulFile(_EmulPath.EmulPath):
     """
     Emulate '/dev/cpu/*/msr' character device files for reading and writing CPU Model Specific
     Registers (MSRs).
 
-    Refer to '_EmulFileBase.EmulFileBase' docstring for public methods overview.
+    Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """
 
     def __init__(self,
@@ -162,5 +162,5 @@ class DevMSREmulFile(_EmulFileBase.EmulFileBase):
             raise Error(f"Failed to prepare MSR file '{self.fullpath}':\n{errmsg}") from err
 
     def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFileIO:
-        """Refer to '_EmulFileBase.EmulFileBase._create_fileio()'."""
+        """Refer to '_EmulPath.EmulPath._create_fileio()'."""
         return DevMSRFileIO(fobj, str(self.path), mode, hostmsg, self._addrs)
