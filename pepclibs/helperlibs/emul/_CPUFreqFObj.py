@@ -11,8 +11,8 @@ Provide classes to emulate cpufreq policy sysfs files that accept only some valu
 
 Public classes overview.
 
-    - 'ScalingGovernorFObj' - an opened emulated 'scaling_governor' sysfs file.
-    - 'EPPFObj' - an opened emulated 'energy_performance_preference' sysfs file.
+    - 'ScalingGovernorFObj' - a file object of an emulated 'scaling_governor' sysfs file.
+    - 'EPPFObj' - a file object of an emulated 'energy_performance_preference' sysfs file.
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ _RAW_EPP_DRIVERS: Final = frozenset(("intel_pstate", "intel_cpufreq"))
 
 class _ValidatedCPUFreqFObj(_SysfsFObj.SysfsFObj):
     """
-    The base class for opened emulated cpufreq policy sysfs files that validate the written value
-    using the other sysfs files of the policy.
+    The base class for file objects of emulated cpufreq policy sysfs files that validate the written
+    value using the other sysfs files of the policy.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
@@ -60,7 +60,8 @@ class _ValidatedCPUFreqFObj(_SysfsFObj.SysfsFObj):
 
 class ScalingGovernorFObj(_ValidatedCPUFreqFObj):
     """
-    An opened emulated 'scaling_governor' sysfs file. A write accepts only the available governors.
+    A file object of an emulated 'scaling_governor' sysfs file. A write accepts only the available
+    governors.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
@@ -90,8 +91,8 @@ class ScalingGovernorFObj(_ValidatedCPUFreqFObj):
 
 class EPPFObj(_ValidatedCPUFreqFObj):
     """
-    An opened emulated 'energy_performance_preference' sysfs file. A write accepts only the
-    available EPP policies and, with some cpufreq drivers, raw EPP values.
+    A file object of an emulated 'energy_performance_preference' sysfs file. A write accepts only
+    the available EPP policies and, with some cpufreq drivers, raw EPP values.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.

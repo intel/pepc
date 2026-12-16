@@ -13,7 +13,7 @@ and writing CPU Model Specific Registers (MSRs).
 
 Public classes overview.
 
-    - 'DevMSRFObj' - an opened emulated '/dev/cpu/*/msr' character device file.
+    - 'DevMSRFObj' - a file object of an emulated '/dev/cpu/*/msr' character device file.
     - 'DevMSREmulPath' - an emulated '/dev/cpu/*/msr' character device file.
 """
 
@@ -31,8 +31,8 @@ if typing.TYPE_CHECKING:
 # pylint: disable-next=inherit-non-class
 class DevMSRFObj(_EmulFObj.EmulFObj[bytes]):
     """
-    An opened emulated '/dev/cpu/*/msr' character device file. The file position is the MSR
-    address, and reading or writing an MSR that the emulation data does not have fails.
+    A file object of an emulated '/dev/cpu/*/msr' character device file. The file position is the
+    MSR address, and reading or writing an MSR that the emulation data does not have fails.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
@@ -117,8 +117,8 @@ class DevMSREmulPath(_EmulPath.EmulPath):
     Registers (MSRs).
 
     The backing file is a sparse file with the MSR values from the emulation data. This class keeps
-    the set of MSR addresses that the emulation data has, and the opened emulated files use it to
-    fail on other MSRs.
+    the set of MSR addresses that the emulation data has, and the file objects use it to fail on
+    other MSRs.
 
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """

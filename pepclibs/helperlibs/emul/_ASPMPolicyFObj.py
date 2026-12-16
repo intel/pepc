@@ -12,7 +12,7 @@ Provide 'ASPMPolicyFObj' class to emulate the global PCI ASPM policy file
 
 Public classes overview.
 
-    - 'ASPMPolicyFObj' - the opened emulated global PCI ASPM policy file.
+    - 'ASPMPolicyFObj' - a file object of the emulated global PCI ASPM policy file.
 """
 
 from __future__ import annotations
@@ -24,7 +24,8 @@ from pepclibs.helperlibs.Exceptions import Error
 # pylint: disable-next=inherit-non-class
 class ASPMPolicyFObj(_EmulFObj.EmulFObj[str]):
     """
-    The opened emulated global PCI ASPM policy file. A write selects one of the listed policies.
+    A file object of the emulated global PCI ASPM policy file. A write selects one of the listed
+    policies.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.

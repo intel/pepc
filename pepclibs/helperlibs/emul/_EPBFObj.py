@@ -12,7 +12,7 @@ Provide 'EPBFObj' class to emulate EPB sysfs files, for example
 
 Public classes overview.
 
-    - 'EPBFObj' - an opened emulated EPB sysfs file.
+    - 'EPBFObj' - a file object of an emulated EPB sysfs file.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ _EPB_POLICIES: Final = MappingProxyType({
 
 class EPBFObj(_SysfsFObj.SysfsFObj):
     """
-    An opened emulated EPB sysfs file. A write accepts an EPB value or an EPB policy name.
+    A file object of an emulated EPB sysfs file. A write accepts an EPB value or an EPB policy name.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.

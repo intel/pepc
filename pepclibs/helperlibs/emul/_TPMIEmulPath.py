@@ -10,7 +10,7 @@ Provide 'TPMIEmulPath' class to emulate TPMI debugfs 'mem_write' files.
 
 Public classes overview.
 
-    - 'TPMIFObj' - an opened emulated TPMI debugfs 'mem_write' file.
+    - 'TPMIFObj' - a file object of an emulated TPMI debugfs 'mem_write' file.
     - 'TPMIEmulPath' - an emulated TPMI debugfs 'mem_write' file.
 """
 
@@ -30,8 +30,8 @@ if typing.TYPE_CHECKING:
 # pylint: disable-next=inherit-non-class
 class TPMIFObj(_EmulFObj.EmulFObj[str]):
     """
-    An opened emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file instead of
-    the 'mem_write' file.
+    A file object of an emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file
+    instead of the 'mem_write' file.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
@@ -126,8 +126,8 @@ class TPMIEmulPath(_EmulPath.EmulPath):
     become visible via the corresponding 'mem_dump' debugfs file. The 'mem_dump' file contains a
     structured hexdump representing TPMI data for all instances.
 
-    This class keeps the map of the 'mem_dump' file. The opened emulated 'mem_write' files use the
-    map to update the 'mem_dump' file on writes.
+    This class keeps the map of the 'mem_dump' file. The file objects of the 'mem_write' file use
+    the map to update the 'mem_dump' file on writes.
 
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
 

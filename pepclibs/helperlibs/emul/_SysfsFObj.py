@@ -14,7 +14,7 @@ from the current file offset.
 
 Public classes overview.
 
-    - 'SysfsFObj' - an opened emulated sysfs file.
+    - 'SysfsFObj' - a file object of an emulated sysfs file.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from pepclibs.helperlibs.emul import _EmulFObj
 # pylint: disable-next=inherit-non-class
 class SysfsFObj(_EmulFObj.EmulFObj[str]):
     """
-    An opened emulated sysfs file. A write replaces the file contents, like in sysfs.
+    A file object of an emulated sysfs file. A write replaces the file contents, like in sysfs.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.

@@ -70,7 +70,7 @@ def test_emul_open_failure_closes(tmp_path: Path):
     fobjs: list[IO] = []
 
     class _FailingEmulPath(_EmulPath.EmulPath):
-        """An emulated file that fails to create the opened emulated file object."""
+        """An emulated file that fails to create the file object."""
 
         def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj:
             """Save the backing file object and fail."""

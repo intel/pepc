@@ -6,11 +6,11 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'EmulFObj', the file object of an opened emulated file.
+Provide 'EmulFObj', the file object of an emulated file.
 
 Public classes overview.
 
-    - 'EmulFObj' - an opened emulated file without special behavior.
+    - 'EmulFObj' - a file object of an emulated file without special behavior.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pepclibs.helperlibs import _ProcessManagerFObjBase
 # pylint: disable-next=inherit-non-class
 class EmulFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
-    An opened emulated file without special behavior.
+    A file object of an emulated file without special behavior.
 
     This is the file object that the emulated process manager 'open()' and 'openb()' methods
     return, the counterpart of 'LocalFObj' and 'SSHFObj'. Reads and writes go to the backing file

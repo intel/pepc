@@ -141,7 +141,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
             hostmsg: Same as in 'EmulPath.open()'.
 
         Returns:
-            The opened emulated file object.
+            A new file object.
         """
 
         contents = self._get_contents()

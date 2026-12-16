@@ -21,7 +21,7 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     | fobj_cls: EPBFObj                    |   +------------------------------------------+
     +--------------------------------------+                         ^
         |                                                            |
-        | Each 'open()' returns a new opened emulated file.          |
+        | Each 'open()' returns a new file object.                   |
         v                                                            |
     +--------------------------------------+                         |
     | EPBFObj, mode "r", position 0        |-------------------------+
@@ -29,8 +29,8 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     | EPBFObj, mode "w", position 2        |   the kernel behavior on top, for example
     +--------------------------------------+   'write("power")' stores "15".
 
-In kernel terms, the emulated file is the inode, the opened emulated file is the 'struct file', and
-the backing file is the storage behind the inode.
+In kernel terms, the emulated file is the inode, the file object is the 'struct file', and the
+backing file is the storage behind the inode.
 
 Public classes overview.
 
@@ -41,8 +41,9 @@ Terminology:
       objects represent emulated files, one per file, and exist as long as the emulated host.
     - Backing file: The real file in the base directory that holds the contents of an emulated
       file. Users of the emulated host do not see it.
-    - Opened emulated file: The file object that one 'open()' of an emulated file returns, an
-      '_EmulFObj.EmulFObj' object, with its own mode and position.
+    - File object: The object that one 'open()' of an emulated file returns, an '_EmulFObj.EmulFObj'
+      object, with its own mode and position. Not "emulated file object", which reads as the
+      'EmulPath' object.
 """
 
 from __future__ import annotations
@@ -62,13 +63,13 @@ class EmulPath:
     read-write file of the emulated host.
 
     An object of this class is not a file object. It holds the path, whether the file is read-only,
-    and the backing file. 'open()' opens the backing file and returns a new opened emulated file
-    object of the 'fobj_cls' class, which models the kernel behavior of the file. Subclasses model
-    files that keep state across 'open()' calls.
+    and the backing file. 'open()' opens the backing file and returns a new file object of the
+    'fobj_cls' class, which models the kernel behavior of the file. Subclasses model files that keep
+    state across 'open()' calls.
 
     Public methods overview.
 
-    - 'open()' - open the emulated file and return an opened emulated file object.
+    - 'open()' - open the emulated file and return a new file object.
     """
 
     def __init__(self,
@@ -85,7 +86,7 @@ class EmulPath:
             basepath: Path to the base directory (where the emulated files are stored).
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
-            fobj_cls: The class of the opened emulated file objects.
+            fobj_cls: The class of the file objects.
         """
 
         self.path = path
@@ -147,10 +148,10 @@ class EmulPath:
 
     def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
-        Create the opened emulated file object for the file object of the backing file.
+        Create the file object that wraps the Python file object of the backing file.
 
         Args:
-            fobj: The file object of the backing file.
+            fobj: The Python file object of the backing file.
             mode: The mode the backing file was opened with.
             hostmsg: The host description for messages, same as in
                      'ProcessManagerFObjBase.__init__()'.
@@ -172,22 +173,22 @@ class EmulPath:
                      'ProcessManagerFObjBase.__init__()'.
 
         Returns:
-            The opened emulated file object.
+            A new file object.
 
         Raises:
             ErrorPermissionDenied: The file is read-only and 'mode' allows writing.
         """
 
         # Fail before opening, like opening a read-only sysfs file for writing fails. Opening the
-        # underlying file first would truncate it in the "w" mode.
+        # backing file first would truncate it in the "w" mode.
         if self.readonly and any(char in mode for char in "wax+"):
             raise ErrorPermissionDenied(f"Cannot open read-only file '{self.path}' with mode "
                                         f"'{mode}'")
 
         fobj = self._open(mode)
 
-        # Do not leak the backing file if creating the opened emulated file fails, including on
-        # Ctrl-C.
+        # Do not leak the file object of the backing file if creating the file object fails,
+        # including on Ctrl-C.
         try:
             return self._create_fobj(fobj, mode, hostmsg)
         except BaseException:
