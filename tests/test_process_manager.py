@@ -1811,3 +1811,32 @@ def test_read_short(params: CommonTestParamsTypedDict):
 
     # Cleanup.
     pman.rmtree(tmpdir)
+
+def test_read_exited_process_file(params: CommonTestParamsTypedDict):
+    """
+    Test that reading a '/proc/<pid>' file raises 'ErrorNotFound' after the process exits, when the
+    file was opened before the exit.
+    """
+
+    pman = params["pman"]
+
+    stdout, _ = pman.run_verify("nohup sleep 1000 >/dev/null 2>&1 & echo $!")
+    pid = Trivial.str_to_int(stdout.strip(), what="background process PID")
+    procdir = Path(f"/proc/{pid}")
+
+    try:
+        with pman.open(procdir / "status", "r") as fobj:
+            pman.run_verify(f"kill -9 {pid}")
+
+            # The '/proc/<pid>' files of a zombie process are still readable, so wait until the
+            # process is reaped.
+            start = time.monotonic()
+            while pman.exists(procdir):
+                if time.monotonic() - start > 5:
+                    pytest.skip(f"Process {pid} was not reaped in 5 seconds{pman.hostmsg}")
+                time.sleep(0.1)
+
+            with pytest.raises(ErrorNotFound):
+                fobj.read()
+    finally:
+        pman.run(f"kill -9 {pid}")

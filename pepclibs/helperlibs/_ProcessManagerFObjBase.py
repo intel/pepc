@@ -49,7 +49,9 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
     the file path and the host in the message:
         - 'PermissionError' becomes 'ErrorPermissionDenied'.
         - 'FileNotFoundError' becomes 'ErrorNotFound'.
-        - Other exceptions derived from 'Exception' become 'Error'.
+        - Other exceptions derived from 'Exception' become 'ErrorNotFound' if the file object is
+          not closed and the file no longer exists, and 'Error' otherwise. For example, reading a
+          '/proc/<pid>' file fails with 'ESRCH' after the process exits.
         - Exceptions derived from 'Error', 'StopIteration', and exceptions not derived from
           'Exception' pass through unchanged.
 
@@ -96,27 +98,6 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
 
         return f"Method '{method}()' failed for file '{self._path}'{self._hostmsg}"
 
-    def _translate_error(self, err: Exception, method: str) -> Error:
-        """
-        Translate an exception raised by the underlying file object into an 'Error' exception.
-
-        Args:
-            err: The exception raised by the underlying file object.
-            method: The name of the method that raised the exception.
-
-        Returns:
-            An 'ErrorPermissionDenied' object for a 'PermissionError', an 'ErrorNotFound' object for
-            a 'FileNotFoundError', and an 'Error' object otherwise.
-        """
-
-        msg = f"{self._get_err_prefix(method)}:\n{Error(str(err)).indent(2)}"
-
-        if isinstance(err, PermissionError):
-            return ErrorPermissionDenied(msg)
-        if isinstance(err, FileNotFoundError):
-            return ErrorNotFound(msg)
-        return Error(msg)
-
     def _is_gone(self) -> bool:
         """
         Check whether the file no longer exists.
@@ -127,6 +108,29 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
         """
 
         return False
+
+    def _translate_error(self, err: Exception, method: str) -> Error:
+        """
+        Translate an exception raised by the underlying file object into an 'Error' exception.
+
+        Args:
+            err: The exception raised by the underlying file object.
+            method: The name of the method that raised the exception.
+
+        Returns:
+            An 'ErrorPermissionDenied' object for a 'PermissionError', an 'ErrorNotFound' object for
+            a 'FileNotFoundError' or if the file no longer exists, and an 'Error' object otherwise.
+        """
+
+        msg = f"{self._get_err_prefix(method)}:\n{Error(str(err)).indent(2)}"
+
+        if isinstance(err, PermissionError):
+            return ErrorPermissionDenied(msg)
+        if isinstance(err, FileNotFoundError):
+            return ErrorNotFound(msg)
+        if not self.closed and self._is_gone():
+            return ErrorNotFound(msg)
+        return Error(msg)
 
     def _call(self, method: str, func: Callable[..., Any], *args: Any) -> Any:
         """

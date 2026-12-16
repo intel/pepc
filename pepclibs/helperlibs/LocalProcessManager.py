@@ -63,6 +63,23 @@ class LocalFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     underlying file object.
     """
 
+    def _is_gone(self) -> bool:
+        """
+        Check whether the file no longer exists.
+
+        Returns:
+            'True' if the file no longer exists, 'False' if it exists or if 'lstat()' fails for
+            another reason.
+        """
+
+        try:
+            Path(self._path).lstat()
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        return False
+
     def isatty(self) -> bool:
         """Whether the file is interactive."""
         return self._call("isatty", self._fobj.isatty)

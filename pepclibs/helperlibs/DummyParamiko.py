@@ -50,6 +50,10 @@ class SFTPClient:
         """A dummy version of 'paramiko.SFTPClient.file()'."""
         raise NotImplementedError("paramiko is not available")
 
+    def lstat(self, path: str) -> Any:
+        """A dummy version of 'paramiko.SFTPClient.lstat()'."""
+        raise NotImplementedError("paramiko is not available")
+
 class MissingHostKeyPolicy:
     """A dummy version of 'paramiko.MissingHostKeyPolicy'."""
 

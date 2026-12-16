@@ -30,7 +30,7 @@ from pepclibs.helperlibs import (
     SSHProcessManager,
     _ProcessManagerBase,
 )
-from pepclibs.helperlibs.Exceptions import ErrorConnect, ErrorTimeOut
+from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorNotFound, ErrorTimeOut
 from tests import _FakeSSHServer
 
 if typing.TYPE_CHECKING:
@@ -411,3 +411,19 @@ def test_ssh_process_own_connection(tmp_path: Path):
         cmds = "\n".join(new_server.exec_cmds)
         assert not new_server.exec_cmds, \
                f"The process was killed over another SSH connection, the server got:\n{cmds}"
+
+def test_ssh_read_vanished_file(tmp_path: Path):
+    """
+    Test that a failed read over SFTP raises 'ErrorNotFound' if the file no longer exists, and a
+    plain 'Error' if it exists.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with pytest.raises(ErrorNotFound):
+            pman.read_file("/vanishing")
+
+        with pytest.raises(Error) as excinfo:
+            pman.read_file("/failing")
+        assert not isinstance(excinfo.value, ErrorNotFound), \
+               f"A failed read of an existing file raised 'ErrorNotFound':\n{excinfo.value}"

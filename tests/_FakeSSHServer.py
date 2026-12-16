@@ -48,25 +48,29 @@ LINES_DATA: Final = b"line 1\nline 2\nline 3\n"
 class _SFTPHandle(paramiko.SFTPHandle):
     """An SFTP file handle of the test SFTP server."""
 
-    def __init__(self, data: bytes, unfreeze: threading.Event | None):
+    def __init__(self, data: bytes, unfreeze: threading.Event | None, fail: bool = False):
         """
         Initialize a class instance.
 
         Args:
             data: The contents of the file.
             unfreeze: If not 'None', 'read()' waits for this event, like a frozen host.
+            fail: If 'True', 'read()' fails with the generic SFTP failure status.
         """
 
         super().__init__()
 
         self._data = data
         self._unfreeze = unfreeze
+        self._fail = fail
 
-    def read(self, offset: int, length: int) -> bytes:
+    def read(self, offset: int, length: int) -> bytes | int:
         """Return 'length' bytes of the file contents at 'offset'."""
 
         if self._unfreeze:
             self._unfreeze.wait()
+        if self._fail:
+            return sftp.SFTP_FAILURE
         return self._data[offset:offset + length]
 
 class _SFTPInterface(paramiko.SFTPServerInterface):
@@ -77,6 +81,10 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
         - '/frozen-read': A file that freezes on read.
         - '/frozen-open': A file that freezes on open.
         - '/missing': A file that does not exist.
+        - '/failing': A file that exists, but reading it fails with the generic SFTP failure status.
+        - '/vanishing': A file that can be opened, but reading it fails with the generic SFTP
+          failure status, and 'lstat()' reports that it does not exist. Reading a '/proc/<pid>'
+          file fails this way after the process exits.
     """
 
     def __init__(self, server: paramiko.ServerInterface, unfreeze: threading.Event):
@@ -106,7 +114,16 @@ class _SFTPInterface(paramiko.SFTPServerInterface):
             return _SFTPHandle(b"", self._unfreeze)
         if path == "/lines":
             return _SFTPHandle(LINES_DATA, None)
+        if path in ("/failing", "/vanishing"):
+            return _SFTPHandle(b"", None, fail=True)
         return _SFTPHandle(HELLO_DATA, None)
+
+    def lstat(self, path: str) -> paramiko.SFTPAttributes | int:
+        """Return the attributes of one of the test files."""
+
+        if path in ("/missing", "/vanishing"):
+            return sftp.SFTP_NO_SUCH_FILE
+        return paramiko.SFTPAttributes()
 
 class _ServerInterface(paramiko.ServerInterface):
     """

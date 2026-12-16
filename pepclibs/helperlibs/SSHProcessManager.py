@@ -674,6 +674,7 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
                  path: str,
                  mode: str,
                  hostmsg: str,
+                 sftp: paramiko.SFTPClient | DummyParamiko.SFTPClient,
                  chan: paramiko.Channel,
                  get_timeout: Callable[[], float],
                  drop_sftp: Callable[[], None]):
@@ -685,6 +686,7 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             path: Same as in 'ProcessManagerFObjBase.__init__()'.
             mode: Same as in 'ProcessManagerFObjBase.__init__()'.
             hostmsg: Same as in 'ProcessManagerFObjBase.__init__()'.
+            sftp: The SFTP session of the file object.
             chan: The channel of the SFTP session of the file.
             get_timeout: A callable returning the timeout for the remote host replies, in seconds.
             drop_sftp: A callable closing the SFTP session of the file.
@@ -692,9 +694,32 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
 
         super().__init__(fobj, path, mode, hostmsg)
 
+        self._sftp = sftp
         self._chan = chan
         self._get_timeout = get_timeout
         self._drop_sftp = drop_sftp
+
+    def _is_gone(self) -> bool:
+        """
+        Check whether the file no longer exists, using 'lstat()' over the SFTP session.
+
+        Returns:
+            'True' if the file no longer exists, 'False' if it exists or if 'lstat()' fails for
+            another reason.
+        """
+
+        try:
+            self._sftp.lstat(self._path)
+        except FileNotFoundError:
+            return True
+        except socket.timeout:
+            # The remote host may reply later, and the late reply would break the SFTP session.
+            self._drop_sftp()
+            return False
+        # pylint: disable-next=broad-except
+        except Exception:
+            return False
+        return False
 
     def _translate_error(self, err: Exception, method: str) -> Error:
         """
@@ -2071,7 +2096,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise self._get_open_error(err, errmsg) from err
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
-        return SSHFObj(fobj, path, mode, self.hostmsg, chan, self.get_default_timeout, drop_sftp)
+        return SSHFObj(fobj, path, mode, self.hostmsg, sftp, chan, self.get_default_timeout,
+                       drop_sftp)
 
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""
