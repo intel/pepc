@@ -49,9 +49,11 @@ jobs:
 #            nproc=$(grep -c ^processor /proc/cpuinfo 2>/dev/null || echo 1)
 #            [ "$nproc" -le 16 ] || nproc=16
 #            pytest -v --numprocesses "$nproc" --cov=pepclibs --cov=pepctools --cov-append
+      # Use ldconfig rather than LD_LIBRARY_PATH, because sudo drops LD_LIBRARY_PATH.
       - name: "Configure Python runtime libraries"
         run: |
-            echo "LD_LIBRARY_PATH=${pythonLocation}/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+            echo "${pythonLocation}/lib" | sudo tee /etc/ld.so.conf.d/setup-python.conf
+            sudo ldconfig
 
       - name: "Install dependencies"
         run: |
