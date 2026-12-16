@@ -81,6 +81,7 @@ _HOST_INDEPENDENT_MODULES: Final = frozenset({
     "tests.test_default_timeout",
     "tests.test_dmesg",
     "tests.test_fake_ssh_process_manager",
+    "tests.test_fobj_errors",
     "tests.test_human",
     "tests.test_kernel_version",
     "tests.test_logging_cmdl",
