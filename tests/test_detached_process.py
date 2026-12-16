@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import shlex
 import signal
 import time
 import typing
@@ -102,13 +103,24 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
     dprocs: list[DetachedProcessType] = []
 
     try:
+        # The command prints "alive" only after the marker file appears, and the test creates it
+        # only after the process manager that started the command is closed.
+        marker_q = shlex.quote(str(tmpdir / "marker"))
+        cmd = f"while [ ! -e {marker_q} ]; do sleep 0.1; done; echo alive; exec sleep 30"
         with _TestsCommon.get_pman(hostspec, username=username) as start_pman:
             start_time = time.monotonic()
-            dproc = start_pman.run_detached("sleep 30", tmpdir / "stdout")
+            dproc = start_pman.run_detached(cmd, tmpdir / "stdout")
             dprocs.append(dproc)
             assert time.monotonic() - start_time < _TIMEOUT
 
         dproc.pman = pman
+        assert dproc.is_running()
+
+        pman.run_verify(f"touch {marker_q}")
+        start_time = time.monotonic()
+        while dproc.read_stdout() != "alive\n" and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+        assert dproc.read_stdout() == "alive\n"
         assert dproc.is_running()
 
         # The wrapper shell waits for the detached process even without the exit code file. The
