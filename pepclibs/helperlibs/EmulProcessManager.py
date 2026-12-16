@@ -36,15 +36,25 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
-from pepclibs.helperlibs.emul import EmulCommon, _EmulFile
+from pepclibs.helperlibs.emul import (
+    EmulCommon,
+    _ASPMPolicyEmulFile,
+    _CPUFreqEmulFile,
+    _CPUOnlineEmulFile,
+    _DevMSREmulFile,
+    _EmulFileIO,
+    _EmulPath,
+    _EPBEmulFile,
+    _GeneralRWSysfsEmulFile,
+    _TPMIEmulFile,
+)
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import IO, Final, TypedDict, cast
+    from typing import IO, Any, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
-    from pepclibs.helperlibs.emul import _EmulPath
     from pepclibs.helperlibs.emul.EmulCommon import (
         EDConfMSRTypedDict,
         EDConfProcfsTypedDict,
@@ -69,6 +79,62 @@ _DEFAULT_HOSTNAME: Final = "emulated_host"
 
 # Byte order of MSR values in emulated '/dev/cpu/<N>/msr' files.
 _CPU_BYTEORDER: Final = "little"
+
+def _get_fileio_cls(path: str) -> type[_EmulFileIO.EmulFileIO[Any]]:
+    """
+    Return the 'EmulFileIO' class for an emulated file without state across 'open()' calls.
+
+    Args:
+        path: Path to the file to emulate.
+
+    Returns:
+        The 'EmulFileIO' subclass that models the kernel behavior of the file, or 'EmulFileIO' for
+        a regular file.
+    """
+
+    if path.endswith("/energy_perf_bias"):
+        return _EPBEmulFile.EPBFileIO
+    if path.endswith("pcie_aspm/parameters/policy"):
+        return _ASPMPolicyEmulFile.ASPMPolicyFileIO
+    if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
+        if path.endswith("/scaling_governor"):
+            return _CPUFreqEmulFile.ScalingGovernorFileIO
+        if path.endswith("/energy_performance_preference"):
+            return _CPUFreqEmulFile.EPPFileIO
+    if path.startswith("/sys/"):
+        return _GeneralRWSysfsEmulFile.SysfsFileIO
+    return _EmulFileIO.EmulFileIO
+
+def _get_emul_path(path: str,
+                   basepath: Path,
+                   data: Any = "",
+                   readonly: bool = False) -> _EmulPath.EmulPath:
+    """
+    Create and return the 'EmulPath' object for the specified path.
+
+    Args:
+        path: Path to the file to emulate.
+        basepath: The base directory, where the backing files are created.
+        data: Data to populate the emulated file with.
+        readonly: Whether the emulated file should be read-only.
+
+    Returns:
+        An 'EmulPath' object, or an object of an 'EmulPath' subclass for some files.
+    """
+
+    if path == "/proc/cpuinfo" or path.endswith("/sys/devices/system/cpu/online"):
+        return _CPUOnlineEmulFile.CPUOnlineEmulFile(Path(path), basepath, readonly=readonly,
+                                                    data=data)
+    if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
+        return _TPMIEmulFile.TPMIEmulFile(Path(path), basepath, readonly=readonly, data=data)
+
+    # Sysfs files named 'msr' are regular sysfs files, not MSR device files.
+    if not path.startswith("/sys/") and path.endswith("/msr"):
+        return _DevMSREmulFile.DevMSREmulFile(Path(path), basepath, readonly=readonly, data=data)
+
+    fileio_cls = _get_fileio_cls(path)
+    return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data,
+                              fileio_cls=fileio_cls)
 
 class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     """
@@ -213,9 +279,8 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                 raise Error(f"Failed to read '{filepath}':\n{errmsg}") from err
 
             readonly = not any(re.search(regex, proc_path) for regex in rw_patterns)
-            emul_file = _EmulFile.get_emul_file(proc_path, self._basepath, data=data,
-                                                readonly=readonly)
-            self._emd["files"][proc_path] = emul_file
+            emul_path = _get_emul_path(proc_path, self._basepath, data=data, readonly=readonly)
+            self._emd["files"][proc_path] = emul_path
 
     def _process_sysfs_inlinefiles(self, yinfo: EDConfSysfsTypedDict):
         """
@@ -256,8 +321,8 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                 errmsg = Error(str(err)).indent(2)
                 raise Error(f"Failed to create directory '{dirpath}':\n{errmsg}") from err
 
-            emul_file = _EmulFile.get_emul_file(path, self._basepath, data=data, readonly=readonly)
-            self._emd["files"][path] = emul_file
+            emul_path = _get_emul_path(path, self._basepath, data=data, readonly=readonly)
+            self._emd["files"][path] = emul_path
 
     def _process_sysfs_rcopy(self, yinfo: EDConfSysfsTypedDict) -> None:
         """
@@ -299,9 +364,8 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
                     raise Error(f"Failed to read '{filepath}':\n{errmsg}") from err
 
                 readonly = not any(re.search(regex, sysfs_path) for regex in rw_patterns)
-                emul_file = _EmulFile.get_emul_file(sysfs_path, self._basepath, data=data,
-                                                    readonly=readonly)
-                self._emd["files"][sysfs_path] = emul_file
+                emul_path = _get_emul_path(sysfs_path, self._basepath, data=data, readonly=readonly)
+                self._emd["files"][sysfs_path] = emul_path
 
     def _process_sysfs(self, yinfo: EDConfSysfsTypedDict):
         """
@@ -355,8 +419,8 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
 
         for cpu, addr2val in cpu_addr_val.items():
             path = f"/dev/cpu/{cpu}/msr"
-            emul_file = _EmulFile.get_emul_file(path, self._basepath, data=addr2val)
-            self._emd["files"][path] = emul_file
+            emul_path = _get_emul_path(path, self._basepath, data=addr2val)
+            self._emd["files"][path] = emul_path
 
     def _init_emul_data(self, ydict: EDConfTypedDict):
         """
