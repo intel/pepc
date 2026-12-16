@@ -642,6 +642,69 @@ def test_get_wait_state(params: _TestParamsTypedDict, secs: int):
                f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
         time.sleep(0.1)
 
+def _wait_for_child(pid: int, pman: ProcessManagerType) -> int:
+    """
+    Wait for a process to have exactly one child process and return its PID.
+
+    Args:
+        pid: The PID of the parent process.
+        pman: The process manager of the host.
+
+    Returns:
+        The PID of the child process.
+    """
+
+    start = time.monotonic()
+    while True:
+        stdout, _ = pman.run_verify("ps -e -o pid=,ppid=")
+        children: list[int] = []
+        for line in stdout.splitlines():
+            child_pid, ppid = line.split()
+            if int(ppid) == pid:
+                children.append(int(child_pid))
+
+        if len(children) == 1:
+            return children[0]
+
+        assert time.monotonic() - start < _WAIT_TIMEOUT, \
+               f"Process {pid}{pman.hostmsg} has {len(children)} child processes instead of one " \
+               f"after {_WAIT_TIMEOUT} seconds: {children}"
+        time.sleep(0.1)
+
+def test_get_wait_state_zombie(params: _TestParamsTypedDict, secs: int):
+    """
+    Test that 'get_wait_state()' reports a zombie process with an empty wait function and stack.
+    Test with 'su=True' too, if the login has superuser privileges or passwordless sudo.
+    """
+
+    pman = params["pman"]
+
+    # The shell starts 'sleep 1' and replaces itself with 'sleep {secs}', which does not reap its
+    # child. So the child becomes a zombie when it exits a second later, after the 'exec'.
+    pid = _spawn(f"sleep 1 & exec sleep {secs}", secs, 1, pman)
+    zombie_pid = _wait_for_child(pid, pman)
+
+    su_vals: tuple[bool, ...] = (False,)
+    if pman.is_superuser() or pman.has_passwdless_sudo():
+        su_vals = (False, True)
+
+    for su in su_vals:
+        start = time.monotonic()
+        while True:
+            wait_state = ProcHelpers.get_wait_state(zombie_pid, pman=pman, su=su)
+            if wait_state["state"] == "Z (zombie)":
+                break
+            assert time.monotonic() - start < _WAIT_TIMEOUT, \
+                   f"Process {zombie_pid}{pman.hostmsg} is not a zombie after {_WAIT_TIMEOUT} " \
+                   f"seconds: {wait_state}"
+            time.sleep(0.1)
+
+        # Since Linux 4.9 the kernel releases the stack of an exited process, so it shows "0" in
+        # 'wchan' and an empty 'stack' for a zombie.
+        expected = {"state": "Z (zombie)", "wchan": "", "stack": ""}
+        assert wait_state == expected, \
+               f"Bad wait state of a zombie with su={su}: {wait_state}, expected {expected}"
+
 def test_su_fake():
     """Test that the process helpers read the files that need superuser privileges with 'su'."""
 
