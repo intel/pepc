@@ -795,6 +795,10 @@ def test_su(params: _TestParamsTypedDict, secs: int):
         # The stack needs 'CONFIG_STACKTRACE' and capabilities that a container may not have.
         if pman.run(f"cat /proc/{pid}/stack", su=True).exitcode == 0:
             assert wait_state["stack"], f"No kernel stack with superuser privileges: {wait_state}"
+        else:
+            assert wait_state["stack"] == "", \
+                   f"Expected an empty kernel stack, because '/proc/{pid}/stack' is not " \
+                   f"readable: {wait_state}"
     else:
         with pytest.raises(ErrorPermissionDenied):
             ProcHelpers.get_io_counters(pid, pman=pman, su=True)
