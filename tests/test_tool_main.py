@@ -39,7 +39,7 @@ def test_logger_configure_error(module: ModuleType,
                                 monkeypatch: pytest.MonkeyPatch,
                                 caplog: pytest.LogCaptureFixture):
     """
-    Test that 'main()' reports a logger configuration error and returns a non-zero exit code.
+    Test that 'main()' reports a logger configuration error and returns exit code 1.
 
     Args:
         module: The tool module to test.
@@ -65,7 +65,7 @@ def test_logger_configure_error(module: ModuleType,
         log.prefix = prefix
         log.debug_module_names = debug_module_names
 
-    assert exitcode != 0, f"'{module.__name__}.main()' returned 0, expected a failure"
+    assert exitcode == 1, f"'{module.__name__}.main()' returned {exitcode}, expected 1"
 
     errors = [rec.getMessage() for rec in caplog.records if rec.levelname == "ERROR"]
     assert any("--force-color" in msg for msg in errors), \
