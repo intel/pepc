@@ -43,7 +43,7 @@ from pepclibs.helperlibs.Exceptions import Error
 if typing.TYPE_CHECKING:
     import types
     from collections.abc import Sequence
-    from typing import IO, Any, Final, NoReturn, cast
+    from typing import IO, Any, Final, cast
 
 # Log levels.
 #   * INFO: No prefixes, just the message.
@@ -271,7 +271,6 @@ class Logger(logging.Logger):
         - 'notice()' - log a message with the 'NOTICE' level.
         - 'notice_once()' - log a notice message only once.
         - 'warn_once()' - log a warning message only once.
-        - 'error_out()' - log an error message and terminate the program.
     3. Stack traces.
         - 'print_stacktrace()' - print an exception or stack traceback.
         - 'debug_print_stacktrace()' - print the stack trace if debugging is enabled.
@@ -491,31 +490,6 @@ class Logger(logging.Logger):
             tb = "\n".join(tback)
             self.log(level, "%sHere is the stack trace:\n%s%s", dim, tb, undim)
             self.log(level, "--- Stack trace ends here ---\n")
-
-    def error_out(self, fmt: str, *args: Any, print_tb: bool = False) -> NoReturn:
-        """
-        Print an error message and terminate program execution.
-
-        Args:
-            fmt: The error message format string.
-            *args: The arguments to format the error message.
-            print_tb: If True, print the stack trace. Defaults to False.
-
-        Notes:
-            If debugging is enabled, the stack trace is printed regardless of the 'print_tb' value.
-        """
-
-        if args:
-            errmsg = fmt % args
-        else:
-            errmsg = str(fmt)
-
-        if print_tb or self.getEffectiveLevel() == DEBUG:
-            self.print_stacktrace(level=ERRINFO)
-
-        self.error(errmsg)
-
-        raise SystemExit(1)
 
     def debug_print_stacktrace(self):
         """Print the stack trace if debugging is enabled."""

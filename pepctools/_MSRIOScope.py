@@ -631,6 +631,8 @@ def main() -> int:
         _LOG.info("\nInterrupted, exiting")
         return -1
     except Error as err:
-        _LOG.error_out(str(err))
+        _LOG.debug_print_stacktrace()
+        _LOG.error(str(err))
+        return 1
 
     return 0

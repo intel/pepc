@@ -1235,7 +1235,9 @@ def main() -> int:
         do_main()
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
-    except Error as _err:
-        _LOG.error_out(str(_err))
+    except Error as err:
+        _LOG.debug_print_stacktrace()
+        _LOG.error(str(err))
+        return 1
 
     return 0
