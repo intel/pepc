@@ -83,7 +83,7 @@ class EmulPath:
 
         Args:
             path: Path to the file to emulate.
-            basepath: Path to the base directory (where the emulated files are stored).
+            basepath: The base directory of the backing files.
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
             fobj_cls: The class of the file objects.

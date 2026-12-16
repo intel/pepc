@@ -133,7 +133,7 @@ class DevMSREmulPath(_EmulPath.EmulPath):
 
         Args:
             path: Path to the file to emulate.
-            basepath: Path to the base directory (where the emulated files are stored).
+            basepath: The base directory of the backing files.
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with. A dictionary mapping MSR
                   addresses to their byte values.

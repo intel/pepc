@@ -31,10 +31,10 @@ if typing.TYPE_CHECKING:
 
 def _get_online_cpus(basepath: Path) -> list[int]:
     """
-    Scan per-CPU online files under the base directory and return a list of online CPU numbers.
+    Scan the backing files of the per-CPU 'online' files and return a list of online CPU numbers.
 
     Args:
-        basepath: The base directory where per-CPU online files are located.
+        basepath: The base directory of the backing files.
 
     Returns:
         A sorted list of online CPU numbers.
@@ -83,7 +83,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
 
         Args:
             path: Path to the file to emulate.
-            basepath: Path to the base directory (where the emulated files are stored).
+            basepath: The base directory of the backing files.
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
         """
