@@ -510,13 +510,17 @@ def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
 
     pman.run_verify(f"kill -9 {pid}")
 
-    # A zombie process still has the I/O counters, so wait until the process is reaped.
+    # A zombie process still has the I/O counters, so wait until the process is reaped. The kernel
+    # makes '/proc/<pid>/io' of an exiting process owned by root, so a non-superuser may get
+    # 'ErrorPermissionDenied' before the process is reaped.
     start = time.monotonic()
     while True:
         try:
             ProcHelpers.get_io_counters(pid, pman=pman)
         except ErrorNotFound:
             break
+        except ErrorPermissionDenied:
+            pass
         assert time.monotonic() - start < _WAIT_TIMEOUT, \
                f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
         time.sleep(0.1)

@@ -533,7 +533,7 @@ def get_io_counters(pid: int,
 
     Notes:
         - A zombie process, which exited but was not reaped by its parent, still has the I/O
-          counters.
+          counters, but only the superuser can read them.
         - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
           user does not exist for a user that is not the superuser, unless 'su' is 'True'.
     """
