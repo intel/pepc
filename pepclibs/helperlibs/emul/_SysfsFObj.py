@@ -7,14 +7,14 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide the 'SysfsFileIO' class for emulating general sysfs read-write files.
+Provide the 'SysfsFObj' class for emulating general sysfs read-write files.
 
 The specific feature of these files is that writes always start at offset 0, as opposed to starting
 from the current file offset.
 
 Public classes overview.
 
-    - 'SysfsFileIO' - an opened emulated sysfs file.
+    - 'SysfsFObj' - an opened emulated sysfs file.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pepclibs.helperlibs.emul import _EmulFObj
 
 
 # pylint: disable-next=inherit-non-class
-class SysfsFileIO(_EmulFObj.EmulFObj[str]):
+class SysfsFObj(_EmulFObj.EmulFObj[str]):
     """
     An opened emulated sysfs file. A write replaces the file contents, like in sysfs.
 

@@ -21,7 +21,7 @@ import typing
 from types import MappingProxyType
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _GeneralRWSysfsEmulFile
+from pepclibs.helperlibs.emul import _SysfsFObj
 
 if typing.TYPE_CHECKING:
     from typing import Final
@@ -35,7 +35,7 @@ _EPB_POLICIES: Final = MappingProxyType({
     "power": 15,
 })
 
-class EPBFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
+class EPBFileIO(_SysfsFObj.SysfsFObj):
     """
     An opened emulated EPB sysfs file. A write accepts an EPB value or an EPB policy name.
 

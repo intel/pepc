@@ -21,7 +21,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _GeneralRWSysfsEmulFile
+from pepclibs.helperlibs.emul import _SysfsFObj
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
@@ -30,7 +30,7 @@ if typing.TYPE_CHECKING:
 # The cpufreq drivers that accept raw EPP values in addition to the EPP policy names.
 _RAW_EPP_DRIVERS: Final = frozenset(("intel_pstate", "intel_cpufreq"))
 
-class _ValidatedCPUFreqFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
+class _ValidatedCPUFreqFileIO(_SysfsFObj.SysfsFObj):
     """
     The base class for opened emulated cpufreq policy sysfs files that validate the written value
     using the other sysfs files of the policy.

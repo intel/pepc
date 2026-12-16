@@ -45,7 +45,7 @@ from pepclibs.helperlibs.emul import (
     _EmulFObj,
     _EmulPath,
     _EPBEmulFile,
-    _GeneralRWSysfsEmulFile,
+    _SysfsFObj,
     _TPMIEmulPath,
 )
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
@@ -102,7 +102,7 @@ def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
         if path.endswith("/energy_performance_preference"):
             return _CPUFreqEmulFile.EPPFileIO
     if path.startswith("/sys/"):
-        return _GeneralRWSysfsEmulFile.SysfsFileIO
+        return _SysfsFObj.SysfsFObj
     return _EmulFObj.EmulFObj
 
 def _get_emul_path(path: str,
