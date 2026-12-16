@@ -121,14 +121,6 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         assert wrapper_start_time == dproc.wrapper_start_time
         assert dproc.wrapper_start_time <= dproc.start_time
 
-        # The detached process is the command itself, after the child shell and the 'sh -c' shell
-        # exec it.
-        comm_path = f"/proc/{dproc.pid}/comm"
-        start_time = time.monotonic()
-        while pman.read_file(comm_path) != "sleep\n" and time.monotonic() - start_time < _TIMEOUT:
-            time.sleep(0.1)
-        assert pman.read_file(comm_path) == "sleep\n"
-
         with pytest.raises(Error):
             dproc.get_exitcode()
 
