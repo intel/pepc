@@ -6,7 +6,7 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'SudoFObj', a file-like object implementing file I/O via sudo shell commands.
+Provide 'SudoFObj', a file object implementing file I/O via sudo shell commands.
 
 The current implementation is primitive and inefficient. Each read or write operation spawns a
 separate sudo shell command ('cat' or 'printf'), which involves significant overhead. A more
@@ -16,7 +16,7 @@ per-operation process creation cost.
 
 Public classes overview.
 
-    - 'SudoFObj' - a file-like object implementing file I/O via sudo shell commands.
+    - 'SudoFObj' - a file object implementing file I/O via sudo shell commands.
 """
 
 from __future__ import annotations
@@ -24,38 +24,39 @@ from __future__ import annotations
 import collections
 import shlex
 import typing
-from pathlib import Path
+from typing import AnyStr
 
-from pepclibs.helperlibs import ClassHelpers, Logging
+from pepclibs.helperlibs import ClassHelpers, Logging, _ProcessManagerFObjBase
 from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
     from typing import cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import ProcessManagerProtocol
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-class SudoFObj(ClassHelpers.SimpleCloseContext):
+# pylint: disable-next=inherit-non-class
+class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
-    A file-like object providing read, write, and seek operations via sudo shell commands.
+    A file object providing read, write, and seek operations via sudo shell commands.
 
     Instead of opening the file directly, each I/O operation runs a shell command with sudo
     privileges via the process manager.
 
-    Public methods overview.
-
-    - 'read()' - read data from the file.
-    - 'readlines()' - read all lines from the current file position.
-    - 'write()' - write data to the file.
-    - 'truncate()' - truncate the file.
-    - 'seek()' - move the file position.
-    - 'close()' - uninitialize the class instance.
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
+    overview. Unlike in the base class, there is no underlying file object, and the 'IO' methods
+    run sudo shell commands.
 
     Notes:
         - Binary mode ('b' in 'mode') is supported only for UTF-8 encoded text files. Arbitrary
           binary data (e.g., executables) is not supported, because all I/O goes through a shell,
           which operates on text.
+        - File positions count characters, in binary mode too.
+        - Iteration reads all the remaining lines with one sudo command and returns them one by
+          one. Other I/O methods drop the lines that are not returned yet.
     """
 
     def __init__(self, pman: ProcessManagerProtocol, path: str | Path, mode: str):
@@ -69,26 +70,93 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
                   in text or binary mode.
         """
 
-        self._offset = 0
+        # Pass 'None' as the underlying file object, because there is none. The methods of this
+        # class run sudo shell commands instead.
+        super().__init__(None, str(path), mode, pman.hostmsg)
+
         self._pman = pman
-        self._path = path
-        self._mode = mode
+        self._offset = 0
+        self._closed = False
+        self._lines: collections.deque[str] = collections.deque()
 
-        self.name = Path(path).name
-        self._lines: collections.deque[str] | collections.deque[bytes] = collections.deque()
-
-        _LOG.debug(f"Opening file '{path}' with mode '{mode}' via sudo{self._pman.hostmsg}")
+        _LOG.debug(f"Opening file '{path}' with mode '{mode}' via sudo{self._hostmsg}")
 
         if "w" in mode:
             # The "w" mode always assumes truncation.
-            pman.run_verify(f"true > {shlex.quote(str(path))}", su=True)
+            pman.run_verify(f"true > {shlex.quote(self._path)}", su=True)
 
     def close(self):
-        """Free allocated resources."""
+        """Close the file."""
 
+        self._closed = True
         ClassHelpers.close(self, unref_attrs=("_pman",))
 
-    def read(self, size: int | None = None) -> bytes | str:
+    @property
+    def closed(self) -> bool:
+        """Whether the file is closed."""
+        return self._closed
+
+    @staticmethod
+    def _split_lines(data: str) -> list[str]:
+        """
+        Split data into lines at newline characters, like 'readline()' does.
+
+        Args:
+            data: The data to split.
+
+        Returns:
+            The lines, each including its trailing newline, apart from a last line without one.
+        """
+
+        lines = data.split("\n")
+        result = [line + "\n" for line in lines[:-1]]
+        if lines[-1]:
+            result.append(lines[-1])
+        return result
+
+    def _read_from_pos(self) -> str:
+        """
+        Emulate reading from the current file position to the end of the file.
+
+        Read the whole file via 'cat' and drop the data before the current file position. Do not
+        move the file position. Drop the lines that iteration buffered, because the returned data
+        replaces them.
+
+        Returns:
+            The data from the current file position to the end of the file.
+        """
+
+        self._lines.clear()
+
+        stdout, _ = self._pman.run_verify(f"cat {shlex.quote(self._path)}", su=True)
+        return stdout[self._offset:]
+
+    def _to_mode_type(self, data: str) -> AnyStr:
+        """
+        Convert data read from the file to the type of the file mode.
+
+        The sudo commands return the file data as a string. Encode it to UTF-8 bytes in binary mode,
+        and return it unchanged in text mode.
+
+        Args:
+            data: The data read from the file.
+
+        Returns:
+            The data as bytes in binary mode, or as a string in text mode.
+        """
+
+        result: str | bytes = data
+        if "b" in self._mode:
+            try:
+                result = data.encode("utf-8")
+            except UnicodeEncodeError as err:
+                raise Error(f"Failed to encode data read from '{self._path}' as UTF-8") from err
+
+        if typing.TYPE_CHECKING:
+            return cast(AnyStr, result)
+        return result
+
+    def read(self, size: int = -1) -> AnyStr:
         """
         Read data from the file via sudo.
 
@@ -96,33 +164,93 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
         position, optionally limited to 'size' bytes or characters.
 
         Args:
-            size: Maximum number of bytes or characters to read. If None, read until the end of the
-                  file.
+            size: Maximum number of bytes or characters to read. If negative, read until the end of
+                  the file.
 
         Returns:
             The data read from the file. Return bytes in binary mode, or a string in text mode.
         """
 
-        path = str(self._path)
+        _LOG.debug(f"Reading from file '{self._path}' with size {size} and mode '{self._mode}' "
+                   f"via sudo{self._hostmsg}")
 
-        _LOG.debug(f"Reading from file '{path}' with size {size} and mode '{self._mode}' via sudo"
-                   f"{self._pman.hostmsg}")
-
-        stdout, _ = self._pman.run_verify(f"cat {shlex.quote(path)}", su=True)
-        data = stdout[self._offset:]
-        if size is not None:
+        data = self._read_from_pos()
+        if size >= 0:
             data = data[:size]
+
         self._offset += len(data)
+        return self._to_mode_type(data)
 
-        if "b" in self._mode:
-            try:
-                return data.encode("utf-8")
-            except UnicodeEncodeError as err:
-                raise Error(f"Failed to encode data read from '{path}' as UTF-8") from err
+    def readline(self, size: int = -1) -> AnyStr:
+        """
+        Read and return one line from the current file position via sudo.
 
-        return data
+        Args:
+            size: Maximum number of bytes or characters to read. If negative, read until the end of
+                  the line.
 
-    def write(self, data: str | bytes) -> int:
+        Returns:
+            The line, including the trailing newline if there is one. Return bytes in binary mode,
+            or a string in text mode.
+        """
+
+        data = self._read_from_pos()
+
+        line, newline, _ = data.partition("\n")
+        line += newline
+        if size >= 0:
+            line = line[:size]
+
+        self._offset += len(line)
+        return self._to_mode_type(line)
+
+    def readlines(self, hint: int = -1) -> list[AnyStr]:
+        """
+        Read and return the lines from the current file position via sudo.
+
+        Args:
+            hint: Stop after the lines read so far have 'hint' bytes or characters in total. If zero
+                  or negative, read until the end of the file.
+
+        Returns:
+            A list of lines. Return a list of 'bytes' objects in binary mode, or a list of strings
+            in text mode.
+        """
+
+        data = self._read_from_pos()
+
+        lines: list[AnyStr] = []
+        total = 0
+        for line in self._split_lines(data):
+            lines.append(self._to_mode_type(line))
+            total += len(line)
+            if 0 < hint <= total:
+                break
+
+        self._offset += total
+        return lines
+
+    def __iter__(self) -> Iterator[AnyStr]:
+        """Return an iterator over the lines of the file, starting at the current file position."""
+
+        data = self._read_from_pos()
+        self._lines.extend(self._split_lines(data))
+        return self
+
+    def __next__(self) -> AnyStr:
+        """Return the next line, raising 'StopIteration' at the end of the file."""
+
+        if self._lines:
+            line = self._lines.popleft()
+            self._offset += len(line)
+            return self._to_mode_type(line)
+
+        next_line = self.readline()
+        if not next_line:
+            raise StopIteration
+        return next_line
+
+    def write(self, data: AnyStr) -> int:
         """
         Write data to the file via sudo.
 
@@ -133,18 +261,18 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
             The number of characters or bytes written.
         """
 
-        path = str(self._path)
+        self._lines.clear()
 
-        _LOG.debug(f"Writing to file '{path}' with mode '{self._mode}' via sudo"
-                   f"{self._pman.hostmsg}. Data length: {len(data)}")
+        _LOG.debug(f"Writing to file '{self._path}' with mode '{self._mode}' via sudo"
+                   f"{self._hostmsg}. Data length: {len(data)}")
 
-        path_quoted = shlex.quote(path)
+        path_quoted = shlex.quote(self._path)
 
         if isinstance(data, bytes):
             try:
                 str_data = data.decode("utf-8")
             except UnicodeDecodeError as err:
-                raise Error(f"Failed to decode data to write to '{path}' as UTF-8") from err
+                raise Error(f"Failed to decode data to write to '{self._path}' as UTF-8") from err
         else:
             str_data = data
 
@@ -153,7 +281,7 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
         if "a" in self._mode:
             # Append mode: always write after the end of the file.
             cmd = f"printf '%s' {shlex.quote(str_data)} >> {path_quoted}"
-        elif path.startswith("/sys"):
+        elif self._path.startswith("/sys"):
             # Sysfs files are not seekable and always expect writes from the beginning.
             cmd = f"printf '%s' {shlex.quote(str_data)} > {path_quoted}"
         else:
@@ -177,6 +305,9 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
         self._offset += write_len
         return len(data)
 
+    def flush(self):
+        """Do nothing, because every 'write()' call writes the data to the file right away."""
+
     def truncate(self, size: int | None = None) -> int:
         """
         Truncate the file to at most 'size' characters or bytes via sudo.
@@ -194,25 +325,25 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
             - Extending the file size is not supported.
         """
 
+        self._lines.clear()
+
         if size is None:
             size = self._offset
 
-        path = str(self._path)
+        _LOG.debug(f"Truncating file '{self._path}' to size {size} with mode '{self._mode}' via "
+                   f"sudo{self._hostmsg}")
 
-        _LOG.debug(f"Truncating file '{path}' to size {size} with mode '{self._mode}' via sudo"
-                   f"{self._pman.hostmsg}")
+        path_quoted = shlex.quote(self._path)
 
-        path_quoted = shlex.quote(path)
-
-        if path.startswith("/sys"):
-            raise Error(f"Truncating sysfs files is not supported, file '{path}'"
-                        f"{self._pman.hostmsg}")
+        if self._path.startswith("/sys"):
+            raise Error(f"Truncating sysfs files is not supported, file '{self._path}'"
+                        f"{self._hostmsg}")
 
         stdout, _ = self._pman.run_verify(f"cat {path_quoted}", su=True)
 
         if size > len(stdout):
             raise Error(f"Extending file size is not supported: Requested size {size}, current "
-                        f"file size {len(stdout)}, file '{path}'{self._pman.hostmsg}")
+                        f"file size {len(stdout)}, file '{self._path}'{self._hostmsg}")
 
         if size == len(stdout):
             return size
@@ -235,6 +366,8 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
             The new file position.
         """
 
+        self._lines.clear()
+
         if whence == 0:
             self._offset = offset
         elif whence == 1:
@@ -243,35 +376,22 @@ class SudoFObj(ClassHelpers.SimpleCloseContext):
             raise NotImplementedError(f"'whence={whence}' is not supported")
 
         _LOG.debug(f"Seeking to offset {self._offset} in file '{self._path}' with mode "
-                   f"'{self._mode}' via sudo{self._pman.hostmsg}")
+                   f"'{self._mode}' via sudo{self._hostmsg}")
 
         return self._offset
 
-    def readlines(self) -> list[str] | list[bytes]:
-        """
-        Read and return all lines from the current file position as a list.
+    def tell(self) -> int:
+        """Return the current file position."""
+        return self._offset
 
-        Returns:
-            A list of lines. Return a list of 'bytes' objects in binary mode, or a list of strings
-            in text mode.
-        """
+    def readable(self) -> bool:
+        """Whether the file is readable."""
+        return "r" in self._mode or "+" in self._mode
 
-        data = self.read()
-        return data.splitlines(keepends=True)
+    def writable(self) -> bool:
+        """Whether the file is writable."""
+        return any(char in self._mode for char in "wax+")
 
-    def __iter__(self) -> SudoFObj:
-        """Return the iterator object (self)."""
-
-        lines = self.readlines()
-        if typing.TYPE_CHECKING:
-            self._lines = collections.deque(cast(list, lines))
-        else:
-            self._lines = collections.deque(lines)
-        return self
-
-    def __next__(self) -> str | bytes:
-        """Return the next line, raising 'StopIteration' when exhausted."""
-
-        if not self._lines:
-            raise StopIteration
-        return self._lines.popleft()
+    def seekable(self) -> bool:
+        """Whether the file supports seeking."""
+        return True
