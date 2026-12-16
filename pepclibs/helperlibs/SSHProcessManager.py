@@ -16,7 +16,7 @@ purposes. No security audit had been done. Not for production use.
 Public classes overview.
 
     - 'SSHProcess' - a process created by 'SSHProcessManager'.
-    - 'SSHFile' - a file on a remote host, opened via SFTP by 'SSHProcessManager'.
+    - 'SSHFObj' - a file object of a remote file, opened via SFTP by 'SSHProcessManager'.
     - 'SSHProcessManager' - the process manager for a remote host, using SSH.
 """
 
@@ -655,9 +655,9 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self.pid = int(pid)
 
 # pylint: disable-next=inherit-non-class
-class SSHFile(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
+class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
-    A file on a remote host, opened via SFTP by 'SSHProcessManager'.
+    A file object of a remote file, opened via SFTP by 'SSHProcessManager'.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
@@ -665,8 +665,8 @@ class SSHFile(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     Notes:
         - Every method waits for the remote host at most for the default timeout of the process
           manager, and raises 'ErrorTimeOut' after that.
-        - Paramiko SFTP files are binary. In text mode, 'read()' decodes and 'write()' encodes the
-          data as UTF-8. Paramiko 'readline()' decodes the lines itself.
+        - Paramiko SFTP file objects are binary. In text mode, 'read()' decodes and 'write()'
+          encodes the data as UTF-8. Paramiko 'readline()' decodes the lines itself.
     """
 
     def __init__(self,
@@ -2071,7 +2071,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise self._get_open_error(err, errmsg) from err
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
-        return SSHFile(fobj, path, mode, self.hostmsg, chan, self.get_default_timeout, drop_sftp)
+        return SSHFObj(fobj, path, mode, self.hostmsg, chan, self.get_default_timeout, drop_sftp)
 
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""

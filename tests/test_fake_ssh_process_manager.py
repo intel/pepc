@@ -319,7 +319,7 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert transport.chan.closed.is_set()
     assert "testhost" in str(excinfo.value)
 
-def test_ssh_file_lines(tmp_path: Path):
+def test_ssh_fobj_lines(tmp_path: Path):
     """Test reading lines from a file over SFTP, in text and binary mode."""
 
     # Pylint takes 'SudoFile' for the type 'open()' returns, and 'SudoFile' has no 'readline()'.
