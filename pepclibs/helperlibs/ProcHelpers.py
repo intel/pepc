@@ -16,10 +16,12 @@ Public functions overview.
     - 'signal_processes()' - send a signal to processes matching a regular expression.
     - 'get_argv()' - return the command line arguments of a process.
     - 'get_io_counters()' - return the I/O counters of a process.
+    - 'get_wait_state()' - return what a process waits for.
 
 Public types overview.
 
     - 'ProcIOTypedDict' - the I/O counters of a process returned by 'get_io_counters()'.
+    - 'ProcWaitStateTypedDict' - what a process waits for, returned by 'get_wait_state()'.
 """
 
 from __future__ import annotations
@@ -30,7 +32,13 @@ import time
 import typing
 
 from pepclibs.helperlibs import Logging, ProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotFound, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
@@ -60,6 +68,23 @@ if typing.TYPE_CHECKING:
         read_bytes: int
         write_bytes: int
         cancelled_write_bytes: int
+
+    class ProcWaitStateTypedDict(TypedDict):
+        """
+        What a process waits for.
+
+        Attributes:
+            state: The process state from the 'State:' line of '/proc/<pid>/status', such as
+                   "D (disk sleep)".
+            wchan: The kernel function the process waits in, from '/proc/<pid>/wchan', or an empty
+                   string if the process does not wait or the kernel hides the function.
+            stack: The kernel stack of the process, from '/proc/<pid>/stack', or an empty string if
+                   the kernel stack is not available.
+        """
+
+        state: str
+        wchan: str
+        stack: str
 
 _LOG: Final = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -521,3 +546,78 @@ def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOT
                                  "write_bytes": vals["write_bytes"],
                                  "cancelled_write_bytes": vals["cancelled_write_bytes"]}
     return counters
+
+def _read_optional_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
+    """
+    Read a file in the '/proc/<pid>' directory of a process, if the file is available.
+
+    Args:
+        pid: The process PID.
+        name: Name of the file in the '/proc/<pid>' directory.
+        pman: The process manager object for the host the process runs on.
+
+    Returns:
+        The contents of the file with surrounding whitespace removed, or an empty string if the
+        kernel does not provide the file or there are no permissions to read it.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+    """
+
+    try:
+        return _read_proc_file(pid, name, pman).strip()
+    except (ErrorNotSupported, ErrorPermissionDenied):
+        return ""
+
+def get_wait_state(pid: int, pman: ProcessManagerType | None = None) -> ProcWaitStateTypedDict:
+    """
+    Return what a process waits for, for example to report why a process makes no progress.
+
+    Args:
+        pid: The process PID.
+        pman: The process manager object for the host the process runs on. Use the local host by
+              default.
+
+    Returns:
+        The process state, the kernel function the process waits in, and the kernel stack.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+        ErrorPermissionDenied: No permissions to read '/proc/<pid>/status'.
+        ErrorBadFormat: '/proc/<pid>/status' has no 'State:' line.
+
+    Notes:
+        - Reading the kernel stack requires superuser privileges, and the kernel provides it only
+          with 'CONFIG_STACKTRACE'. The 'stack' value is an empty string when the stack is not
+          available.
+        - The kernel shows "0" in '/proc/<pid>/wchan' when the process runs or when it hides the
+          function from the user. Depending on the kernel version, a kernel without
+          'CONFIG_KALLSYMS' shows "0" or does not provide the file. The 'wchan' value is an empty
+          string then.
+        - A zombie process, which exited but was not reaped by its parent, exists, and its 'state'
+          value is "Z (zombie)".
+        - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
+          user does not exist for a user that is not the superuser. With 'hidepid=1' or
+          'hidepid=noaccess', the process exists, but reading '/proc/<pid>/status' fails with
+          'ErrorPermissionDenied'.
+    """
+
+    with ProcessManager.pman_or_local(pman) as wpman:
+        status = _read_proc_file(pid, "status", wpman)
+        wchan = _read_optional_proc_file(pid, "wchan", wpman)
+        stack = _read_optional_proc_file(pid, "stack", wpman)
+        hostmsg = wpman.hostmsg
+
+    for line in status.splitlines():
+        if line.startswith("State:"):
+            state = line.removeprefix("State:").strip()
+            break
+    else:
+        raise ErrorBadFormat(f"No 'State:' line in '/proc/{pid}/status'{hostmsg}, the contents "
+                             f"are:\n{status}")
+
+    if wchan == "0":
+        wchan = ""
+
+    wait_state: ProcWaitStateTypedDict = {"state": state, "wchan": wchan, "stack": stack}
+    return wait_state

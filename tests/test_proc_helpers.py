@@ -17,7 +17,13 @@ import typing
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, ProcHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotFound, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+)
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -326,21 +332,38 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
     directory exists if the dictionary has a file in it.
     """
 
-    def __init__(self, files: dict[str, str]):
+    def __init__(self,
+                 files: dict[str, str],
+                 no_perm: frozenset[str] = frozenset(),
+                 exiting: frozenset[str] = frozenset()):
         """
         Initialize a class instance.
 
         Args:
             files: The file contents to return, indexed by the file path.
+            no_perm: Paths of files that cannot be read because of missing permissions.
+            exiting: Paths of files whose process exits while the file is read. The read fails
+                     with 'ErrorNotFound', and the files of the process are gone after that.
         """
 
         super().__init__()
         self._files = files
+        self._no_perm = no_perm
+        self._exiting = exiting
 
     def read_file(self, path: Path | str) -> str:
         """Return the contents of file 'path' from the dictionary."""
 
         path = str(path)
+        if path in self._no_perm:
+            raise ErrorPermissionDenied(f"Permission denied to read '{path}'{self.hostmsg}")
+
+        if path in self._exiting:
+            procdir = path.rsplit("/", 1)[0]
+            for fpath in list(self._files):
+                if fpath.startswith(f"{procdir}/"):
+                    del self._files[fpath]
+
         if path not in self._files:
             raise ErrorNotFound(f"File '{path}' does not exist{self.hostmsg}")
         return self._files[path]
@@ -440,3 +463,105 @@ def test_get_io_counters_progress():
 
     assert syscr_after - syscr_before >= reads, \
            f"The 'syscr' counter grew from {syscr_before} to {syscr_after} after {reads} reads"
+
+def test_get_wait_state_parse():
+    """Test that 'get_wait_state()' parses the process files and handles unavailable files."""
+
+    stack = "[<0>] blk_mq_get_tag+0x11e/0x2b0\n[<0>] submit_bio+0x6c/0x90\n"
+    status = "Name:\tstress-ng-hdd\nUmask:\t0022\nState:\tD (disk sleep)\nTgid:\t1\n"
+    files = {"/proc/1/status": status,
+             "/proc/1/wchan": "blk_mq_get_tag",
+             "/proc/1/stack": stack,
+             "/proc/2/status": "State:\tR (running)\n",
+             "/proc/2/wchan": "0",
+             "/proc/3/status": "State:\tS (sleeping)\n",
+             "/proc/3/wchan": "do_nanosleep",
+             "/proc/3/stack": stack,
+             "/proc/4/status": "Name:\tbad\n",
+             "/proc/5/status": "State:\tS (sleeping)\n",
+             "/proc/5/wchan": "do_nanosleep",
+             "/proc/5/stack": stack,
+             "/proc/6/status": "State:\tD (disk sleep)\n",
+             "/proc/6/stack": stack,
+             "/proc/7/status": "State:\tS (sleeping)\n",
+             "/proc/7/wchan": "do_nanosleep",
+             "/proc/7/stack": stack,
+             "/proc/9/status": "State:\tS (sleeping)\n",
+             "/proc/9/wchan": "do_nanosleep",
+             "/proc/10/status": "State:\tS (sleeping)\n"}
+    no_perm = frozenset({"/proc/3/stack", "/proc/9/wchan", "/proc/10/status"})
+    exiting = frozenset({"/proc/5/wchan", "/proc/7/stack"})
+
+    with _FakeProcProcessManager(files, no_perm=no_perm, exiting=exiting) as pman:
+        wait_state = ProcHelpers.get_wait_state(1, pman=pman)
+        expected = {"state": "D (disk sleep)", "wchan": "blk_mq_get_tag", "stack": stack.strip()}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"
+
+        # Process 2 has no 'stack' file, and its 'wchan' is "0".
+        wait_state = ProcHelpers.get_wait_state(2, pman=pman)
+        expected = {"state": "R (running)", "wchan": "", "stack": ""}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"
+
+        # The 'stack' file of process 3 cannot be read without superuser privileges.
+        wait_state = ProcHelpers.get_wait_state(3, pman=pman)
+        expected = {"state": "S (sleeping)", "wchan": "do_nanosleep", "stack": ""}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"
+
+        with pytest.raises(ErrorBadFormat, match="No 'State:' line"):
+            ProcHelpers.get_wait_state(4, pman=pman)
+
+        # Process 5 exits after its 'status' file is read, while its 'wchan' file is read.
+        with pytest.raises(ErrorNotFound, match="Process 5 does not exist"):
+            ProcHelpers.get_wait_state(5, pman=pman)
+
+        # Process 6 has no 'wchan' file, as with a kernel without 'CONFIG_KALLSYMS'.
+        wait_state = ProcHelpers.get_wait_state(6, pman=pman)
+        expected = {"state": "D (disk sleep)", "wchan": "", "stack": stack.strip()}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"
+
+        # Process 7 exits while its 'stack' file is read.
+        with pytest.raises(ErrorNotFound, match="Process 7 does not exist"):
+            ProcHelpers.get_wait_state(7, pman=pman)
+
+        with pytest.raises(ErrorNotFound):
+            ProcHelpers.get_wait_state(8, pman=pman)
+
+        # The 'wchan' file of process 9 cannot be read, as for a process of another user.
+        wait_state = ProcHelpers.get_wait_state(9, pman=pman)
+        expected = {"state": "S (sleeping)", "wchan": "", "stack": ""}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"
+
+        # The 'status' file of process 10 cannot be read, as with the 'hidepid=1' mount option.
+        with pytest.raises(ErrorPermissionDenied):
+            ProcHelpers.get_wait_state(10, pman=pman)
+
+def test_get_wait_state(params: _TestParamsTypedDict, secs: int):
+    """
+    Test that 'get_wait_state()' reports a sleeping process and raises 'ErrorNotFound' after the
+    process exits.
+    """
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    wait_state = ProcHelpers.get_wait_state(pid, pman=pman)
+    assert wait_state["state"] == "S (sleeping)", f"Bad state of 'sleep': {wait_state}"
+
+    # The wait function of a sleeping process does not change, so compare with the file contents.
+    wchan = pman.read_file(f"/proc/{pid}/wchan").strip()
+    expected_wchan = "" if wchan == "0" else wchan
+    assert wait_state["wchan"] == expected_wchan, \
+           f"Bad wait function of 'sleep': {wait_state}, '/proc/{pid}/wchan' is '{wchan}'"
+
+    pman.run_verify(f"kill -9 {pid}")
+
+    # A zombie process still has the 'status' file, so wait until the process is reaped.
+    start = time.monotonic()
+    while True:
+        try:
+            ProcHelpers.get_wait_state(pid, pman=pman)
+        except ErrorNotFound:
+            break
+        assert time.monotonic() - start < _WAIT_TIMEOUT, \
+               f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
+        time.sleep(0.1)
