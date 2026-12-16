@@ -151,6 +151,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
                 fobj.write(contents)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to update emulated file '{self.fullpath}':\n{errmsg}") from err
+            raise Error(f"Failed to update emulated file '{self._backing_path}':\n"
+                        f"{errmsg}") from err
 
         return super().open(mode, hostmsg)

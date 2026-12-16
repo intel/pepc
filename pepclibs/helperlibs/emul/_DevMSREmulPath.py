@@ -154,16 +154,16 @@ class DevMSREmulPath(_EmulPath.EmulPath):
         """
 
         try:
-            if not self.fullpath.parent.exists():
-                self.fullpath.parent.mkdir(parents=True)
+            if not self._backing_path.parent.exists():
+                self._backing_path.parent.mkdir(parents=True)
 
-            with open(self.fullpath, "wb") as fobj:
+            with open(self._backing_path, "wb") as fobj:
                 for addr, value in data.items():
                     fobj.seek(addr * 8)
                     fobj.write(value)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to prepare MSR file '{self.fullpath}':\n{errmsg}") from err
+            raise Error(f"Failed to prepare MSR file '{self._backing_path}':\n{errmsg}") from err
 
     def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""

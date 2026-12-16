@@ -17,7 +17,7 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     +--------------------------------------+   +------------------------------------------+
     | path: /sys/.../energy_perf_bias      |   | <basedir>/sys/.../energy_perf_bias       |
     | readonly: False                      |   | Holds the contents, for example "6".     |
-    | fullpath: the backing file           |-->|                                          |
+    | _backing_path: the backing file      |-->|                                          |
     | fobj_cls: EPBFObj                    |   +------------------------------------------+
     +--------------------------------------+                         ^
         |                                                            |
@@ -98,15 +98,15 @@ class EmulPath:
         # joining it directly with 'self.basepath' would ignore the base path. For example,
         # Path("/tmp") / "/sys" results in "/sys" instead of "/tmp/sys". Removing the leading '/'
         # ensures the file is placed under the base path.
-        self.fullpath = self.basepath / str(self.path).lstrip("/")
+        self._backing_path = self.basepath / str(self.path).lstrip("/")
 
         try:
-            self.fullpath.parent.mkdir(parents=True, exist_ok=True)
+            self._backing_path.parent.mkdir(parents=True, exist_ok=True)
             with self._open("w") as fobj:
                 fobj.write(data)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to prepare '{self.fullpath}':\n{errmsg}") from err
+            raise Error(f"Failed to prepare '{self._backing_path}':\n{errmsg}") from err
 
     def _open(self, mode: str) -> IO:
         """
@@ -130,10 +130,10 @@ class EmulPath:
             buffering = -1
             encoding = "utf-8"
 
-        errmsg_prefix = f"Cannot open file '{self.fullpath}' with mode '{mode}': "
+        errmsg_prefix = f"Cannot open file '{self._backing_path}' with mode '{mode}': "
         try:
             # pylint: disable-next=consider-using-with
-            fobj = open(self.fullpath, mode, buffering=buffering, encoding=encoding)
+            fobj = open(self._backing_path, mode, buffering=buffering, encoding=encoding)
         except PermissionError as err:
             errmsg = Error(str(err)).indent(2)
             raise ErrorPermissionDenied(f"{errmsg_prefix}\n{errmsg}") from None
