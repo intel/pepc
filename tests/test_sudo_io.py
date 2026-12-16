@@ -14,16 +14,24 @@ without sudo. This way 'open(su=True)' returns a 'SudoFObj' object on any host.
 
 from __future__ import annotations
 
+import os
 import typing
 
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, _ProcessManagerFObjBase, _SudoIO
+from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultJoinType
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+    ErrorTimeOut,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
-    from typing import Any, Final
+    from typing import Any, Final, NoReturn
 
 _LINES: Final = ("one\n", "two\n", "three")
 
@@ -41,26 +49,27 @@ def get_pman(monkeypatch: pytest.MonkeyPatch) -> Generator[LocalProcessManager.L
     """
 
     with LocalProcessManager.LocalProcessManager() as pman:
-        run_verify = pman.run_verify
+        run = pman.run
 
-        def _run_verify_nosu(cmd: str, **kwargs: Any) -> Any:
+        def _run_nosu(cmd: str, **kwargs: Any) -> Any:
             """
-            Run 'cmd' without sudo.
+            Check that 'cmd' is meant to run with sudo, and run it without sudo.
 
             Args:
                 cmd: The command to run.
-                **kwargs: The 'run_verify()' arguments.
+                **kwargs: The 'run()' arguments.
 
             Returns:
-                The value 'run_verify()' returns.
+                The value 'run()' returns.
             """
 
+            assert kwargs.get("su") is True, f"Command '{cmd}' runs without 'su=True'"
             kwargs["su"] = False
-            return run_verify(cmd, **kwargs)
+            return run(cmd, **kwargs)
 
         monkeypatch.setattr(pman, "is_superuser", lambda: False)
         monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: True)
-        monkeypatch.setattr(pman, "run_verify", _run_verify_nosu)
+        monkeypatch.setattr(pman, "run", _run_nosu)
         yield pman
 
 def test_sudo_fobj_attrs(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path):
@@ -176,3 +185,158 @@ def test_sudo_fobj_newlines(pman: LocalProcessManager.LocalProcessManager, tmp_p
         assert fobj.readlines() == ["a\rb\x0bc\n"]
         fobj.seek(0)
         assert list(fobj) == ["a\rb\x0bc\n"]
+
+def test_sudo_fobj_not_found(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path):
+    """Test that 'SudoFObj' raises 'ErrorNotFound' for a missing file."""
+
+    path = tmp_path / "missing.txt"
+
+    with pman.open(path, "r", su=True) as fobj:
+        with pytest.raises(ErrorNotFound, match=r"Method 'read\(\)' failed for file"):
+            fobj.read()
+        with pytest.raises(ErrorNotFound):
+            list(fobj)
+
+    with pytest.raises(ErrorNotFound, match=r"Method 'open\(\)' failed for file"):
+        pman.open(path / "subdir.txt", "w", su=True)
+
+def test_sudo_fobj_permission_denied(pman: LocalProcessManager.LocalProcessManager,
+                                     tmp_path: Path):
+    """Test that 'SudoFObj' raises 'ErrorPermissionDenied' for a file without access."""
+
+    if os.geteuid() == 0:
+        pytest.skip("The superuser can access files without permissions")
+
+    path = tmp_path / "test.txt"
+    path.write_text("".join(_LINES))
+    path.chmod(0)
+
+    with pman.open(path, "r", su=True) as fobj, pytest.raises(ErrorPermissionDenied):
+        fobj.readline()
+
+    match = r"Method 'write\(\)' failed for file"
+    with pman.open(path, "a", su=True) as fobj, pytest.raises(ErrorPermissionDenied, match=match):
+        fobj.write("four\n")
+
+def test_sudo_fobj_vanished(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path,
+                            monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'SudoFObj' raises 'ErrorNotFound' when a command fails and the file no longer exists.
+    """
+
+    path = tmp_path / "test.txt"
+    path.write_text("".join(_LINES))
+    run = pman.run
+
+    def _run_cat_fails(cmd: str, **kwargs: Any) -> Any:
+        """
+        Fail 'cat' commands with an error message that does not say why, run other commands.
+
+        Args:
+            cmd: The command to run.
+            **kwargs: The 'run()' arguments.
+
+        Returns:
+            The value 'run()' returns.
+        """
+
+        if cmd.startswith("cat "):
+            return ProcWaitResultJoinType("", "cat: Odd failure\n", 1)
+        return run(cmd, **kwargs)
+
+    monkeypatch.setattr(pman, "run", _run_cat_fails)
+
+    with pman.open(path, "r", su=True) as fobj:
+        with pytest.raises(Error, match="Odd failure") as excinfo:
+            fobj.read()
+        assert not isinstance(excinfo.value, ErrorNotFound)
+
+        path.unlink()
+        with pytest.raises(ErrorNotFound, match="Odd failure"):
+            fobj.read()
+
+    # A dangling symlink exists, like for 'lstat()'.
+    path.symlink_to(tmp_path / "nowhere")
+    with pman.open(path, "r", su=True) as fobj, pytest.raises(Error) as excinfo:
+        fobj.read()
+    assert not isinstance(excinfo.value, ErrorNotFound)
+
+def test_sudo_fobj_canned_errors(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path,
+                                 monkeypatch: pytest.MonkeyPatch):
+    """Test the 'SudoFObj' error classes for canned command failures of an existing file."""
+
+    path = tmp_path / "permission denied"
+    path.write_text("".join(_LINES))
+    run = pman.run
+    canned: dict[str, ProcWaitResultJoinType | Error] = {}
+
+    def _run_canned(cmd: str, **kwargs: Any) -> Any:
+        """
+        Return or raise the canned result for the first word of 'cmd', or run 'cmd'.
+
+        Args:
+            cmd: The command to run.
+            **kwargs: The 'run()' arguments.
+
+        Returns:
+            The canned result or the value 'run()' returns.
+
+        Raises:
+            Error: The canned error.
+        """
+
+        result = canned.get(cmd.split()[0])
+        if isinstance(result, Error):
+            raise result
+        if result is not None:
+            return result
+        return run(cmd, **kwargs)
+
+    monkeypatch.setattr(pman, "run", _run_canned)
+
+    # The path in the standard error does not make the error look like "permission denied".
+    canned["cat"] = ProcWaitResultJoinType("", f"cat: {path}: Odd failure\n", 1)
+    with pman.open(path, "r", su=True) as fobj, pytest.raises(Error) as excinfo:
+        fobj.read()
+    assert not isinstance(excinfo.value, (ErrorPermissionDenied, ErrorNotFound))
+
+    # A failing existence check does not make the file look gone.
+    canned["test"] = Error("The check failed")
+    with pman.open(path, "r", su=True) as fobj, pytest.raises(Error) as excinfo:
+        fobj.readlines()
+    assert not isinstance(excinfo.value, ErrorNotFound)
+
+    # When 'sudo' fails, every command exits with 1, and the file does not look gone.
+    sudo_failure = ProcWaitResultJoinType("", "sudo: a password is required\n", 1)
+    canned["cat"] = canned["test"] = sudo_failure
+    with pman.open(path, "r", su=True) as fobj, pytest.raises(Error) as excinfo:
+        list(fobj)
+    assert not isinstance(excinfo.value, ErrorNotFound)
+
+    canned["cat"] = ProcWaitResultJoinType("", "cat: Operation not permitted\n", 1)
+    match = r"Method 'truncate\(\)' failed for file"
+    with pman.open(path, "r+", su=True) as fobj, pytest.raises(ErrorPermissionDenied, match=match):
+        fobj.truncate(1)
+
+def test_sudo_fobj_timeout(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path,
+                           monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SudoFObj' passes the process manager errors, such as timeouts, through."""
+
+    def _run_timeout(cmd: str, **kwargs: Any) -> NoReturn:
+        """
+        Raise 'ErrorTimeOut' instead of running 'cmd'.
+
+        Args:
+            cmd: The command to run.
+            **kwargs: The 'run()' arguments.
+
+        Raises:
+            ErrorTimeOut: Always.
+        """
+
+        raise ErrorTimeOut(f"Command '{cmd}' with arguments {kwargs} timed out")
+
+    monkeypatch.setattr(pman, "run", _run_timeout)
+
+    with pman.open(tmp_path / "test.txt", "r", su=True) as fobj, pytest.raises(ErrorTimeOut):
+        fobj.read()

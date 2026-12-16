@@ -27,16 +27,19 @@ import typing
 from typing import AnyStr
 
 from pepclibs.helperlibs import ClassHelpers, Logging, _ProcessManagerFObjBase
-from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
-    from typing import cast
+    from typing import Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import ProcessManagerProtocol
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# The exit code of the file existence check when the file does not exist.
+_GONE_EXITCODE: Final = 3
 
 # pylint: disable-next=inherit-non-class
 class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
@@ -57,6 +60,9 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         - File positions count characters, in binary mode too.
         - Iteration reads all the remaining lines with one sudo command and returns them one by
           one. Other I/O methods drop the lines that are not returned yet.
+        - A failed sudo command raises 'ErrorPermissionDenied' or 'ErrorNotFound' when its
+          standard error says so. It raises 'ErrorNotFound' also when the file no longer exists,
+          for example, a '/proc/<pid>' file after the process exits.
     """
 
     def __init__(self, pman: ProcessManagerProtocol, path: str | Path, mode: str):
@@ -83,7 +89,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
 
         if "w" in mode:
             # The "w" mode always assumes truncation.
-            pman.run_verify(f"true > {shlex.quote(self._path)}", su=True)
+            self._run("open", f"true > {shlex.quote(self._path)}")
 
     def close(self):
         """Close the file."""
@@ -95,6 +101,63 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     def closed(self) -> bool:
         """Whether the file is closed."""
         return self._closed
+
+    def _is_gone(self) -> bool:
+        """
+        Check whether the file no longer exists, using 'test' with sudo.
+
+        Run the check with sudo, because the file may be in a directory that only the superuser
+        can list. Treat a dangling symlink as existing, like 'lstat()' does.
+
+        Returns:
+            'True' if the file no longer exists, 'False' if it exists or if the check fails.
+        """
+
+        # Exit with a code that 'sudo' does not use, because 'sudo' exits with 1 when it fails.
+        path_quoted = shlex.quote(self._path)
+        cmd = f"test -e {path_quoted} || test -L {path_quoted} || exit {_GONE_EXITCODE}"
+
+        try:
+            _, _, exitcode = self._pman.run(cmd, su=True)
+        except Error:
+            return False
+        return exitcode == _GONE_EXITCODE
+
+    def _run(self, method: str, cmd: str) -> str:
+        """
+        Run a shell command with sudo and raise an error with the file path if the command fails.
+
+        Pick the error class from the standard error of the command. Check whether the file still
+        exists if the standard error does not say what is wrong.
+
+        Args:
+            method: The name of the method that runs the command, for error messages.
+            cmd: The shell command to run.
+
+        Returns:
+            The standard output of the command.
+
+        Raises:
+            ErrorPermissionDenied: Permission denied to access the file, or no superuser access.
+            ErrorNotFound: The file does not exist.
+            ErrorTimeOut: The command did not finish within the process manager default timeout.
+        """
+
+        stdout, stderr, exitcode = self._pman.run(cmd, su=True)
+        if exitcode == 0:
+            return stdout
+
+        cmd_msg = self._pman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode)
+        msg = f"{self._get_err_prefix(method)}:\n{Error(cmd_msg).indent(2)}"
+
+        # Drop the path from the standard error, so that a path such as '/a/permission denied'
+        # does not look like an error message.
+        errmsg = stderr.replace(self._path, "").lower()
+        if "permission denied" in errmsg or "operation not permitted" in errmsg:
+            raise ErrorPermissionDenied(msg)
+        if "no such file or directory" in errmsg or self._is_gone():
+            raise ErrorNotFound(msg)
+        raise Error(msg)
 
     @staticmethod
     def _split_lines(data: str) -> list[str]:
@@ -114,7 +177,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             result.append(lines[-1])
         return result
 
-    def _read_from_pos(self) -> str:
+    def _read_from_pos(self, method: str) -> str:
         """
         Emulate reading from the current file position to the end of the file.
 
@@ -122,13 +185,16 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         move the file position. Drop the lines that iteration buffered, because the returned data
         replaces them.
 
+        Args:
+            method: The name of the method that reads, for error messages.
+
         Returns:
             The data from the current file position to the end of the file.
         """
 
         self._lines.clear()
 
-        stdout, _ = self._pman.run_verify(f"cat {shlex.quote(self._path)}", su=True)
+        stdout = self._run(method, f"cat {shlex.quote(self._path)}")
         return stdout[self._offset:]
 
     def _to_mode_type(self, data: str) -> AnyStr:
@@ -174,7 +240,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         _LOG.debug(f"Reading from file '{self._path}' with size {size} and mode '{self._mode}' "
                    f"via sudo{self._hostmsg}")
 
-        data = self._read_from_pos()
+        data = self._read_from_pos("read")
         if size >= 0:
             data = data[:size]
 
@@ -194,7 +260,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             or a string in text mode.
         """
 
-        data = self._read_from_pos()
+        data = self._read_from_pos("readline")
 
         line, newline, _ = data.partition("\n")
         line += newline
@@ -217,7 +283,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             in text mode.
         """
 
-        data = self._read_from_pos()
+        data = self._read_from_pos("readlines")
 
         lines: list[AnyStr] = []
         total = 0
@@ -233,7 +299,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     def __iter__(self) -> Iterator[AnyStr]:
         """Return an iterator over the lines of the file, starting at the current file position."""
 
-        data = self._read_from_pos()
+        data = self._read_from_pos("__iter__")
         self._lines.extend(self._split_lines(data))
         return self
 
@@ -289,19 +355,12 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             #
             # Read the current content, insert the new data at the current offset, and write the
             # full modified content back.
-            stdout, _ = self._pman.run_verify(f"cat {path_quoted}", su=True)
+            stdout = self._run("write", f"cat {path_quoted}")
             end = self._offset + write_len
             file_content = stdout[:self._offset] + str_data + stdout[end:]
             cmd = f"printf '%s' {shlex.quote(file_content)} > {path_quoted}"
 
-        try:
-            self._pman.run_verify(cmd, su=True)
-        except Error as err:
-            errmsg = str(err).lower()
-            if "permission denied" in errmsg or "operation not permitted" in errmsg:
-                raise err.copy_as(ErrorPermissionDenied) from err
-            raise
-
+        self._run("write", cmd)
         self._offset += write_len
         return len(data)
 
@@ -339,7 +398,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             raise Error(f"Truncating sysfs files is not supported, file '{self._path}'"
                         f"{self._hostmsg}")
 
-        stdout, _ = self._pman.run_verify(f"cat {path_quoted}", su=True)
+        stdout = self._run("truncate", f"cat {path_quoted}")
 
         if size > len(stdout):
             raise Error(f"Extending file size is not supported: Requested size {size}, current "
@@ -349,7 +408,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             return size
 
         new_content = stdout[:size]
-        self._pman.run_verify(f"printf '%s' {shlex.quote(new_content)} > {path_quoted}", su=True)
+        self._run("truncate", f"printf '%s' {shlex.quote(new_content)} > {path_quoted}")
 
         return size
 
