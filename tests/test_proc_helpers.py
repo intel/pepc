@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import io
 import re
 import signal
 import time
@@ -29,7 +30,7 @@ from tests import _TestsCommon
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
-    from typing import Final, cast
+    from typing import IO, Final, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestsCommon import CommonTestParamsTypedDict
@@ -335,27 +336,45 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
     def __init__(self,
                  files: dict[str, str],
                  no_perm: frozenset[str] = frozenset(),
-                 exiting: frozenset[str] = frozenset()):
+                 exiting: frozenset[str] = frozenset(),
+                 sudo: bool = True):
         """
         Initialize a class instance.
 
         Args:
             files: The file contents to return, indexed by the file path.
-            no_perm: Paths of files that cannot be read because of missing permissions.
+            no_perm: Paths of files that only the superuser can read.
             exiting: Paths of files whose process exits while the file is read. The read fails
                      with 'ErrorNotFound', and the files of the process are gone after that.
+            sudo: Whether 'sudo' can be used without a password.
         """
 
         super().__init__()
         self._files = files
         self._no_perm = no_perm
         self._exiting = exiting
+        self._sudo = sudo
 
-    def read_file(self, path: Path | str) -> str:
-        """Return the contents of file 'path' from the dictionary."""
+    def _read(self, path: str, su: bool) -> str:
+        """
+        Return the contents of file 'path' from the dictionary.
 
-        path = str(path)
-        if path in self._no_perm:
+        Args:
+            path: The path of the file.
+            su: Whether to read the file with superuser privileges.
+
+        Returns:
+            The contents of the file.
+
+        Raises:
+            ErrorPermissionDenied: The file is in 'no_perm' and 'su' is 'False', or 'su' is 'True'
+                                   and 'sudo' cannot be used without a password.
+            ErrorNotFound: The file is not in the dictionary.
+        """
+
+        if su and not self._sudo:
+            raise ErrorPermissionDenied(f"Cannot open file '{path}' with superuser privileges")
+        if not su and path in self._no_perm:
             raise ErrorPermissionDenied(f"Permission denied to read '{path}'{self.hostmsg}")
 
         if path in self._exiting:
@@ -367,6 +386,14 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
         if path not in self._files:
             raise ErrorNotFound(f"File '{path}' does not exist{self.hostmsg}")
         return self._files[path]
+
+    def read_file(self, path: Path | str) -> str:
+        """Return the contents of file 'path' from the dictionary."""
+        return self._read(str(path), False)
+
+    def open(self, path: str | Path, mode: str, su: bool = False) -> IO[str]:
+        """Return a file object with the contents of file 'path' from the dictionary."""
+        return io.StringIO(self._read(str(path), su))
 
     def exists(self, path: Path | str) -> bool:
         """Check whether 'path' or a file in the 'path' directory is in the dictionary."""
@@ -565,3 +592,76 @@ def test_get_wait_state(params: _TestParamsTypedDict, secs: int):
         assert time.monotonic() - start < _WAIT_TIMEOUT, \
                f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
         time.sleep(0.1)
+
+def test_su_fake():
+    """Test that the process helpers read the files that need superuser privileges with 'su'."""
+
+    stack = "[<0>] do_nanosleep+0x6b/0x170\n"
+    files = {"/proc/1/status": "State:\tS (sleeping)\n",
+             "/proc/1/io": _IO_CONTENTS,
+             "/proc/1/wchan": "do_nanosleep",
+             "/proc/1/stack": stack,
+             "/proc/2/status": "State:\tS (sleeping)\n",
+             "/proc/3/status": "State:\tS (sleeping)\n",
+             "/proc/3/stack": stack}
+    no_perm = frozenset({"/proc/1/io", "/proc/1/wchan", "/proc/1/stack", "/proc/2/status",
+                         "/proc/3/stack"})
+    exiting = frozenset({"/proc/3/stack"})
+    full_state = {"state": "S (sleeping)", "wchan": "do_nanosleep", "stack": stack.strip()}
+    empty_state = {"state": "S (sleeping)", "wchan": "", "stack": ""}
+
+    with _FakeProcProcessManager(dict(files), no_perm=no_perm, exiting=exiting) as pman:
+        with pytest.raises(ErrorPermissionDenied):
+            ProcHelpers.get_io_counters(1, pman=pman)
+        assert ProcHelpers.get_io_counters(1, pman=pman, su=True)["read_bytes"] == 4096
+
+        wait_state = ProcHelpers.get_wait_state(1, pman=pman)
+        assert wait_state == empty_state, f"Bad wait state {wait_state}, expected {empty_state}"
+        wait_state = ProcHelpers.get_wait_state(1, pman=pman, su=True)
+        assert wait_state == full_state, f"Bad wait state {wait_state}, expected {full_state}"
+
+        # The 'status' file is read without superuser privileges even with 'su'.
+        with pytest.raises(ErrorPermissionDenied):
+            ProcHelpers.get_wait_state(2, pman=pman, su=True)
+
+        # Process 2 exists, but has no 'io' file.
+        with pytest.raises(ErrorNotSupported):
+            ProcHelpers.get_io_counters(2, pman=pman, su=True)
+
+        # Process 3 exits while its 'stack' file is read with superuser privileges.
+        with pytest.raises(ErrorNotFound, match="Process 3 does not exist"):
+            ProcHelpers.get_wait_state(3, pman=pman, su=True)
+
+    with _FakeProcProcessManager(dict(files), no_perm=no_perm, sudo=False) as pman:
+        with pytest.raises(ErrorPermissionDenied):
+            ProcHelpers.get_io_counters(1, pman=pman, su=True)
+
+        wait_state = ProcHelpers.get_wait_state(1, pman=pman, su=True)
+        assert wait_state == empty_state, f"Bad wait state {wait_state}, expected {empty_state}"
+
+def test_su(params: _TestParamsTypedDict, secs: int):
+    """
+    Test that the process helpers read the files of a process with 'su=True' when superuser
+    privileges are available, and report missing privileges otherwise.
+    """
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    if pman.is_superuser() or pman.has_passwdless_sudo():
+        counters = ProcHelpers.get_io_counters(pid, pman=pman, su=True)
+        assert counters["syscr"] >= 0, f"Bad I/O counters: {counters}"
+
+        wait_state = ProcHelpers.get_wait_state(pid, pman=pman, su=True)
+        assert wait_state["state"] == "S (sleeping)", f"Bad state of 'sleep': {wait_state}"
+
+        # The kernel provides the stack only with 'CONFIG_STACKTRACE'.
+        if pman.exists(f"/proc/{pid}/stack"):
+            assert wait_state["stack"], f"No kernel stack with superuser privileges: {wait_state}"
+    else:
+        with pytest.raises(ErrorPermissionDenied):
+            ProcHelpers.get_io_counters(pid, pman=pman, su=True)
+
+        wait_state = ProcHelpers.get_wait_state(pid, pman=pman, su=True)
+        expected = {"state": "S (sleeping)", "wchan": "", "stack": ""}
+        assert wait_state == expected, f"Bad wait state {wait_state}, expected {expected}"

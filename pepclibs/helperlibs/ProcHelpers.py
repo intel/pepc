@@ -468,7 +468,7 @@ def get_argv(pid: int, pman: ProcessManagerType | None = None) -> list[str]:
     cmdline = cmdline.removesuffix("\0")
     return cmdline.split("\0")
 
-def _read_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
+def _read_proc_file(pid: int, name: str, pman: ProcessManagerType, su: bool = False) -> str:
     """
     Read a file in the '/proc/<pid>' directory of a process.
 
@@ -476,6 +476,7 @@ def _read_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
         pid: The process PID.
         name: Name of the file in the '/proc/<pid>' directory.
         pman: The process manager object for the host the process runs on.
+        su: Whether to read the file with superuser privileges.
 
     Returns:
         The contents of the file.
@@ -484,20 +485,31 @@ def _read_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
         ErrorNotFound: The process does not exist.
         ErrorNotSupported: The process exists, but the file does not, for example because of the
                            kernel configuration.
+        ErrorPermissionDenied: No permissions to read the file, or 'su' is 'True' and 'sudo'
+                               cannot be used without a password.
+
+    Notes:
+        - The existence check of the process runs without superuser privileges, so a missing file
+          of a process hidden by the 'hidepid=2' mount option of '/proc' gives 'ErrorNotFound'.
     """
 
     procdir = f"/proc/{pid}"
     path = f"{procdir}/{name}"
 
     try:
-        return pman.read_file(path)
+        if not su:
+            return pman.read_file(path)
+        with pman.open(path, "r", su=True) as fobj:
+            return fobj.read()
     except ErrorNotFound as err:
         if pman.exists(procdir):
             raise err.wrap_as(ErrorNotSupported,
                               f"File '{path}' is not available{pman.hostmsg}") from err
         raise err.wrap(f"Process {pid} does not exist{pman.hostmsg}") from err
 
-def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOTypedDict:
+def get_io_counters(pid: int,
+                    pman: ProcessManagerType | None = None,
+                    su: bool = False) -> ProcIOTypedDict:
     """
     Return the I/O counters of a process.
 
@@ -505,6 +517,8 @@ def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOT
         pid: The process PID.
         pman: The process manager object for the host the process runs on. Use the local host by
               default.
+        su: Whether to read the I/O counters with superuser privileges, using 'sudo' if the process
+            manager does not run as the superuser.
 
     Returns:
         The I/O counters from '/proc/<pid>/io'.
@@ -513,18 +527,19 @@ def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOT
         ErrorNotFound: The process does not exist.
         ErrorNotSupported: The kernel does not provide '/proc/<pid>/io'.
         ErrorPermissionDenied: No permissions to read the I/O counters, which requires being the
-                               superuser or the owner of the process.
+                               superuser or the owner of the process, or 'su' is 'True' and
+                               'sudo' cannot be used without a password.
         ErrorBadFormat: The contents of '/proc/<pid>/io' are malformed.
 
     Notes:
         - A zombie process, which exited but was not reaped by its parent, still has the I/O
           counters.
         - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
-          user does not exist for a user that is not the superuser.
+          user does not exist for a user that is not the superuser, unless 'su' is 'True'.
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        contents = _read_proc_file(pid, "io", wpman)
+        contents = _read_proc_file(pid, "io", wpman, su=su)
         hostmsg = wpman.hostmsg
 
     vals: dict[str, int] = {}
@@ -547,7 +562,7 @@ def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOT
                                  "cancelled_write_bytes": vals["cancelled_write_bytes"]}
     return counters
 
-def _read_optional_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
+def _read_optional_proc_file(pid: int, name: str, pman: ProcessManagerType, su: bool) -> str:
     """
     Read a file in the '/proc/<pid>' directory of a process, if the file is available.
 
@@ -555,6 +570,7 @@ def _read_optional_proc_file(pid: int, name: str, pman: ProcessManagerType) -> s
         pid: The process PID.
         name: Name of the file in the '/proc/<pid>' directory.
         pman: The process manager object for the host the process runs on.
+        su: Whether to read the file with superuser privileges.
 
     Returns:
         The contents of the file with surrounding whitespace removed, or an empty string if the
@@ -565,11 +581,13 @@ def _read_optional_proc_file(pid: int, name: str, pman: ProcessManagerType) -> s
     """
 
     try:
-        return _read_proc_file(pid, name, pman).strip()
+        return _read_proc_file(pid, name, pman, su=su).strip()
     except (ErrorNotSupported, ErrorPermissionDenied):
         return ""
 
-def get_wait_state(pid: int, pman: ProcessManagerType | None = None) -> ProcWaitStateTypedDict:
+def get_wait_state(pid: int,
+                   pman: ProcessManagerType | None = None,
+                   su: bool = False) -> ProcWaitStateTypedDict:
     """
     Return what a process waits for, for example to report why a process makes no progress.
 
@@ -577,6 +595,10 @@ def get_wait_state(pid: int, pman: ProcessManagerType | None = None) -> ProcWait
         pid: The process PID.
         pman: The process manager object for the host the process runs on. Use the local host by
               default.
+        su: Whether to read '/proc/<pid>/wchan' and '/proc/<pid>/stack' with superuser
+            privileges, using 'sudo' if the process manager does not run as the superuser. Only
+            the superuser can read the stack, and the wait function of a process of another user.
+            '/proc/<pid>/status' is read without superuser privileges.
 
     Returns:
         The process state, the kernel function the process waits in, and the kernel stack.
@@ -594,6 +616,8 @@ def get_wait_state(pid: int, pman: ProcessManagerType | None = None) -> ProcWait
           function from the user. Depending on the kernel version, a kernel without
           'CONFIG_KALLSYMS' shows "0" or does not provide the file. The 'wchan' value is an empty
           string then.
+        - When 'su' is 'True' and 'sudo' cannot be used without a password, the 'wchan' and
+          'stack' values are empty strings.
         - A zombie process, which exited but was not reaped by its parent, exists, and its 'state'
           value is "Z (zombie)".
         - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
@@ -604,8 +628,8 @@ def get_wait_state(pid: int, pman: ProcessManagerType | None = None) -> ProcWait
 
     with ProcessManager.pman_or_local(pman) as wpman:
         status = _read_proc_file(pid, "status", wpman)
-        wchan = _read_optional_proc_file(pid, "wchan", wpman)
-        stack = _read_optional_proc_file(pid, "stack", wpman)
+        wchan = _read_optional_proc_file(pid, "wchan", wpman, su)
+        stack = _read_optional_proc_file(pid, "stack", wpman, su)
         hostmsg = wpman.hostmsg
 
     for line in status.splitlines():
