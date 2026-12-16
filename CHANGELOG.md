@@ -7,6 +7,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix `pepc aspm config --l1-aspm` failing with "permission denied" instead of
+  "not supported" for PCI devices without the `l1_aspm` sysfs file.
+
 ### Added
 
 ### Removed
