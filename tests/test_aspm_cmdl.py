@@ -16,11 +16,19 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs import ASPM
+from pepclibs.helperlibs import LocalProcessManager
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+)
 from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import IO
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestsCommon import CommonTestParamsTypedDict
@@ -208,3 +216,71 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
 
     _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm on --device {device}",
                               pman)
+
+class _NoCreateSysfsProcessManager(LocalProcessManager.LocalProcessManager):
+    """
+    A local process manager that fails opening files for writing with 'ErrorPermissionDenied',
+    like sysfs does for a missing file, and that has only the paths in 'existing'.
+    """
+
+    def __init__(self, existing: frozenset[str]):
+        """
+        Initialize a class instance.
+
+        Args:
+            existing: The paths that exist.
+        """
+
+        super().__init__()
+        self._existing = existing
+
+    def open(self, path: str | Path, mode: str, su: bool = False) -> IO[str]:
+        """Raise 'ErrorPermissionDenied'."""
+        raise ErrorPermissionDenied(f"Permission denied to open '{path}' with mode '{mode}'")
+
+    def exists(self, path: str | Path) -> bool:
+        """Return 'True' if 'path' is in 'existing'."""
+        return str(path) in self._existing
+
+def _get_l1_toggle_error(addr: str, existing: frozenset[str]) -> Error:
+    """
+    Enable L1 ASPM for a PCI device, with only the paths in 'existing' present, and return the
+    raised error.
+
+    Args:
+        addr: The PCI device address.
+        existing: The paths that exist.
+
+    Returns:
+        The error raised by 'toggle_l1_state()'.
+    """
+
+    with _NoCreateSysfsProcessManager(existing) as pman, ASPM.ASPM(pman=pman) as aspm:
+        with pytest.raises(Error) as excinfo:
+            aspm.toggle_l1_state(addr, True)
+
+        return excinfo.value
+
+def test_aspm_l1_missing_file():
+    """
+    Test that 'toggle_l1_state()' reports a missing L1 ASPM sysfs file as not supported, although
+    sysfs refuses to create the file with "permission denied".
+    """
+
+    addr = "0000:00:00.0"
+    devpath = f"/sys/bus/pci/devices/{addr}"
+    l1_path = f"{devpath}/link/l1_aspm"
+
+    err = _get_l1_toggle_error(addr, frozenset({devpath}))
+    assert isinstance(err, ErrorNotSupported), f"Unexpected error:\n{err}"
+
+    # When the file exists, the permission error is a real one.
+    err = _get_l1_toggle_error(addr, frozenset({devpath, l1_path}))
+    assert isinstance(err, ErrorPermissionDenied), f"Unexpected error:\n{err}"
+    assert "Sysfs file write operation failed" in str(err)
+
+    # When the PCI device does not exist, report that it was not found.
+    err = _get_l1_toggle_error(addr, frozenset())
+    assert not isinstance(err, (ErrorNotSupported, ErrorPermissionDenied)), \
+           f"Unexpected error:\n{err}"
+    assert "PCI device was not found" in str(err)

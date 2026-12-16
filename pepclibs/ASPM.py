@@ -237,10 +237,17 @@ class ASPM(ClassHelpers.SimpleCloseContext):
         val = "1" if enable else "0"
         path = self._sysfs_base / addr / Path("link/l1_aspm")
 
+        errmsg = f"Sysfs file write operation failed{self._pman.hostmsg}"
         try:
             with self._pman.open(path, "w", su=True) as fobj:
                 fobj.write(val)
         except ErrorNotFound as err:
             self._l1_file_not_found(addr, err)
+        except ErrorPermissionDenied as err:
+            # Sysfs does not create files, so writing a missing sysfs file fails with "permission
+            # denied", even for the superuser.
+            if not self._pman.exists(path):
+                self._l1_file_not_found(addr, err)
+            raise err.wrap(errmsg) from err
         except Error as err:
-            raise err.wrap(f"Sysfs file write operation failed{self._pman.hostmsg}") from err
+            raise err.wrap(errmsg) from err
