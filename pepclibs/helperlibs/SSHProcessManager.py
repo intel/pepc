@@ -56,6 +56,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
+    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -259,6 +260,38 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         self._dbg("SSHProcess._kill(): %s", cmd)
         self._run_kill_cmd(cmd, su=self.sudo)
+
+    def _check_stdin_supported(self):
+        """
+        Check that the process has its own standard input.
+
+        Raises:
+            ErrorNotSupported: The process is an interactive shell command. Its standard input is
+                               the input of the interactive shell, which reads the commands from
+                               it.
+        """
+
+        if self._marker:
+            raise ErrorNotSupported(f"No standard input stream for the following interactive "
+                                    f"shell command{self.hostmsg}:\n  {self.cmd}")
+
+    def write_stdin(self, data: bytes):
+        """
+        Refer to 'ProcessBase.write_stdin()'. Raise 'ErrorNotSupported' for an interactive shell
+        command.
+        """
+
+        self._check_stdin_supported()
+        super().write_stdin(data)
+
+    def close_stdin(self):
+        """
+        Refer to 'ProcessBase.close_stdin()'. Raise 'ErrorNotSupported' for an interactive shell
+        command.
+        """
+
+        self._check_stdin_supported()
+        super().close_stdin()
 
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """Fetch up to 'size' bytes from stdout or stderr of the process."""

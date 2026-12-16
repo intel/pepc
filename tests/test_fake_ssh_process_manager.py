@@ -30,7 +30,13 @@ from pepclibs.helperlibs import (
     SSHProcessManager,
     _ProcessManagerBase,
 )
-from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorNotFound, ErrorTimeOut
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorConnect,
+    ErrorNotFound,
+    ErrorNotSupported,
+    ErrorTimeOut,
+)
 from tests import _FakeSSHServer
 
 if typing.TYPE_CHECKING:
@@ -445,3 +451,17 @@ def test_ssh_stdin(tmp_path: Path):
         errmsg = str(excinfo.value)
         assert "standard input" in errmsg and "sleep 100" in errmsg, \
                f"The error message does not name the standard input and the command:\n{errmsg}"
+
+def test_ssh_intsh_stdin(tmp_path: Path):
+    """
+    Test that 'write_stdin()' and 'close_stdin()' raise 'ErrorNotSupported' for an interactive shell
+    command, because its standard input is the input of the interactive shell.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.run_async("sleep 100", intsh=True) as proc:
+        with pytest.raises(ErrorNotSupported):
+            proc.write_stdin(b"line 1\n")
+        with pytest.raises(ErrorNotSupported):
+            proc.close_stdin()
