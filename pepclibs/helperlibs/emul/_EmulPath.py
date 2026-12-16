@@ -147,12 +147,12 @@ class EmulPath:
 
         return fobj
 
-    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
+    def _create_fobj(self, backing_fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
         Create the file object that wraps the Python file object of the backing file.
 
         Args:
-            fobj: The Python file object of the backing file.
+            backing_fobj: The Python file object of the backing file.
             mode: The mode the backing file was opened with.
             hostmsg: The host description for messages, same as in
                      'ProcessManagerFObjBase.__init__()'.
@@ -161,7 +161,7 @@ class EmulPath:
             An object of the 'fobj_cls' class.
         """
 
-        return self._fobj_cls(fobj, str(self.path), mode, hostmsg)
+        return self._fobj_cls(backing_fobj, str(self.path), mode, hostmsg)
 
     def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
@@ -186,12 +186,12 @@ class EmulPath:
             raise ErrorPermissionDenied(f"Cannot open read-only file '{self.path}' with mode "
                                         f"'{mode}'")
 
-        fobj = self._open(mode)
+        backing_fobj = self._open(mode)
 
         # Do not leak the file object of the backing file if creating the file object fails,
         # including on Ctrl-C.
         try:
-            return self._create_fobj(fobj, mode, hostmsg)
+            return self._create_fobj(backing_fobj, mode, hostmsg)
         except BaseException:
-            fobj.close()
+            backing_fobj.close()
             raise

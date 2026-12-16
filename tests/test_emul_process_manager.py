@@ -67,23 +67,23 @@ def test_emul_file_io_error(tmp_path: Path):
 def test_emul_open_failure_closes(tmp_path: Path):
     """Test that a failed 'open()' of an emulated file closes the backing file."""
 
-    fobjs: list[IO] = []
+    backing_fobjs: list[IO] = []
 
     class _FailingEmulPath(_EmulPath.EmulPath):
         """An emulated file that fails to create the file object."""
 
-        def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj:
+        def _create_fobj(self, backing_fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj:
             """Save the backing file object and fail."""
 
-            fobjs.append(fobj)
+            backing_fobjs.append(backing_fobj)
             raise Error("Test failure")
 
     emul_path = _FailingEmulPath(Path("/test"), tmp_path)
     with pytest.raises(Error, match="Test failure"):
         emul_path.open("r", "")
 
-    assert fobjs, "The backing file was not opened"
-    assert fobjs[0].closed, "A failed 'open()' left the backing file open"
+    assert backing_fobjs, "The backing file was not opened"
+    assert backing_fobjs[0].closed, "A failed 'open()' left the backing file open"
 
 def test_emul_lsdir_paths():
     """Test that 'lsdir()' of an emulated host yields absolute paths of the emulated host."""

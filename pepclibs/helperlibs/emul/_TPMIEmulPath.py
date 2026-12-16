@@ -217,7 +217,7 @@ class TPMIEmulPath(_EmulPath.EmulPath):
             raise Error(f"Failed to build 'mem_dump' file map from backing file "
                         f"'{self._md_backing_path}':\n{errmsg}") from err
 
-    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
+    def _create_fobj(self, backing_fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""
 
         if not self._md_backing_path.exists():
@@ -226,4 +226,5 @@ class TPMIEmulPath(_EmulPath.EmulPath):
         if not self._mdmap:
             self._build_mdmap()
 
-        return TPMIFObj(fobj, str(self.path), mode, hostmsg, self._md_backing_path, self._mdmap)
+        return TPMIFObj(backing_fobj, str(self.path), mode, hostmsg, self._md_backing_path,
+                        self._mdmap)

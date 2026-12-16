@@ -166,6 +166,6 @@ class DevMSREmulPath(_EmulPath.EmulPath):
             raise Error(f"Failed to prepare MSR backing file '{self._backing_path}':\n"
                         f"{errmsg}") from err
 
-    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
+    def _create_fobj(self, backing_fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""
-        return DevMSRFObj(fobj, str(self.path), mode, hostmsg, self._addrs)
+        return DevMSRFObj(backing_fobj, str(self.path), mode, hostmsg, self._addrs)
