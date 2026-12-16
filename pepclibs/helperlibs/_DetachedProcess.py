@@ -173,12 +173,6 @@ class DetachedProcess:
             stat = self.pman.read_file(stat_path)
         except ErrorNotFound:
             return False
-        except Error:
-            # The process may exit after the file is opened but before it is read, and then the
-            # read fails.
-            if not self.pman.exists(stat_path):
-                return False
-            raise
 
         _, state, _, cur_start_time = parse_proc_stat(stat, f"'{stat_path}'{self.pman.hostmsg}")
         if cur_start_time != start_time:
