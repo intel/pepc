@@ -20,9 +20,6 @@ import pytest
 
 from tests import _FakeSSHServer, _TestTCPRelay
 
-# The SSH handshake over a jump host to the in-process servers may take over 1 second in slow CI.
-_CONNECT_TIMEOUT = 10
-
 
 def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
     """Test that closing an SSH process manager closes its SFTP session without warnings."""
@@ -56,10 +53,9 @@ def test_close_frozen(tmp_path: Path, frozen: str):
          _TestTCPRelay.TCPRelay(jump_server.port) as jump_relay, \
          _TestTCPRelay.TCPRelay(server.port) as relay, \
          _FakeSSHServer.get_ssh_pman(jump_server, tmp_path / "jump",
-                                     port=jump_relay.port, timeout=_CONNECT_TIMEOUT) as jump_pman:
+                                     port=jump_relay.port) as jump_pman:
         pman = _FakeSSHServer.get_ssh_pman(server, tmp_path / "peer", port=relay.port,
-                                           jump_pman=jump_pman, timeout=_CONNECT_TIMEOUT)
-        pman.connection_timeout = 1
+                                           jump_pman=jump_pman)
 
         # Open an SFTP session, and start commands in a new SSH session and in the interactive
         # shell, so that 'close()' closes them all.

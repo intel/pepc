@@ -411,10 +411,10 @@ def get_ssh_pman(server: FakeSSHServer,
                  tmp_path: Path,
                  hostmsg: str = "",
                  port: int = -1,
-                 jump_pman: SSHProcessManager.SSHProcessManager | None = None,
-                 timeout: float = 1) -> SSHProcessManager.SSHProcessManager:
+                 jump_pman: SSHProcessManager.SSHProcessManager | None = None) -> \
+                                                            SSHProcessManager.SSHProcessManager:
     """
-    Connect to the fake SSH server with a 1 second default timeout.
+    Connect to the fake SSH server with a 1 second connection timeout and default timeout.
 
     Args:
         server: The fake SSH server.
@@ -423,7 +423,6 @@ def get_ssh_pman(server: FakeSSHServer,
         port: The port to connect to, for example the port of a 'TCPRelay' to the server. Defaults
               to the port of 'server'.
         jump_pman: Same as in 'SSHProcessManager.SSHProcessManager()'.
-        timeout: The connection timeout in seconds.
 
     Returns:
         The SSH process manager.
@@ -439,6 +438,6 @@ def get_ssh_pman(server: FakeSSHServer,
         port = server.port
 
     return SSHProcessManager.SSHProcessManager("127.0.0.1", port=port, username="test",
-                                               password="test", privkeypath=keypath,
-                                               timeout=timeout, jump_pman=jump_pman,
-                                               default_timeout=1, hostmsg=hostmsg)
+                                               password="test", privkeypath=keypath, timeout=1,
+                                               jump_pman=jump_pman, default_timeout=1,
+                                               hostmsg=hostmsg)

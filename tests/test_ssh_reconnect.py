@@ -26,9 +26,6 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs import SSHProcessManager
 
-# The SSH handshake over a jump host to the in-process servers may take over 1 second in slow CI.
-_CONNECT_TIMEOUT = 10
-
 def _get_settings(pman: SSHProcessManager.SSHProcessManager) -> dict[str, typing.Any]:
     """
     Return the settings of an SSH process manager that 'reconnect()' must not change.
@@ -205,12 +202,11 @@ def test_reconnect_frozen(tmp_path: Path, frozen: str):
          _FakeSSHServer.FakeSSHServer() as server2, \
          _TestTCPRelay.TCPRelay(jump_server1.port) as jump_relay, \
          _TestTCPRelay.TCPRelay(server1.port) as relay, \
-         _FakeSSHServer.get_ssh_pman(jump_server1, tmp_path / "jump1", port=jump_relay.port,
-                                     timeout=_CONNECT_TIMEOUT) as jump_pman1, \
-         _FakeSSHServer.get_ssh_pman(jump_server2, tmp_path / "jump2",
-                                     timeout=_CONNECT_TIMEOUT) as jump_pman2, \
+         _FakeSSHServer.get_ssh_pman(jump_server1, tmp_path / "jump1",
+                                     port=jump_relay.port) as jump_pman1, \
+         _FakeSSHServer.get_ssh_pman(jump_server2, tmp_path / "jump2") as jump_pman2, \
          _FakeSSHServer.get_ssh_pman(server1, tmp_path / "peer", port=relay.port,
-                                     jump_pman=jump_pman1, timeout=_CONNECT_TIMEOUT) as pman:
+                                     jump_pman=jump_pman1) as pman:
         # Killing a command over the frozen connection would wait for the connection timeout.
         # Make it long, so that the test catches it.
         pman.connection_timeout = 5
