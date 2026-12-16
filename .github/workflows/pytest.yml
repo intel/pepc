@@ -49,6 +49,10 @@ jobs:
 #            nproc=$(grep -c ^processor /proc/cpuinfo 2>/dev/null || echo 1)
 #            [ "$nproc" -le 16 ] || nproc=16
 #            pytest -v --numprocesses "$nproc" --cov=pepclibs --cov=pepctools --cov-append
+      - name: "Configure Python runtime libraries"
+        run: |
+            echo "LD_LIBRARY_PATH=${pythonLocation}/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+
       - name: "Install dependencies"
         run: |
             python -m pip install --upgrade pip
@@ -57,7 +61,6 @@ jobs:
 
       - name: "Run pytest to execute tests and collect coverage data"
         run: |
-            export LD_LIBRARY_PATH="${pythonLocation}/lib:${LD_LIBRARY_PATH:-}"
             coverage run --module pytest -v
         env:
           SHELL: /bin/sh
