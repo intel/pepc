@@ -84,7 +84,7 @@ _VERSION: Final = "0.1"
 _EMUL_DATA_DIR: Final = Path("tests") / "emul-data"
 
 # Note, logger name is the project name, not the tool name.
-_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
 # The procfs data sub-directory name in the dataset directory.
 _PROCFS_SUBDIR: Final = "proc"
@@ -665,6 +665,7 @@ def main() -> int:
     """
 
     try:
+        _LOG.configure(prefix=_TOOLNAME)
         args = _parse_arguments()
         cmdl = _get_cmdline_args(args)
 

@@ -62,7 +62,7 @@ _VERSION: Final = "0.1"
 _TOOLNAME: Final = "make-a-release"
 
 # Note, logger name is the project name, not the tool name.
-_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """
@@ -251,6 +251,7 @@ def main() -> int:
     """
 
     try:
+        _LOG.configure(prefix=_TOOLNAME)
         args = _parse_arguments()
         cmdl = _get_cmdline_args(args)
         _main(cmdl)

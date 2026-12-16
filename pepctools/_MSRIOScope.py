@@ -92,7 +92,7 @@ _TOOLNAME: Final = "msr-ioscope"
 _VERSION: Final = "0.2"
 
 # Note, logger name is the project name, not the tool name.
-_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc").configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
 def _get_existing_snames(cpuinfo: CPUInfo.CPUInfo) -> list[ScopeNameType]:
     """
@@ -604,6 +604,7 @@ def main() -> int:
     """
 
     try:
+        _LOG.configure(prefix=_TOOLNAME)
         args = _parse_arguments()
         cmdl = _get_cmdline_args(args)
 
