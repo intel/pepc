@@ -17,7 +17,7 @@ import typing
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, ProcHelpers, Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotFound, ErrorNotSupported
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -320,8 +320,11 @@ def test_signal_processes(params: _TestParamsTypedDict, secs: int):
     procs = _find_procs(secs, pman)
     assert not procs, f"Processes survived 'SIGTERM'{pman.hostmsg}: {procs}"
 
-class _FakeCmdlineProcessManager(LocalProcessManager.LocalProcessManager):
-    """A local process manager that reads files from a dictionary instead of the file system."""
+class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
+    """
+    A local process manager that reads files from a dictionary instead of the file system. A
+    directory exists if the dictionary has a file in it.
+    """
 
     def __init__(self, files: dict[str, str]):
         """
@@ -342,6 +345,15 @@ class _FakeCmdlineProcessManager(LocalProcessManager.LocalProcessManager):
             raise ErrorNotFound(f"File '{path}' does not exist{self.hostmsg}")
         return self._files[path]
 
+    def exists(self, path: Path | str) -> bool:
+        """Check whether 'path' or a file in the 'path' directory is in the dictionary."""
+
+        path = str(path)
+        for fpath in self._files:
+            if fpath == path or fpath.startswith(f"{path}/"):
+                return True
+        return False
+
 def test_get_argv():
     """Test that 'get_argv()' splits '/proc/<pid>/cmdline' into arguments."""
 
@@ -349,10 +361,82 @@ def test_get_argv():
              "/proc/2/cmdline": "renamed\0title with spaces",
              "/proc/3/cmdline": ""}
 
-    with _FakeCmdlineProcessManager(files) as pman:
+    with _FakeProcProcessManager(files) as pman:
         assert ProcHelpers.get_argv(1, pman=pman) == ["qemu", "-name", "guest one", ""]
         assert ProcHelpers.get_argv(2, pman=pman) == ["renamed", "title with spaces"]
         assert ProcHelpers.get_argv(3, pman=pman) == []
 
         with pytest.raises(ErrorNotFound):
             ProcHelpers.get_argv(4, pman=pman)
+
+# The contents of '/proc/<pid>/io' for the 'get_io_counters()' tests.
+_IO_CONTENTS: Final = "rchar: 5714\nwchar: 12\nsyscr: 8\nsyscw: 1\nread_bytes: 4096\n" \
+                      "write_bytes: 8192\ncancelled_write_bytes: 0\n"
+
+def test_get_io_counters_parse():
+    """Test that 'get_io_counters()' parses '/proc/<pid>/io' and reports bad contents."""
+
+    files = {"/proc/1/io": _IO_CONTENTS,
+             "/proc/2/io": "rchar: 5714\nwchar: 12\n",
+             "/proc/3/io": _IO_CONTENTS.replace("8192", "many"),
+             "/proc/4/status": "State:\tS (sleeping)\n"}
+
+    with _FakeProcProcessManager(files) as pman:
+        counters = ProcHelpers.get_io_counters(1, pman=pman)
+        expected = {"rchar": 5714, "wchar": 12, "syscr": 8, "syscw": 1, "read_bytes": 4096,
+                    "write_bytes": 8192, "cancelled_write_bytes": 0}
+        assert counters == expected, f"Bad I/O counters {counters}, expected {expected}"
+
+        with pytest.raises(ErrorBadFormat, match="No 'syscr'"):
+            ProcHelpers.get_io_counters(2, pman=pman)
+
+        with pytest.raises(ErrorBadFormat, match="write_bytes 'many'"):
+            ProcHelpers.get_io_counters(3, pman=pman)
+
+        # Process 4 exists, but the kernel does not provide its 'io' file.
+        with pytest.raises(ErrorNotSupported):
+            ProcHelpers.get_io_counters(4, pman=pman)
+
+        with pytest.raises(ErrorNotFound, match="Process 5 does not exist"):
+            ProcHelpers.get_io_counters(5, pman=pman)
+
+def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
+    """
+    Test that 'get_io_counters()' returns the I/O counters of a running process and raises
+    'ErrorNotFound' after the process exits.
+    """
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+
+    counters = ProcHelpers.get_io_counters(pid, pman=pman)
+    for field, val in counters.items():
+        assert isinstance(val, int) and val >= 0, f"Bad '{field}' I/O counter value '{val}'"
+
+    pman.run_verify(f"kill -9 {pid}")
+
+    # A zombie process still has the I/O counters, so wait until the process is reaped.
+    start = time.monotonic()
+    while True:
+        try:
+            ProcHelpers.get_io_counters(pid, pman=pman)
+        except ErrorNotFound:
+            break
+        assert time.monotonic() - start < _WAIT_TIMEOUT, \
+               f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
+        time.sleep(0.1)
+
+def test_get_io_counters_progress():
+    """Test that the read system calls counter of the test process grows with the reads it does."""
+
+    reads = 100
+    pid = Trivial.get_pid()
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        syscr_before = ProcHelpers.get_io_counters(pid, pman=pman)["syscr"]
+        for _ in range(reads):
+            pman.read_file("/proc/self/status")
+        syscr_after = ProcHelpers.get_io_counters(pid, pman=pman)["syscr"]
+
+    assert syscr_after - syscr_before >= reads, \
+           f"The 'syscr' counter grew from {syscr_before} to {syscr_after} after {reads} reads"

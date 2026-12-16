@@ -15,6 +15,11 @@ Public functions overview.
     - 'grep_processes()' - find processes matching a regular expression.
     - 'signal_processes()' - send a signal to processes matching a regular expression.
     - 'get_argv()' - return the command line arguments of a process.
+    - 'get_io_counters()' - return the I/O counters of a process.
+
+Public types overview.
+
+    - 'ProcIOTypedDict' - the I/O counters of a process returned by 'get_io_counters()'.
 """
 
 from __future__ import annotations
@@ -25,15 +30,42 @@ import time
 import typing
 
 from pepclibs.helperlibs import Logging, ProcessManager, Trivial
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
-    from typing import Final
+    from typing import Final, TypedDict
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
+    class ProcIOTypedDict(TypedDict):
+        """
+        The I/O counters of a process, from '/proc/<pid>/io'. Refer to 'proc_pid_io(5)'.
+
+        Attributes:
+            rchar: Bytes read by system calls, including reads served from the page cache.
+            wchar: Bytes written by system calls, including writes to the page cache.
+            syscr: Count of read system calls.
+            syscw: Count of write system calls.
+            read_bytes: Bytes fetched from the storage layer.
+            write_bytes: Bytes sent to the storage layer.
+            cancelled_write_bytes: Bytes that the process caused to not be written, for example by
+                                   truncating dirty page cache.
+        """
+
+        rchar: int
+        wchar: int
+        syscr: int
+        syscw: int
+        read_bytes: int
+        write_bytes: int
+        cancelled_write_bytes: int
+
 _LOG: Final = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# The fields of '/proc/<pid>/io'.
+_IO_FIELDS: Final = ("rchar", "wchar", "syscr", "syscw", "read_bytes", "write_bytes",
+                     "cancelled_write_bytes")
 
 def bind_pid(pid: int, cpus: Iterable[int], pman: ProcessManagerType | None = None):
     """
@@ -410,3 +442,82 @@ def get_argv(pid: int, pman: ProcessManagerType | None = None) -> list[str]:
     # line, for example with 'setproctitle()', may leave out the terminating NUL byte.
     cmdline = cmdline.removesuffix("\0")
     return cmdline.split("\0")
+
+def _read_proc_file(pid: int, name: str, pman: ProcessManagerType) -> str:
+    """
+    Read a file in the '/proc/<pid>' directory of a process.
+
+    Args:
+        pid: The process PID.
+        name: Name of the file in the '/proc/<pid>' directory.
+        pman: The process manager object for the host the process runs on.
+
+    Returns:
+        The contents of the file.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+        ErrorNotSupported: The process exists, but the file does not, for example because of the
+                           kernel configuration.
+    """
+
+    procdir = f"/proc/{pid}"
+    path = f"{procdir}/{name}"
+
+    try:
+        return pman.read_file(path)
+    except ErrorNotFound as err:
+        if pman.exists(procdir):
+            raise err.wrap_as(ErrorNotSupported,
+                              f"File '{path}' is not available{pman.hostmsg}") from err
+        raise err.wrap(f"Process {pid} does not exist{pman.hostmsg}") from err
+
+def get_io_counters(pid: int, pman: ProcessManagerType | None = None) -> ProcIOTypedDict:
+    """
+    Return the I/O counters of a process.
+
+    Args:
+        pid: The process PID.
+        pman: The process manager object for the host the process runs on. Use the local host by
+              default.
+
+    Returns:
+        The I/O counters from '/proc/<pid>/io'.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+        ErrorNotSupported: The kernel does not provide '/proc/<pid>/io'.
+        ErrorPermissionDenied: No permissions to read the I/O counters, which requires being the
+                               superuser or the owner of the process.
+        ErrorBadFormat: The contents of '/proc/<pid>/io' are malformed.
+
+    Notes:
+        - A zombie process, which exited but was not reaped by its parent, still has the I/O
+          counters.
+        - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
+          user does not exist for a user that is not the superuser.
+    """
+
+    with ProcessManager.pman_or_local(pman) as wpman:
+        contents = _read_proc_file(pid, "io", wpman)
+        hostmsg = wpman.hostmsg
+
+    vals: dict[str, int] = {}
+    for line in contents.splitlines():
+        key, sep, val = line.partition(":")
+        if not sep:
+            continue
+        what = f"'/proc/{pid}/io' {key}"
+        vals[key.strip()] = Trivial.str_to_int(val.strip(), base=10, what=what)
+
+    for field in _IO_FIELDS:
+        if field not in vals:
+            raise ErrorBadFormat(f"No '{field}' in '/proc/{pid}/io'{hostmsg}, the contents are:\n"
+                                 f"{contents}")
+
+    counters: ProcIOTypedDict = {"rchar": vals["rchar"], "wchar": vals["wchar"],
+                                 "syscr": vals["syscr"], "syscw": vals["syscw"],
+                                 "read_bytes": vals["read_bytes"],
+                                 "write_bytes": vals["write_bytes"],
+                                 "cancelled_write_bytes": vals["cancelled_write_bytes"]}
+    return counters
