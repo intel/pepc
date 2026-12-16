@@ -15,10 +15,6 @@ Public classes overview.
     - 'ProcessBase' - the base class for processes created by a process manager.
     - 'ProcessManagerBase' - the base class for process managers.
 
-Public functions overview.
-
-    - 'get_err_prefix()' - generate an exception message prefix for a file object.
-
 Public constants overview.
 
     - 'TIMEOUT' - the default process timeout in seconds.
@@ -61,7 +57,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import IO, Any, Final, Literal, cast
+    from typing import IO, Any, Final, Literal
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -80,21 +76,6 @@ TIMEOUT: Final = 24 * 60 * 60
 # Default options for the 'rsync' command.
 DEFAULT_RSYNC_OPTS: Final = "-rlD"
 
-def get_err_prefix(fobj: IO, method_name: str) -> str:
-    """
-    Generate an exception message prefix for a file object that will be wrapped by
-    'ClassHelpers.WrapExceptions'.
-
-    Args:
-        fobj: The file object to generate the prefix for.
-        method_name: The name of the method that raised the exception.
-
-    Returns:
-        The exception message prefix string.
-    """
-
-    return f"Method '{method_name}()' failed for '{fobj.name}'"
-
 class ProcessBase(ClassHelpers.SimpleCloseContext):
     """
     The base class for representing a process created and managed by a process manager.
@@ -106,7 +87,10 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
     1. Waiting for the process.
         - 'poll()' - check if the process is still running.
         - 'wait()' - wait for the process to exit or produce output.
-    2. Miscellaneous.
+    2. Writing to the standard input of the process.
+        - 'write_stdin()' - write data to the standard input of the process and flush it.
+        - 'close_stdin()' - close the standard input of the process.
+    3. Miscellaneous.
         - 'get_cmd_failure_msg()' - format a message describing that the command exited or failed.
         - 'close()' - uninitialize the class instance.
     """
@@ -136,7 +120,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self.pobj = pobj
         self.cmd = cmd
         self.real_cmd = real_cmd
-        self.stdin = streams[0]
 
         self.timeout: int | float = TIMEOUT
         self.hostname = pman.hostname
@@ -151,6 +134,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         # Kill the process in 'close()' if it is still running.
         self.kill_on_close = True
 
+        # The stdin stream, 'None' if not available.
+        self._stdin = streams[0]
         # The stdout and stderr streams.
         self._streams = [streams[1], streams[2]]
 
@@ -179,15 +164,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         # The queue for passing process output from stream fetcher threads.
         self._queue: queue.Queue | None = None
-
-        if self.stdin:
-            if not getattr(self.stdin, "name", None):
-                self.stdin.name = "stdin"
-            wrapped = ClassHelpers.WrapExceptions(self.stdin, get_err_prefix=get_err_prefix)
-            if typing.TYPE_CHECKING:
-                self.stdin = cast(IO[bytes], wrapped)
-            else:
-                self.stdin = wrapped
 
     def _reinit(self, cmd: str, real_cmd: str):
         """
@@ -228,7 +204,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         if self.exitcode is None and self.pid != -1 and self.kill_on_close:
             self._kill()
 
-        unref_attrs = ("pman", "pobj", "_streams", "stdin", "_threads")
+        unref_attrs = ("pman", "pobj", "_streams", "_stdin", "_threads")
         ClassHelpers.close(self, unref_attrs=unref_attrs)
 
     def _kill(self):
@@ -683,6 +659,61 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                                                                exitcode=exitcode)
         return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=output[0], stderr=output[1],
                                                              exitcode=exitcode)
+
+    def _get_stdin_error(self, action: str, err: Exception) -> Error:
+        """
+        Return an 'Error' object for a failed operation on the standard input of the process.
+
+        Args:
+            action: The failed operation, for example 'write to'.
+            err: The exception raised by the standard input stream.
+
+        Returns:
+            The 'Error' object with the command and the host in the message.
+        """
+
+        errmsg = Error(str(err)).indent(2)
+        return Error(f"Failed to {action} the standard input of the following command"
+                     f"{self.hostmsg}:\n  {self.cmd}\nThe error is:\n{errmsg}")
+
+    def write_stdin(self, data: bytes):
+        """
+        Write data to the standard input of the process and flush it.
+
+        Args:
+            data: The data to write.
+
+        Raises:
+            ErrorNotSupported: The process has no standard input stream.
+        """
+
+        if not self._stdin:
+            raise ErrorNotSupported(f"No standard input stream for the following command"
+                                    f"{self.hostmsg}:\n  {self.cmd}")
+
+        try:
+            self._stdin.write(data)
+            self._stdin.flush()
+        except Error:
+            raise
+        except Exception as err:
+            raise self._get_stdin_error("write to", err) from err
+
+    def close_stdin(self):
+        """
+        Close the standard input of the process. Do nothing if the process has no standard input
+        stream or if it is already closed.
+        """
+
+        if not self._stdin:
+            return
+
+        try:
+            self._stdin.close()
+        except Error:
+            raise
+        except Exception as err:
+            raise self._get_stdin_error("close", err) from err
 
     def get_cmd_failure_msg(self,
                             stdout: str | list[str],
@@ -1448,14 +1479,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                 # The "go" line was not sent. Close the standard input of the start command, so
                 # that the detached process reads end of file and exits without running the
                 # command.
-                with contextlib.suppress(Exception):
-                    proc.stdin.close()
+                with contextlib.suppress(Error):
+                    proc.close_stdin()
                 raise
 
             try:
                 # The detached process waits for the "go" line before running the command.
-                proc.stdin.write(f"{_DetachedProcess.DETACH_GO}\n".encode())
-                proc.stdin.flush()
+                proc.write_stdin(f"{_DetachedProcess.DETACH_GO}\n".encode())
 
                 stdout, stderr, exitcode = proc.wait()
                 if exitcode != 0:

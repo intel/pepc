@@ -27,6 +27,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorConnect,
     ErrorExists,
     ErrorNotFound,
+    ErrorNotSupported,
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
@@ -632,6 +633,49 @@ def test_wait_after_streams_closed(params: CommonTestParamsTypedDict):
 
         res = proc.wait(timeout=_TIMEOUT)
         assert res.exitcode == 0
+
+def test_stdin(params: CommonTestParamsTypedDict):
+    """Test the 'write_stdin()' and 'close_stdin()' methods."""
+
+    pman = params["pman"]
+
+    with pman.run_async("head -n 1", intsh=False) as proc:
+        proc.write_stdin(b"line 1\n")
+        res = proc.wait(timeout=_TIMEOUT, join=True)
+    assert res.exitcode == 0
+    assert res.stdout == "line 1\n"
+
+    with pman.run_async("cat", intsh=False) as proc:
+        proc.write_stdin(b"line 1\n")
+        proc.close_stdin()
+
+        # Closing again does nothing.
+        proc.close_stdin()
+
+        with pytest.raises(Error) as excinfo:
+            proc.write_stdin(b"line 2\n")
+        errmsg = str(excinfo.value)
+        assert "standard input" in errmsg and "cat" in errmsg, \
+               f"The error message does not name the standard input and the command:\n{errmsg}"
+
+def test_stdin_not_available(tmp_path: Path):
+    """
+    Test that 'write_stdin()' raises 'ErrorNotSupported' and 'close_stdin()' does nothing for a
+    process started with a caller-provided standard input.
+    """
+
+    path = tmp_path / "stdin.txt"
+    path.write_text("line 1\n")
+
+    with LocalProcessManager.LocalProcessManager() as lpman, path.open("rb") as fobj, \
+         lpman.run_async("cat", stdin=fobj) as proc:
+        with pytest.raises(ErrorNotSupported):
+            proc.write_stdin(b"line 2\n")
+        proc.close_stdin()
+
+        res = proc.wait(timeout=_TIMEOUT, join=True)
+    assert res.exitcode == 0
+    assert res.stdout == "line 1\n"
 
 def test_run_async_cwd_env(params: CommonTestParamsTypedDict):
     """Test the 'cwd' and 'env' arguments of the 'run_async()' method."""

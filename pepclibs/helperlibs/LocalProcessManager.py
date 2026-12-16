@@ -107,7 +107,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
         self.pman: LocalProcessManager
         self.pobj: subprocess.Popen
-        self.stdin: IO[bytes]
+        self._stdin: IO[bytes] | None
         self.streams: list[IO[bytes]]
 
         # Whether the process was started in a new process group.

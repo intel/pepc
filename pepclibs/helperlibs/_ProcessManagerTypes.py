@@ -142,6 +142,14 @@ class ProcessProtocol(Protocol):
         """Refer to 'ProcessBase.poll()'."""
         ...
 
+    def write_stdin(self, data: bytes):
+        """Refer to 'ProcessBase.write_stdin()'."""
+        ...
+
+    def close_stdin(self):
+        """Refer to 'ProcessBase.close_stdin()'."""
+        ...
+
     def get_cmd_failure_msg(self,
                             stdout: str | list[str],
                             stderr: str | list[str],

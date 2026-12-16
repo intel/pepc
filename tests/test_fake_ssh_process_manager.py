@@ -424,3 +424,24 @@ def test_ssh_read_vanished_file(tmp_path: Path):
             pman.read_file("/failing")
         assert not isinstance(excinfo.value, ErrorNotFound), \
                f"A failed read of an existing file raised 'ErrorNotFound':\n{excinfo.value}"
+
+def test_ssh_stdin(tmp_path: Path):
+    """
+    Test that 'write_stdin()' writes to the SSH channel and raises 'Error', with the command in the
+    message, after 'close_stdin()'.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.run_async("sleep 100", intsh=False) as proc:
+        proc.write_stdin(b"line 1\n")
+        proc.close_stdin()
+
+        # Closing again does nothing.
+        proc.close_stdin()
+
+        with pytest.raises(Error) as excinfo:
+            proc.write_stdin(b"line 2\n")
+        errmsg = str(excinfo.value)
+        assert "standard input" in errmsg and "sleep 100" in errmsg, \
+               f"The error message does not name the standard input and the command:\n{errmsg}"
