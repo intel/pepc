@@ -97,7 +97,7 @@ class EmulPath:
         # Note about 'lstrip()': 'self.path' is usually an absolute path starting with '/', and
         # joining it directly with 'self.basepath' would ignore the base path. For example,
         # Path("/tmp") / "/sys" results in "/sys" instead of "/tmp/sys". Removing the leading '/'
-        # ensures the file is placed under the base path.
+        # ensures the backing file is placed under the base path.
         self._backing_path = self.basepath / str(self.path).lstrip("/")
 
         try:
@@ -106,7 +106,8 @@ class EmulPath:
                 fobj.write(data)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to prepare '{self._backing_path}':\n{errmsg}") from err
+            raise Error(f"Failed to prepare backing file '{self._backing_path}':\n"
+                        f"{errmsg}") from err
 
     def _open(self, mode: str) -> IO:
         """
@@ -130,7 +131,7 @@ class EmulPath:
             buffering = -1
             encoding = "utf-8"
 
-        errmsg_prefix = f"Cannot open file '{self._backing_path}' with mode '{mode}': "
+        errmsg_prefix = f"Cannot open backing file '{self._backing_path}' with mode '{mode}': "
         try:
             # pylint: disable-next=consider-using-with
             fobj = open(self._backing_path, mode, buffering=buffering, encoding=encoding)

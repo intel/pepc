@@ -56,7 +56,7 @@ class _ValidatedCPUFreqFObj(_SysfsFObj.SysfsFObj):
             return path.read_text(encoding="utf-8").strip()
         except (OSError, UnicodeDecodeError) as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to read emulated sysfs file '{path}':\n{errmsg}") from err
+            raise Error(f"Failed to read backing file '{path}':\n{errmsg}") from err
 
 class ScalingGovernorFObj(_ValidatedCPUFreqFObj):
     """

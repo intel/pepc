@@ -163,7 +163,8 @@ class DevMSREmulPath(_EmulPath.EmulPath):
                     fobj.write(value)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to prepare MSR file '{self._backing_path}':\n{errmsg}") from err
+            raise Error(f"Failed to prepare MSR backing file '{self._backing_path}':\n"
+                        f"{errmsg}") from err
 
     def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""

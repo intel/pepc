@@ -62,7 +62,7 @@ def _get_online_cpus(basepath: Path) -> list[int]:
             continue
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to read '{dirname / 'online'}':\n{errmsg}") from err
+            raise Error(f"Failed to read backing file '{dirname / 'online'}':\n{errmsg}") from err
 
         if data == "1":
             online_cpus.append(cpu)
@@ -151,7 +151,6 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
                 fobj.write(contents)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to update emulated file '{self._backing_path}':\n"
-                        f"{errmsg}") from err
+            raise Error(f"Failed to update backing file '{self._backing_path}':\n{errmsg}") from err
 
         return super().open(mode, hostmsg)

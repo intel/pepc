@@ -77,7 +77,7 @@ class TPMIFObj(_EmulFObj.EmulFObj[str]):
                 fobj.write(value_str)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise type(err)(f"Failed to update the 'mem_dump' file at {self._md_backing_path}:\n"
+            raise type(err)(f"Failed to update 'mem_dump' backing file '{self._md_backing_path}':\n"
                             f"{errmsg}") from err
 
     def write(self, data: str) -> int:
@@ -179,8 +179,9 @@ class TPMIEmulPath(_EmulPath.EmulPath):
                 mdmap[instance] = {}
             else:
                 if instance == -1:
-                    raise Error(f"Unexpected line in TPMI file '{self._md_backing_path}' before "
-                                f"any instance is defined:\n{line}")
+                    raise Error(f"Unexpected line in 'mem_dump' backing file "
+                                f"'{self._md_backing_path}' before any instance is defined:\n"
+                                f"{line}")
 
                 # Matches two different line formats:
                 #   " 00000020: 013afd40 00004000 2244aacc deadbeef" and
@@ -198,7 +199,8 @@ class TPMIEmulPath(_EmulPath.EmulPath):
                         line_pos += 9
                         offs += 4
                 else:
-                    raise Error(f"Unexpected line in TPMI file '{self._md_backing_path}':\n{line}")
+                    raise Error(f"Unexpected line in 'mem_dump' backing file "
+                                f"'{self._md_backing_path}':\n{line}")
 
             pos += len(line) + 1
 
@@ -212,14 +214,14 @@ class TPMIEmulPath(_EmulPath.EmulPath):
                 self._do_build_mdmap(fobj)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to build 'mem_dump' file map from '{self._md_backing_path}':\n"
-                        f"{errmsg}") from err
+            raise Error(f"Failed to build 'mem_dump' file map from backing file "
+                        f"'{self._md_backing_path}':\n{errmsg}") from err
 
     def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""
 
         if not self._md_backing_path.exists():
-            raise Error(f"No 'mem_dump' TPMI file found at '{self._md_backing_path}'")
+            raise Error(f"No 'mem_dump' backing file found at '{self._md_backing_path}'")
 
         if not self._mdmap:
             self._build_mdmap()
