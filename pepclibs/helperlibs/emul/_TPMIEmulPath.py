@@ -135,7 +135,7 @@ class TPMIEmulPath(_EmulPath.EmulPath):
         /sys/kernel/debug/tpmi-0000:00:03.1/tpmi-id-02/mem_write
     """
 
-    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
+    def __init__(self, path: str, basepath: Path, readonly: bool = False, data: str = ""):
         """
         Initialize a class instance.
 
@@ -226,5 +226,4 @@ class TPMIEmulPath(_EmulPath.EmulPath):
         if not self._mdmap:
             self._build_mdmap()
 
-        return TPMIFObj(backing_fobj, str(self._path), mode, hostmsg, self._md_backing_path,
-                        self._mdmap)
+        return TPMIFObj(backing_fobj, self._path, mode, hostmsg, self._md_backing_path, self._mdmap)

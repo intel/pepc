@@ -73,7 +73,7 @@ class EmulPath:
     """
 
     def __init__(self,
-                 path: Path,
+                 path: str,
                  basepath: Path,
                  readonly: bool = False,
                  data: str = "",
@@ -98,7 +98,7 @@ class EmulPath:
         # joining it directly with 'self._basepath' would ignore the base path. For example,
         # Path("/tmp") / "/sys" results in "/sys" instead of "/tmp/sys". Removing the leading '/'
         # ensures the backing file is placed under the base path.
-        self._backing_path = self._basepath / str(self._path).lstrip("/")
+        self._backing_path = self._basepath / self._path.lstrip("/")
 
         try:
             self._backing_path.parent.mkdir(parents=True, exist_ok=True)
@@ -161,7 +161,7 @@ class EmulPath:
             An object of the 'fobj_cls' class.
         """
 
-        return self._fobj_cls(backing_fobj, str(self._path), mode, hostmsg)
+        return self._fobj_cls(backing_fobj, self._path, mode, hostmsg)
 
     def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """

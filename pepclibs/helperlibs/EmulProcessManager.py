@@ -123,17 +123,16 @@ def _get_emul_path(path: str,
     """
 
     if path == "/proc/cpuinfo" or path.endswith("/sys/devices/system/cpu/online"):
-        return _CPUOnlineEmulPath.CPUOnlineEmulPath(Path(path), basepath, readonly=readonly,
-                                                    data=data)
+        return _CPUOnlineEmulPath.CPUOnlineEmulPath(path, basepath, readonly=readonly, data=data)
     if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
-        return _TPMIEmulPath.TPMIEmulPath(Path(path), basepath, readonly=readonly, data=data)
+        return _TPMIEmulPath.TPMIEmulPath(path, basepath, readonly=readonly, data=data)
 
     # Sysfs files named 'msr' are regular sysfs files, not MSR device files.
     if not path.startswith("/sys/") and path.endswith("/msr"):
-        return _DevMSREmulPath.DevMSREmulPath(Path(path), basepath, readonly=readonly, data=data)
+        return _DevMSREmulPath.DevMSREmulPath(path, basepath, readonly=readonly, data=data)
 
     fobj_cls = _get_fobj_cls(path)
-    return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data, fobj_cls=fobj_cls)
+    return _EmulPath.EmulPath(path, basepath, readonly=readonly, data=data, fobj_cls=fobj_cls)
 
 class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     """

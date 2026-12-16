@@ -77,7 +77,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """
 
-    def __init__(self, path: Path, basepath: Path, readonly: bool = False, data: str = ""):
+    def __init__(self, path: str, basepath: Path, readonly: bool = False, data: str = ""):
         """
         Initialize a class instance.
 
@@ -95,7 +95,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
         # '/proc/cpuinfo' file based on which CPUs are online.
         self._proc_cpuinfo_blocks: dict[int, str] = {}
 
-        if path == Path("/proc/cpuinfo"):
+        if path == "/proc/cpuinfo":
             self._init_proc_cpuinfo_blocks(data)
 
     def _init_proc_cpuinfo_blocks(self, data: str):
@@ -126,7 +126,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
 
         online_cpus = _get_online_cpus(self._basepath)
 
-        if self._path == Path("/proc/cpuinfo"):
+        if self._path == "/proc/cpuinfo":
             return "\n\n".join(self._proc_cpuinfo_blocks[cpu] for cpu in online_cpus)
 
         return Trivial.rangify(online_cpus)

@@ -78,7 +78,7 @@ def test_emul_open_failure_closes(tmp_path: Path):
             backing_fobjs.append(backing_fobj)
             raise Error("Test failure")
 
-    emul_path = _FailingEmulPath(Path("/test"), tmp_path)
+    emul_path = _FailingEmulPath("/test", tmp_path)
     with pytest.raises(Error, match="Test failure"):
         emul_path.open("r", "")
 
@@ -229,10 +229,10 @@ def test_emul_cpu_online_files(tmp_path: Path):
 
     blocks = {cpu: f"processor\t: {cpu}\nmodel name\t: Test CPU" for cpu in (0, 1, 2, 3, 10)}
     cpuinfo_data = "\n\n".join(blocks.values()) + "\n"
-    cpuinfo = _CPUOnlineEmulPath.CPUOnlineEmulPath(Path("/proc/cpuinfo"), tmp_path,
-                                                   readonly=True, data=cpuinfo_data)
-    online = _CPUOnlineEmulPath.CPUOnlineEmulPath(Path("/sys/devices/system/cpu/online"),
-                                                  tmp_path, readonly=True, data="0-3,10\n")
+    cpuinfo = _CPUOnlineEmulPath.CPUOnlineEmulPath("/proc/cpuinfo", tmp_path, readonly=True,
+                                                   data=cpuinfo_data)
+    online = _CPUOnlineEmulPath.CPUOnlineEmulPath("/sys/devices/system/cpu/online", tmp_path,
+                                                  readonly=True, data="0-3,10\n")
 
     expected = "\n\n".join(blocks[cpu] for cpu in (0, 1, 3, 10))
     with cpuinfo.open("r", "") as fobj:
