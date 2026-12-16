@@ -221,7 +221,8 @@ class DetachedProcess:
         if not self.is_running():
             return False
 
-        cmd = f"kill -{int(sig)} -- -{self.pgid}"
+        # Do not use '--', as in 'kill -9 -- 1234', because 'dash' does not support it.
+        cmd = f"kill -{int(sig)} -{self.pgid}"
         try:
             self.pman.run_verify(cmd, intsh=False, su=self.su)
         except Error:
