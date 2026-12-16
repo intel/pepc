@@ -41,7 +41,7 @@ from pepclibs.helperlibs.emul import (
     _ASPMPolicyEmulFile,
     _CPUFreqEmulFile,
     _CPUOnlineEmulPath,
-    _DevMSREmulFile,
+    _DevMSREmulPath,
     _EmulFileIO,
     _EmulPath,
     _EPBEmulFile,
@@ -130,7 +130,7 @@ def _get_emul_path(path: str,
 
     # Sysfs files named 'msr' are regular sysfs files, not MSR device files.
     if not path.startswith("/sys/") and path.endswith("/msr"):
-        return _DevMSREmulFile.DevMSREmulFile(Path(path), basepath, readonly=readonly, data=data)
+        return _DevMSREmulPath.DevMSREmulPath(Path(path), basepath, readonly=readonly, data=data)
 
     fileio_cls = _get_fileio_cls(path)
     return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data,

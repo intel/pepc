@@ -8,13 +8,13 @@
 #          Niklas Neronin <niklas.neronin@intel.com>
 
 """
-Provide 'DevMSREmulFile' class, which emulates '/dev/cpu/*/msr' character device files for reading
+Provide 'DevMSREmulPath' class, which emulates '/dev/cpu/*/msr' character device files for reading
 and writing CPU Model Specific Registers (MSRs).
 
 Public classes overview.
 
     - 'DevMSRFileIO' - an opened emulated '/dev/cpu/*/msr' character device file.
-    - 'DevMSREmulFile' - an emulated '/dev/cpu/*/msr' character device file.
+    - 'DevMSREmulPath' - an emulated '/dev/cpu/*/msr' character device file.
 """
 
 from __future__ import annotations
@@ -111,10 +111,14 @@ class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
         self._check_addr("write")
         return super().write(data)
 
-class DevMSREmulFile(_EmulPath.EmulPath):
+class DevMSREmulPath(_EmulPath.EmulPath):
     """
-    Emulate '/dev/cpu/*/msr' character device files for reading and writing CPU Model Specific
+    An emulated '/dev/cpu/*/msr' character device file, for reading and writing CPU Model Specific
     Registers (MSRs).
+
+    The backing file is a sparse file with the MSR values from the emulation data. This class keeps
+    the set of MSR addresses that the emulation data has, and the opened emulated files use it to
+    fail on other MSRs.
 
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """
