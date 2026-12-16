@@ -172,7 +172,7 @@ def main() -> int:
             conv.generate_spec_files(cmdl["output_dir"])
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
-        return -1
+        return 130
     except Error as err:
         _LOG.debug_print_stacktrace()
         _LOG.error(str(err))

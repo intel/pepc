@@ -682,7 +682,7 @@ def main() -> int:
             _do_main(pman, cmdl["outdir"], cpuinfo)
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
-        return -1
+        return 130
     except Error as err:
         _LOG.debug_print_stacktrace()
         _LOG.error(str(err))

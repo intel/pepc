@@ -20,6 +20,7 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `/dev/cpu/<cpu>/msr` is missing. Mention the `CAP_SYS_RAWIO` capability and
   the container device cgroup in MSR permission errors of the superuser, and
   kernel lockdown and `msr.allow_writes=off` for writes.
+- Exit with code 130 on Ctrl-C, instead of 0.
 
 ## [2.0.13] - 2026-12-16
 

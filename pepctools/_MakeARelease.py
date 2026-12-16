@@ -257,6 +257,7 @@ def main() -> int:
         _main(cmdl)
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
+        return 130
     except Error as err:
         _LOG.debug_print_stacktrace()
         _LOG.error(str(err))
