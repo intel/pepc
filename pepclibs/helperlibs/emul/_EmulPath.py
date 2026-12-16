@@ -42,7 +42,7 @@ Terminology:
     - Backing file: The real file in the base directory that holds the contents of an emulated
       file. Users of the emulated host do not see it.
     - Opened emulated file: The file object that one 'open()' of an emulated file returns, an
-      '_EmulFileIO.EmulFileIO' object, with its own mode and position.
+      '_EmulFObj.EmulFObj' object, with its own mode and position.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs.emul import _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFObj
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
@@ -76,7 +76,7 @@ class EmulPath:
                  basepath: Path,
                  readonly: bool = False,
                  data: str = "",
-                 fileio_cls: type[_EmulFileIO.EmulFileIO[Any]] = _EmulFileIO.EmulFileIO):
+                 fileio_cls: type[_EmulFObj.EmulFObj[Any]] = _EmulFObj.EmulFObj):
         """
         Initialize a class instance.
 
@@ -145,7 +145,7 @@ class EmulPath:
 
         return fobj
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
+    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
         Create the opened emulated file object for the file object of the backing file.
 
@@ -161,7 +161,7 @@ class EmulPath:
 
         return self._fileio_cls(fobj, str(self.path), mode, hostmsg)
 
-    def open(self, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
+    def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
         Open the emulated file.
 

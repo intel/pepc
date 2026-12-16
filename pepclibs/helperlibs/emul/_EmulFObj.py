@@ -6,11 +6,11 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'EmulFileIO', the file object of an opened emulated file.
+Provide 'EmulFObj', the file object of an opened emulated file.
 
 Public classes overview.
 
-    - 'EmulFileIO' - an opened emulated file without special behavior.
+    - 'EmulFObj' - an opened emulated file without special behavior.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pepclibs.helperlibs import _ProcessManagerFObjBase
 
 
 # pylint: disable-next=inherit-non-class
-class EmulFileIO(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
+class EmulFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
     An opened emulated file without special behavior.
 

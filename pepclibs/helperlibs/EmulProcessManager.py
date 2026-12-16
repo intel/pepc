@@ -42,7 +42,7 @@ from pepclibs.helperlibs.emul import (
     _CPUFreqEmulFile,
     _CPUOnlineEmulPath,
     _DevMSREmulPath,
-    _EmulFileIO,
+    _EmulFObj,
     _EmulPath,
     _EPBEmulFile,
     _GeneralRWSysfsEmulFile,
@@ -80,15 +80,15 @@ _DEFAULT_HOSTNAME: Final = "emulated_host"
 # Byte order of MSR values in emulated '/dev/cpu/<N>/msr' files.
 _CPU_BYTEORDER: Final = "little"
 
-def _get_fileio_cls(path: str) -> type[_EmulFileIO.EmulFileIO[Any]]:
+def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
     """
-    Return the 'EmulFileIO' class for an emulated file without state across 'open()' calls.
+    Return the 'EmulFObj' class for an emulated file without state across 'open()' calls.
 
     Args:
         path: Path to the file to emulate.
 
     Returns:
-        The 'EmulFileIO' subclass that models the kernel behavior of the file, or 'EmulFileIO' for
+        The 'EmulFObj' subclass that models the kernel behavior of the file, or 'EmulFObj' for
         a regular file.
     """
 
@@ -103,7 +103,7 @@ def _get_fileio_cls(path: str) -> type[_EmulFileIO.EmulFileIO[Any]]:
             return _CPUFreqEmulFile.EPPFileIO
     if path.startswith("/sys/"):
         return _GeneralRWSysfsEmulFile.SysfsFileIO
-    return _EmulFileIO.EmulFileIO
+    return _EmulFObj.EmulFObj
 
 def _get_emul_path(path: str,
                    basepath: Path,

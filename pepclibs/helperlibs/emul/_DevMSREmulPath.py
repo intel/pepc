@@ -22,14 +22,14 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs.emul import _EmulFileIO, _EmulPath
+from pepclibs.helperlibs.emul import _EmulFObj, _EmulPath
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO
 
 # pylint: disable-next=inherit-non-class
-class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
+class DevMSRFileIO(_EmulFObj.EmulFObj[bytes]):
     """
     An opened emulated '/dev/cpu/*/msr' character device file. The file position is the MSR
     address, and reading or writing an MSR that the emulation data does not have fails.

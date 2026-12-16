@@ -21,14 +21,14 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.emul import _EmulFileIO, _EmulPath
+from pepclibs.helperlibs.emul import _EmulFObj, _EmulPath
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from typing import IO
 
 # pylint: disable-next=inherit-non-class
-class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
+class TPMIFileIO(_EmulFObj.EmulFObj[str]):
     """
     An opened emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file instead of
     the 'mem_write' file.

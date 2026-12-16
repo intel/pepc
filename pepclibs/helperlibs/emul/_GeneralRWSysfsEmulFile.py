@@ -19,11 +19,11 @@ Public classes overview.
 
 from __future__ import annotations
 
-from pepclibs.helperlibs.emul import _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFObj
 
 
 # pylint: disable-next=inherit-non-class
-class SysfsFileIO(_EmulFileIO.EmulFileIO[str]):
+class SysfsFileIO(_EmulFObj.EmulFObj[str]):
     """
     An opened emulated sysfs file. A write replaces the file contents, like in sysfs.
 

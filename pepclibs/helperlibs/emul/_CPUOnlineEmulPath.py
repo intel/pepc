@@ -27,7 +27,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 if typing.TYPE_CHECKING:
     from typing import Any
 
-    from pepclibs.helperlibs.emul import _EmulFileIO
+    from pepclibs.helperlibs.emul import _EmulFObj
 
 def _get_online_cpus(basepath: Path) -> list[int]:
     """
@@ -131,7 +131,7 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
 
         return Trivial.rangify(online_cpus)
 
-    def open(self, mode: str, hostmsg: str) -> _EmulFileIO.EmulFileIO[Any]:
+    def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
         Open the emulated file. Generate the contents for the current CPU online state first, so
         that all read methods of the file object, such as 'read()' and 'readline()', return them.

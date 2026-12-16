@@ -17,12 +17,12 @@ Public classes overview.
 
 from __future__ import annotations
 
-from pepclibs.helperlibs.emul import _EmulFileIO
+from pepclibs.helperlibs.emul import _EmulFObj
 from pepclibs.helperlibs.Exceptions import Error
 
 
 # pylint: disable-next=inherit-non-class
-class ASPMPolicyFileIO(_EmulFileIO.EmulFileIO[str]):
+class ASPMPolicyFileIO(_EmulFObj.EmulFObj[str]):
     """
     The opened emulated global PCI ASPM policy file. A write selects one of the listed policies.
 
