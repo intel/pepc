@@ -15,10 +15,10 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     -------------                              -------------------------
     EmulPath, one per file                     Backing file
     +--------------------------------------+   +------------------------------------------+
-    | path: /sys/.../energy_perf_bias      |   | <basedir>/sys/.../energy_perf_bias       |
-    | readonly: False                      |   | Holds the contents, for example "6".     |
+    | _path: /sys/.../energy_perf_bias     |   | <basedir>/sys/.../energy_perf_bias       |
+    | _readonly: False                     |   | Holds the contents, for example "6".     |
     | _backing_path: the backing file      |-->|                                          |
-    | fobj_cls: EPBFObj                    |   +------------------------------------------+
+    | _fobj_cls: EPBFObj                   |   +------------------------------------------+
     +--------------------------------------+                         ^
         |                                                            |
         | Each 'open()' returns a new file object.                   |
@@ -89,16 +89,16 @@ class EmulPath:
             fobj_cls: The class of the file objects.
         """
 
-        self.path = path
-        self.basepath = basepath
-        self.readonly = readonly
+        self._path = path
+        self._basepath = basepath
+        self._readonly = readonly
         self._fobj_cls = fobj_cls
 
-        # Note about 'lstrip()': 'self.path' is usually an absolute path starting with '/', and
-        # joining it directly with 'self.basepath' would ignore the base path. For example,
+        # Note about 'lstrip()': 'self._path' is usually an absolute path starting with '/', and
+        # joining it directly with 'self._basepath' would ignore the base path. For example,
         # Path("/tmp") / "/sys" results in "/sys" instead of "/tmp/sys". Removing the leading '/'
         # ensures the backing file is placed under the base path.
-        self._backing_path = self.basepath / str(self.path).lstrip("/")
+        self._backing_path = self._basepath / str(self._path).lstrip("/")
 
         try:
             self._backing_path.parent.mkdir(parents=True, exist_ok=True)
@@ -161,7 +161,7 @@ class EmulPath:
             An object of the 'fobj_cls' class.
         """
 
-        return self._fobj_cls(backing_fobj, str(self.path), mode, hostmsg)
+        return self._fobj_cls(backing_fobj, str(self._path), mode, hostmsg)
 
     def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
@@ -182,8 +182,8 @@ class EmulPath:
 
         # Fail before opening, like opening a read-only sysfs file for writing fails. Opening the
         # backing file first would truncate it in the "w" mode.
-        if self.readonly and any(char in mode for char in "wax+"):
-            raise ErrorPermissionDenied(f"Cannot open read-only file '{self.path}' with mode "
+        if self._readonly and any(char in mode for char in "wax+"):
+            raise ErrorPermissionDenied(f"Cannot open read-only file '{self._path}' with mode "
                                         f"'{mode}'")
 
         backing_fobj = self._open(mode)

@@ -226,5 +226,5 @@ class TPMIEmulPath(_EmulPath.EmulPath):
         if not self._mdmap:
             self._build_mdmap()
 
-        return TPMIFObj(backing_fobj, str(self.path), mode, hostmsg, self._md_backing_path,
+        return TPMIFObj(backing_fobj, str(self._path), mode, hostmsg, self._md_backing_path,
                         self._mdmap)

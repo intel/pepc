@@ -168,4 +168,4 @@ class DevMSREmulPath(_EmulPath.EmulPath):
 
     def _create_fobj(self, backing_fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
         """Refer to '_EmulPath.EmulPath._create_fobj()'."""
-        return DevMSRFObj(backing_fobj, str(self.path), mode, hostmsg, self._addrs)
+        return DevMSRFObj(backing_fobj, str(self._path), mode, hostmsg, self._addrs)

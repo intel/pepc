@@ -124,9 +124,9 @@ class CPUOnlineEmulPath(_EmulPath.EmulPath):
             such as "0-1,3", for the global CPU online file.
         """
 
-        online_cpus = _get_online_cpus(self.basepath)
+        online_cpus = _get_online_cpus(self._basepath)
 
-        if self.path == Path("/proc/cpuinfo"):
+        if self._path == Path("/proc/cpuinfo"):
             return "\n\n".join(self._proc_cpuinfo_blocks[cpu] for cpu in online_cpus)
 
         return Trivial.rangify(online_cpus)
