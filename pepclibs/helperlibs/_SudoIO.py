@@ -6,7 +6,7 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'SudoFile', a file-like object implementing file I/O via sudo shell commands.
+Provide 'SudoFObj', a file-like object implementing file I/O via sudo shell commands.
 
 The current implementation is primitive and inefficient. Each read or write operation spawns a
 separate sudo shell command ('cat' or 'printf'), which involves significant overhead. A more
@@ -16,7 +16,7 @@ per-operation process creation cost.
 
 Public classes overview.
 
-    - 'SudoFile' - a file-like object implementing file I/O via sudo shell commands.
+    - 'SudoFObj' - a file-like object implementing file I/O via sudo shell commands.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-class SudoFile(ClassHelpers.SimpleCloseContext):
+class SudoFObj(ClassHelpers.SimpleCloseContext):
     """
     A file-like object providing read, write, and seek operations via sudo shell commands.
 
@@ -60,7 +60,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
 
     def __init__(self, pman: ProcessManagerProtocol, path: str | Path, mode: str):
         """
-        Initialize 'SudoFile'.
+        Initialize a class instance.
 
         Args:
             pman: The process manager to use for running sudo commands.
@@ -259,7 +259,7 @@ class SudoFile(ClassHelpers.SimpleCloseContext):
         data = self.read()
         return data.splitlines(keepends=True)
 
-    def __iter__(self) -> SudoFile:
+    def __iter__(self) -> SudoFObj:
         """Return the iterator object (self)."""
 
         lines = self.readlines()

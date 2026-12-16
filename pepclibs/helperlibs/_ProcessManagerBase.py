@@ -1774,10 +1774,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         self._check_su(path, su)
 
         if su and not self.is_superuser():
-            sudo_io = _SudoIO.SudoFile(self, path, mode)
+            sudo_fobj = _SudoIO.SudoFObj(self, path, mode)
             if typing.TYPE_CHECKING:
-                return cast(IO[str], sudo_io)
-            return sudo_io
+                return cast(IO[str], sudo_fobj)
+            return sudo_fobj
 
         return self._open(path, mode)
 
@@ -1809,10 +1809,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         self._check_su(path, su)
 
         if su and not self.is_superuser():
-            sudo_io = _SudoIO.SudoFile(self, path, mode)
+            sudo_fobj = _SudoIO.SudoFObj(self, path, mode)
             if typing.TYPE_CHECKING:
-                return cast(IO[bytes], sudo_io)
-            return sudo_io
+                return cast(IO[bytes], sudo_fobj)
+            return sudo_fobj
 
         return self._open(path, mode)
 

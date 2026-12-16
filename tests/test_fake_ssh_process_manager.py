@@ -322,7 +322,7 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_ssh_fobj_lines(tmp_path: Path):
     """Test reading lines from a file over SFTP, in text and binary mode."""
 
-    # Pylint takes 'SudoFile' for the type 'open()' returns, and 'SudoFile' has no 'readline()'.
+    # Pylint takes 'SudoFObj' for the type 'open()' returns, and 'SudoFObj' has no 'readline()'.
     # pylint: disable=no-member
 
     blines =_FakeSSHServer.LINES_DATA.splitlines(keepends=True)
