@@ -26,7 +26,7 @@ class EmulFileIO(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     An opened emulated file without special behavior.
 
     This is the file object that the emulated process manager 'open()' and 'openb()' methods
-    return, the counterpart of 'LocalFile' and 'SSHFile'. Reads and writes go to the backing file
+    return, the counterpart of 'LocalFObj' and 'SSHFile'. Reads and writes go to the backing file
     of the emulated file. Subclasses add the kernel behavior of special files, for example which
     values a write accepts.
 

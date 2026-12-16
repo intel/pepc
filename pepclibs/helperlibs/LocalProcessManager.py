@@ -12,7 +12,7 @@ and remotely.
 
 Public classes overview.
 
-    - 'LocalFile' - a file on the local host, opened by 'LocalProcessManager'.
+    - 'LocalFObj' - a file object of a local file, opened by 'LocalProcessManager'.
     - 'LocalProcess' - a process created by 'LocalProcessManager'.
     - 'LocalProcessManager' - the process manager for the local host.
 """
@@ -54,9 +54,9 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # pylint: disable-next=inherit-non-class
-class LocalFile(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
+class LocalFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
-    A file on the local host, opened by 'LocalProcessManager'.
+    A file object of a local file, opened by 'LocalProcessManager'.
 
     Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview. Unlike in the base class, 'isatty()' and 'fileno()' call the same methods of the
@@ -449,7 +449,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except BaseException as err:
             raise self._get_open_error(err, errmsg) from err
 
-        return LocalFile(fobj, str(path), mode, self.hostmsg)
+        return LocalFObj(fobj, str(path), mode, self.hostmsg)
 
     def time_time(self) -> float:
         """Refer to 'ProcessManagerBase.time_time()'."""
