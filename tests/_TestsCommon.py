@@ -16,11 +16,16 @@ from pathlib import Path
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import EmulProcessManager, FSHelpers, KernelModule, ProcessManager
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Any, TypedDict, cast
+    from typing import Any, Final, TypedDict, cast
 
     import pytest
 
@@ -47,6 +52,12 @@ if typing.TYPE_CHECKING:
         """
 
         cpuinfo: CPUInfo.CPUInfo
+
+# The non-root user with passwordless sudo, which runs the tests via sudo.
+SUDO_USER: Final = "pepc_testuser"
+
+# The SSH authorized keys of root, which 'SUDO_USER' gets a copy of.
+_ROOT_KEYS_PATH: Final = Path("/root/.ssh/authorized_keys")
 
 def get_prj_src_path() -> Path:
     """
@@ -114,6 +125,87 @@ def get_pman(hostspec: str, username: str = "") -> ProcessManagerType:
             raise
 
     return pman
+
+def _create_sudo_user(pman: ProcessManagerType):
+    """
+    Create the user that runs the tests via sudo: 'SUDO_USER', its sudoers file, and its SSH
+    authorized keys, each only if it does not exist. The keys are a copy of the root keys, so the
+    SSH key of root logs in as 'SUDO_USER' too.
+
+    Args:
+        pman: The process manager of the host, logged in as root.
+
+    Raises:
+        ErrorNotFound: Root has no SSH authorized keys.
+        ErrorBadFormat: The 'SUDO_USER' entry in the user database has no home directory.
+    """
+
+    if not pman.is_file(_ROOT_KEYS_PATH):
+        raise ErrorNotFound(f"No root SSH authorized keys{pman.hostmsg}: '{_ROOT_KEYS_PATH}' "
+                            f"does not exist")
+
+    if pman.run(f"id -u {SUDO_USER}").exitcode != 0:
+        pman.run_verify(f"useradd -m {SUDO_USER}")
+
+    stdout, _ = pman.run_verify(f"id -gn {SUDO_USER}")
+    group = stdout.strip()
+
+    # Write new files to a '.tmp' file first and then rename them, so that an interrupted run
+    # leaves no partial file. 'sudo' ignores the '.tmp' file, because its name has a dot.
+    sudoers_path = Path("/etc/sudoers.d") / SUDO_USER
+    if not pman.exists(sudoers_path):
+        tmp_path = f"{sudoers_path}.tmp"
+        with pman.open(tmp_path, "w") as fobj:
+            fobj.write(f"{SUDO_USER} ALL=(ALL) NOPASSWD: ALL\n")
+        pman.run_verify(f"chmod 0440 {tmp_path} && visudo -cf {tmp_path} && "
+                        f"mv {tmp_path} {sudoers_path}")
+
+    stdout, _ = pman.run_verify(f"getent passwd {SUDO_USER}")
+    fields = stdout.strip().split(":")
+    if len(fields) < 6 or not fields[5].startswith("/"):
+        raise ErrorBadFormat(f"No home directory for user '{SUDO_USER}'{pman.hostmsg} in the user "
+                             f"database entry:\n  {stdout.strip()}")
+
+    ssh_dir = Path(fields[5]) / ".ssh"
+    keys_path = ssh_dir / "authorized_keys"
+    if not pman.exists(keys_path):
+        pman.mkdir(ssh_dir, exist_ok=True)
+        pman.run_verify(f"chown {SUDO_USER}:{group} {ssh_dir} && chmod 0700 {ssh_dir}")
+
+        tmp_path = f"{keys_path}.tmp"
+        pman.run_verify(f"install -m 0600 -o {SUDO_USER} -g {group} {_ROOT_KEYS_PATH} "
+                        f"{tmp_path} && mv {tmp_path} {keys_path}")
+
+def prepare_host_for_sudo_tests(hostspec: str, username: str = ""):
+    """
+    Prepare a remote host for running the tests via sudo, as the non-root user 'SUDO_USER'. Create
+    the user if it does not exist, then check that it logs in over SSH, is not root, and can use
+    'sudo' without a password.
+
+    Args:
+        hostspec: The name of the remote host.
+        username: Name of the root user to log in as for preparing the host. Same as in
+                  'get_pman()'.
+
+    Raises:
+        ErrorPermissionDenied: The 'username' login is not root.
+    """
+
+    with get_pman(hostspec, username=username) as pman:
+        if not pman.is_remote:
+            raise Error(f"BUG: Only remote hosts can be prepared for sudo tests, not '{hostspec}'")
+        if not pman.is_superuser():
+            raise ErrorPermissionDenied(f"Cannot prepare{pman.hostmsg} for sudo tests: The "
+                                        f"login user is not root")
+
+        _create_sudo_user(pman)
+
+    with get_pman(hostspec, username=SUDO_USER) as pman:
+        if pman.is_superuser():
+            raise Error(f"BUG: User '{SUDO_USER}'{pman.hostmsg} is root")
+        if not pman.has_passwdless_sudo():
+            raise Error(f"User '{SUDO_USER}'{pman.hostmsg} exists and logs in, but has no "
+                        f"passwordless sudo")
 
 def build_params(pman: ProcessManagerType) -> CommonTestParamsTypedDict:
     """

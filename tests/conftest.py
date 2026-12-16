@@ -39,6 +39,9 @@ The command line options map to execution targets as follows.
 - '-H <hostname>' with optional '-U <username>': Run on a real remote host reached over SSH.
     This option can be combined with '-D' for emulation-capable tests to run the same test on the
     requested real host and on the requested emulation dataset selection.
+- '-H <hostname> --sudo-user': Run on a real remote host via sudo, to test the 'sudo' code paths.
+    The tests first prepare the host: log in as root and create the non-root user 'pepc_testuser'
+    with passwordless sudo if it does not exist. Then they run as that user.
 - '-H localhost': Run on the local host.
     WARNING: This may modify the local host configuration, for example by offlining CPUs, which may
              affect the system performance and stability. Without root access or passwordless
@@ -70,6 +73,7 @@ import pytest
 
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.emul import EmulCommon
+from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -153,6 +157,13 @@ def pytest_addoption(parser: pytest.Parser):
               current user name is used. This option applies to remote-host runs."""
     parser.addoption("-U", "--username", dest="username", default="", help=text)
 
+    text = f"""Run the tests via sudo, to test the 'sudo' code paths. Before the tests, prepare the
+               remote host: log in as root, using '--username' if given, and create the non-root
+               user '{_TestsCommon.SUDO_USER}' with passwordless sudo if it does not exist. Then
+               run the tests as that user. The user is not removed after the tests. Requires
+               '--host' with a remote host."""
+    parser.addoption("--sudo-user", dest="sudo_user", action="store_true", help=text)
+
     text = """Select the dataset to use for emulation. By default, dataset selection depends on
               the test: emulation-capable tests that benefit from broader coverage run on all
               datasets, while others may run on one or a few representative datasets providing the
@@ -206,6 +217,9 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     assert isinstance(hostname, str)
     assert isinstance(username, str)
     assert isinstance(dataset, str)
+
+    if metafunc.config.getoption("sudo_user"):
+        username = _TestsCommon.SUDO_USER
 
     # Choose which real host or emulation datasets pytest will run this test with.
     if hostname != "emulation" and test_name in _REAL_HOST_ONLY_MODULES:
@@ -267,7 +281,8 @@ def pytest_configure(config: pytest.Config):
 
     Raises:
         pytest.exit: The specified dataset does not exist.
-        pytest.UsageError: Parallel test run on a real host was requested.
+        pytest.UsageError: Parallel test run on a real host was requested, or '--sudo-user' was
+                           requested without a remote host.
     """
 
     # Configure the pepc logger. Read the log level from the pytest config so that
@@ -293,8 +308,29 @@ def pytest_configure(config: pytest.Config):
         raise pytest.UsageError(f"Parallel test runs are not supported on a real host: "
                                 f"'-H {hostname}' cannot be used with '-n {numprocesses}'")
 
+    if config.getoption("sudo_user") and hostname in ("emulation", "localhost"):
+        raise pytest.UsageError("'--sudo-user' requires '--host' with a remote host")
+
     if hostname == "emulation" and dataset not in (_NO_DATASET, _ALL_DATASETS):
         path = Path(__file__).parent.resolve() / "emul-data" / dataset
 
         if not path.exists():
             raise pytest.exit(f"Did not find dataset '{dataset}'.")
+
+@pytest.fixture(name="_prepare_sudo_tests", scope="session", autouse=True)
+def prepare_sudo_tests_fixture(request: pytest.FixtureRequest):
+    """
+    Prepare the remote host for running the tests via sudo, if '--sudo-user' was given.
+
+    Args:
+        request: The pytest request object.
+    """
+
+    if request.config.getoption("sudo_user"):
+        hostname = request.config.getoption("hostname")
+        username = request.config.getoption("username")
+
+        assert isinstance(hostname, str)
+        assert isinstance(username, str)
+
+        _TestsCommon.prepare_host_for_sudo_tests(hostname, username=username)
