@@ -78,7 +78,7 @@ def test_permission_error_cpu(reader: _ReaderType, path_str: str, monkeypatch: p
         assert excinfo.value.attrs.get("cpu") == 3
         assert excinfo.value.attrs.get("path") == path
 
-class _DiscardFile(io.StringIO):
+class _DiscardFObj(io.StringIO):
     """A file object that drops writes, like a sysfs file the kernel does not change."""
 
     def write(self, s: str) -> int:
@@ -102,7 +102,7 @@ def test_verify_error_cpu(monkeypatch: pytest.MonkeyPatch):
             """Drop writes to the PM QoS sysfs file of CPU 2."""
 
             if Path(fpath) == path and mode != "r":
-                return _DiscardFile()
+                return _DiscardFObj()
             return orig_open(fpath, mode, su=su)
 
         monkeypatch.setattr(pman, "open", _open)

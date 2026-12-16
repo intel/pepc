@@ -43,14 +43,14 @@ def test_yaml_dump(tmp_path: Path):
     """
 
     yaml_dict: dict[str, Any] = {"key": "value"}
-    fobj = io.StringIO()
+    fobj: IO[str] = io.StringIO()
     YAML.dump(yaml_dict, fobj)
     _assert(fobj, "key: value")
 
     # Test dumping to a file defined by a path.
-    with (tmp_path / "test.yaml").open("w+", encoding="utf-8") as file_obj:
-        YAML.dump(yaml_dict, file_obj)
-        _assert(file_obj, "key: value")
+    with (tmp_path / "test.yaml").open("w+", encoding="utf-8") as fobj:
+        YAML.dump(yaml_dict, fobj)
+        _assert(fobj, "key: value")
 
     # Test additional options for dumping.
     yaml_dict = {"key": 1.238, "key2": None}
@@ -100,7 +100,7 @@ def test_yaml_load(tmp_path: Path):
         image: !path "/tmp/image"
 """
 
-    fobj = io.StringIO(yaml_str)
+    fobj: IO[str] = io.StringIO(yaml_str)
     yaml_dict = YAML.load(Path("/tmp/fake/path"), fobj=fobj)
     assert yaml_dict == {
         "cm": {
@@ -131,8 +131,8 @@ def test_yaml_load(tmp_path: Path):
         return path, io.StringIO(contents)
 
     path = tmp_path / "test.yaml"
-    with path.open("w+", encoding="utf-8") as file_obj:
-        file_obj.write(yaml_str)
+    with path.open("w+", encoding="utf-8") as fobj:
+        fobj.write(yaml_str)
 
     render: YAML.RenderTypedDict = {
         "func": _render_func,
@@ -182,12 +182,12 @@ include: "{tmp_path}/file3.yaml"
     sut2:
         cpus: 4"""
 
-    with (tmp_path / "file1.yaml").open("w+", encoding="utf-8") as file_obj1, \
-         (tmp_path / "file2.yaml").open("w+", encoding="utf-8") as file_obj2, \
-         (tmp_path / "file3.yaml").open("w+", encoding="utf-8") as file_obj3:
-        file_obj1.write(yaml_str1)
-        file_obj2.write(yaml_str2)
-        file_obj3.write(yaml_str3)
+    with (tmp_path / "file1.yaml").open("w+", encoding="utf-8") as fobj1, \
+         (tmp_path / "file2.yaml").open("w+", encoding="utf-8") as fobj2, \
+         (tmp_path / "file3.yaml").open("w+", encoding="utf-8") as fobj3:
+        fobj1.write(yaml_str1)
+        fobj2.write(yaml_str2)
+        fobj3.write(yaml_str3)
 
     yaml_dict = YAML.load(tmp_path / "file1.yaml")
     assert yaml_dict == {

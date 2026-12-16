@@ -81,7 +81,7 @@ def test_write_verify_int_failure_values(monkeypatch: pytest.MonkeyPatch):
         assert excinfo.value.attrs["expected"] == 2000
         assert excinfo.value.attrs["actual"] == 1000
 
-class _VanishedFile(io.StringIO):
+class _VanishedFObj(io.StringIO):
     """A file object that fails reads, like a sysfs file removed after it was opened."""
 
     def read(self, size: int | None = -1) -> str:
@@ -96,7 +96,7 @@ def test_read_file_vanished(monkeypatch: pytest.MonkeyPatch):
 
     with _TestsCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
-        monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _VanishedFile())
+        monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _VanishedFObj())
 
         assert sysfs_io.read(path, val_if_not_found="none") == "none"
 

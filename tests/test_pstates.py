@@ -438,7 +438,7 @@ def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
         for cpu, val, _ in epp.get_vals([1], mnames=("sysfs",)):
             assert (cpu, val) == (1, "power"), f"Unexpected EPP of CPU {cpu}: {val}"
 
-class _BusyFile(io.StringIO):
+class _BusyFObj(io.StringIO):
     """
     A file object that fails writes, like an EPP sysfs file that the kernel keeps fixed. Like a
     buffered local file, fail when the written data is flushed on close.
@@ -469,7 +469,7 @@ def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):
             """Fail writing the EPP sysfs file of CPU 0."""
 
             if str(path) == epp_path and mode != "r":
-                return _BusyFile()
+                return _BusyFObj()
             return orig_open(path, mode, su=su)
 
         monkeypatch.setattr(pman, "open", _open)
@@ -480,7 +480,7 @@ def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):
         assert "does not allow for changing it" in str(excinfo.value)
         assert excinfo.value.attrs.get("cpu") == 0
 
-class _DiscardFile(io.StringIO):
+class _DiscardFObj(io.StringIO):
     """A file object that drops writes, like a sysfs file the kernel does not change."""
 
     def write(self, s: str) -> int:
@@ -507,7 +507,7 @@ def test_max_freq_mismatch_turbo_hint(monkeypatch: pytest.MonkeyPatch):
             """Drop writes to the max. CPU frequency sysfs file of CPU 0."""
 
             if str(fpath) == path and mode != "r":
-                return _DiscardFile()
+                return _DiscardFObj()
             return orig_open(fpath, mode, su=su)
 
         monkeypatch.setattr(pman, "open", _open)
@@ -520,7 +520,7 @@ def test_max_freq_mismatch_turbo_hint(monkeypatch: pytest.MonkeyPatch):
         attrs = excinfo.value.attrs
         assert (attrs.get("expected"), attrs.get("actual")) == (3000000000, 3900000000)
 
-class _FailingFile(io.StringIO):
+class _FailingFObj(io.StringIO):
     """A file object that fails reads, like an ACPI CPPC sysfs file the kernel cannot read."""
 
     def read(self, size: int | None = -1) -> str:
@@ -545,7 +545,7 @@ def test_cppc_read_errors(monkeypatch: pytest.MonkeyPatch):
             """Fail reading CPU 0 with an I/O error and CPU 1 with a permission error."""
 
             if str(path) == base % 0:
-                return _FailingFile()
+                return _FailingFObj()
             if str(path) == base % 1:
                 raise ErrorPermissionDenied(f"Cannot open '{path}': Permission denied")
             return orig_open(path, mode, su=su)
