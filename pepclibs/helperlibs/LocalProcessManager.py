@@ -437,7 +437,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _open(self, path: str | Path, mode: str) -> IO:
         """Refer to 'ProcessManagerBase._open()'."""
 
-        # pylint: disable=consider-using-with,unspecified-encoding
+        # pylint: disable=consider-using-with
 
         errmsg = f"Failed to open file '{path}' with mode '{mode}': "
         try:

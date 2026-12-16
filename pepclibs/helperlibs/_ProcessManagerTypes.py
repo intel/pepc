@@ -89,10 +89,6 @@ class ProcWaitResultNoJoinType(NamedTuple):
 
 ProcWaitResultType = Union[ProcWaitResultJoinType, ProcWaitResultNoJoinType]
 
-# Protocol methods require '...' after docstrings to satisfy Pylance. But Pylint flags this as
-# unnecessary '...', so disable the "unnecessary-ellipsis" warning for the entire file.
-# pylint: disable=unnecessary-ellipsis
-
 class ProcessProtocol(Protocol):
     """
     Protocol describing the public interface of a process object.

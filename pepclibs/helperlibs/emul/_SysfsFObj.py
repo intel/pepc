@@ -22,7 +22,6 @@ from __future__ import annotations
 from pepclibs.helperlibs.emul import _EmulFObj
 
 
-# pylint: disable-next=inherit-non-class
 class SysfsFObj(_EmulFObj.EmulFObj[str]):
     """
     A file object of an emulated sysfs file. A write replaces the file contents, like in sysfs.
