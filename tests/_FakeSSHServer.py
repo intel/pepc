@@ -134,6 +134,7 @@ class _ServerInterface(paramiko.ServerInterface):
     def __init__(self,
                  unfreeze: threading.Event | None,
                  exec_cmds: list[str],
+                 exec_chans: list[paramiko.Channel],
                  exit_signal: str = "",
                  hang_cmds: int = 0,
                  intsh: bool = False):
@@ -144,6 +145,7 @@ class _ServerInterface(paramiko.ServerInterface):
             unfreeze: If not 'None', SFTP subsystem requests wait for this event, like a frozen
                       host.
             exec_cmds: The list to append the commands of the exec requests to.
+            exec_chans: The list to append the channels of the exec requests to.
             exit_signal: Same as in 'FakeSSHServer.__init__()'.
             hang_cmds: Same as in 'FakeSSHServer.__init__()'.
             intsh: Same as in 'FakeSSHServer.__init__()'.
@@ -151,6 +153,7 @@ class _ServerInterface(paramiko.ServerInterface):
 
         self._unfreeze = unfreeze
         self._exec_cmds = exec_cmds
+        self._exec_chans = exec_chans
         self._exit_signal = exit_signal
         self._hang_cmds = hang_cmds
         self._intsh = intsh
@@ -259,6 +262,7 @@ class _ServerInterface(paramiko.ServerInterface):
         """
 
         self._exec_cmds.append(command.decode())
+        self._exec_chans.append(channel)
         channel.sendall(b"1\n")
 
         if self._intsh and command.endswith(b"'sh -s'"):
@@ -313,6 +317,8 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self.unfreeze = threading.Event()
         # The commands of the exec requests, in the order the server got them.
         self.exec_cmds: list[str] = []
+        # The channels of the exec requests, in the same order.
+        self.exec_chans: list[paramiko.Channel] = []
 
         self._freeze_subsystem = freeze_subsystem
         self._exit_signal = exit_signal
@@ -393,8 +399,9 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self._transport = transport
 
         unfreeze = self.unfreeze if self._freeze_subsystem else None
-        server = _ServerInterface(unfreeze, self.exec_cmds, exit_signal=self._exit_signal,
-                                  hang_cmds=self._hang_cmds, intsh=self._intsh)
+        server = _ServerInterface(unfreeze, self.exec_cmds, self.exec_chans,
+                                  exit_signal=self._exit_signal, hang_cmds=self._hang_cmds,
+                                  intsh=self._intsh)
         transport.start_server(server=server)
 
         while transport.is_active():

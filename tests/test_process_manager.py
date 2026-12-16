@@ -658,6 +658,11 @@ def test_stdin(params: CommonTestParamsTypedDict):
         assert "standard input" in errmsg and "cat" in errmsg, \
                f"The error message does not name the standard input and the command:\n{errmsg}"
 
+        # 'cat' exits when it reads end of file.
+        res = proc.wait(timeout=_TIMEOUT, join=True)
+    assert res.exitcode == 0
+    assert res.stdout == "line 1\n"
+
 def test_stdin_not_available(tmp_path: Path):
     """
     Test that 'write_stdin()' raises 'ErrorNotSupported' and 'close_stdin()' does nothing for a

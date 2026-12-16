@@ -433,8 +433,9 @@ def test_ssh_read_vanished_file(tmp_path: Path):
 
 def test_ssh_stdin(tmp_path: Path):
     """
-    Test that 'write_stdin()' writes to the SSH channel and raises 'Error', with the command in the
-    message, after 'close_stdin()'.
+    Test that 'write_stdin()' writes to the SSH channel, that 'close_stdin()' sends end of file to
+    the command, and that 'write_stdin()' raises 'Error', with the command in the message, after
+    'close_stdin()'.
     """
 
     with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
@@ -442,6 +443,12 @@ def test_ssh_stdin(tmp_path: Path):
          pman.run_async("sleep 100", intsh=False) as proc:
         proc.write_stdin(b"line 1\n")
         proc.close_stdin()
+
+        chan = server.exec_chans[0]
+        deadline = time.monotonic() + 5
+        while not chan.eof_received and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert chan.eof_received, "The server got no end of file after 'close_stdin()'"
 
         # Closing again does nothing.
         proc.close_stdin()
