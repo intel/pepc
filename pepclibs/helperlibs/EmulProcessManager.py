@@ -44,7 +44,7 @@ from pepclibs.helperlibs.emul import (
     _DevMSREmulPath,
     _EmulFObj,
     _EmulPath,
-    _EPBEmulFile,
+    _EPBFObj,
     _SysfsFObj,
     _TPMIEmulPath,
 )
@@ -93,7 +93,7 @@ def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
     """
 
     if path.endswith("/energy_perf_bias"):
-        return _EPBEmulFile.EPBFileIO
+        return _EPBFObj.EPBFObj
     if path.endswith("pcie_aspm/parameters/policy"):
         return _ASPMPolicyEmulFile.ASPMPolicyFileIO
     if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):

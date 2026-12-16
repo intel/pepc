@@ -18,15 +18,15 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     | path: /sys/.../energy_perf_bias      |   | <basedir>/sys/.../energy_perf_bias       |
     | readonly: False                      |   | Holds the contents, for example "6".     |
     | fullpath: the backing file           |-->|                                          |
-    | fileio_cls: EPBFileIO                |   +------------------------------------------+
+    | fileio_cls: EPBFObj                  |   +------------------------------------------+
     +--------------------------------------+                         ^
         |                                                            |
         | Each 'open()' returns a new opened emulated file.          |
         v                                                            |
     +--------------------------------------+                         |
-    | EPBFileIO, mode "r", position 0      |-------------------------+
+    | EPBFObj, mode "r", position 0        |-------------------------+
     +--------------------------------------+   Reads and writes go to the backing file, with
-    | EPBFileIO, mode "w", position 2      |   the kernel behavior on top, for example
+    | EPBFObj, mode "w", position 2        |   the kernel behavior on top, for example
     +--------------------------------------+   'write("power")' stores "15".
 
 In kernel terms, the emulated file is the inode, the opened emulated file is the 'struct file', and

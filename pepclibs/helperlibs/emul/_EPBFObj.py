@@ -7,12 +7,12 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'EPBFileIO' class to emulate EPB sysfs files, for example
+Provide 'EPBFObj' class to emulate EPB sysfs files, for example
 '/sys/devices/system/cpu/cpu10/power/energy_perf_bias'.
 
 Public classes overview.
 
-    - 'EPBFileIO' - an opened emulated EPB sysfs file.
+    - 'EPBFObj' - an opened emulated EPB sysfs file.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ _EPB_POLICIES: Final = MappingProxyType({
     "power": 15,
 })
 
-class EPBFileIO(_SysfsFObj.SysfsFObj):
+class EPBFObj(_SysfsFObj.SysfsFObj):
     """
     An opened emulated EPB sysfs file. A write accepts an EPB value or an EPB policy name.
 
