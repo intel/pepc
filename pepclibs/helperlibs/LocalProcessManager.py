@@ -108,7 +108,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
         self.pman: LocalProcessManager
         self.pobj: subprocess.Popen
         self._stdin: IO[bytes] | None
-        self.streams: list[IO[bytes]]
+        self._streams: list[IO[bytes] | None]
 
         # Whether the process was started in a new process group.
         self.newgrp = False
@@ -119,6 +119,11 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """Refer to 'ProcessBase._fetch_stream_data()'."""
 
+        stream = self._streams[streamid]
+        if not stream:
+            # The stream is closed or was never a pipe, no data.
+            return b""
+
         retries = 0
         max_retries = 16
 
@@ -126,7 +131,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
             retries += 1
 
             try:
-                return self._streams[streamid].read(size)
+                return stream.read(size)
             except BaseException as err:
                 if getattr(err, "errno", None) == errno.EAGAIN:
                     continue

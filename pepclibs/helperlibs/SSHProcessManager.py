@@ -166,7 +166,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self.pman: SSHProcessManager
         self.pobj: paramiko.Channel
         self._stdin: paramiko.ChannelFile
-        self.streams: list[Callable[[int], bytes]]
+        self._streams: list[Callable[[int], bytes]]
 
         # The SSH transport of the channel, the SSH connection the process runs over.
         self._transport = pobj.get_transport()
