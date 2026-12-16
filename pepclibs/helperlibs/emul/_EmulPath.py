@@ -18,7 +18,7 @@ An emulated file has three parts. The diagram shows them for an EPB sysfs file.
     | path: /sys/.../energy_perf_bias      |   | <basedir>/sys/.../energy_perf_bias       |
     | readonly: False                      |   | Holds the contents, for example "6".     |
     | fullpath: the backing file           |-->|                                          |
-    | fileio_cls: EPBFObj                  |   +------------------------------------------+
+    | fobj_cls: EPBFObj                    |   +------------------------------------------+
     +--------------------------------------+                         ^
         |                                                            |
         | Each 'open()' returns a new opened emulated file.          |
@@ -63,8 +63,8 @@ class EmulPath:
 
     An object of this class is not a file object. It holds the path, whether the file is read-only,
     and the backing file. 'open()' opens the backing file and returns a new opened emulated file
-    object of the 'fileio_cls' class, which models the kernel behavior of the file. Subclasses
-    model files that keep state across 'open()' calls.
+    object of the 'fobj_cls' class, which models the kernel behavior of the file. Subclasses model
+    files that keep state across 'open()' calls.
 
     Public methods overview.
 
@@ -76,7 +76,7 @@ class EmulPath:
                  basepath: Path,
                  readonly: bool = False,
                  data: str = "",
-                 fileio_cls: type[_EmulFObj.EmulFObj[Any]] = _EmulFObj.EmulFObj):
+                 fobj_cls: type[_EmulFObj.EmulFObj[Any]] = _EmulFObj.EmulFObj):
         """
         Initialize a class instance.
 
@@ -85,13 +85,13 @@ class EmulPath:
             basepath: Path to the base directory (where the emulated files are stored).
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
-            fileio_cls: The class of the opened emulated file objects.
+            fobj_cls: The class of the opened emulated file objects.
         """
 
         self.path = path
         self.basepath = basepath
         self.readonly = readonly
-        self._fileio_cls = fileio_cls
+        self._fobj_cls = fobj_cls
 
         # Note about 'lstrip()': 'self.path' is usually an absolute path starting with '/', and
         # joining it directly with 'self.basepath' would ignore the base path. For example,
@@ -145,7 +145,7 @@ class EmulPath:
 
         return fobj
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
+    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
         Create the opened emulated file object for the file object of the backing file.
 
@@ -156,10 +156,10 @@ class EmulPath:
                      'ProcessManagerFObjBase.__init__()'.
 
         Returns:
-            An object of the 'fileio_cls' class.
+            An object of the 'fobj_cls' class.
         """
 
-        return self._fileio_cls(fobj, str(self.path), mode, hostmsg)
+        return self._fobj_cls(fobj, str(self.path), mode, hostmsg)
 
     def open(self, mode: str, hostmsg: str) -> _EmulFObj.EmulFObj[Any]:
         """
@@ -189,7 +189,7 @@ class EmulPath:
         # Do not leak the backing file if creating the opened emulated file fails, including on
         # Ctrl-C.
         try:
-            return self._create_fileio(fobj, mode, hostmsg)
+            return self._create_fobj(fobj, mode, hostmsg)
         except BaseException:
             fobj.close()
             raise

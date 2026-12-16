@@ -165,6 +165,6 @@ class DevMSREmulPath(_EmulPath.EmulPath):
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to prepare MSR file '{self.fullpath}':\n{errmsg}") from err
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
-        """Refer to '_EmulPath.EmulPath._create_fileio()'."""
+    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> DevMSRFObj:
+        """Refer to '_EmulPath.EmulPath._create_fobj()'."""
         return DevMSRFObj(fobj, str(self.path), mode, hostmsg, self._addrs)

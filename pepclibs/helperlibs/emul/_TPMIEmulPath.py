@@ -215,8 +215,8 @@ class TPMIEmulPath(_EmulPath.EmulPath):
             raise Error(f"Failed to build 'mem_dump' file map from '{self._md_fullpath}':\n"
                         f"{errmsg}") from err
 
-    def _create_fileio(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
-        """Refer to '_EmulPath.EmulPath._create_fileio()'."""
+    def _create_fobj(self, fobj: IO, mode: str, hostmsg: str) -> TPMIFObj:
+        """Refer to '_EmulPath.EmulPath._create_fobj()'."""
 
         if not self._md_fullpath.exists():
             raise Error(f"No 'mem_dump' TPMI file found at '{self._md_fullpath}'")

@@ -80,7 +80,7 @@ _DEFAULT_HOSTNAME: Final = "emulated_host"
 # Byte order of MSR values in emulated '/dev/cpu/<N>/msr' files.
 _CPU_BYTEORDER: Final = "little"
 
-def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
+def _get_fobj_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
     """
     Return the 'EmulFObj' class for an emulated file without state across 'open()' calls.
 
@@ -132,9 +132,8 @@ def _get_emul_path(path: str,
     if not path.startswith("/sys/") and path.endswith("/msr"):
         return _DevMSREmulPath.DevMSREmulPath(Path(path), basepath, readonly=readonly, data=data)
 
-    fileio_cls = _get_fileio_cls(path)
-    return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data,
-                              fileio_cls=fileio_cls)
+    fobj_cls = _get_fobj_cls(path)
+    return _EmulPath.EmulPath(Path(path), basepath, readonly=readonly, data=data, fobj_cls=fobj_cls)
 
 class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     """
