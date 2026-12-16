@@ -48,6 +48,9 @@ if typing.TYPE_CHECKING:
 # Maximum time in seconds to wait for the test processes to start or to exit.
 _WAIT_TIMEOUT: Final = 5
 
+# The Linux capability number of 'CAP_SYS_PTRACE'.
+_CAP_SYS_PTRACE: Final = 19
+
 def _find_procs(secs: int, pman: ProcessManagerType) -> list[tuple[int, str]]:
     """
     Find the test processes, which are the processes that have 'sleep <secs>' in the command line.
@@ -751,6 +754,24 @@ def test_su_fake():
         wait_state = ProcHelpers.get_wait_state(1, pman=pman, su=True)
         assert wait_state == empty_state, f"Bad wait state {wait_state}, expected {empty_state}"
 
+def _su_has_cap_sys_ptrace(pman: ProcessManagerType) -> bool:
+    """
+    Check whether the superuser has 'CAP_SYS_PTRACE'.
+
+    Reading '/proc/<pid>/io' of a process of another user requires it, and the superuser in a
+    container may not have it.
+
+    Args:
+        pman: The process manager to check on.
+
+    Returns:
+        True if the superuser has 'CAP_SYS_PTRACE', False otherwise.
+    """
+
+    stdout, _ = pman.run_verify("grep CapEff: /proc/self/status", su=True)
+    capeff = Trivial.str_to_int(stdout.split()[1], base=16, what="'CapEff' of the superuser")
+    return bool(capeff & (1 << _CAP_SYS_PTRACE))
+
 def test_su(params: _TestParamsTypedDict, secs: int):
     """
     Test that the process helpers read the files of a process with 'su=True' when superuser
@@ -761,14 +782,18 @@ def test_su(params: _TestParamsTypedDict, secs: int):
     pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
 
     if pman.has_su():
-        counters = ProcHelpers.get_io_counters(pid, pman=pman, su=True)
-        assert counters["syscr"] >= 0, f"Bad I/O counters: {counters}"
+        if pman.is_superuser() or _su_has_cap_sys_ptrace(pman):
+            counters = ProcHelpers.get_io_counters(pid, pman=pman, su=True)
+            assert counters["syscr"] >= 0, f"Bad I/O counters: {counters}"
+        else:
+            with pytest.raises(ErrorPermissionDenied):
+                ProcHelpers.get_io_counters(pid, pman=pman, su=True)
 
         wait_state = ProcHelpers.get_wait_state(pid, pman=pman, su=True)
         assert wait_state["state"] == "S (sleeping)", f"Bad state of 'sleep': {wait_state}"
 
-        # The kernel provides the stack only with 'CONFIG_STACKTRACE'.
-        if pman.exists(f"/proc/{pid}/stack"):
+        # The stack needs 'CONFIG_STACKTRACE' and capabilities that a container may not have.
+        if pman.run(f"cat /proc/{pid}/stack", su=True).exitcode == 0:
             assert wait_state["stack"], f"No kernel stack with superuser privileges: {wait_state}"
     else:
         with pytest.raises(ErrorPermissionDenied):

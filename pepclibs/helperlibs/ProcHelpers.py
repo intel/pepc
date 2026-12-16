@@ -527,13 +527,15 @@ def get_io_counters(pid: int,
         ErrorNotFound: The process does not exist.
         ErrorNotSupported: The kernel does not provide '/proc/<pid>/io'.
         ErrorPermissionDenied: No permissions to read the I/O counters, which requires being the
-                               superuser or the owner of the process, or 'su' is 'True' and
-                               'sudo' cannot be used without a password.
+                               owner of the process or the superuser with 'CAP_SYS_PTRACE', or
+                               'su' is 'True' and 'sudo' cannot be used without a password.
         ErrorBadFormat: The contents of '/proc/<pid>/io' are malformed.
 
     Notes:
         - A zombie process, which exited but was not reaped by its parent, still has the I/O
           counters, but only the superuser can read them.
+        - The superuser in a container may not have 'CAP_SYS_PTRACE', for example in a Docker
+          container by default.
         - With the 'hidepid=2' or 'hidepid=invisible' mount option of '/proc', a process of another
           user does not exist for a user that is not the superuser, unless 'su' is 'True'.
     """
@@ -609,9 +611,9 @@ def get_wait_state(pid: int,
         ErrorBadFormat: '/proc/<pid>/status' has no 'State:' line.
 
     Notes:
-        - Reading the kernel stack requires superuser privileges, and the kernel provides it only
-          with 'CONFIG_STACKTRACE'. The 'stack' value is an empty string when the stack is not
-          available.
+        - Reading the kernel stack requires superuser privileges with 'CAP_SYS_ADMIN', and the
+          kernel provides it only with 'CONFIG_STACKTRACE'. The 'stack' value is an empty string
+          when the stack is not available, for example in a Docker container by default.
         - The kernel shows "0" in '/proc/<pid>/wchan' when the process runs or when it hides the
           function from the user. Depending on the kernel version, a kernel without
           'CONFIG_KALLSYMS' shows "0" or does not provide the file. The 'wchan' value is an empty
