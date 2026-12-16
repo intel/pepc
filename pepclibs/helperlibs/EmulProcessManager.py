@@ -38,7 +38,7 @@ from pathlib import Path
 from pepclibs.helperlibs import YAML, LocalProcessManager, Logging, Trivial
 from pepclibs.helperlibs.emul import (
     EmulCommon,
-    _ASPMPolicyEmulFile,
+    _ASPMPolicyFObj,
     _CPUFreqEmulFile,
     _CPUOnlineEmulPath,
     _DevMSREmulPath,
@@ -95,7 +95,7 @@ def _get_fileio_cls(path: str) -> type[_EmulFObj.EmulFObj[Any]]:
     if path.endswith("/energy_perf_bias"):
         return _EPBFObj.EPBFObj
     if path.endswith("pcie_aspm/parameters/policy"):
-        return _ASPMPolicyEmulFile.ASPMPolicyFileIO
+        return _ASPMPolicyFObj.ASPMPolicyFObj
     if path.startswith("/sys/devices/system/cpu/cpufreq/policy"):
         if path.endswith("/scaling_governor"):
             return _CPUFreqEmulFile.ScalingGovernorFileIO

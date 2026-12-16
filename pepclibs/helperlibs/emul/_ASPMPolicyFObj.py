@@ -7,12 +7,12 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'ASPMPolicyFileIO' class to emulate the global PCI ASPM policy file
+Provide 'ASPMPolicyFObj' class to emulate the global PCI ASPM policy file
 ('/sys/module/pcie_aspm/parameters/policy').
 
 Public classes overview.
 
-    - 'ASPMPolicyFileIO' - the opened emulated global PCI ASPM policy file.
+    - 'ASPMPolicyFObj' - the opened emulated global PCI ASPM policy file.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pepclibs.helperlibs.Exceptions import Error
 
 
 # pylint: disable-next=inherit-non-class
-class ASPMPolicyFileIO(_EmulFObj.EmulFObj[str]):
+class ASPMPolicyFObj(_EmulFObj.EmulFObj[str]):
     """
     The opened emulated global PCI ASPM policy file. A write selects one of the listed policies.
 
