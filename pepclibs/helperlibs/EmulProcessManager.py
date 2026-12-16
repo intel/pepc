@@ -46,7 +46,7 @@ from pepclibs.helperlibs.emul import (
     _EmulPath,
     _EPBEmulFile,
     _GeneralRWSysfsEmulFile,
-    _TPMIEmulFile,
+    _TPMIEmulPath,
 )
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
@@ -126,7 +126,7 @@ def _get_emul_path(path: str,
         return _CPUOnlineEmulPath.CPUOnlineEmulPath(Path(path), basepath, readonly=readonly,
                                                     data=data)
     if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
-        return _TPMIEmulFile.TPMIEmulFile(Path(path), basepath, readonly=readonly, data=data)
+        return _TPMIEmulPath.TPMIEmulPath(Path(path), basepath, readonly=readonly, data=data)
 
     # Sysfs files named 'msr' are regular sysfs files, not MSR device files.
     if not path.startswith("/sys/") and path.endswith("/msr"):

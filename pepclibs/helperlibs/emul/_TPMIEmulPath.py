@@ -6,12 +6,12 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'TPMIEmulFile' class to emulate TPMI debugfs 'mem_write' files.
+Provide 'TPMIEmulPath' class to emulate TPMI debugfs 'mem_write' files.
 
 Public classes overview.
 
     - 'TPMIFileIO' - an opened emulated TPMI debugfs 'mem_write' file.
-    - 'TPMIEmulFile' - an emulated TPMI debugfs 'mem_write' file.
+    - 'TPMIEmulPath' - an emulated TPMI debugfs 'mem_write' file.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
             mode: Same as in 'ProcessManagerFileBase.__init__()'.
             hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
             md_fullpath: The backing file of the 'mem_dump' file.
-            mdmap: The 'mem_dump' file map, same as 'TPMIEmulFile._mdmap'.
+            mdmap: The 'mem_dump' file map, same as 'TPMIEmulPath._mdmap'.
         """
 
         super().__init__(fobj, path, mode, hostmsg)
@@ -117,16 +117,17 @@ class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
 
         return len(data)
 
-class TPMIEmulFile(_EmulPath.EmulPath):
+class TPMIEmulPath(_EmulPath.EmulPath):
     """
-    Emulate TPMI 'mem_write' debugfs files.
+    An emulated TPMI debugfs 'mem_write' file.
 
     Writes to TPMI 'mem_write' files follow the format: <instance>,<offset>,<value>. In case of real
     hardware, the writes are consumed by the hardware. Writes update the TPMI memory buffer, and
     become visible via the corresponding 'mem_dump' debugfs file. The 'mem_dump' file contains a
     structured hexdump representing TPMI data for all instances.
 
-    The goal of this class is to update the 'mem_dump' file when a 'mem_write' file is written to.
+    This class keeps the map of the 'mem_dump' file. The opened emulated 'mem_write' files use the
+    map to update the 'mem_dump' file on writes.
 
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
 
