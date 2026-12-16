@@ -389,6 +389,10 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.has_passwdless_sudo()'."""
         ...
 
+    def has_su(self) -> bool:
+        """Refer to 'ProcessManagerBase.has_su()'."""
+        ...
+
     def rsync(self,
               src: str | Path,
               dst: str | Path,

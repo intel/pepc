@@ -469,7 +469,7 @@ def test_run_detached_su(params: CommonTestParamsTypedDict):
     """Test the 'su' argument of the 'run_detached()' method."""
 
     pman = params["pman"]
-    if not pman.is_superuser() and not pman.has_passwdless_sudo():
+    if not pman.has_su():
         pytest.skip("No root access or passwordless sudo available")
 
     tmpdir = pman.mkdtemp()

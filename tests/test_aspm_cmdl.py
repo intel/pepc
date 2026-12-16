@@ -104,7 +104,7 @@ def test_aspm_config(params: CommonTestParamsTypedDict):
     # Display the current ASPM policy without changing it.
     _PropsCommonCmdl.run_pepc("aspm config --policy", pman)
 
-    if not pman.is_superuser() and not pman.has_passwdless_sudo():
+    if not pman.has_su():
         pytest.skip("Superuser or passwordless sudo access is required")
 
     for option in good:
@@ -206,7 +206,7 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
     _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm --device {device}", pman)
     _PropsCommonCmdl.run_pepc(f"aspm config --policy --l1-aspm --device {device}", pman)
 
-    if not pman.is_superuser() and not pman.has_passwdless_sudo():
+    if not pman.has_su():
         pytest.skip("Superuser or passwordless sudo access is required")
 
     # Toggle through all valid state values.

@@ -945,7 +945,7 @@ def test_file_ops_shell_metachars(params: CommonTestParamsTypedDict):
         fobj.write("data")
     with pman.open(lsdir_dir / "new\nline", "w") as fobj:
         fobj.write("data")
-    su_vals = (False, True) if pman.is_superuser() or pman.has_passwdless_sudo() else (False,)
+    su_vals = (False, True) if pman.has_su() else (False,)
     for su in su_vals:
         names = [info["name"] for info in pman.lsdir(lsdir_dir, sort_by="alphabetic", su=su)]
         assert names == sorted([name, "new\nline"])
@@ -969,7 +969,7 @@ def test_open(params: CommonTestParamsTypedDict):
     test_file = tmpdir / "test.txt"
 
     su_vals: tuple[bool, ...]
-    if pman.is_superuser() or pman.has_passwdless_sudo():
+    if pman.has_su():
         su_vals = (False, True)
     else:
         su_vals = (False,)
@@ -1564,7 +1564,7 @@ def test_no_trailing_newline(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    have_su = pman.is_superuser() or pman.has_passwdless_sudo()
+    have_su = pman.has_su()
 
     # Write a file where the last line has no trailing newline.
     tmpdir = pman.mkdtemp()
@@ -1593,7 +1593,7 @@ def test_compound_command(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    have_su = pman.is_superuser() or pman.has_passwdless_sudo()
+    have_su = pman.has_su()
 
     for intsh in (True, False):
         for su in (False, True):
@@ -1620,11 +1620,14 @@ def test_compound_command(params: CommonTestParamsTypedDict):
             assert stderr == "", f"intsh={intsh}, su={su}"
 
 def test_su_available(params: CommonTestParamsTypedDict):
-    """Test that 'su=True' succeeds when root access or passwordless sudo is available."""
+    """
+    Test that 'has_su()' reports whether root access or passwordless sudo is available, and that
+    'su=True' succeeds when it is.
+    """
 
     pman = params["pman"]
 
-    # Determine whether 'su=True' is expected to succeed.
+    # Determine whether 'su=True' is expected to succeed, without the process manager methods.
     if not pman.is_remote and Trivial.is_root():
         su_must_work = True
     elif pman.is_remote:
@@ -1636,6 +1639,11 @@ def test_su_available(params: CommonTestParamsTypedDict):
     if not su_must_work:
         _, _, exitcode = pman.run("sudo -n true")
         su_must_work = exitcode == 0
+
+    has_su = pman.has_su()
+    assert has_su == su_must_work, \
+           f"'has_su()' returned {has_su}, but root access or passwordless sudo is " \
+           f"{'available' if su_must_work else 'not available'}{pman.hostmsg}"
 
     if not su_must_work:
         pytest.skip("No root access or passwordless sudo available")
@@ -1674,7 +1682,7 @@ def test_run_su_exitcode(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    have_su = pman.is_superuser() or pman.has_passwdless_sudo()
+    have_su = pman.has_su()
 
     for intsh in (True, False):
         for su in (False, True):
@@ -1689,7 +1697,7 @@ def test_run_verify_cwd_env(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    have_su = pman.is_superuser() or pman.has_passwdless_sudo()
+    have_su = pman.has_su()
 
     tmpdir = pman.mkdtemp()
     special_dir = tmpdir / "dir \"x\" $HOME `id`"
@@ -1831,7 +1839,7 @@ def test_read_short(params: CommonTestParamsTypedDict):
         fobj.write(contents)
 
     su_vals: tuple[bool, ...]
-    if pman.is_superuser() or pman.has_passwdless_sudo():
+    if pman.has_su():
         su_vals = (False, True)
     else:
         su_vals = (False,)

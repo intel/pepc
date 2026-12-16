@@ -858,6 +858,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         - 'set_default_timeout()' - set the default timeout.
         - 'has_passwdless_sudo()' - check if 'sudo' works without a password.
         - 'is_superuser()' - check if operations run as a superuser.
+        - 'has_su()' - check if operations with 'su=True' can run with superuser privileges.
         - 'get_python_path()' - return the path to the Python interpreter.
         - 'time_time()' - return the current time in seconds since the epoch.
         - 'get_envar()' - return the value of an environment variable.
@@ -1025,6 +1026,21 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         if self._is_root is None:
             self._is_root = self._check_is_root()
         return self._is_root
+
+    def has_su(self) -> bool:
+        """
+        Check if operations with 'su=True' can run with superuser privileges, that is, the process
+        manager operations run as a superuser or 'sudo' works without a password.
+
+        Returns:
+            True if operations with 'su=True' can run, False otherwise.
+
+        Raises:
+            ErrorTimeOut: Failed to determine the superuser status or whether passwordless 'sudo'
+                          is available.
+        """
+
+        return self.is_superuser() or self.has_passwdless_sudo()
 
     @staticmethod
     def _check_env(env: dict[str, str] | None) -> None:
@@ -1771,7 +1787,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             su: Whether to open the file with superuser privileges.
         """
 
-        if su and not self.is_superuser() and not self.has_passwdless_sudo():
+        if su and not self.has_su():
             raise ErrorPermissionDenied(f"Cannot open file '{path}' with superuser privileges: "
                                         f"No superuser access{self.hostmsg} and 'sudo' cannot be "
                                         f"used without a password")

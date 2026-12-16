@@ -685,7 +685,7 @@ def test_get_wait_state_zombie(params: _TestParamsTypedDict, secs: int):
     zombie_pid = _wait_for_child(pid, pman)
 
     su_vals: tuple[bool, ...] = (False,)
-    if pman.is_superuser() or pman.has_passwdless_sudo():
+    if pman.has_su():
         su_vals = (False, True)
 
     for su in su_vals:
@@ -760,7 +760,7 @@ def test_su(params: _TestParamsTypedDict, secs: int):
     pman = params["pman"]
     pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
 
-    if pman.is_superuser() or pman.has_passwdless_sudo():
+    if pman.has_su():
         counters = ProcHelpers.get_io_counters(pid, pman=pman, su=True)
         assert counters["syscr"] >= 0, f"Bad I/O counters: {counters}"
 
