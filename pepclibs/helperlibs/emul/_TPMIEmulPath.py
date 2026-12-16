@@ -33,7 +33,7 @@ class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
     An opened emulated TPMI debugfs 'mem_write' file. A write updates the 'mem_dump' file instead of
     the 'mem_write' file.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 
@@ -48,10 +48,10 @@ class TPMIFileIO(_EmulFileIO.EmulFileIO[str]):
         Initialize a class instance.
 
         Args:
-            fobj: Same as in 'ProcessManagerFileBase.__init__()'.
-            path: Same as in 'ProcessManagerFileBase.__init__()'.
-            mode: Same as in 'ProcessManagerFileBase.__init__()'.
-            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            fobj: Same as in 'ProcessManagerFObjBase.__init__()'.
+            path: Same as in 'ProcessManagerFObjBase.__init__()'.
+            mode: Same as in 'ProcessManagerFObjBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFObjBase.__init__()'.
             md_fullpath: The backing file of the 'mem_dump' file.
             mdmap: The 'mem_dump' file map, same as 'TPMIEmulPath._mdmap'.
         """

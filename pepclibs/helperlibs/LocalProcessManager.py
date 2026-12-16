@@ -32,7 +32,7 @@ import typing
 from pathlib import Path
 from typing import AnyStr
 
-from pepclibs.helperlibs import Logging, Trivial, _ProcessManagerBase, _ProcessManagerFileBase
+from pepclibs.helperlibs import Logging, Trivial, _ProcessManagerBase, _ProcessManagerFObjBase
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorExists,
@@ -54,11 +54,11 @@ if typing.TYPE_CHECKING:
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # pylint: disable-next=inherit-non-class
-class LocalFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
+class LocalFile(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
     A file on the local host, opened by 'LocalProcessManager'.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview. Unlike in the base class, 'isatty()' and 'fileno()' call the same methods of the
     underlying file object.
     """

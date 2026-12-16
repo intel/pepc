@@ -153,7 +153,7 @@ class EmulPath:
             fobj: The file object of the backing file.
             mode: The mode the backing file was opened with.
             hostmsg: The host description for messages, same as in
-                     'ProcessManagerFileBase.__init__()'.
+                     'ProcessManagerFObjBase.__init__()'.
 
         Returns:
             An object of the 'fileio_cls' class.
@@ -169,7 +169,7 @@ class EmulPath:
             mode: The mode in which to open the file, similar to the 'mode' argument of the built-in
                   Python 'open()' function.
             hostmsg: The host description for messages, same as in
-                     'ProcessManagerFileBase.__init__()'.
+                     'ProcessManagerFObjBase.__init__()'.
 
         Returns:
             The opened emulated file object.

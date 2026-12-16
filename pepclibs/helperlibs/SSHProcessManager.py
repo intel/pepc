@@ -49,7 +49,7 @@ from pepclibs.helperlibs import (
     Logging,
     Trivial,
     _ProcessManagerBase,
-    _ProcessManagerFileBase,
+    _ProcessManagerFObjBase,
 )
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -655,11 +655,11 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         self.pid = int(pid)
 
 # pylint: disable-next=inherit-non-class
-class SSHFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
+class SSHFile(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
     A file on a remote host, opened via SFTP by 'SSHProcessManager'.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
 
     Notes:
@@ -682,9 +682,9 @@ class SSHFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
 
         Args:
             fobj: The paramiko SFTP file object to wrap.
-            path: Same as in 'ProcessManagerFileBase.__init__()'.
-            mode: Same as in 'ProcessManagerFileBase.__init__()'.
-            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            path: Same as in 'ProcessManagerFObjBase.__init__()'.
+            mode: Same as in 'ProcessManagerFObjBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFObjBase.__init__()'.
             chan: The channel of the SFTP session of the file.
             get_timeout: A callable returning the timeout for the remote host replies, in seconds.
             drop_sftp: A callable closing the SFTP session of the file.
@@ -719,9 +719,9 @@ class SSHFile(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
         Call a method of the underlying file object with a timeout and translate its exceptions.
 
         Args:
-            method: Same as in 'ProcessManagerFileBase._call()'.
-            func: Same as in 'ProcessManagerFileBase._call()'.
-            *args: Same as in 'ProcessManagerFileBase._call()'.
+            method: Same as in 'ProcessManagerFObjBase._call()'.
+            func: Same as in 'ProcessManagerFObjBase._call()'.
+            *args: Same as in 'ProcessManagerFObjBase._call()'.
 
         Returns:
             The value 'func' returns.

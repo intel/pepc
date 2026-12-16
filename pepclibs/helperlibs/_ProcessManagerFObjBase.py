@@ -6,13 +6,17 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide 'ProcessManagerFileBase', the base class for file objects that process managers return
+Provide 'ProcessManagerFObjBase', the base class for file objects that process managers return
 from 'open()' and 'openb()'.
 
 Public classes overview.
 
-    - 'ProcessManagerFileBase' - the base class for the file objects that process managers return
+    - 'ProcessManagerFObjBase' - the base class for the file objects that process managers return
                                  from 'open()' and 'openb()'.
+
+Naming conventions:
+    - 'fobj': A file object. Class names use 'FObj' for the same term, for example
+      'ProcessManagerFObjBase'.
 """
 
 from __future__ import annotations
@@ -28,13 +32,13 @@ if typing.TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
     from typing import Any
 
-class ProcessManagerFileBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
+class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
     """
     The base class for the file objects that process managers return from 'open()' and 'openb()'.
 
     Process managers unify file I/O and provide the same interface for local and remote files. Each
-    process manager defines its own file class, a subclass of this class, which implements the 'IO'
-    interface. This class provides the common functionality.
+    process manager defines its own file object class, a subclass of this class, which implements
+    the 'IO' interface. This class provides the common functionality.
 
     This class holds the underlying file object, which the process manager opened, rather than
     inheriting from its class. The 'IO' methods of this class call the same methods of the

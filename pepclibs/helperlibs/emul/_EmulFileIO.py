@@ -17,11 +17,11 @@ from __future__ import annotations
 
 from typing import AnyStr
 
-from pepclibs.helperlibs import _ProcessManagerFileBase
+from pepclibs.helperlibs import _ProcessManagerFObjBase
 
 
 # pylint: disable-next=inherit-non-class
-class EmulFileIO(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
+class EmulFileIO(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     """
     An opened emulated file without special behavior.
 
@@ -30,6 +30,6 @@ class EmulFileIO(_ProcessManagerFileBase.ProcessManagerFileBase[AnyStr]):
     of the emulated file. Subclasses add the kernel behavior of special files, for example which
     values a write accepts.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """

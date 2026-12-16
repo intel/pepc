@@ -26,7 +26,7 @@ class ASPMPolicyFileIO(_EmulFileIO.EmulFileIO[str]):
     """
     The opened emulated global PCI ASPM policy file. A write selects one of the listed policies.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 

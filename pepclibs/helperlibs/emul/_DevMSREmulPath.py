@@ -34,7 +34,7 @@ class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
     An opened emulated '/dev/cpu/*/msr' character device file. The file position is the MSR
     address, and reading or writing an MSR that the emulation data does not have fails.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 
@@ -43,10 +43,10 @@ class DevMSRFileIO(_EmulFileIO.EmulFileIO[bytes]):
         Initialize a class instance.
 
         Args:
-            fobj: Same as in 'ProcessManagerFileBase.__init__()'.
-            path: Same as in 'ProcessManagerFileBase.__init__()'.
-            mode: Same as in 'ProcessManagerFileBase.__init__()'.
-            hostmsg: Same as in 'ProcessManagerFileBase.__init__()'.
+            fobj: Same as in 'ProcessManagerFObjBase.__init__()'.
+            path: Same as in 'ProcessManagerFObjBase.__init__()'.
+            mode: Same as in 'ProcessManagerFObjBase.__init__()'.
+            hostmsg: Same as in 'ProcessManagerFObjBase.__init__()'.
             addrs: The addresses of the MSRs that the emulation data has.
         """
 

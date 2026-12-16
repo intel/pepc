@@ -35,7 +35,7 @@ class _ValidatedCPUFreqFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
     The base class for opened emulated cpufreq policy sysfs files that validate the written value
     using the other sysfs files of the policy.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 
@@ -62,7 +62,7 @@ class ScalingGovernorFileIO(_ValidatedCPUFreqFileIO):
     """
     An opened emulated 'scaling_governor' sysfs file. A write accepts only the available governors.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 
@@ -93,7 +93,7 @@ class EPPFileIO(_ValidatedCPUFreqFileIO):
     An opened emulated 'energy_performance_preference' sysfs file. A write accepts only the
     available EPP policies and, with some cpufreq drivers, raw EPP values.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 

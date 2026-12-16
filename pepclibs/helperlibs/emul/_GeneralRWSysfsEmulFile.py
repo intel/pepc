@@ -27,7 +27,7 @@ class SysfsFileIO(_EmulFileIO.EmulFileIO[str]):
     """
     An opened emulated sysfs file. A write replaces the file contents, like in sysfs.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 

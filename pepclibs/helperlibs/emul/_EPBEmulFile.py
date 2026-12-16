@@ -39,7 +39,7 @@ class EPBFileIO(_GeneralRWSysfsEmulFile.SysfsFileIO):
     """
     An opened emulated EPB sysfs file. A write accepts an EPB value or an EPB policy name.
 
-    Refer to '_ProcessManagerFileBase.ProcessManagerFileBase' docstring for public methods
+    Refer to '_ProcessManagerFObjBase.ProcessManagerFObjBase' docstring for public methods
     overview.
     """
 
