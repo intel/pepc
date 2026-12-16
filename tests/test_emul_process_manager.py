@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pepclibs.helperlibs import EmulProcessManager, LocalProcessManager, Trivial
-from pepclibs.helperlibs.emul import _CPUOnlineEmulFile, _EmulFileIO, _EmulPath
+from pepclibs.helperlibs.emul import _CPUOnlineEmulPath, _EmulFileIO, _EmulPath
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -229,9 +229,9 @@ def test_emul_cpu_online_files(tmp_path: Path):
 
     blocks = {cpu: f"processor\t: {cpu}\nmodel name\t: Test CPU" for cpu in (0, 1, 2, 3, 10)}
     cpuinfo_data = "\n\n".join(blocks.values()) + "\n"
-    cpuinfo = _CPUOnlineEmulFile.CPUOnlineEmulFile(Path("/proc/cpuinfo"), tmp_path,
+    cpuinfo = _CPUOnlineEmulPath.CPUOnlineEmulPath(Path("/proc/cpuinfo"), tmp_path,
                                                    readonly=True, data=cpuinfo_data)
-    online = _CPUOnlineEmulFile.CPUOnlineEmulFile(Path("/sys/devices/system/cpu/online"),
+    online = _CPUOnlineEmulPath.CPUOnlineEmulPath(Path("/sys/devices/system/cpu/online"),
                                                   tmp_path, readonly=True, data="0-3,10\n")
 
     expected = "\n\n".join(blocks[cpu] for cpu in (0, 1, 3, 10))

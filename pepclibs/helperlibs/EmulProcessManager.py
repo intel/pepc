@@ -40,7 +40,7 @@ from pepclibs.helperlibs.emul import (
     EmulCommon,
     _ASPMPolicyEmulFile,
     _CPUFreqEmulFile,
-    _CPUOnlineEmulFile,
+    _CPUOnlineEmulPath,
     _DevMSREmulFile,
     _EmulFileIO,
     _EmulPath,
@@ -123,7 +123,7 @@ def _get_emul_path(path: str,
     """
 
     if path == "/proc/cpuinfo" or path.endswith("/sys/devices/system/cpu/online"):
-        return _CPUOnlineEmulFile.CPUOnlineEmulFile(Path(path), basepath, readonly=readonly,
+        return _CPUOnlineEmulPath.CPUOnlineEmulPath(Path(path), basepath, readonly=readonly,
                                                     data=data)
     if path.endswith("mem_write") and path.startswith("/sys/kernel/debug/tpmi-"):
         return _TPMIEmulFile.TPMIEmulFile(Path(path), basepath, readonly=readonly, data=data)

@@ -7,12 +7,12 @@
 #          Antti Laakso <antti.laakso@linux.intel.com>
 
 """
-Provide 'CPUOnlineEmulFile' class to emulate CPU online state files ('/proc/cpuinfo' and
-'/sys/devices/system/cpu/online').
+Provide 'CPUOnlineEmulPath' class to emulate files whose contents depend on the CPU online state,
+'/proc/cpuinfo' and '/sys/devices/system/cpu/online'.
 
 Public classes overview.
 
-    - 'CPUOnlineEmulFile' - an emulated file with contents that depend on CPU online state.
+    - 'CPUOnlineEmulPath' - an emulated file with contents that depend on the CPU online state.
 """
 
 from __future__ import annotations
@@ -69,11 +69,10 @@ def _get_online_cpus(basepath: Path) -> list[int]:
 
     return sorted(online_cpus)
 
-class CPUOnlineEmulFile(_EmulPath.EmulPath):
+class CPUOnlineEmulPath(_EmulPath.EmulPath):
     """
-    Emulate files containing per-CPU information, such as '/proc/cpuinfo' and
-    '/sys/devices/system/cpu/online' file. The problem with these files is that when a CPU goes
-    online or offline, the contents of these files change.
+    An emulated file with contents that depend on the CPU online state, such as '/proc/cpuinfo' and
+    '/sys/devices/system/cpu/online'. When a CPU goes online or offline, the contents change.
 
     Refer to '_EmulPath.EmulPath' docstring for public methods overview.
     """
