@@ -89,7 +89,6 @@ _HOST_INDEPENDENT_MODULES: Final = frozenset({
     "tests.test_tcp_ports",
     "tests.test_tpmi_nohost",
     "tests.test_trivial",
-    "tests.test_wrap_exceptions",
     "tests.test_yaml",
 })
 

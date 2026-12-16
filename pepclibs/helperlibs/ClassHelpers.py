@@ -11,7 +11,6 @@ Miscellaneous common helpers for class objects.
 Public classes overview.
 
     - 'SimpleCloseContext' - a context manager base class that calls 'close()' on exit.
-    - 'WrapExceptions' - wrap an object and translate its exceptions into custom exceptions.
 
 Public functions overview.
 
@@ -24,11 +23,11 @@ import typing
 from collections.abc import Mapping
 
 from pepclibs.helperlibs import Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
-    from typing import Any, Callable
+    from typing import Any
 
     from typing_extensions import Self
 
@@ -58,162 +57,6 @@ class SimpleCloseContext:
         """Exit from the runtime context."""
 
         self.close()
-
-class WrapExceptions:
-    """
-    A class to wrap objects, intercept their exceptions and translate them into custom exceptions.
-
-    The class has no public methods of its own. Attribute access goes to the wrapped object, and
-    the public methods of the wrapped object are wrapped to translate their exceptions.
-
-    Notes:
-        - PermissionError -> ErrorPermissionDenied
-        - FileNotFoundError -> ErrorNotFound
-        - Other exceptions derived from 'Exception' -> Error
-        - Exceptions not derived from 'Exception' are not translated.
-    """
-
-    def __init__(self, obj: Any, get_err_prefix: Callable[[Any, str], str] | None = None):
-        """
-        Initialize the instance and set up exception interception and translation.
-
-        Args:
-            obj: The object to intercept and translate exceptions for.
-            get_err_prefix: A callable that generates a prefix for exception messages. Called when
-                            forming the exception message. The callable should return a string to be
-                            used as the exception message prefix. The arguments are the object and
-                            the object method name where the exception occurred.
-        """
-
-        self._obj = obj
-        self._get_err_prefix = get_err_prefix
-        self._iterable: Any = None
-
-    def _format_exception(self, name: str, err: Exception, exc_type: type[Error]) -> Error:
-        """
-        Format and return a custom exception object for an exception raised by a method of the
-        wrapped object.
-
-        Args:
-            name: Name of the wrapped object method where the exception occurred.
-            err: The original exception that was raised by the method.
-            exc_type: The type of the custom exception to format and return.
-
-        Returns:
-            A formatted exception object of the specified type.
-        """
-
-        errmsg = Error(str(err)).indent(2)
-        if self._get_err_prefix:
-            msg = f"{self._get_err_prefix(self._obj, name)}:\n{errmsg}"
-        else:
-            msg = f"method '{name}()' failed:\n{errmsg}"
-
-        return exc_type(msg)
-
-    def _handle_exception(self, name: str, err: Exception):
-        """
-        Handle an exception from a method of the wrapped object.
-
-        Args:
-            name: The name of the method that raised the exception.
-            err: The exception object raised by the method.
-
-        Raises:
-            ErrorPermissionDenied: The exception is a PermissionError.
-            ErrorNotFound: The exception is a FileNotFoundError.
-        """
-
-        exc_type: type[Error]
-        if isinstance(err, PermissionError):
-            exc_type = ErrorPermissionDenied
-        elif isinstance(err, FileNotFoundError):
-            exc_type = ErrorNotFound
-        else:
-            exc_type = Error
-
-        raise self._format_exception(name, err, exc_type)
-
-    def _get_wrapper(self, name: str, method: Callable) -> Callable:
-        """
-        Wrap exceptions for a method.
-
-        Args:
-            name: The name of the method to wrap exceptions for.
-            method: The method to wrap exceptions for.
-
-        Returns:
-            The wrapped version of the method.
-        """
-
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Wrap the exceptions."""
-
-            try:
-                return method(*args, **kwargs)
-            except Error:
-                # Do not translate exceptions that are already based on 'Error'.
-                raise
-            except StopIteration:
-                # Do not translate 'StopIteration' exceptions, they belong to the iteration
-                # protocol.
-                raise
-            except Exception as err: # pylint: disable=broad-except
-                # Translate the exception into a custom exception.
-                self._handle_exception(name, err)
-
-            return None
-
-        return wrapper
-
-    def __getattr__(self, name: str) -> Callable:
-        """
-        Override attribute access to wrap method calls with exception handling.
-
-        Args:
-            name: The name of the attribute to access.
-
-        Returns:
-            The attribute value or a wrapped callable method.
-        """
-
-        attr = getattr(self._obj, name)
-
-        if name.startswith("_") or not callable(attr):
-            # A private method or not a method, do not wrap exceptions.
-            return attr
-
-        return self._get_wrapper(name, attr)
-
-    def __enter__(self):
-        """Enter the run-time context."""
-
-        return self
-
-    def __exit__(self, *args: object):
-        """Exit from the runtime context."""
-
-        name = "__exit__"
-        method = getattr(self._obj, name)
-        return self._get_wrapper(name, method)(*args)
-
-    def __iter__(self):
-        """Return an iterator for the wrapped object."""
-
-        name = "__iter__"
-        method = getattr(self._obj, name)
-        self._iterable = self._get_wrapper(name, method)()
-        return self
-
-    def __next__(self):
-        """Return the next iteration item."""
-
-        if self._iterable is None:
-            raise Error("No iterable object found")
-
-        name = "__next__"
-        method = getattr(self._iterable, name)
-        return self._get_wrapper(name, method)()
 
 def close(cls_obj: Any,
           close_attrs: Iterable[str] | Mapping[str, bool] = (),
