@@ -419,6 +419,51 @@ def test_get_argv():
         with pytest.raises(ErrorNotFound):
             ProcHelpers.get_argv(4, pman=pman)
 
+def test_get_argv_exit_during_read(params: _TestParamsTypedDict, secs: int,
+                                   monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'get_argv()' raises 'ErrorNotFound' for a process that exits after its
+    '/proc/<pid>/cmdline' file is opened and before the file is read.
+    """
+
+    pman = params["pman"]
+    pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
+    procdir = f"/proc/{pid}"
+    orig_open = pman.open
+
+    def _open(path: Path | str, mode: str, su: bool = False) -> IO[str]:
+        """
+        Open the file, kill the process, and wait until it is reaped.
+
+        Args:
+            path: The path of the file to open.
+            mode: The mode to open the file with.
+            su: Whether to open the file with superuser privileges.
+
+        Returns:
+            The file object of the opened file.
+        """
+
+        fobj = orig_open(path, mode, su=su)
+        pman.run_verify(f"kill -9 {pid}")
+
+        # The '/proc/<pid>' files of a zombie process are still readable, so wait until the
+        # process is reaped.
+        start = time.monotonic()
+        while pman.exists(procdir):
+            if time.monotonic() - start > _WAIT_TIMEOUT:
+                fobj.close()
+                pytest.skip(f"Process {pid} was not reaped in {_WAIT_TIMEOUT} seconds"
+                            f"{pman.hostmsg}")
+            time.sleep(0.1)
+
+        return fobj
+
+    monkeypatch.setattr(pman, "open", _open)
+
+    with pytest.raises(ErrorNotFound, match="cmdline"):
+        ProcHelpers.get_argv(pid, pman=pman)
+
 # The contents of '/proc/<pid>/io' for the 'get_io_counters()' tests.
 _IO_CONTENTS: Final = "rchar: 5714\nwchar: 12\nsyscr: 8\nsyscw: 1\nread_bytes: 4096\n" \
                       "write_bytes: 8192\ncancelled_write_bytes: 0\n"
