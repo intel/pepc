@@ -853,7 +853,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                  username: str = "",
                  password: str | None = None,
                  privkeypath: str | Path = "",
-                 timeout: float = -1,
+                 connection_timeout: float = -1,
                  keepalive: int = -1,
                  jump_pman: SSHProcessManager | None = None,
                  default_timeout: float = _ProcessManagerBase.TIMEOUT,
@@ -875,8 +875,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             privkeypath: Optional path to the private key for authentication. If no private key path
                          is provided, the method attempts to locate all configured paths from SSH
                          configuration files.
-            timeout: Timeout value for the establishing the SSH connection in seconds. Defaults to
-                     60 seconds.
+            connection_timeout: The timeout for establishing the SSH connection in seconds. Defaults
+                                to 60 seconds.
             keepalive: Interval in seconds between SSH keepalive messages, 0 disables them. By
                        default, use 'ServerAliveInterval' from SSH configuration files if it is
                        defined for 'hostname', otherwise do not send keepalive messages.
@@ -917,9 +917,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         self._jump_pman = jump_pman
         self._jump_chan: paramiko.Channel | None = None
 
-        if timeout <= 0:
-            timeout = 60
-        self.connection_timeout = float(timeout)
+        if connection_timeout <= 0:
+            connection_timeout = 60
+        self.connection_timeout = float(connection_timeout)
 
         if port <= 0:
             port = 22

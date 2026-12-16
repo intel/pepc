@@ -69,7 +69,7 @@ ProcWaitResultType = _ProcessManagerTypes.ProcWaitResultType
 def get_pman(hostname: str,
              username: str = "",
              privkeypath: str | Path = "",
-             timeout: float = -1,
+             connection_timeout: float = -1,
              keepalive: int = -1,
              default_timeout: float = _ProcessManagerBase.TIMEOUT) -> ProcessManagerType:
     """
@@ -95,7 +95,8 @@ def get_pman(hostname: str,
                   'SSHProcessManager'.
         privkeypath: Path to the SSH private key for authentication. Only used for
                      'SSHProcessManager'.
-        timeout: The SSH connection timeout in seconds. Only used for 'SSHProcessManager'.
+        connection_timeout: The SSH connection timeout in seconds. Only used for
+                            'SSHProcessManager'.
         keepalive: The SSH keepalive interval in seconds. Only used for 'SSHProcessManager'.
         default_timeout: The timeout in seconds for commands that run without an explicit
                          timeout. Not used for 'EmulProcessManager', which does not run commands.
@@ -119,7 +120,8 @@ def get_pman(hostname: str,
     if hostname.startswith("emulation"):
         return EmulProcessManager.EmulProcessManager(hostname=hostname)
     return SSHProcessManager.SSHProcessManager(hostname, username=username,
-                                               privkeypath=privkeypath, timeout=timeout,
+                                               privkeypath=privkeypath,
+                                               connection_timeout=connection_timeout,
                                                keepalive=keepalive, default_timeout=default_timeout)
 
 def pman_or_local(pman: ProcessManagerType | None) -> ProcessManagerType:

@@ -63,7 +63,7 @@ def test_hostmsg_connect(tmp_path: Path):
     with pytest.raises(ErrorConnect) as excinfo:
         SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.1", port=port,
                                             username="test", password="test", privkeypath=keypath,
-                                            timeout=1, hostmsg=_HOSTMSG)
+                                            connection_timeout=1, hostmsg=_HOSTMSG)
 
     errmsg = str(excinfo.value)
     assert f"Cannot establish TCP connection to the SSH server{_HOSTMSG} (127.0.0.1)" in errmsg
@@ -84,7 +84,7 @@ def test_password_not_logged(tmp_path: Path, caplog: pytest.LogCaptureFixture):
     with caplog.at_level(logging.DEBUG, logger=pepc_logger_name), pytest.raises(ErrorConnect):
         SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.1", port=port,
                                             username="test", password=password,
-                                            privkeypath=keypath, timeout=1)
+                                            privkeypath=keypath, connection_timeout=1)
 
     assert "Establishing SSH connection" in caplog.text
     assert password not in caplog.text
@@ -99,8 +99,8 @@ def test_hostmsg_jump_host(tmp_path: Path):
          _FakeSSHServer.get_ssh_pman(server, tmp_path) as jump_pman, \
          pytest.raises(ErrorConnect) as excinfo:
         SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.2", username="test",
-                                            password="test", privkeypath=keypath, timeout=1,
-                                            jump_pman=jump_pman)
+                                            password="test", privkeypath=keypath,
+                                            connection_timeout=1, jump_pman=jump_pman)
 
     errmsg = str(excinfo.value)
     assert "Cannot open a tunnel to the SSH server on host node1-td0 via 127.0.0.1 " \

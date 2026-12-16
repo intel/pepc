@@ -438,6 +438,6 @@ def get_ssh_pman(server: FakeSSHServer,
         port = server.port
 
     return SSHProcessManager.SSHProcessManager("127.0.0.1", port=port, username="test",
-                                               password="test", privkeypath=keypath, timeout=1,
-                                               jump_pman=jump_pman, default_timeout=1,
-                                               hostmsg=hostmsg)
+                                               password="test", privkeypath=keypath,
+                                               connection_timeout=1, jump_pman=jump_pman,
+                                               default_timeout=1, hostmsg=hostmsg)

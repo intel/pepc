@@ -1138,7 +1138,7 @@ def _get_tunnelled_pman(pman: SSHProcessManager.SSHProcessManager,
 
     return SSHProcessManager.SSHProcessManager(pman.hostname, ipaddr="127.0.0.1", port=port,
                                                username=pman.username, password=pman.password,
-                                               timeout=_TIMEOUT, jump_pman=jump_pman)
+                                               connection_timeout=_TIMEOUT, jump_pman=jump_pman)
 
 def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
     """
@@ -1181,7 +1181,8 @@ def test_ssh_jump_host(params: CommonTestParamsTypedDict, tmp_path: Path):
     # After the jump host connection is closed, the tunnelled process manager must fail, not hang.
     jump_pman = SSHProcessManager.SSHProcessManager(pman.hostname, ipaddr=pman.ipaddr,
                                                     port=pman.port, username=pman.username,
-                                                    password=pman.password, timeout=_TIMEOUT)
+                                                    password=pman.password,
+                                                    connection_timeout=_TIMEOUT)
     with jump_pman, _get_tunnelled_pman(pman, jump_pman) as tpman:
         tpman.run_verify("true")
         jump_pman.close()
