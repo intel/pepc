@@ -157,7 +157,8 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
         drvname = "msr"
         msg = f"File '{dev_path}' is not available{self._pman.hostmsg}\nMake sure your kernel " \
-              f"has the '{drvname}' driver enabled (CONFIG_X86_MSR)."
+              f"has the '{drvname}' driver enabled (CONFIG_X86_MSR). In a container, make sure " \
+              f"the '/dev/cpu' directory of the host is available in the container."
         try:
             self._msr_drv = KernelModule.KernelModule(drvname, pman=self._pman)
         except Error as err:
@@ -250,6 +251,29 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
         mask = (1 << bits_cnt) - 1
         return (regval >> bits[1]) & mask
 
+    def _format_eperm_hint(self, write: bool) -> str:
+        """
+        Format a hint for a permission error on an MSR device file.
+
+        Args:
+            write: Whether the permission error happened on an MSR write.
+
+        Returns:
+            The hint, starting with a newline, or an empty string if the MSR I/O does not run with
+            superuser privileges.
+        """
+
+        if not self._use_sudo and not self._pman.is_superuser():
+            return ""
+
+        hint = "\nMSR access requires the 'CAP_SYS_RAWIO' capability, which the superuser may " \
+               "not have, for example in a container. In a container, the device cgroup may also " \
+               "deny access to the MSR device file."
+        if write:
+            hint += "\nAlso, the kernel may forbid MSR writes, for example in lockdown mode or " \
+                    "with the 'msr.allow_writes=off' kernel boot parameter."
+        return hint
+
     def _cpus_read_local(self,
                          regaddr: int,
                          cpus: Iterable[int]) -> Generator[tuple[int, int], None, None]:
@@ -274,9 +298,11 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
                     regval_bytes = os.pread(fobj.fileno(), self.regbytes, regaddr)
             except PermissionError as err:
                 errmsg = Error(str(err)).indent(2)
+                hint = self._format_eperm_hint(write=False)
+
                 raise ErrorPermissionDenied(f"No permissions to read MSR '{regaddr:#x}' from "
                                             f"file '{path}'{self._pman.hostmsg}:\n"
-                                            f"{errmsg}", cpu=cpu, path=path) from err
+                                            f"{errmsg}{hint}", cpu=cpu, path=path) from err
             except OSError as err:
                 raise ErrorIO(f"Failed to read MSR '{regaddr:#x}' from file '{path}'"
                               f"{self._pman.hostmsg}: {err}", cpu=cpu, path=path) from err
@@ -364,9 +390,12 @@ for cpu in cpus:
                 errmsg = mobj.group(4)
 
                 if errtype == "Permission":
+                    hint = self._format_eperm_hint(write=False)
+
                     raise ErrorPermissionDenied(f"No permissions to read MSR '{regaddr:#x}' from "
                                                 f"CPU {cpu}{self._pman.hostmsg} (file '{path}'):\n"
-                                                f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
+                                                f"{Error(errmsg).indent(2)}{hint}",
+                                                cpu=cpu, path=path)
                 raise ErrorIO(f"Failed to read MSR '{regaddr:#x}' from CPU {cpu}"
                               f"{self._pman.hostmsg} (file '{path}'):\n"
                               f"{Error(errmsg).indent(2)}", cpu=cpu, path=path)
@@ -517,9 +546,11 @@ for cpu in cpus:
                     os.pwrite(fobj.fileno(), regval_bytes, regaddr)
             except PermissionError as err:
                 errmsg = Error(str(err)).indent(2)
+                hint = self._format_eperm_hint(write=True)
+
                 raise ErrorPermissionDenied(f"No permissions to write '{regval:#x}' to MSR "
                                             f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                            f"(file '{path}'):\n{errmsg}",
+                                            f"(file '{path}'):\n{errmsg}{hint}",
                                             cpu=cpu, path=path) from err
             except OSError as err:
                 raise ErrorIO(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU "
@@ -605,9 +636,11 @@ for cpu in cpus:
         errmsg = mobj.group(4)
 
         if errtype == "Permission":
+            hint = self._format_eperm_hint(write=True)
+
             raise ErrorPermissionDenied(f"No permissions to write '{regval:#x}' to MSR "
                                         f"'{regaddr:#x}' of CPU {cpu}{self._pman.hostmsg} "
-                                        f"(file '{path}'):\n{Error(errmsg).indent(2)}",
+                                        f"(file '{path}'):\n{Error(errmsg).indent(2)}{hint}",
                                         cpu=cpu, path=path)
         raise ErrorIO(f"Failed to write '{regval:#x}' to MSR '{regaddr:#x}' of CPU {cpu}"
                       f"{self._pman.hostmsg} (file '{path}'):\n"

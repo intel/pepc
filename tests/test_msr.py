@@ -11,14 +11,22 @@
 
 from __future__ import annotations
 
+import errno
 import logging
 import typing
+from pathlib import Path
 
 import pytest
 
 from pepclibs import CPUInfo
-from pepclibs.helperlibs import FSHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorIO, ErrorNotSupported, ErrorTimeOut
+from pepclibs.helperlibs import FSHelpers, KernelModule
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorIO,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+    ErrorTimeOut,
+)
 from pepclibs.msr import MSR, TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
 from tests import _MSRCommon, _TestsCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
@@ -420,6 +428,93 @@ def test_msr_driver_not_loaded_on_superuser_check_failure(monkeypatch: pytest.Mo
 
         assert calls.count("load") == calls.count("unload"), \
                f"The 'msr' driver was left loaded, driver calls {calls}"
+
+def test_msr_no_device_node(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'SimpleMSR()' mentions containers when the 'msr' driver is loaded, but the MSR device
+    node does not exist, as in a container without the '/dev/cpu' directory of the host.
+    """
+
+    def _is_loaded(*_args: Any, **_kwargs: Any) -> bool:
+        """Report that the driver is loaded."""
+
+        return True
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman:
+        dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
+        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
+        monkeypatch.setattr(KernelModule.KernelModule, "is_loaded", _is_loaded)
+
+        with pytest.raises(ErrorNotSupported) as excinfo:
+            _SimpleMSR.SimpleMSR(pman=pman)
+
+        assert not calls, f"Expected no 'msr' driver loads or unloads, got calls {calls}"
+
+        errmsg = str(excinfo.value)
+        assert "In a container" in errmsg, "The error message does not mention containers:\n" \
+                                           f"{errmsg}"
+
+@pytest.mark.parametrize("mode", ("local", "remote", "sudo"))
+@pytest.mark.parametrize("write", (False, True))
+@pytest.mark.parametrize("superuser", (False, True))
+def test_msr_eperm_hint(monkeypatch: pytest.MonkeyPatch, superuser: bool, write: bool, mode: str):
+    """
+    Test that a permission error on an MSR device file mentions the 'CAP_SYS_RAWIO' capability when
+    MSR I/O runs with superuser privileges, and mentions kernel restrictions for writes. Cover
+    local MSR I/O, the MSR I/O script on a remote host, and the MSR I/O script run via 'sudo'.
+    """
+
+    regaddr = 0x774
+    cpu = 0
+    path = _SimpleMSR.SimpleMSR.format_msr_device_path(cpu)
+    stdout = f"ERROR: Permission: CPU: {cpu}: Path: {path}: Error: [Errno 1] Operation not " \
+             f"permitted: '{path}'\n"
+
+    def _is_superuser() -> bool:
+        """Report the superuser status of the test case."""
+
+        return superuser
+
+    def _get_python_path() -> Path:
+        """Return a Python interpreter path."""
+
+        return Path("/usr/bin/python3")
+
+    def _run_verify(*_args: Any, **_kwargs: Any) -> tuple[str, str]:
+        """Report a permission error from the MSR I/O script."""
+
+        return stdout, ""
+
+    def _open(*_args: Any, **_kwargs: Any):
+        """Fail opening the MSR device file as the kernel does without 'CAP_SYS_RAWIO'."""
+
+        raise PermissionError(errno.EPERM, "Operation not permitted", str(path))
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         _SimpleMSR.SimpleMSR(pman=pman) as msr:
+        # Make MSR I/O take the code path of a real host.
+        monkeypatch.setattr(pman, "is_emulated", False)
+        monkeypatch.setattr(pman, "is_remote", mode == "remote")
+        monkeypatch.setattr(pman, "is_superuser", _is_superuser)
+        monkeypatch.setattr(pman, "get_python_path", _get_python_path)
+        monkeypatch.setattr(pman, "run_verify", _run_verify)
+        monkeypatch.setattr(_SimpleMSR, "open", _open, raising=False)
+        monkeypatch.setattr(msr, "_use_sudo", mode == "sudo")
+
+        if write:
+            with pytest.raises(ErrorPermissionDenied) as excinfo:
+                msr.cpu_write(regaddr, 0, cpu)
+        else:
+            with pytest.raises(ErrorPermissionDenied) as excinfo:
+                msr.cpu_read(regaddr, cpu)
+
+    as_su = superuser or mode == "sudo"
+    errmsg = str(excinfo.value)
+    assert ("CAP_SYS_RAWIO" in errmsg) == as_su, \
+           f"Bad 'CAP_SYS_RAWIO' hint for superuser={superuser}, mode={mode}:\n{errmsg}"
+    assert ("lockdown" in errmsg) == (as_su and write), \
+           f"Bad kernel restrictions hint for superuser={superuser}, write={write}, " \
+           f"mode={mode}:\n{errmsg}"
 
 def test_msr_emulation_write_no_warnings(caplog: pytest.LogCaptureFixture):
     """Test that writing an MSR outside a transaction on an emulated host logs no warnings."""

@@ -16,6 +16,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Improve MSR access error messages. Mention containers when
+  `/dev/cpu/<cpu>/msr` is missing. Mention the `CAP_SYS_RAWIO` capability and
+  the container device cgroup in MSR permission errors of the superuser, and
+  kernel lockdown and `msr.allow_writes=off` for writes.
+
 ## [2.0.13] - 2026-12-16
 
 ### Fixed
