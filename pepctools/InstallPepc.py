@@ -264,9 +264,8 @@ def main() -> int:
         The program exit code.
     """
 
-    _LOG.configure(prefix=_TOOLNAME)
-
     try:
+        _LOG.configure(prefix=_TOOLNAME)
         args = _parse_arguments()
         cmdl = _get_cmdline_args(args)
 
