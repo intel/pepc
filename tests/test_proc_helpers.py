@@ -390,9 +390,9 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
             raise ErrorNotFound(f"File '{path}' does not exist{self.hostmsg}")
         return self._files[path]
 
-    def read_file(self, path: Path | str) -> str:
+    def read_file(self, path: Path | str, su: bool = False) -> str:
         """Return the contents of file 'path' from the dictionary."""
-        return self._read(str(path), False)
+        return self._read(str(path), su)
 
     def open(self, path: str | Path, mode: str, su: bool = False) -> IO[str]:
         """Return a file object with the contents of file 'path' from the dictionary."""

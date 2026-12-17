@@ -1850,6 +1850,32 @@ def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             pman.openb(path, "rb", su=True)
         with pytest.raises(ErrorPermissionDenied, match="Cannot list directory"):
             list(pman.lsdir(tmp_path, su=True))
+        with pytest.raises(ErrorPermissionDenied, match="Cannot open file"):
+            pman.read_file(path, su=True)
+
+def test_read_file_su(params: CommonTestParamsTypedDict):
+    """Test the 'read_file()' method with 'su=True' on a file only the superuser can read."""
+
+    pman = params["pman"]
+
+    if not pman.has_su():
+        pytest.skip(f"No superuser access{pman.hostmsg} and no passwordless 'sudo'")
+
+    tmpdir = pman.mkdtemp()
+    test_file = tmpdir / "test_su.txt"
+
+    try:
+        with pman.open(test_file, "w", su=True) as fobj:
+            fobj.write("Hello, su!")
+        pman.run_verify(f"chmod 600 -- {shlex.quote(str(test_file))}", su=True)
+
+        assert pman.read_file(test_file, su=True) == "Hello, su!"
+
+        if not pman.is_superuser():
+            with pytest.raises(ErrorPermissionDenied):
+                pman.read_file(test_file)
+    finally:
+        pman.rmtree(tmpdir)
 
 def test_open_no_space(params: CommonTestParamsTypedDict):
     """

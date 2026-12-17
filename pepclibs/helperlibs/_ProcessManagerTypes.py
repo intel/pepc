@@ -431,7 +431,7 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.openb()'."""
         ...
 
-    def read_file(self, path: Path | str) -> str:
+    def read_file(self, path: Path | str, su: bool = ...) -> str:
         """Refer to 'ProcessManagerBase.read_file()'."""
         ...
 

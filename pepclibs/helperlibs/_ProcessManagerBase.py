@@ -1882,22 +1882,24 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         return self._open(path, mode)
 
-    def read_file(self, path: Path | str) -> str:
+    def read_file(self, path: Path | str, su: bool = False) -> str:
         """
         Read a file.
 
         Args:
             path: The path to the file to read.
+            su: Whether to read the file with superuser privileges.
 
         Returns:
             The contents of the file as a string
 
         Raises:
             ErrorNotFound: The file does not exist.
+            ErrorPermissionDenied: Permission denied to read the file.
         """
 
         try:
-            with self.open(path, "r") as fobj:
+            with self.open(path, "r", su=su) as fobj:
                 val = fobj.read()
         except ErrorNotFound as err:
             raise err.copy(f"File '{path}' does not exist{self.hostmsg}") from err
