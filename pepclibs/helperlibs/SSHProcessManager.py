@@ -2351,9 +2351,13 @@ except OSError as err:
     def which(self, program: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.which()'."""
 
+        # Use 'command which' to run the 'which' program, not a shell function or alias of the same
+        # name. For example, CentOS Stream 9 defines a 'which' shell function that does not quote
+        # its arguments, so the shell splits a program name with spaces or quotes into several
+        # names.
         which_cmds: tuple[str, ...]
         if self._which_cmd is None:
-            which_cmds = ("which", "command -v")
+            which_cmds = ("command which", "command -v")
         else:
             which_cmds = (self._which_cmd,)
 
