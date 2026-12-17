@@ -60,6 +60,46 @@ def test_commit_failure_ends_transaction(monkeypatch: pytest.MonkeyPatch):
         sysfs_io.start_transaction()
         sysfs_io.commit_transaction()
 
+def test_commit_failure_drops_buffer(monkeypatch: pytest.MonkeyPatch):
+    """Test that a failed transaction commit discards the buffered writes."""
+
+    path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
+    other_path = Path("/sys/devices/system/cpu/cpufreq/policy1/scaling_governor")
+    written: list[tuple[Path, str]] = []
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        def _fail_write(path: Path, val: str, what: str, su: bool = False):
+            """Fail writing a sysfs file."""
+
+            raise ErrorIO(f"Cannot write '{val}' to '{path}': Input/output error", path=path)
+
+        def _record_write(path: Path, val: str, *_args: object, **_kwargs: object):
+            """Record a sysfs file write instead of writing the file."""
+
+            written.append((path, val))
+
+        def _verify(*_args: object, **_kwargs: object):
+            """Pretend verifying a sysfs file write succeeded."""
+
+        monkeypatch.setattr(sysfs_io, "_write", _fail_write)
+
+        sysfs_io.start_transaction()
+        sysfs_io.write(path, "powersave")
+        sysfs_io.write(other_path, "powersave")
+        with pytest.raises(ErrorIO):
+            sysfs_io.commit_transaction()
+
+        monkeypatch.setattr(sysfs_io, "_write", _record_write)
+        monkeypatch.setattr(sysfs_io, "_verify", _verify)
+
+        sysfs_io.start_transaction()
+        sysfs_io.write(path, "performance", su=True)
+        sysfs_io.commit_transaction()
+
+    expected = [(path, "performance")]
+    assert written == expected, f"Bad writes after a failed transaction commit: {written}"
+
 def test_write_verify_int_failure_values(monkeypatch: pytest.MonkeyPatch):
     """Test that a failed 'write_verify_int()' reports integer expected and actual values."""
 
@@ -214,8 +254,8 @@ def _check_no_space(pman: ProcessManagerType, monkeypatch: pytest.MonkeyPatch):
         via_sudo = su and not pman.is_superuser()
         single_errtype = ErrorIO if pman.is_remote and not via_sudo else ErrorNoSpace
 
-        # Use a new object for every 'su' value, because a failed transaction commit leaves the
-        # buffered writes behind.
+        # Use a new object for every 'su' value, because on remote hosts the '_write()' monkeypatch
+        # below stays on the object.
         with _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
             single_writes = (partial(sysfs_io.write, path, "0"),
                              partial(sysfs_io.write_int, path, 0),
