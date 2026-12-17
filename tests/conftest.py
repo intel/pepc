@@ -52,7 +52,8 @@ The command line options map to execution targets as follows.
   choice when you do not need to force a specific real host or dataset selection.
 
 Parallel test runs with pytest-xdist ('-n') are supported only on emulation. Tests on a real host
-change the host state, for example take CPUs offline, so they must run serially.
+change the host state, for example take CPUs offline, so they must run serially. Parallel runs use
+the pytest-xdist 'worksteal' distribution mode unless '--dist' is given.
 
 The "no option" behavior and '-D all' differ as follows.
 
@@ -271,6 +272,32 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
         metafunc.parametrize("hostspec", params, scope="module")
 
     metafunc.parametrize("username", [username], scope="module")
+
+@pytest.hookimpl(wrapper=True)
+def pytest_cmdline_main(config: pytest.Config) -> \
+                            Generator[None, int | pytest.ExitCode, int | pytest.ExitCode]:
+    """
+    Make 'worksteal' the default pytest-xdist distribution mode for parallel test runs.
+
+    Args:
+        config: The pytest configuration object.
+
+    Returns:
+        The exit code returned by the other 'pytest_cmdline_main()' implementations.
+
+    Notes:
+        - The tests take very different times, from milliseconds to about a minute. With the
+          pytest-xdist default 'load' mode, idle workers wait for the workers that got the slow
+          tests. In the 'worksteal' mode, idle workers take tests queued for the busy workers.
+        - When '-n' is given, the pytest-xdist 'pytest_cmdline_main()' hook changes the 'no'
+          distribution mode to 'load'. A hook wrapper runs before all regular hook
+          implementations, so set the default before that, and an explicit '--dist' still wins.
+    """
+
+    if getattr(config.option, "numprocesses", None) and config.option.dist == "no":
+        config.option.dist = "worksteal"
+
+    return (yield)
 
 def pytest_configure(config: pytest.Config):
     """
