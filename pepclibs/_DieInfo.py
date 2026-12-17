@@ -698,10 +698,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
             try:
                 self.get_tpmi()
-            except ErrorNotSupported as err:
-                _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
-                self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
-            except ErrorPermissionDenied as err:
+            except (ErrorNotSupported, ErrorPermissionDenied) as err:
                 _LOG.debug("Skip building compute die information via TPMI:\n%s", err.indent(2))
                 self._compute_dies_info = self._build_compute_dies_info_no_tpmi()
             else:
