@@ -13,6 +13,7 @@ from __future__ import annotations
 import io
 import os
 import typing
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,9 @@ from pepclibs.helperlibs.Exceptions import (
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
-    from typing import Final
+    from typing import Any, Final
+
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 
 def test_commit_failure_ends_transaction(monkeypatch: pytest.MonkeyPatch):
@@ -181,3 +184,85 @@ def test_read_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, opti
 
         result = list(sysfs_io.read_paths((path,), val_if_not_found="none"))
         assert result == [(path, "none")], f"Bad result of reading missing file '{path}': {result}"
+
+def _check_no_space(pman: ProcessManagerType, monkeypatch: pytest.MonkeyPatch):
+    """
+    Check the write errors for '/dev/full', which fails every write with 'ENOSPC', against the
+    '_SysfsIO' module docstring: the batch write methods raise 'ErrorNoSpace' on all hosts, and the
+    single file write methods raise 'ErrorIO' instead when they write via SFTP.
+
+    Args:
+        pman: The process manager for the target host.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    path = Path("/dev/full")
+    su_vals = (False, True) if pman.has_su() else (False,)
+
+    def _write(*_args: Any, **_kwargs: Any):
+        """
+        Fail the test, because batch writes on remote hosts must use optimized I/O.
+
+        Args:
+            *_args: The positional arguments of '_write()'.
+            **_kwargs: The keyword arguments of '_write()'.
+        """
+
+        raise AssertionError("A batch write on a remote host did not use optimized I/O")
+
+    for su in su_vals:
+        via_sudo = su and not pman.is_superuser()
+        single_errtype = ErrorIO if pman.is_remote and not via_sudo else ErrorNoSpace
+
+        # Use a new object for every 'su' value, because a failed transaction commit leaves the
+        # buffered writes behind.
+        with _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+            single_writes = (partial(sysfs_io.write, path, "0"),
+                             partial(sysfs_io.write_int, path, 0),
+                             partial(sysfs_io.write_verify, path, "0"),
+                             partial(sysfs_io.write_verify_int, path, 0))
+
+            # A single file write via sudo reads a file outside '/sys' before writing it, and
+            # reading '/dev/full' never ends.
+            if not via_sudo:
+                for write in single_writes:
+                    with pytest.raises(single_errtype):
+                        write(su=su)
+
+            if pman.is_remote:
+                monkeypatch.setattr(sysfs_io, "_write", _write)
+
+            batch_writes = (partial(sysfs_io.write_paths, (path,), "0"),
+                            partial(sysfs_io.write_paths_int, (path,), 0),
+                            partial(sysfs_io.write_paths_verify, (path,), "0"),
+                            partial(sysfs_io.write_paths_verify_int, (path,), 0))
+            for write in batch_writes:
+                with pytest.raises(ErrorNoSpace):
+                    write(su=su)
+
+            sysfs_io.start_transaction()
+            sysfs_io.write(path, "0", su=su)
+            with pytest.raises(ErrorNoSpace):
+                sysfs_io.commit_transaction()
+
+def test_no_space_local(monkeypatch: pytest.MonkeyPatch):
+    """Test the write errors for 'ENOSPC' on the local host."""
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        _check_no_space(pman, monkeypatch)
+
+def test_no_space(hostspec: str, username: str, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test the write errors for 'ENOSPC' on the target host.
+
+    Args:
+        hostspec: The host specification of the target host.
+        username: The username to use when connecting to a remote host.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+        if pman.is_emulated:
+            pytest.skip("Emulated hosts have no '/dev/full' and do not use optimized I/O")
+
+        _check_no_space(pman, monkeypatch)

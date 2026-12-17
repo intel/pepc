@@ -12,6 +12,26 @@ operations.
 Note: Despite the name, this module can be used for reading and writing any files, not just sysfs
       files.
 
+Direct writes and optimized I/O.
+
+    'SysfsIO' writes files in one of two ways.
+
+    - Directly, by opening each file with the process manager. This is the fastest way to write a
+      single file, well under a millisecond locally and about a millisecond over SSH. But every file
+      costs a separate operation, for example an SFTP request or a sudo invocation.
+    - With optimized I/O: a Python script on the target host writes a batch of files in one run.
+      Starting Python takes tens of milliseconds, so this is slower for a single file, but faster
+      for many files on remote hosts and via sudo.
+
+    The batch write methods, 'write_paths*()' and transactions, use optimized I/O on remote hosts
+    and for writes via sudo. Outside a transaction, single file write methods, such as 'write()'
+    and 'write_verify()', always write directly.
+
+    The way of writing also affects write errors. Direct remote writes without sudo go via SFTP,
+    which reports every error as a generic failure, so they raise 'ErrorIO'. All other writes,
+    including optimized I/O, report the error code of the kernel, for example 'ErrorNoSpace' for
+    'ENOSPC'. So on remote hosts, use the batch write methods when the error code matters.
+
 Public classes overview.
 
     - 'SysfsIO' - read and write sysfs files with transactions, caching, and optimized I/O.
@@ -286,6 +306,23 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             raise Error("Cannot start a transaction, it has already started")
 
         self._in_transaction = True
+
+    def _use_optimized_io(self, su: bool) -> bool:
+        """
+        Check whether to write a batch of files with optimized I/O.
+
+        Args:
+            su: Whether the files are written with superuser privileges.
+
+        Returns:
+            'True' to write the files with optimized I/O, 'False' to write each file directly.
+        """
+
+        if self._optimize_io:
+            return True
+
+        # One sudo invocation for all files is faster than one per file.
+        return su and not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
 
     def _write(self, path: Path, val: str, what: str, su: bool = False):
         """
@@ -612,8 +649,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             self.cache_remove(path)
 
         su_operations_present = any(item["su"] for item in self._transaction_buffer.values())
-        use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
-        optimize = self._optimize_io or (su_operations_present and use_sudo)
+        optimize = self._use_optimized_io(su_operations_present)
         if optimize:
             self._write_paths_vals_optimized(self._transaction_buffer)
         else:
@@ -997,6 +1033,8 @@ for path in paths:
             ErrorNotSupported: The file does not exist.
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+                          Outside a transaction on remote hosts, 'ErrorIO' instead, unless 'su'
+                          is 'True' and the user is not the superuser. See the module docstring.
         """
 
         if self._read_only:
@@ -1025,6 +1063,8 @@ for path in paths:
             ErrorNotSupported: The file does not exist.
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+                          Outside a transaction on remote hosts, 'ErrorIO' instead, unless 'su'
+                          is 'True' and the user is not the superuser. See the module docstring.
         """
 
         int_val = Trivial.str_to_int(val, what=what)
@@ -1059,6 +1099,8 @@ for path in paths:
                                (includes path information).
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+                          Outside a transaction on remote hosts, 'ErrorIO' instead, unless 'su'
+                          is 'True' and the user is not the superuser. See the module docstring.
         """
 
         if self._read_only:
@@ -1116,27 +1158,16 @@ for path in paths:
             ErrorVerifyFailed: Verification failed after all retries (includes path information).
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+                          Outside a transaction on remote hosts, 'ErrorIO' instead, unless 'su'
+                          is 'True' and the user is not the superuser. See the module docstring.
         """
 
         intval = Trivial.str_to_int(val, what=what)
-        val = str(intval)
-
-        self.cache_remove(path)
-
-        # In case of an ongoing transaction, skip the verification, it'll be done at the end of the
-        # transaction.
-        if self._in_transaction:
-            self._add_for_transaction(path, val, what, verify=True, retries=retries, sleep=sleep,
-                                      su=su)
-        else:
-            self._write(path, val, what, su=su)
-            try:
-                self._verify(path, val, what, retries, sleep)
-            except ErrorVerifyFailed as err:
-                self._verify_error_vals_to_int(err)
-                raise
-
-        self.cache_add(path, val)
+        try:
+            self.write_verify(path, str(intval), what=what, retries=retries, sleep=sleep, su=su)
+        except ErrorVerifyFailed as err:
+            self._verify_error_vals_to_int(err)
+            raise
 
     def _write_paths_optimized_helper(self,
                                       paths: Sequence[Path],
@@ -1302,8 +1333,7 @@ for path in paths:
         for path in paths_list:
             self.cache_remove(path)
 
-        use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
-        optimize = self._optimize_io or (su and use_sudo)
+        optimize = self._use_optimized_io(su)
 
         if self._in_transaction:
             for path in paths_list:
@@ -1392,9 +1422,7 @@ for path in paths:
             for path in paths_list:
                 self.cache_remove(path)
 
-            use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
-            optimize = self._optimize_io or (su and use_sudo)
-            if optimize:
+            if self._use_optimized_io(su):
                 # Prepare the batch buffer.
                 batch_info: dict[Path, _TransactionItemTypedDict] = {}
                 for path in paths_list:
