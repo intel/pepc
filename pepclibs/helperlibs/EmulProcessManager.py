@@ -516,7 +516,11 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.time_time()'."""
         raise NotImplementedError("EmulProcessManager.time_time()")
 
-    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False):
+    def mkdir(self,
+              dirpath: str | Path,
+              parents: bool = False,
+              exist_ok: bool = False,
+              su: bool = False):
         """Refer to 'ProcessManagerBase.mkdir()'."""
         raise NotImplementedError("EmulProcessManager.mkdir()")
 

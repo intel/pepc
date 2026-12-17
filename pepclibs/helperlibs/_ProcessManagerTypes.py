@@ -443,7 +443,11 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.time_time()'."""
         ...
 
-    def mkdir(self, dirpath: str | Path, parents: bool = ..., exist_ok: bool = ...):
+    def mkdir(self,
+              dirpath: str | Path,
+              parents: bool = ...,
+              exist_ok: bool = ...,
+              su: bool = ...):
         """Refer to 'ProcessManagerBase.mkdir()'."""
         ...
 

@@ -1865,6 +1865,8 @@ def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             pman.read_file(path, su=True)
         with pytest.raises(ErrorPermissionDenied, match="Cannot check if"):
             pman.exists(path, su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot create directory"):
+            pman.mkdir(tmp_path / "new", su=True)
 
 def test_read_file_su(params: CommonTestParamsTypedDict):
     """Test the 'read_file()' method with 'su=True' on a file only the superuser can read."""
@@ -1932,24 +1934,72 @@ def test_exists_su(params: CommonTestParamsTypedDict):
         pman.run_verify(f"rm -rf -- {qprivdir}", su=True)
         pman.rmtree(tmpdir)
 
-def test_exists_via_sudo_local(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+def _check_mkdir_su(pman: ProcessManagerType, basedir: Path):
     """
-    Test the 'exists()' and 'is_*()' methods of the local process manager when 'su=True' makes them
-    use 'sudo'. The process manager claims passwordless 'sudo', but runs the commands without it.
+    Check the 'mkdir()' method with 'su=True' in directory 'basedir'.
+
+    Args:
+        pman: The process manager to check.
+        basedir: An empty directory to create the directories in.
+    """
+
+    newdir = basedir / "new"
+    pman.mkdir(newdir, su=True)
+    assert pman.is_dir(newdir, su=True)
+
+    with pytest.raises(ErrorExists):
+        pman.mkdir(newdir, su=True)
+    pman.mkdir(newdir, exist_ok=True, su=True)
+
+    nested = basedir / "parent" / "child"
+    with pytest.raises(Error):
+        pman.mkdir(nested, su=True)
+    pman.mkdir(nested, parents=True, su=True)
+    assert pman.is_dir(nested, su=True)
+
+    fpath = basedir / "file"
+    with pman.open(fpath, "w", su=True) as fobj:
+        fobj.write("")
+    with pytest.raises(ErrorExists):
+        pman.mkdir(fpath, exist_ok=True, su=True)
+
+def test_mkdir_su(params: CommonTestParamsTypedDict):
+    """Test the 'mkdir()' method with 'su=True' in a directory only the superuser can write to."""
+
+    pman = params["pman"]
+
+    if not pman.has_su():
+        pytest.skip(f"No superuser access{pman.hostmsg} and no passwordless 'sudo'")
+
+    tmpdir = pman.mkdtemp()
+    privdir = tmpdir / "private"
+    qprivdir = shlex.quote(str(privdir))
+
+    try:
+        pman.run_verify(f"mkdir -m 700 -- {qprivdir}", su=True)
+        _check_mkdir_su(pman, privdir)
+
+        if pman.is_remote and not pman.is_superuser():
+            with pytest.raises(Error):
+                pman.mkdir(privdir / "without-su")
+    finally:
+        pman.run_verify(f"rm -rf -- {qprivdir}", su=True)
+        pman.rmtree(tmpdir)
+
+@pytest.fixture(name="local_sudo_pman")
+def get_local_sudo_pman(monkeypatch: pytest.MonkeyPatch) -> \
+                           Generator[tuple[LocalProcessManager.LocalProcessManager, list[str]],
+                                     None, None]:
+    """
+    Yield a local process manager that claims passwordless 'sudo', but runs the 'su=True' commands
+    without it, and the list of those commands.
 
     Args:
         monkeypatch: The pytest monkeypatch fixture.
-        tmp_path: A temporary directory for the test files.
-    """
 
-    exe = tmp_path / "exe"
-    exe.write_text("")
-    exe.chmod(0o700)
-    plain = tmp_path / "plain"
-    plain.write_text("")
-    plain.chmod(0o600)
-    fifo = tmp_path / "fifo"
-    os.mkfifo(fifo)
+    Yields:
+        The local process manager and the list of commands it ran with 'su=True'.
+    """
 
     with LocalProcessManager.LocalProcessManager() as pman:
         run = pman.run
@@ -1975,17 +2025,57 @@ def test_exists_via_sudo_local(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         monkeypatch.setattr(pman, "is_superuser", lambda: False)
         monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: True)
         monkeypatch.setattr(pman, "run", _run_nosu)
+        yield pman, sudo_cmds
 
-        assert pman.exists(exe, su=True)
-        assert not pman.exists(tmp_path / "missing", su=True)
-        assert pman.is_file(exe, su=True)
-        assert pman.is_dir(tmp_path, su=True)
-        assert pman.is_exe(exe, su=True)
-        assert not pman.is_exe(plain, su=True)
-        assert not pman.is_exe(tmp_path, su=True)
-        assert pman.is_fifo(fifo, su=True)
-        assert not pman.is_socket(exe, su=True)
+def test_exists_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalProcessManager,
+                                                      list[str]],
+                               tmp_path: Path):
+    """
+    Test the 'exists()' and 'is_*()' methods of the local process manager when 'su=True' makes them
+    use 'sudo'.
 
+    Args:
+        local_sudo_pman: The local process manager that fakes 'sudo', and its 'sudo' commands.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    pman, sudo_cmds = local_sudo_pman
+
+    exe = tmp_path / "exe"
+    exe.write_text("")
+    exe.chmod(0o700)
+    plain = tmp_path / "plain"
+    plain.write_text("")
+    plain.chmod(0o600)
+    fifo = tmp_path / "fifo"
+    os.mkfifo(fifo)
+
+    assert pman.exists(exe, su=True)
+    assert not pman.exists(tmp_path / "missing", su=True)
+    assert pman.is_file(exe, su=True)
+    assert pman.is_dir(tmp_path, su=True)
+    assert pman.is_exe(exe, su=True)
+    assert not pman.is_exe(plain, su=True)
+    assert not pman.is_exe(tmp_path, su=True)
+    assert pman.is_fifo(fifo, su=True)
+    assert not pman.is_socket(exe, su=True)
+
+    assert sudo_cmds, "No command ran with 'su=True'"
+
+def test_mkdir_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalProcessManager,
+                                                     list[str]],
+                              tmp_path: Path):
+    """
+    Test the 'mkdir()' method of the local process manager when 'su=True' makes it use 'sudo'.
+
+    Args:
+        local_sudo_pman: The local process manager that fakes 'sudo', and its 'sudo' commands.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    pman, sudo_cmds = local_sudo_pman
+
+    _check_mkdir_su(pman, tmp_path)
     assert sudo_cmds, "No command ran with 'su=True'"
 
 def test_open_no_space(params: CommonTestParamsTypedDict):

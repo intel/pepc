@@ -2142,10 +2142,15 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         what = f"current time{self.hostmsg} acquired via SSH using '{cmd}'"
         return Trivial.str_to_float(stdout, what=what)
 
-    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False) -> None:
+    def mkdir(self,
+              dirpath: str | Path,
+              parents: bool = False,
+              exist_ok: bool = False,
+              su: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkdir()'."""
 
-        self._mkdir_cmdl(dirpath, parents=parents, exist_ok=exist_ok)
+        self._check_su(su, f"create directory '{dirpath}'")
+        self._mkdir_cmdl(dirpath, parents=parents, exist_ok=exist_ok, su=su)
 
     def mksocket(self, path: str | Path, exist_ok: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mksocket()'."""

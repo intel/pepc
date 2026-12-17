@@ -2040,7 +2040,11 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         cmd += f" -- {shlex.quote(str(dirpath))}"
         self.run_verify(cmd, su=su)
 
-    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False):
+    def mkdir(self,
+              dirpath: str | Path,
+              parents: bool = False,
+              exist_ok: bool = False,
+              su: bool = False):
         """
         Create a directory.
 
@@ -2050,10 +2054,13 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                      a parent directory does not exist.
             exist_ok: Do not raise an exception if the directory already exists when True. A path
                       that exists and is not a directory still raises an exception.
+            su: Whether to create the directory with superuser privileges.
 
         Raises:
             ErrorExists: The directory already exists and 'exist_ok' is 'False', or the path exists
                          and is not a directory.
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo'
+                                   cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.mkdir()")

@@ -482,8 +482,17 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to get the current time:\n{msg}") from err
 
-    def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False):
+    def mkdir(self,
+              dirpath: str | Path,
+              parents: bool = False,
+              exist_ok: bool = False,
+              su: bool = False) -> None:
         """Refer to 'ProcessManagerBase.mkdir()'."""
+
+        self._check_su(su, f"create directory '{dirpath}'")
+        if self._need_sudo(su):
+            self._mkdir_cmdl(dirpath, parents=parents, exist_ok=exist_ok, su=True)
+            return
 
         try:
             Path(dirpath).mkdir(parents=parents, exist_ok=exist_ok)
