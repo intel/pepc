@@ -1990,6 +1990,22 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         return exitcode == 0
 
+    def _is_exe_cmdl(self, path: str | Path, su: bool = False) -> bool:
+        """
+        Implement 'is_exe()' by running the shell 'test' command.
+
+        Args:
+            path: The path to check.
+            su: Whether to run the 'test' command with superuser privileges.
+
+        Returns:
+            True if the path exists and is an executable file, False otherwise.
+        """
+
+        # The 'test -x' command accepts directories too, so check for a regular file first.
+        return self._shell_test_cmdl(path, "-f", su=su) and \
+               self._shell_test_cmdl(path, "-x", su=su)
+
     def _mkdir_cmdl(self,
                     dirpath: str | Path,
                     parents: bool = False,

@@ -126,6 +126,17 @@ def test_get_python_path(params: CommonTestParamsTypedDict):
     assert pman.exists(python_path)
     assert pman.is_exe(python_path)
 
+def test_is_exe_dir(params: CommonTestParamsTypedDict):
+    """Test that 'is_exe()' returns 'False' for a directory with the execute permission bit."""
+
+    pman = params["pman"]
+    tmpdir = pman.mkdtemp()
+
+    try:
+        assert not pman.is_exe(tmpdir), f"Directory '{tmpdir}' was reported as an executable file"
+    finally:
+        pman.rmtree(tmpdir)
+
 def test_time_time(params: CommonTestParamsTypedDict):
     """Test the 'time_time()' method."""
 
@@ -1908,6 +1919,7 @@ def test_exists_su(params: CommonTestParamsTypedDict):
         assert pman.is_dir(privdir, su=True)
         assert not pman.is_dir(exe, su=True)
         assert pman.is_exe(exe, su=True)
+        assert not pman.is_exe(privdir, su=True)
         assert pman.is_fifo(fifo, su=True)
         assert not pman.is_fifo(exe, su=True)
         assert not pman.is_socket(exe, su=True)

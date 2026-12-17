@@ -600,9 +600,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         self._check_su(su, f"check if '{path}' is an executable file")
         if self._need_sudo(su):
-            # The 'test -x' command accepts directories too, so check for a regular file first.
-            return self._shell_test_cmdl(path, "-f", su=True) and \
-                   self._shell_test_cmdl(path, "-x", su=True)
+            return self._is_exe_cmdl(path, su=True)
 
         try:
             return Path(path).is_file() and os.access(path, os.X_OK)

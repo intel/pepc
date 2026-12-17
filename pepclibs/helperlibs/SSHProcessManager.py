@@ -2219,7 +2219,7 @@ except OSError as err:
         """Refer to 'ProcessManagerBase.is_exe()'."""
 
         self._check_su(su, f"check if '{path}' is an executable file")
-        return self._shell_test_cmdl(path, "-x", su=su)
+        return self._is_exe_cmdl(path, su=su)
 
     def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_socket()'."""
