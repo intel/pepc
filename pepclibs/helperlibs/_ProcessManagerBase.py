@@ -50,6 +50,7 @@ from pepclibs.helperlibs import (
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
+    ErrorExists,
     ErrorNoSpace,
     ErrorNotFound,
     ErrorNotSupported,
@@ -1930,6 +1931,79 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.time_time()")
 
+    def _shell_test_cmdl(self,
+                         path: str | Path,
+                         opt: str | Sequence[str],
+                         su: bool = False) -> bool:
+        """
+        Execute the shell 'test' command to check properties of a file or directory.
+
+        Args:
+            path: The path to the file or directory to test.
+            opt: The option to pass to the 'test' command, or several options to run one 'test'
+                 command for each. For example:
+                 '-f' check if the path exists and is a regular file,
+                 '-d' check if the path exists and is a directory.
+            su: Whether to run the 'test' command with superuser privileges.
+
+        Returns:
+            True if the 'test' command succeeds (exit code 0) for at least one option, False
+            otherwise.
+        """
+
+        opts = (opt,) if isinstance(opt, str) else opt
+        qpath = shlex.quote(str(path))
+        test_cmd = " || ".join(f"test {test_opt} {qpath}" for test_opt in opts)
+        cmd = f"sh -c {shlex.quote(test_cmd)}"
+        try:
+            stdout, stderr, exitcode = self.run(cmd, su=su)
+        except ErrorNotFound:
+            # For some reason the 'test' command was not recognized as a built-in shell command and
+            # the external 'test' program was not found in '$PATH'. Let's try running 'sh' with
+            # '-l', which will make it read '/etc/profile' and possibly ensure that 'test' is in
+            # '$PATH'.
+            cmd = f"sh -c -l {shlex.quote(test_cmd)}"
+            stdout, stderr, exitcode = self.run(cmd, su=su)
+
+        if stdout or stderr or exitcode not in (0, 1):
+            raise Error(self.get_cmd_failure_msg(cmd, stdout, stderr, exitcode))
+
+        return exitcode == 0
+
+    def _mkdir_cmdl(self,
+                    dirpath: str | Path,
+                    parents: bool = False,
+                    exist_ok: bool = False,
+                    su: bool = False) -> None:
+        """
+        Implement 'mkdir()' by running shell commands.
+
+        Args:
+            dirpath: The path where the directory should be created.
+            parents: Create parent directories as needed if True.
+            exist_ok: Do not raise an exception if the directory already exists when True.
+            su: Whether to run the commands with superuser privileges.
+
+        Raises:
+            ErrorExists: The directory already exists and 'exist_ok' is 'False', or the path exists
+                         and is not a directory.
+        """
+
+        # The '-e' option follows symlinks, so add '-L' for dangling symlinks.
+        if self._shell_test_cmdl(dirpath, ("-e", "-L"), su=su):
+            if not exist_ok:
+                raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg}")
+            if not self._shell_test_cmdl(dirpath, "-d", su=su):
+                raise ErrorExists(f"Path '{dirpath}' already exists{self.hostmsg} and it is not a "
+                                  f"directory")
+            return
+
+        cmd = "mkdir"
+        if parents:
+            cmd += " -p"
+        cmd += f" -- {shlex.quote(str(dirpath))}"
+        self.run_verify(cmd, su=su)
+
     def mkdir(self, dirpath: str | Path, parents: bool = False, exist_ok: bool = False):
         """
         Create a directory.
@@ -2211,6 +2285,28 @@ print(json.dumps(result))"""
         """
 
         raise NotImplementedError("ProcessManagerBase.get_mtime()")
+
+    def _unlink_cmdl(self, path: str | Path, su: bool = False):
+        """
+        Implement 'unlink()' by running a shell command.
+
+        Args:
+            path: The path to the file to remove.
+            su: Whether to run the command with superuser privileges.
+        """
+
+        self.run_verify(f"unlink -- {shlex.quote(str(path))}", su=su)
+
+    def _rmtree_cmdl(self, path: str | Path, su: bool = False):
+        """
+        Implement 'rmtree()' by running a shell command.
+
+        Args:
+            path: The file or directory path to remove.
+            su: Whether to run the command with superuser privileges.
+        """
+
+        self.run_verify(f"rm -rf -- {shlex.quote(str(path))}", su=su)
 
     def unlink(self, path: str | Path):
         """
