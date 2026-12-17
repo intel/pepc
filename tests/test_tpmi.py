@@ -213,7 +213,13 @@ def test_iter_feature(params: _TestParamsTypedDict):
             instances.setdefault(addr, []).append(instance)
             clusters.setdefault(instance, []).append(cluster)
 
-        assert len(packages) > 0
+        if not packages:
+            # A feature may have only unimplemented instances, where the version register reads
+            # 0xFF, for example 'rit' in the 'dmr-1s-x4' dataset.
+            iterator = tpmi.iter_feature(fname, unimplemented=True)
+            assert next(iterator, None), f"TPMI feature '{fname}' has no instances"
+            continue
+
         for package in packages:
             assert len(addrs[package]) > 0
             for addr in addrs[package]:
