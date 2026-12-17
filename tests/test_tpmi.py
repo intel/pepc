@@ -13,6 +13,7 @@ Test the public methods of the 'TPMI.py' module. Covers only working with a live
 
 from __future__ import annotations
 
+import io
 import shutil
 import typing
 from pathlib import Path
@@ -20,9 +21,9 @@ from pathlib import Path
 import pytest
 
 from pepclibs import TPMI, CPUInfo
-from pepclibs.helperlibs import FSHelpers
+from pepclibs.helperlibs import YAML, FSHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from tests import _TestsCommon
+from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -117,6 +118,31 @@ def test_get_known_features(params: _TestParamsTypedDict):
 
         # Make sure that known features are not reported as unknown.
         assert sdict["feature_id"] not in unknown_fids
+
+def test_tpmi_ls_cmdl(params: _TestParamsTypedDict, capsys: pytest.CaptureFixture[str]):
+    """
+    Test that 'pepc tpmi ls' uses the spec files of the target platform.
+
+    Args:
+        params: A dictionary with test parameters.
+        capsys: The pytest fixture for capturing the YAML output, which goes to 'sys.stdout'.
+    """
+
+    tpmi = params["tpmi"]
+
+    capsys.readouterr()
+    _PropsCommonCmdl.run_pepc("tpmi ls --yaml --unknown", params["pman"])
+    stdout = capsys.readouterr().out
+    info = YAML.load(Path("pepc-tpmi-ls.yml"), fobj=io.StringIO(stdout))
+
+    known = sorted(tpmi.get_known_features())
+    assert sorted(info["supported"]) == known, \
+           f"'pepc tpmi ls' lists features {sorted(info['supported'])}, expected {known}"
+
+    unknown = sorted(tpmi.get_unknown_features())
+    assert sorted(info.get("unknown", [])) == unknown, \
+           f"'pepc tpmi ls' lists unknown features {sorted(info.get('unknown', []))}, expected " \
+           f"{unknown}"
 
 def test_get_fdict(params: _TestParamsTypedDict):
     """

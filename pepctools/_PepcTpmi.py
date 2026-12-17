@@ -23,7 +23,7 @@ import sys
 import typing
 from pathlib import Path
 
-from pepclibs import TPMI, CPUModels
+from pepclibs import TPMI, CPUModels, ProcCpuinfo
 from pepclibs.helperlibs import YAML, Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
@@ -593,7 +593,8 @@ def _get_tpmi(cmdl: _CommonCmdlineArgsTypedDict,
 
     if not cmdl["base"]:
         assert pman is not None
-        with TPMI.TPMI(pman=pman) as tpmi:
+        proc_cpuinfo = ProcCpuinfo.get_proc_cpuinfo(pman=pman)
+        with TPMI.TPMI(vfm=proc_cpuinfo["vfm"], pman=pman) as tpmi:
             yield tpmi
     else:
         assert pman is None
