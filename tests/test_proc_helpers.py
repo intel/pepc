@@ -517,18 +517,21 @@ def _has_proc_io(pman: ProcessManagerType) -> bool:
 def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
     """
     Test that 'get_io_counters()' returns the I/O counters of a running process and raises
-    'ErrorNotFound' after the process exits.
+    'ErrorNotFound' after the process exits. If the kernel does not provide '/proc/<pid>/io',
+    expect 'ErrorNotSupported' while the process exists.
     """
 
     pman = params["pman"]
-    if not _has_proc_io(pman):
-        pytest.skip(f"The kernel does not provide '/proc/<pid>/io'{pman.hostmsg}")
-
+    has_io = _has_proc_io(pman)
     pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
 
-    counters = ProcHelpers.get_io_counters(pid, pman=pman)
-    for field, val in counters.items():
-        assert isinstance(val, int) and val >= 0, f"Bad '{field}' I/O counter value '{val}'"
+    if has_io:
+        counters = ProcHelpers.get_io_counters(pid, pman=pman)
+        for field, val in counters.items():
+            assert isinstance(val, int) and val >= 0, f"Bad '{field}' I/O counter value '{val}'"
+    else:
+        with pytest.raises(ErrorNotSupported):
+            ProcHelpers.get_io_counters(pid, pman=pman)
 
     pman.run_verify(f"kill -9 {pid}")
 
@@ -543,19 +546,28 @@ def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
             break
         except ErrorPermissionDenied:
             pass
+        except ErrorNotSupported:
+            # Without '/proc/<pid>/io', expect this error until the process is reaped.
+            if has_io:
+                raise
         assert time.monotonic() - start < _WAIT_TIMEOUT, \
                f"Process {pid} still exists{pman.hostmsg} {_WAIT_TIMEOUT} seconds after 'SIGKILL'"
         time.sleep(0.1)
 
 def test_get_io_counters_progress():
-    """Test that the read system calls counter of the test process grows with the reads it does."""
+    """
+    Test that the read system calls counter of the test process grows with the reads it does.
+    If the kernel does not provide '/proc/<pid>/io', expect 'ErrorNotSupported'.
+    """
 
     reads = 100
     pid = Trivial.get_pid()
 
     with LocalProcessManager.LocalProcessManager() as pman:
         if not _has_proc_io(pman):
-            pytest.skip(f"The kernel does not provide '/proc/<pid>/io'{pman.hostmsg}")
+            with pytest.raises(ErrorNotSupported):
+                ProcHelpers.get_io_counters(pid, pman=pman)
+            return
 
         syscr_before = ProcHelpers.get_io_counters(pid, pman=pman)["syscr"]
         for _ in range(reads):
