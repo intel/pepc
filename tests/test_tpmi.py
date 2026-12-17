@@ -242,8 +242,8 @@ def test_iter_feature(params: _TestParamsTypedDict):
         if not packages:
             # A feature may have only unimplemented instances, where the version register reads
             # 0xFF, for example 'rit' in the 'dmr-1s-x4' dataset.
-            iterator = tpmi.iter_feature(fname, unimplemented=True)
-            assert next(iterator, None), f"TPMI feature '{fname}' has no instances"
+            all_instances_iter = tpmi.iter_feature(fname, unimplemented=True)
+            assert next(all_instances_iter, None), f"TPMI feature '{fname}' has no instances"
             continue
 
         for package in packages:
