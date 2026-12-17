@@ -45,8 +45,6 @@ import subprocess
 import typing
 from pathlib import Path
 
-import tomllib
-
 from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
@@ -126,12 +124,25 @@ def get_current_version(src_path: Path) -> tuple[int, int, int]:
     pyproject_path = src_path / "pyproject.toml"
 
     try:
-        with pyproject_path.open("rb") as fobj:
-            data = tomllib.load(fobj)
+        lines = pyproject_path.read_text(encoding="utf-8").splitlines()
     except OSError as err:
         raise Error(f"Failed to read '{pyproject_path}': {err}") from err
 
-    version_str = data.get("project", {}).get("version", "")
+    # Do not use 'tomllib', it is not available in Python versions older than 3.11.
+    in_project = False
+    version_str = ""
+    for line in lines:
+        stripped = line.strip()
+        if stripped == "[project]":
+            in_project = True
+        elif stripped.startswith("[") and stripped.endswith("]"):
+            in_project = False
+        elif in_project:
+            match = re.match(r'^version\s*=\s*"([^"]*)"', line)
+            if match:
+                version_str = match.group(1)
+                break
+
     if not version_str:
         raise Error(f"No version found in '{pyproject_path}'")
 
