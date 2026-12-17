@@ -309,16 +309,6 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             seen_paths.add(path)
 
             readonly = mode == "ro"
-
-            # Note about 'lstrip()': 'path' is an absolute path starting with '/'. If not stripped,
-            # joining it with the base path would ignore the base path.
-            dirpath = (self._basepath / path.lstrip("/")).parent
-            try:
-                dirpath.mkdir(parents=True, exist_ok=True)
-            except OSError as err:
-                errmsg = Error(str(err)).indent(2)
-                raise Error(f"Failed to create directory '{dirpath}':\n{errmsg}") from err
-
             emul_path = _get_emul_path(path, self._basepath, data=data, readonly=readonly)
             self._emd["files"][path] = emul_path
 

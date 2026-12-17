@@ -87,6 +87,9 @@ class EmulPath:
             readonly: Whether the emulated file is read-only.
             data: The initial data to populate the emulated file with.
             fobj_cls: The class of the file objects.
+
+        Notes:
+            - Create the backing file and its missing parent directories.
         """
 
         self._path = path
@@ -100,9 +103,21 @@ class EmulPath:
         # ensures the backing file is placed under the base path.
         self._backing_path = self._basepath / self._path.lstrip("/")
 
+        # Try creating the backing file first, and create the parent directory only if it is
+        # missing. The directory usually exists, and this saves a 'mkdir()' call.
         try:
-            self._backing_path.parent.mkdir(parents=True, exist_ok=True)
-            with self._open("w") as fobj:
+            fobj = self._open("w")
+        except ErrorNotFound:
+            try:
+                self._backing_path.parent.mkdir(parents=True, exist_ok=True)
+            except OSError as err:
+                errmsg = Error(str(err)).indent(2)
+                raise Error(f"Failed to create directory '{self._backing_path.parent}':\n"
+                            f"{errmsg}") from err
+            fobj = self._open("w")
+
+        try:
+            with fobj:
                 fobj.write(data)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)

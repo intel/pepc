@@ -154,9 +154,6 @@ class DevMSREmulPath(_EmulPath.EmulPath):
         """
 
         try:
-            if not self._backing_path.parent.exists():
-                self._backing_path.parent.mkdir(parents=True)
-
             with open(self._backing_path, "wb") as fobj:
                 for addr, value in data.items():
                     fobj.seek(addr * 8)
