@@ -398,7 +398,7 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
         """Return a file object with the contents of file 'path' from the dictionary."""
         return io.StringIO(self._read(str(path), su))
 
-    def exists(self, path: Path | str) -> bool:
+    def exists(self, path: Path | str, su: bool = False) -> bool:
         """Check whether 'path' or a file in the 'path' directory is in the dictionary."""
 
         path = str(path)

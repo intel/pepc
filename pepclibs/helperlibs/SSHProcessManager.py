@@ -2197,35 +2197,41 @@ except OSError as err:
 
         yield from self._lsdir_cmdl(path, sort_by, reverse)
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.exists()'."""
 
-        return self._shell_test_cmdl(path, "-e")
+        self._check_su(su, f"check if '{path}' exists")
+        return self._shell_test_cmdl(path, "-e", su=su)
 
-    def is_file(self, path: str | Path) -> bool:
+    def is_file(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_file()'."""
 
-        return self._shell_test_cmdl(path, "-f")
+        self._check_su(su, f"check if '{path}' is a regular file")
+        return self._shell_test_cmdl(path, "-f", su=su)
 
-    def is_dir(self, path: str | Path) -> bool:
+    def is_dir(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_dir()'."""
 
-        return self._shell_test_cmdl(path, "-d")
+        self._check_su(su, f"check if '{path}' is a directory")
+        return self._shell_test_cmdl(path, "-d", su=su)
 
-    def is_exe(self, path: str | Path) -> bool:
+    def is_exe(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_exe()'."""
 
-        return self._shell_test_cmdl(path, "-x")
+        self._check_su(su, f"check if '{path}' is an executable file")
+        return self._shell_test_cmdl(path, "-x", su=su)
 
-    def is_socket(self, path: str | Path) -> bool:
+    def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_socket()'."""
 
-        return self._shell_test_cmdl(path, "-S")
+        self._check_su(su, f"check if '{path}' is a Unix socket file")
+        return self._shell_test_cmdl(path, "-S", su=su)
 
-    def is_fifo(self, path: str | Path) -> bool:
+    def is_fifo(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_fifo()'."""
 
-        return self._shell_test_cmdl(path, "-p")
+        self._check_su(su, f"check if '{path}' is a named pipe")
+        return self._shell_test_cmdl(path, "-p", su=su)
 
     def get_mtime(self, path: str | Path) -> float:
         """Refer to 'ProcessManagerBase.get_mtime()'."""

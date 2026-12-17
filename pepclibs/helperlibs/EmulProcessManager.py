@@ -543,7 +543,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             entry["path"] = Path("/") / entry["path"].relative_to(self._basepath)
             yield entry
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = False) -> bool:
         """Same as 'ProcessManagerBase.exists()', but rebase 'path' to the base directory."""
 
         path = str(path)
@@ -551,9 +551,9 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             return True
 
         rebased_path = self._basepath / path.lstrip("/")
-        return super().exists(rebased_path)
+        return super().exists(rebased_path, su=su)
 
-    def is_file(self, path: str | Path) -> bool:
+    def is_file(self, path: str | Path, su: bool = False) -> bool:
         """Same as 'ProcessManagerBase.is_file()', but rebase 'path' to the base directory."""
 
         path = str(path)
@@ -561,27 +561,27 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
             return True
 
         rebased_path = self._basepath / path.lstrip("/")
-        return super().is_file(rebased_path)
+        return super().is_file(rebased_path, su=su)
 
-    def is_dir(self, path: str | Path) -> bool:
+    def is_dir(self, path: str | Path, su: bool = False) -> bool:
         """Same as 'ProcessManagerBase.is_dir()', but rebase 'path' to the base directory."""
 
         rebased_path = self._basepath / str(path).lstrip("/")
-        return super().is_dir(rebased_path)
+        return super().is_dir(rebased_path, su=su)
 
-    def is_exe(self, path: str | Path) -> bool:
+    def is_exe(self, path: str | Path, su: bool = False) -> bool:
         """Same as 'ProcessManagerBase.is_exe()', but rebase 'path' to the base directory."""
 
         rebased_path = self._basepath / str(path).lstrip("/")
-        return super().is_exe(rebased_path)
+        return super().is_exe(rebased_path, su=su)
 
-    def is_socket(self, path: str | Path) -> bool:
+    def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """Same as 'ProcessManagerBase.is_socket()', but rebase 'path' to the base directory."""
 
         rebased_path = self._basepath / str(path).lstrip("/")
-        return super().is_socket(rebased_path)
+        return super().is_socket(rebased_path, su=su)
 
-    def is_fifo(self, path: str | Path) -> bool:
+    def is_fifo(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_fifo()'."""
         raise NotImplementedError("EmulProcessManager.is_fifo()")
 

@@ -463,27 +463,27 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.lsdir()'."""
         ...
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.exists()'."""
         ...
 
-    def is_file(self, path: str | Path) -> bool:
+    def is_file(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.is_file()'."""
         ...
 
-    def is_dir(self, path: str | Path) -> bool:
+    def is_dir(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.is_dir()'."""
         ...
 
-    def is_exe(self, path: str | Path) -> bool:
+    def is_exe(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.is_exe()'."""
         ...
 
-    def is_socket(self, path: str | Path) -> bool:
+    def is_socket(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.is_socket()'."""
         ...
 
-    def is_fifo(self, path: str | Path) -> bool:
+    def is_fifo(self, path: str | Path, su: bool = ...) -> bool:
         """Refer to 'ProcessManagerBase.is_fifo()'."""
         ...
 

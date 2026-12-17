@@ -36,7 +36,7 @@ from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Final
+    from typing import Any, Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestsCommon import CommonTestParamsTypedDict
@@ -1829,8 +1829,8 @@ def test_open_su(params: CommonTestParamsTypedDict):
 
 def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """
-    Test that 'open()', 'openb()' and 'lsdir()' with 'su=True' raise 'ErrorPermissionDenied' when
-    the process manager is not a superuser and 'sudo' needs a password.
+    Test that file and directory operations with 'su=True' raise 'ErrorPermissionDenied' when the
+    process manager is not a superuser and 'sudo' needs a password.
 
     Args:
         monkeypatch: The pytest monkeypatch fixture.
@@ -1852,6 +1852,8 @@ def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             list(pman.lsdir(tmp_path, su=True))
         with pytest.raises(ErrorPermissionDenied, match="Cannot open file"):
             pman.read_file(path, su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot check if"):
+            pman.exists(path, su=True)
 
 def test_read_file_su(params: CommonTestParamsTypedDict):
     """Test the 'read_file()' method with 'su=True' on a file only the superuser can read."""
@@ -1876,6 +1878,103 @@ def test_read_file_su(params: CommonTestParamsTypedDict):
                 pman.read_file(test_file)
     finally:
         pman.rmtree(tmpdir)
+
+def test_exists_su(params: CommonTestParamsTypedDict):
+    """
+    Test the 'exists()' and 'is_*()' methods with 'su=True' on paths in a directory only the
+    superuser can enter.
+    """
+
+    pman = params["pman"]
+
+    if not pman.has_su():
+        pytest.skip(f"No superuser access{pman.hostmsg} and no passwordless 'sudo'")
+
+    tmpdir = pman.mkdtemp()
+    privdir = tmpdir / "private"
+    exe = privdir / "exe"
+    fifo = privdir / "fifo"
+    qprivdir = shlex.quote(str(privdir))
+
+    try:
+        cmd = f"mkdir -m 700 -- {qprivdir} && touch -- {shlex.quote(str(exe))} && " \
+              f"chmod 700 -- {shlex.quote(str(exe))} && mkfifo -- {shlex.quote(str(fifo))}"
+        pman.run_verify(cmd, su=True)
+
+        assert pman.exists(exe, su=True)
+        assert not pman.exists(privdir / "missing", su=True)
+        assert pman.is_file(exe, su=True)
+        assert not pman.is_file(fifo, su=True)
+        assert pman.is_dir(privdir, su=True)
+        assert not pman.is_dir(exe, su=True)
+        assert pman.is_exe(exe, su=True)
+        assert pman.is_fifo(fifo, su=True)
+        assert not pman.is_fifo(exe, su=True)
+        assert not pman.is_socket(exe, su=True)
+
+        # Check that the paths are hidden without 'su'. Only on remote hosts: depending on the
+        # Python version, the local 'Path.exists()' returns 'False' or raises 'PermissionError'.
+        if pman.is_remote and not pman.is_superuser():
+            assert not pman.exists(exe)
+    finally:
+        pman.run_verify(f"rm -rf -- {qprivdir}", su=True)
+        pman.rmtree(tmpdir)
+
+def test_exists_via_sudo_local(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """
+    Test the 'exists()' and 'is_*()' methods of the local process manager when 'su=True' makes them
+    use 'sudo'. The process manager claims passwordless 'sudo', but runs the commands without it.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    exe = tmp_path / "exe"
+    exe.write_text("")
+    exe.chmod(0o700)
+    plain = tmp_path / "plain"
+    plain.write_text("")
+    plain.chmod(0o600)
+    fifo = tmp_path / "fifo"
+    os.mkfifo(fifo)
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        run = pman.run
+        sudo_cmds: list[str] = []
+
+        def _run_nosu(cmd: str, **kwargs: Any) -> Any:
+            """
+            Record a command meant to run with 'sudo', and run it without 'sudo'.
+
+            Args:
+                cmd: The command to run.
+                **kwargs: The 'run()' arguments.
+
+            Returns:
+                The value 'run()' returns.
+            """
+
+            assert kwargs.get("su") is True, f"Command '{cmd}' runs without 'su=True'"
+            sudo_cmds.append(cmd)
+            kwargs["su"] = False
+            return run(cmd, **kwargs)
+
+        monkeypatch.setattr(pman, "is_superuser", lambda: False)
+        monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: True)
+        monkeypatch.setattr(pman, "run", _run_nosu)
+
+        assert pman.exists(exe, su=True)
+        assert not pman.exists(tmp_path / "missing", su=True)
+        assert pman.is_file(exe, su=True)
+        assert pman.is_dir(tmp_path, su=True)
+        assert pman.is_exe(exe, su=True)
+        assert not pman.is_exe(plain, su=True)
+        assert not pman.is_exe(tmp_path, su=True)
+        assert pman.is_fifo(fifo, su=True)
+        assert not pman.is_socket(exe, su=True)
+
+    assert sudo_cmds, "No command ran with 'su=True'"
 
 def test_open_no_space(params: CommonTestParamsTypedDict):
     """

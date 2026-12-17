@@ -554,8 +554,12 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         yield from self._sort_lsdir_result(info, sort_by, reverse)
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.exists()'."""
+
+        self._check_su(su, f"check if '{path}' exists")
+        if self._need_sudo(su):
+            return self._shell_test_cmdl(path, "-e", su=True)
 
         try:
             return Path(path).exists()
@@ -563,8 +567,12 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to check if '{path}' exists:\n{msg}") from err
 
-    def is_file(self, path: str | Path) -> bool:
+    def is_file(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_file()'."""
+
+        self._check_su(su, f"check if '{path}' is a regular file")
+        if self._need_sudo(su):
+            return self._shell_test_cmdl(path, "-f", su=True)
 
         try:
             return Path(path).is_file()
@@ -573,8 +581,12 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise Error(f"Failed to check if '{path}' exists and it is a regular file:\n{msg}") \
                         from err
 
-    def is_dir(self, path: str | Path) -> bool:
+    def is_dir(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_dir()'."""
+
+        self._check_su(su, f"check if '{path}' is a directory")
+        if self._need_sudo(su):
+            return self._shell_test_cmdl(path, "-d", su=True)
 
         try:
             return Path(path).is_dir()
@@ -583,8 +595,14 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise Error(f"Failed to check if '{path}' exists and it is a directory:\n{msg}") \
                         from err
 
-    def is_exe(self, path: str | Path) -> bool:
+    def is_exe(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_exe()'."""
+
+        self._check_su(su, f"check if '{path}' is an executable file")
+        if self._need_sudo(su):
+            # The 'test -x' command accepts directories too, so check for a regular file first.
+            return self._shell_test_cmdl(path, "-f", su=True) and \
+                   self._shell_test_cmdl(path, "-x", su=True)
 
         try:
             return Path(path).is_file() and os.access(path, os.X_OK)
@@ -593,8 +611,12 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise Error(f"Failed to check if '{path}' exists and it is an executable file:\n"
                         f"{msg}") from err
 
-    def is_socket(self, path: str | Path) -> bool:
+    def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_socket()'."""
+
+        self._check_su(su, f"check if '{path}' is a Unix socket file")
+        if self._need_sudo(su):
+            return self._shell_test_cmdl(path, "-S", su=True)
 
         try:
             return Path(path).is_socket()
@@ -603,8 +625,12 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise Error(f"Failed to check if '{path}' exists and it is a Unix socket file:\n"
                         f"{msg}") from err
 
-    def is_fifo(self, path: str | Path) -> bool:
+    def is_fifo(self, path: str | Path, su: bool = False) -> bool:
         """Refer to 'ProcessManagerBase.is_fifo()'."""
+
+        self._check_su(su, f"check if '{path}' is a named pipe")
+        if self._need_sudo(su):
+            return self._shell_test_cmdl(path, "-p", su=True)
 
         try:
             return Path(path).is_fifo()

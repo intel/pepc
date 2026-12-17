@@ -238,7 +238,7 @@ class _NoCreateSysfsProcessManager(LocalProcessManager.LocalProcessManager):
         """Raise 'ErrorPermissionDenied'."""
         raise ErrorPermissionDenied(f"Permission denied to open '{path}' with mode '{mode}'")
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = False) -> bool:
         """Return 'True' if 'path' is in 'existing'."""
         return str(path) in self._existing
 

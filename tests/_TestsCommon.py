@@ -258,12 +258,12 @@ def fake_driver_without_path(monkeypatch: pytest.MonkeyPatch,
         if unload_fails:
             raise Error("Fake driver unload failure")
 
-    def _exists(fpath: Path | str) -> bool:
+    def _exists(fpath: Path | str, su: bool = False) -> bool:
         """Report that 'path' does not exist."""
 
         if Path(fpath) == path:
             return False
-        return exists(fpath)
+        return exists(fpath, su=su)
 
     def _wait_for_a_file(fpath: Path, *_args: Any, **_kwargs: Any):
         """Fail as if 'fpath' did not appear."""

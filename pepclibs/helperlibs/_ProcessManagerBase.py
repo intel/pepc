@@ -2214,80 +2214,110 @@ print(json.dumps(result))"""
         else:
             yield from self._lsdir(path, sort_by, reverse)
 
-    def exists(self, path: str | Path) -> bool:
+    def exists(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the specified path exists.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.exists()")
 
-    def is_file(self, path: str | Path) -> bool:
+    def is_file(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a regular file.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists and is a regular file, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.is_file()")
 
-    def is_dir(self, path: str | Path) -> bool:
+    def is_dir(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a directory.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists and is a directory, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.is_dir()")
 
-    def is_exe(self, path: str | Path) -> bool:
+    def is_exe(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is an executable file.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists and is an executable file, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.is_exe()")
 
-    def is_socket(self, path: str | Path) -> bool:
+    def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a Unix socket file.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists and is a Unix socket file, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.is_socket()")
 
-    def is_fifo(self, path: str | Path) -> bool:
+    def is_fifo(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a named pipe.
 
         Args:
             path: The path to check.
+            su: Whether to check the path with superuser privileges.
 
         Returns:
             True if the path exists and is a named pipe, False otherwise.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and
+                                   'sudo' cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.is_fifo()")
