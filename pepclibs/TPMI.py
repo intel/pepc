@@ -116,7 +116,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import Final, Literal, NoReturn, TypedDict, cast
+    from typing import Final, NoReturn, TypedDict, TypeGuard, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
@@ -192,8 +192,6 @@ if typing.TYPE_CHECKING:
         package: int
         mdmap: _MDMapType
 
-    _SDictKeysType = Literal["name", "desc", "feature_id"]
-
     class IdxDictVFMEntryTypedDict(TypedDict, total=False):
         """
         A typed dictionary for a VFM entry in the index dictionary (idxdict) parsed from the
@@ -260,7 +258,10 @@ _MAX_SPEC_FILE_BYTES: Final = 4 * 1024 * 1024 * 1024
 # Maximum number of addresses to display in formatted address lists.
 _MAX_FORMATTED_ADDRS: Final = 8
 
-_SDICT_KEYS: Final[tuple[_SDictKeysType, ...]] = ("name", "desc", "feature_id")
+# The first 3 keys of a spec file, in the order of the spec file. Defined outside the
+# 'typing.TYPE_CHECKING' block, because '_SDICT_KEYS' is built from it at run time.
+_SDictKeysType = typing.Literal["name", "desc", "feature_id"]
+_SDICT_KEYS: Final[tuple[_SDictKeysType, ...]] = typing.get_args(_SDictKeysType)
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
@@ -301,6 +302,19 @@ def _find_spec_dirs() -> list[Path]:
                                              what="TPMI spec directory index file")
     specdirs.append(specdir.parent)
     return specdirs
+
+def _is_sdict_key(key: str) -> TypeGuard[_SDictKeysType]:
+    """
+    Check if a key is one of the first 3 keys of a spec file, listed in '_SDICT_KEYS'.
+
+    Args:
+        key: The key to check.
+
+    Returns:
+        True if 'key' is in '_SDICT_KEYS', False otherwise.
+    """
+
+    return key in _SDICT_KEYS
 
 def _load_sdict(specpath: Path) -> SDictTypedDict:
     """
@@ -355,26 +369,22 @@ def _load_sdict(specpath: Path) -> SDictTypedDict:
 
             key = str(event.value)
 
-            if key not in _SDICT_KEYS:
+            if not _is_sdict_key(key):
                 raise Error(f"Bad spec file '{specpath}' format: The first 3 keys must be "
                             f"'name', 'desc', and 'feature_id', got key '{key}' instead")
             if key in sdict:
                 raise Error(f"Bad spec file '{specpath}': Repeating key '{key}'")
 
-            if typing.TYPE_CHECKING:
-                vkey: _SDictKeysType = cast(_SDictKeysType, key)
-            else:
-                vkey = key
             event = loader.get_event()
             if not event:
                 raise Error(f"Bad spec file '{specpath}': No value for key '{key}'")
 
-            if vkey == "feature_id":
+            if key == "feature_id":
                 sdict["feature_id"] = Trivial.str_to_int(event.value, what="'feature_id' key value")
             else:
-                sdict[vkey] = str(event.value)
+                sdict[key] = str(event.value)
 
-            left_keys.remove(vkey)
+            left_keys.remove(key)
     finally:
         if fobj:
             fobj.close()

@@ -41,6 +41,7 @@ if typing.TYPE_CHECKING:
         Final,
         Literal,
         TypedDict,
+        TypeGuard,
         Union,
         cast,
     )
@@ -1417,6 +1418,22 @@ class CStatesPrinter(_PropsPrinter):
         self._yaml_dump({"cstates": yaml_rcsinfo})
         return len(yaml_rcsinfo)
 
+    @staticmethod
+    def _is_rcsinfo_key(name: str,
+                        keys: set[ReqCStateInfoKeysType]) -> TypeGuard[ReqCStateInfoKeysType]:
+        """
+        Check if a requestable C-state information key name is in a set of keys.
+
+        Args:
+            name: The key name to check.
+            keys: The set of requestable C-state information keys.
+
+        Returns:
+            True if 'name' is in 'keys', False otherwise.
+        """
+
+        return name in keys
+
     def _build_aggr_rcsinfo(self,
                             csinfo_iter: Iterator[tuple[int, dict[str, ReqCStateInfoTypedDict]]],
                             keys: set[ReqCStateInfoKeysType]) -> _RCAggrPinfoType:
@@ -1446,12 +1463,12 @@ class CStatesPrinter(_PropsPrinter):
                     aggr_rcsinfo[csname] = {}
 
                 for key, val in values.items():
-                    if key not in keys or val is _UNSUPPORTED_PROP or val is _PERMISSION_DENIED:
+                    if not self._is_rcsinfo_key(key, keys) or val is _UNSUPPORTED_PROP or \
+                       val is _PERMISSION_DENIED:
                         continue
 
                     if typing.TYPE_CHECKING:
                         val = cast(ReqCStateInfoValuesType, val)
-                        key = cast(ReqCStateInfoKeysType, key)
 
                     if key not in aggr_rcsinfo[csname]:
                         aggr_rcsinfo[csname][key] = {val: [cpu]}

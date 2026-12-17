@@ -470,9 +470,7 @@ class Uncore(_PropsClassBase.PropsClassBase):
                                resolve it are not available.
         """
 
-        if freq in ("min", "max", "mdl"):
-            if typing.TYPE_CHECKING:
-                freq = cast(str, freq)
+        if isinstance(freq, str) and freq in ("min", "max", "mdl"):
             try:
                 yield from self._get_special_freq(freq, dies)
             except ErrorNotSupported as err:
