@@ -22,6 +22,7 @@ from pepclibs.helperlibs import LocalProcessManager
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorIO,
+    ErrorNoSpace,
     ErrorNotFound,
     ErrorNotSupported,
     ErrorPermissionDenied,
@@ -107,8 +108,8 @@ def _get_failing_path(tmp_path: Path, kind: str) -> Path:
     Args:
         tmp_path: A temporary directory to create files in.
         kind: The kind of failure: "missing" for a file that does not exist, "readonly" for a file
-              without write permissions, or "rejected" for a file that fails every write, like a
-              sysfs file that rejects the value.
+              without write permissions, or "nospace" for a file that fails every write with
+              'ENOSPC'.
 
     Returns:
         The file path.
@@ -126,15 +127,14 @@ def _get_failing_path(tmp_path: Path, kind: str) -> Path:
         path.chmod(0o444)
         return path
 
-    if kind == "rejected":
-        # Writing '/dev/full' fails with 'ENOSPC'.
+    if kind == "nospace":
         return Path("/dev/full")
 
     raise Error(f"BUG: Unknown failure kind '{kind}'")
 
 _WRITE_FAILURES: Final = (("missing", ErrorNotSupported),
                           ("readonly", ErrorPermissionDenied),
-                          ("rejected", ErrorIO))
+                          ("nospace", ErrorNoSpace))
 
 @pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
 @pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))

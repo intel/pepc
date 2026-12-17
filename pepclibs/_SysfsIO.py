@@ -29,6 +29,7 @@ from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
     ErrorIO,
+    ErrorNoSpace,
     ErrorNotFound,
     ErrorNotSupported,
     ErrorPermissionDenied,
@@ -300,6 +301,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         Raises:
             ErrorPermissionDenied: No permissions to write to the sysfs file.
             ErrorNotSupported: The file is not found.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         _LOG.debug("Writing value '%s' to%s sysfs file '%s'%s",
@@ -324,6 +326,9 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         except ErrorPermissionDenied as err:
             raise err.wrap(f"No permissions to write value '{val_str}' to{what} sysfs file "
                            f"'{path}'{self._pman.hostmsg}", path=path) from err
+        except ErrorNoSpace as err:
+            raise err.wrap(f"Failed to write value '{val_str}' to{what} sysfs file '{path}'"
+                           f"{self._pman.hostmsg}", path=path) from err
         except Error as err:
             if fobj is None:
                 # Keep the type of errors from opening the file, such as a lost connection.
@@ -399,6 +404,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             ErrorPermissionDenied: No permissions to write to a sysfs file.
             ErrorNotSupported: A sysfs file to write does not exist.
             ErrorIO: Writing or reading back a sysfs file failed.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
             ErrorVerifyFailed: Verification of any write operation fails.
         """
 
@@ -408,6 +414,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                    len(batch_info), self._pman.hostmsg)
 
         cmd = f"""{python_path} -c '
+import errno
 import time
 winfo = {{{winfo}}}
 for path, (val, verify, retries, sleep) in winfo.items():
@@ -421,7 +428,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
         print("ERROR: NotFound: Path: %s: Error: %s" % (path, err))
         raise SystemExit(0)
     except Exception as err:
-        print("ERROR: Write: Path: %s: Error: %s" % (path, err))
+        kind = "NoSpace" if getattr(err, "errno", None) == errno.ENOSPC else "Write"
+        print("ERROR: %s: Path: %s: Error: %s" % (kind, path, err))
         raise SystemExit(0)
 
     if not verify:
@@ -488,7 +496,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
             raise ErrorPermissionDenied(f"No permissions to access{what} sysfs file '{path}'"
                                         f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
-        mobj = re.match(r"ERROR: (NotFound|Write|Read): Path: ([^:]+): Error: (.+)", stdout)
+        mobj = re.match(r"ERROR: (NotFound|NoSpace|Write|Read): Path: ([^:]+): Error: (.+)",
+                        stdout)
         if mobj:
             error_type = mobj.group(1)
             path = Path(mobj.group(2))
@@ -501,6 +510,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
             if error_type == "NotFound":
                 raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file "
                                         f"'{path}'{self._pman.hostmsg}:\n{stdout}", path=path)
+            if error_type == "NoSpace":
+                raise ErrorNoSpace(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
+                                   f"{self._pman.hostmsg}:\n{stdout}", path=path)
             if error_type == "Write":
                 raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                               f"{self._pman.hostmsg}:\n{stdout}", path=path)
@@ -540,6 +552,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to write to a sysfs file.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
             ErrorVerifyFailed: Verification of any write operation fails.
         """
 
@@ -983,6 +996,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The file does not exist.
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         if self._read_only:
@@ -1010,6 +1024,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: The file does not exist.
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         int_val = Trivial.str_to_int(val, what=what)
@@ -1043,6 +1058,7 @@ for path in paths:
             ErrorVerifyFailed: The value read from the file does not match the value written
                                (includes path information).
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         if self._read_only:
@@ -1099,6 +1115,7 @@ for path in paths:
             ErrorNotSupported: The sysfs file does not support the requested value.
             ErrorVerifyFailed: Verification failed after all retries (includes path information).
             ErrorIO: An I/O error occurred while writing to the file (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         intval = Trivial.str_to_int(val, what=what)
@@ -1140,6 +1157,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access a sysfs file.
             ErrorNotSupported: A sysfs file does not exist.
             ErrorIO: Writing a sysfs file failed.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         python_path = self._pman.get_python_path()
@@ -1149,6 +1167,7 @@ for path in paths:
 
         paths_str = ",\n".join(f"\"{path}\"" for path in paths)
         cmd = f"""{python_path} -c '
+import errno
 paths = [{paths_str}]
 for path in paths:
     try:
@@ -1161,7 +1180,8 @@ for path in paths:
         print("ERROR: NotFound: Path: %s: Error: %s" % (path, err))
         break
     except Exception as err:
-        print("ERROR: Write: Path: %s: Error: %s" % (path, err))
+        kind = "NoSpace" if getattr(err, "errno", None) == errno.ENOSPC else "Write"
+        print("ERROR: %s: Path: %s: Error: %s" % (kind, path, err))
         break
 '"""
 
@@ -1194,7 +1214,8 @@ for path in paths:
             raise Error(generic_errmsg)
         stdout = stdout_lines[0].strip()
 
-        regex = re.compile(r"ERROR: (Permission|NotFound|Write): Path: ([^:]+): Error: (.+)")
+        regex = re.compile(r"ERROR: (Permission|NotFound|NoSpace|Write): Path: ([^:]+): "
+                           r"Error: (.+)")
         mobj = regex.match(stdout)
         if not mobj:
             raise Error(generic_errmsg)
@@ -1211,6 +1232,9 @@ for path in paths:
         if errtype == "NotFound":
             raise ErrorNotSupported(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                                     f"{self._pman.hostmsg}:\n{stdout}", path=path)
+        if errtype == "NoSpace":
+            raise ErrorNoSpace(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
+                               f"{self._pman.hostmsg}:\n{stdout}", path=path)
         raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                       f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
@@ -1267,6 +1291,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: Any file does not exist.
             ErrorIO: An I/O error occurred while writing to files (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         if self._read_only:
@@ -1314,6 +1339,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorNotSupported: Any file does not exist.
             ErrorIO: An I/O error occurred while writing to files (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         intval = Trivial.str_to_int(val, what=what)
@@ -1348,6 +1374,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorVerifyFailed: Verification of a write operation failed (includes path information).
             ErrorIO: An I/O error occurred while writing to files (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         if self._read_only:
@@ -1417,6 +1444,7 @@ for path in paths:
             ErrorPermissionDenied: No permissions to access the sysfs file.
             ErrorVerifyFailed: Verification of a write operation failed (includes path information).
             ErrorIO: An I/O error occurred while writing to files (includes path information).
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
         """
 
         intval = Trivial.str_to_int(val, what=what)
