@@ -593,11 +593,11 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.get_mtime()'."""
         raise NotImplementedError("EmulProcessManager.get_mtime()")
 
-    def unlink(self, path: str | Path):
+    def unlink(self, path: str | Path, su: bool = False):
         """Refer to 'ProcessManagerBase.unlink()'."""
         raise NotImplementedError("EmulProcessManager.unlink()")
 
-    def rmtree(self, path: str | Path):
+    def rmtree(self, path: str | Path, su: bool = False):
         """Refer to 'ProcessManagerBase.rmtree()'."""
         raise NotImplementedError("EmulProcessManager.rmtree()")
 

@@ -657,8 +657,13 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             msg = Error(str(err)).indent(2)
             raise Error(f"'stat()' failed for '{path}':\n{msg}") from err
 
-    def unlink(self, path: str | Path):
+    def unlink(self, path: str | Path, su: bool = False) -> None:
         """Refer to 'ProcessManagerBase.unlink()'."""
+
+        self._check_su(su, f"remove '{path}'")
+        if self._need_sudo(su):
+            self._unlink_cmdl(path, su=True)
+            return
 
         try:
             os.unlink(Path(path))
@@ -666,8 +671,13 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to remove '{path}':\n{msg}") from err
 
-    def rmtree(self, path: str | Path):
+    def rmtree(self, path: str | Path, su: bool = False) -> None:
         """Refer to 'ProcessManagerBase.rmtree()'."""
+
+        self._check_su(su, f"remove '{path}'")
+        if self._need_sudo(su):
+            self._rmtree_cmdl(path, su=True)
+            return
 
         path = Path(path)
 

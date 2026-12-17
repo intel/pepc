@@ -495,11 +495,11 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.get_mtime()'."""
         ...
 
-    def unlink(self, path: str | Path):
+    def unlink(self, path: str | Path, su: bool = ...):
         """Refer to 'ProcessManagerBase.unlink()'."""
         ...
 
-    def rmtree(self, path: str | Path):
+    def rmtree(self, path: str | Path, su: bool = ...):
         """Refer to 'ProcessManagerBase.rmtree()'."""
         ...
 

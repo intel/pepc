@@ -2383,17 +2383,22 @@ print(json.dumps(result))"""
 
         self.run_verify(f"rm -rf -- {shlex.quote(str(path))}", su=su)
 
-    def unlink(self, path: str | Path):
+    def unlink(self, path: str | Path, su: bool = False):
         """
         Remove a file.
 
         Args:
             path: The path to the file to remove.
+            su: Whether to remove the file with superuser privileges.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo'
+                                   cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.unlink()")
 
-    def rmtree(self, path: str | Path):
+    def rmtree(self, path: str | Path, su: bool = False):
         """
         Recursively remove a file or directory at the specified path. If the path is a symlink,
         remove only the symlink without affecting the target it points to. Do nothing if the path
@@ -2401,6 +2406,11 @@ print(json.dumps(result))"""
 
         Args:
             path: The file or directory path to remove.
+            su: Whether to remove the path with superuser privileges.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo'
+                                   cannot be used without a password.
         """
 
         raise NotImplementedError("ProcessManagerBase.rmtree()")

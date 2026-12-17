@@ -1867,6 +1867,10 @@ def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             pman.exists(path, su=True)
         with pytest.raises(ErrorPermissionDenied, match="Cannot create directory"):
             pman.mkdir(tmp_path / "new", su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot remove"):
+            pman.unlink(path, su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot remove"):
+            pman.rmtree(tmp_path, su=True)
 
 def test_read_file_su(params: CommonTestParamsTypedDict):
     """Test the 'read_file()' method with 'su=True' on a file only the superuser can read."""
@@ -1986,6 +1990,62 @@ def test_mkdir_su(params: CommonTestParamsTypedDict):
         pman.run_verify(f"rm -rf -- {qprivdir}", su=True)
         pman.rmtree(tmpdir)
 
+def _check_remove_su(pman: ProcessManagerType, basedir: Path):
+    """
+    Check the 'unlink()' and 'rmtree()' methods with 'su=True' in directory 'basedir'.
+
+    Args:
+        pman: The process manager to check.
+        basedir: An empty directory to create and remove the files and directories in.
+    """
+
+    fpath = basedir / "file"
+    with pman.open(fpath, "w", su=True) as fobj:
+        fobj.write("")
+    pman.unlink(fpath, su=True)
+    assert not pman.exists(fpath, su=True)
+
+    tree = basedir / "tree"
+    pman.mkdir(tree / "subdir", parents=True, su=True)
+    with pman.open(tree / "subdir" / "file", "w", su=True) as fobj:
+        fobj.write("")
+    pman.rmtree(tree, su=True)
+    assert not pman.exists(tree, su=True)
+
+    # Removing a missing directory tree is not an error, unlinking a missing file is.
+    pman.rmtree(basedir / "missing", su=True)
+    with pytest.raises(Error):
+        pman.unlink(basedir / "missing", su=True)
+
+def test_remove_su(params: CommonTestParamsTypedDict):
+    """
+    Test the 'unlink()' and 'rmtree()' methods with 'su=True' in a directory only the superuser can
+    write to.
+    """
+
+    pman = params["pman"]
+
+    if not pman.has_su():
+        pytest.skip(f"No superuser access{pman.hostmsg} and no passwordless 'sudo'")
+
+    tmpdir = pman.mkdtemp()
+    privdir = tmpdir / "private"
+
+    try:
+        pman.mkdir(privdir, su=True)
+        pman.run_verify(f"chmod 700 -- {shlex.quote(str(privdir))}", su=True)
+        _check_remove_su(pman, privdir)
+
+        if pman.is_remote and not pman.is_superuser():
+            fpath = privdir / "file"
+            with pman.open(fpath, "w", su=True) as fobj:
+                fobj.write("")
+            with pytest.raises(Error):
+                pman.unlink(fpath)
+    finally:
+        pman.rmtree(privdir, su=True)
+        pman.rmtree(tmpdir)
+
 @pytest.fixture(name="local_sudo_pman")
 def get_local_sudo_pman(monkeypatch: pytest.MonkeyPatch) -> \
                            Generator[tuple[LocalProcessManager.LocalProcessManager, list[str]],
@@ -2076,6 +2136,23 @@ def test_mkdir_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalPr
     pman, sudo_cmds = local_sudo_pman
 
     _check_mkdir_su(pman, tmp_path)
+    assert sudo_cmds, "No command ran with 'su=True'"
+
+def test_remove_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalProcessManager,
+                                                      list[str]],
+                               tmp_path: Path):
+    """
+    Test the 'unlink()' and 'rmtree()' methods of the local process manager when 'su=True' makes
+    them use 'sudo'.
+
+    Args:
+        local_sudo_pman: The local process manager that fakes 'sudo', and its 'sudo' commands.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    pman, sudo_cmds = local_sudo_pman
+
+    _check_remove_su(pman, tmp_path)
     assert sudo_cmds, "No command ran with 'su=True'"
 
 def test_open_no_space(params: CommonTestParamsTypedDict):

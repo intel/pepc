@@ -2256,15 +2256,17 @@ except OSError as err:
             raise Error(f"Got erroneous modification time of '{path}'{self.hostmsg}:\n{mtime}")
         return float(mtime)
 
-    def unlink(self, path: str | Path):
+    def unlink(self, path: str | Path, su: bool = False):
         """Refer to 'ProcessManagerBase.unlink()'."""
 
-        self._unlink_cmdl(path)
+        self._check_su(su, f"remove '{path}'")
+        self._unlink_cmdl(path, su=su)
 
-    def rmtree(self, path: str | Path):
+    def rmtree(self, path: str | Path, su: bool = False):
         """Refer to 'ProcessManagerBase.rmtree()'."""
 
-        self._rmtree_cmdl(path)
+        self._check_su(su, f"remove '{path}'")
+        self._rmtree_cmdl(path, su=su)
 
     def abspath(self, path: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.abspath()'."""
