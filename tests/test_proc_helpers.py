@@ -498,6 +498,22 @@ def test_get_io_counters_parse():
         with pytest.raises(ErrorNotFound, match="Process 5 does not exist"):
             ProcHelpers.get_io_counters(5, pman=pman)
 
+def _has_proc_io(pman: ProcessManagerType) -> bool:
+    """
+    Check whether the kernel provides the '/proc/<pid>/io' files.
+
+    Args:
+        pman: The process manager for the host to check.
+
+    Returns:
+        'True' if the kernel provides the files, 'False' otherwise.
+
+    Notes:
+        - The files need 'CONFIG_TASK_IO_ACCOUNTING', which depends on 'CONFIG_TASKSTATS'.
+    """
+
+    return pman.exists("/proc/self/io")
+
 def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
     """
     Test that 'get_io_counters()' returns the I/O counters of a running process and raises
@@ -505,6 +521,9 @@ def test_get_io_counters(params: _TestParamsTypedDict, secs: int):
     """
 
     pman = params["pman"]
+    if not _has_proc_io(pman):
+        pytest.skip(f"The kernel does not provide '/proc/<pid>/io'{pman.hostmsg}")
+
     pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
 
     counters = ProcHelpers.get_io_counters(pid, pman=pman)
@@ -535,6 +554,9 @@ def test_get_io_counters_progress():
     pid = Trivial.get_pid()
 
     with LocalProcessManager.LocalProcessManager() as pman:
+        if not _has_proc_io(pman):
+            pytest.skip(f"The kernel does not provide '/proc/<pid>/io'{pman.hostmsg}")
+
         syscr_before = ProcHelpers.get_io_counters(pid, pman=pman)["syscr"]
         for _ in range(reads):
             pman.read_file("/proc/self/status")
@@ -775,14 +797,18 @@ def _su_has_cap_sys_ptrace(pman: ProcessManagerType) -> bool:
 def test_su(params: _TestParamsTypedDict, secs: int):
     """
     Test that the process helpers read the files of a process with 'su=True' when superuser
-    privileges are available, and report missing privileges otherwise.
+    privileges are available, and report missing privileges otherwise. Without '/proc/<pid>/io'
+    in the kernel, expect 'ErrorNotSupported' for the I/O counters.
     """
 
     pman = params["pman"]
     pid = _spawn(f"exec sleep {secs}", secs, 1, pman)
 
     if pman.has_su():
-        if pman.is_superuser() or _su_has_cap_sys_ptrace(pman):
+        if not _has_proc_io(pman):
+            with pytest.raises(ErrorNotSupported):
+                ProcHelpers.get_io_counters(pid, pman=pman, su=True)
+        elif pman.is_superuser() or _su_has_cap_sys_ptrace(pman):
             counters = ProcHelpers.get_io_counters(pid, pman=pman, su=True)
             assert counters["syscr"] >= 0, f"Bad I/O counters: {counters}"
         else:
