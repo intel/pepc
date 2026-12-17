@@ -1871,6 +1871,8 @@ def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             pman.unlink(path, su=True)
         with pytest.raises(ErrorPermissionDenied, match="Cannot remove"):
             pman.rmtree(tmp_path, su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot copy files"):
+            pman.rsync(path, tmp_path / "copy", su=True)
 
 def test_read_file_su(params: CommonTestParamsTypedDict):
     """Test the 'read_file()' method with 'su=True' on a file only the superuser can read."""
@@ -2154,6 +2156,75 @@ def test_remove_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalP
 
     _check_remove_su(pman, tmp_path)
     assert sudo_cmds, "No command ran with 'su=True'"
+
+def test_rsync_su(params: CommonTestParamsTypedDict, tmp_path: Path) -> None:
+    """
+    Test the 'rsync()' method with 'su=True' and a directory only the superuser can access.
+
+    Args:
+        params: The test parameters.
+        tmp_path: A local temporary directory for the test files.
+    """
+
+    pman = params["pman"]
+
+    if not pman.has_su():
+        pytest.skip(f"No superuser access{pman.hostmsg} and no passwordless 'sudo'")
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "file").write_text("text")
+
+    tmpdir = pman.mkdtemp()
+    privdir = tmpdir / "private"
+
+    try:
+        pman.mkdir(privdir, su=True)
+        pman.run_verify(f"chmod 700 -- {shlex.quote(str(privdir))}", su=True)
+
+        if not pman.is_remote:
+            pman.rsync(str(src) + "/", privdir / "dst", su=True)
+            assert pman.read_file(privdir / "dst" / "file", su=True) == "text"
+            return
+
+        pman.rsync(str(src) + "/", privdir / "l2r", remotedst=True, su=True)
+        assert pman.read_file(privdir / "l2r" / "file", su=True) == "text"
+
+        pman.rsync(str(privdir / "l2r") + "/", privdir / "r2r", remotesrc=True, remotedst=True,
+                   su=True)
+        assert pman.read_file(privdir / "r2r" / "file", su=True) == "text"
+
+        dst = tmp_path / "r2l"
+        pman.rsync(str(privdir / "r2r") + "/", dst, remotesrc=True, su=True)
+        assert (dst / "file").read_text() == "text"
+
+        if not pman.is_superuser():
+            with pytest.raises(Error):
+                pman.rsync(str(src) + "/", privdir / "nosu", remotedst=True)
+    finally:
+        pman.rmtree(privdir, su=True)
+        pman.rmtree(tmpdir)
+
+def test_rsync_via_sudo_local(local_sudo_pman: tuple[LocalProcessManager.LocalProcessManager,
+                                                     list[str]],
+                              tmp_path: Path):
+    """
+    Test the 'rsync()' method of the local process manager when 'su=True' makes it use 'sudo'.
+
+    Args:
+        local_sudo_pman: The local process manager that fakes 'sudo', and its 'sudo' commands.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    pman, sudo_cmds = local_sudo_pman
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "file").write_text("text")
+
+    pman.rsync(str(src) + "/", tmp_path / "dst", su=True)
+    assert (tmp_path / "dst" / "file").read_text() == "text"
+    assert any(cmd.startswith("rsync ") for cmd in sudo_cmds), "'rsync' ran without 'su=True'"
 
 def test_open_no_space(params: CommonTestParamsTypedDict):
     """

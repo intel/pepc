@@ -400,7 +400,8 @@ class ProcessManagerProtocol(Protocol):
               remotesrc: bool = ...,
               remotedst: bool = ...,
               exclude: Iterable[str] = ...,
-              output_fobjs: Sequence[IO[str] | None] = ...):
+              output_fobjs: Sequence[IO[str] | None] = ...,
+              su: bool = ...):
         """Refer to 'ProcessManagerBase.rsync()'."""
         ...
 

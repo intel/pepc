@@ -1571,7 +1571,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
               remotesrc: bool = False,
               remotedst: bool = False,
               exclude: Iterable[str] = (),
-              output_fobjs: Sequence[IO[str] | None] = (None, None)):
+              output_fobjs: Sequence[IO[str] | None] = (None, None),
+              su: bool = False):
         """
         Copy data from the source path to the destination path using the 'rsync' tool.
 
@@ -1585,9 +1586,16 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                      option to 'rsync'. Refer to the 'Exclude patterns' note below for details.
             output_fobjs: A tuple of two file objects to echo stdout and stderr of the underlying
                           'rsync' process. Passed as-is to 'run_verify()'.
+            su: Run 'rsync' on the process manager host with superuser privileges. The 'rsync'
+                side on the local host, if any, runs without them.
+
+        Raises:
+            ErrorPermissionDenied: 'su' is True, but there is no superuser access on the process
+                                   manager host and 'sudo' cannot be used without a password.
 
         Notes:
             - Refer to the 'rsync' tool documentation for a detailed description of the options.
+            - With 'su', the files copied to the process manager host are owned by the superuser.
             - Remote paths are not interpreted by the remote shell, so '~' and '$VAR' are not
               expanded.
             - Pay attention to the trailing slash at the end of paths, as it affects behavior. If

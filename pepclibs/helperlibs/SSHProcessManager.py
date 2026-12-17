@@ -1915,15 +1915,18 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               remotesrc: bool = False,
               remotedst: bool = False,
               exclude: Iterable[str] = (),
-              output_fobjs: Sequence[IO[str] | None] = (None, None)) -> None:
+              output_fobjs: Sequence[IO[str] | None] = (None, None),
+              su: bool = False) -> None:
         """Refer to 'ProcessManagerBase.rsync()'."""
+
+        self._check_su(su, f"copy files '{src}' to '{dst}'")
 
         opts = self._rsync_add_debug_opts(opts)
         exclude_opts = "".join(f" --exclude={shlex.quote(p)}" for p in exclude)
 
         if remotesrc and remotedst:
             cmd = f"rsync {opts}{exclude_opts} -- {shlex.quote(str(src))} {shlex.quote(str(dst))}"
-            result = self.run(cmd, output_fobjs=output_fobjs)
+            result = self.run(cmd, output_fobjs=output_fobjs, su=su)
             is_local = False
         else:
             from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
@@ -1940,6 +1943,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 dst = f"{self.hostname}:{dst}"
             else:
                 dst = str(dst)
+
+            # The remote shell runs the '--rsync-path' command. Use 'sudo -n' to fail instead of
+            # waiting for a password.
+            if self._need_sudo(su):
+                opts += " --rsync-path='sudo -n rsync'"
 
             ssh_args = ["ssh", *self._get_ssh_args()]
             ssh_cmd = " ".join('"' + arg.replace('"', '""') + '"' for arg in ssh_args)

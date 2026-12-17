@@ -418,7 +418,8 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
               remotesrc: bool = False,
               remotedst: bool = False,
               exclude: Iterable[str] = (),
-              output_fobjs: Sequence[IO[str] | None] = (None, None)):
+              output_fobjs: Sequence[IO[str] | None] = (None, None),
+              su: bool = False):
         """Refer to 'ProcessManagerBase.rsync()'."""
 
         for arg in ("remotesrc", "remotedst"):
@@ -426,12 +427,14 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 raise Error(f"The 'LocalProcessManager' class does not support 'rsync' "
                             f"from/to a remote host: The {arg} argument must be 'False'")
 
+        self._check_su(su, f"copy files '{src}' to '{dst}'")
+
         opts = self._rsync_add_debug_opts(opts)
         exclude_opts = "".join(f" --exclude={shlex.quote(p)}" for p in exclude)
 
         cmd = f"rsync {opts}{exclude_opts} -- {shlex.quote(str(src))} {shlex.quote(str(dst))}"
         try:
-            stdout, _ = self.run_verify(cmd, output_fobjs=output_fobjs)
+            stdout, _ = self.run_verify(cmd, output_fobjs=output_fobjs, su=su)
         except Error as err:
             msg = Error(str(err)).indent(2)
             raise err.copy(f"Failed to copy files '{src}' to '{dst}':\n{msg}") from err
