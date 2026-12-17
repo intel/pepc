@@ -27,7 +27,12 @@ import typing
 from typing import AnyStr
 
 from pepclibs.helperlibs import ClassHelpers, Logging, _ProcessManagerFObjBase
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNoSpace,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterator
@@ -140,6 +145,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         Raises:
             ErrorPermissionDenied: Permission denied to access the file, or no superuser access.
             ErrorNotFound: The file does not exist.
+            ErrorNoSpace: No space left, for example on the device of the file.
             ErrorTimeOut: The command did not finish within the process manager default timeout.
         """
 
@@ -155,6 +161,8 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         errmsg = stderr.replace(self._path, "").lower()
         if "permission denied" in errmsg or "operation not permitted" in errmsg:
             raise ErrorPermissionDenied(msg)
+        if "no space left on device" in errmsg:
+            raise ErrorNoSpace(msg)
         if "no such file or directory" in errmsg or self._is_gone():
             raise ErrorNotFound(msg)
         raise Error(msg)

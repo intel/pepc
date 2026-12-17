@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import codecs
 import contextlib
+import errno
 import json
 import operator
 import queue
@@ -49,6 +50,7 @@ from pepclibs.helperlibs import (
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
+    ErrorNoSpace,
     ErrorNotFound,
     ErrorNotSupported,
     ErrorPermissionDenied,
@@ -1766,8 +1768,11 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             errmsg: The error message to prepend to the message of 'err'.
 
         Returns:
-            An 'ErrorPermissionDenied' object if 'err' is a 'PermissionError', an 'ErrorNotFound'
-            object if 'err' is a 'FileNotFoundError', and an 'Error' object otherwise.
+            The error object:
+                - 'ErrorPermissionDenied' for a 'PermissionError'.
+                - 'ErrorNotFound' for a 'FileNotFoundError'.
+                - 'ErrorNoSpace' for an 'OSError' with 'ENOSPC'.
+                - 'Error' otherwise.
         """
 
         msg = f"{errmsg}\n{Error(str(err)).indent(2)}"
@@ -1776,6 +1781,8 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             return ErrorPermissionDenied(msg)
         if isinstance(err, FileNotFoundError):
             return ErrorNotFound(msg)
+        if isinstance(err, OSError) and err.errno == errno.ENOSPC:
+            return ErrorNoSpace(msg)
         return Error(msg)
 
     def _check_su(self, path: str | Path, su: bool):

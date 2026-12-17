@@ -22,7 +22,8 @@ Error (base)
   ├─ ErrorNotFound         (not found)
   ├─ ErrorNotSupported     (feature not supported)
   ├─ ErrorPermissionDenied (permission denied)
-  └─ ErrorBadFormat        (bad format, for example of file contents)
+  ├─ ErrorBadFormat        (bad format, for example of file contents)
+  └─ ErrorNoSpace          (no space left, for example on a device or in a kernel resource)
 
 The error classes describe the kind of failure. Data about the failure, such as the path of a file
 or the CPU number, is in the 'attrs' attribute of the error object, see 'ErrorAttrsTypedDict'. Any
@@ -302,6 +303,9 @@ class ErrorPermissionDenied(Error):
 
 class ErrorBadFormat(Error):
     """Bad format of something, e.g., file contents."""
+
+class ErrorNoSpace(Error):
+    """No space left, for example on a device or in a kernel resource ('ENOSPC')."""
 
 if typing.TYPE_CHECKING:
     ExceptionTypeType = type[Error]

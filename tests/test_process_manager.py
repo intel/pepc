@@ -26,6 +26,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorBadFormat,
     ErrorConnect,
     ErrorExists,
+    ErrorNoSpace,
     ErrorNotFound,
     ErrorNotSupported,
     ErrorPermissionDenied,
@@ -1825,6 +1826,29 @@ def test_open_su(params: CommonTestParamsTypedDict):
 
     # Cleanup.
     pman.rmtree(tmpdir)
+
+def test_open_no_space(params: CommonTestParamsTypedDict):
+    """
+    Test that writing to '/dev/full', which fails with 'ENOSPC', raises 'ErrorNoSpace'. SFTP reports
+    'ENOSPC' as a generic failure, so expect only 'Error' when a remote file is written via SFTP.
+    """
+
+    pman = params["pman"]
+
+    su_vals = (False, True) if pman.has_su() else (False,)
+    for su in su_vals:
+        via_sftp = pman.is_remote and (not su or pman.is_superuser())
+        if via_sftp:
+            exc_type: type[Error] = Error
+            match = "Failure"
+        else:
+            exc_type = ErrorNoSpace
+            match = "No space left on device"
+
+        # Use the append mode, because writing at an offset via sudo first reads the file, and
+        # reading '/dev/full' never ends.
+        with pytest.raises(exc_type, match=match), pman.open("/dev/full", "a", su=su) as fobj:
+            fobj.write("data")
 
 def test_read_short(params: CommonTestParamsTypedDict):
     """Test reading a file char by char, validating that read data matches written data."""

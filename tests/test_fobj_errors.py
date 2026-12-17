@@ -15,13 +15,19 @@ method. A real file object cannot fail this way after a successful 'open()', for
 
 from __future__ import annotations
 
+import errno
 import io
 import typing
 
 import pytest
 
 from pepclibs.helperlibs import _ProcessManagerFObjBase
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNoSpace,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from typing import Any, Final
@@ -35,6 +41,7 @@ _METHODS: Final = ("read", "write", "__next__", "close")
 # The exceptions of the underlying file object and the expected 'Error' types.
 _TRANSLATIONS: Final = ((PermissionError("Permission denied"), ErrorPermissionDenied),
                         (FileNotFoundError("No such file"), ErrorNotFound),
+                        (OSError(errno.ENOSPC, "No space left on device"), ErrorNoSpace),
                         (OSError("Input/output error"), Error),
                         (ValueError("I/O operation on closed file"), Error))
 

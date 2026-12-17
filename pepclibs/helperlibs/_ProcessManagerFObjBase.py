@@ -21,12 +21,18 @@ Naming conventions:
 
 from __future__ import annotations
 
+import errno
 import io
 import typing
 from typing import IO, AnyStr
 
 from pepclibs.helperlibs import ClassHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorNoSpace,
+    ErrorNotFound,
+    ErrorPermissionDenied,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
@@ -49,6 +55,7 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
     the file path and the host in the message:
         - 'PermissionError' becomes 'ErrorPermissionDenied'.
         - 'FileNotFoundError' becomes 'ErrorNotFound'.
+        - 'OSError' with 'ENOSPC' becomes 'ErrorNoSpace'.
         - Other exceptions derived from 'Exception' become 'ErrorNotFound' if the file object is
           not closed and the file no longer exists, and 'Error' otherwise. For example, reading a
           '/proc/<pid>' file fails with 'ESRCH' after the process exits.
@@ -118,8 +125,11 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
             method: The name of the method that raised the exception.
 
         Returns:
-            An 'ErrorPermissionDenied' object for a 'PermissionError', an 'ErrorNotFound' object for
-            a 'FileNotFoundError' or if the file no longer exists, and an 'Error' object otherwise.
+            The translated error object:
+                - 'ErrorPermissionDenied' for a 'PermissionError'.
+                - 'ErrorNotFound' for a 'FileNotFoundError', or if the file no longer exists.
+                - 'ErrorNoSpace' for an 'OSError' with 'ENOSPC'.
+                - 'Error' otherwise.
         """
 
         msg = f"{self._get_err_prefix(method)}:\n{Error(str(err)).indent(2)}"
@@ -128,6 +138,8 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
             return ErrorPermissionDenied(msg)
         if isinstance(err, FileNotFoundError):
             return ErrorNotFound(msg)
+        if isinstance(err, OSError) and err.errno == errno.ENOSPC:
+            return ErrorNoSpace(msg)
         if not self.closed and self._is_gone():
             return ErrorNotFound(msg)
         return Error(msg)
