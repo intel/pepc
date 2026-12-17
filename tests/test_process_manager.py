@@ -1827,6 +1827,30 @@ def test_open_su(params: CommonTestParamsTypedDict):
     # Cleanup.
     pman.rmtree(tmpdir)
 
+def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """
+    Test that 'open()', 'openb()' and 'lsdir()' with 'su=True' raise 'ErrorPermissionDenied' when
+    the process manager is not a superuser and 'sudo' needs a password.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+        tmp_path: A temporary directory for the test files.
+    """
+
+    path = tmp_path / "test.txt"
+    path.write_text("text")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        monkeypatch.setattr(pman, "is_superuser", lambda: False)
+        monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: False)
+
+        with pytest.raises(ErrorPermissionDenied, match="Cannot open file"):
+            pman.open(path, "r", su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot open file"):
+            pman.openb(path, "rb", su=True)
+        with pytest.raises(ErrorPermissionDenied, match="Cannot list directory"):
+            list(pman.lsdir(tmp_path, su=True))
+
 def test_open_no_space(params: CommonTestParamsTypedDict):
     """
     Test that writing to '/dev/full', which fails with 'ENOSPC', raises 'ErrorNoSpace'. SFTP reports

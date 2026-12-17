@@ -1786,19 +1786,37 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             return ErrorNoSpace(msg)
         return Error(msg)
 
-    def _check_su(self, path: str | Path, su: bool):
+    def _check_su(self, su: bool, action: str):
         """
-        Check if the file can be opened with superuser privileges.
+        Check that an operation can run with superuser privileges if 'su' is 'True'.
 
         Args:
-            path: The path to the file to check.
-            su: Whether to open the file with superuser privileges.
+            su: Whether the operation runs with superuser privileges.
+            action: The operation description for the error message, for example
+                    "open file '/etc/shadow'".
+
+        Raises:
+            ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo'
+                                   cannot be used without a password.
         """
 
         if su and not self.has_su():
-            raise ErrorPermissionDenied(f"Cannot open file '{path}' with superuser privileges: "
-                                        f"No superuser access{self.hostmsg} and 'sudo' cannot be "
-                                        f"used without a password")
+            raise ErrorPermissionDenied(f"Cannot {action} with superuser privileges: No superuser "
+                                        f"access{self.hostmsg} and 'sudo' cannot be used without "
+                                        f"a password")
+
+    def _need_sudo(self, su: bool) -> bool:
+        """
+        Check whether an operation must use 'sudo' to run with superuser privileges.
+
+        Args:
+            su: Whether the operation runs with superuser privileges.
+
+        Returns:
+            'True' if 'su' is 'True' and the process manager is not a superuser, 'False' otherwise.
+        """
+
+        return su and not self.is_superuser()
 
     def open(self, path: str | Path, mode: str, su: bool = False) -> IO[str]:
         """
@@ -1825,9 +1843,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             _LOG.print_stacktrace(level=Logging.WARNING)
             mode = mode.replace("b", "")
 
-        self._check_su(path, su)
+        self._check_su(su, f"open file '{path}'")
 
-        if su and not self.is_superuser():
+        if self._need_sudo(su):
             return _SudoIO.SudoFObj[str](self, path, mode)
 
         return self._open(path, mode)
@@ -1857,9 +1875,9 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             _LOG.print_stacktrace(level=Logging.WARNING)
             mode += "b"
 
-        self._check_su(path, su)
+        self._check_su(su, f"open file '{path}'")
 
-        if su and not self.is_superuser():
+        if self._need_sudo(su):
             return _SudoIO.SudoFObj[bytes](self, path, mode)
 
         return self._open(path, mode)
@@ -2187,7 +2205,9 @@ print(json.dumps(result))"""
         """
 
         path = Path(path)
-        if su and not self.is_superuser():
+        self._check_su(su, f"list directory '{path}'")
+
+        if self._need_sudo(su):
             yield from self._lsdir_cmdl(path, sort_by, reverse, su=True)
         else:
             yield from self._lsdir(path, sort_by, reverse)
