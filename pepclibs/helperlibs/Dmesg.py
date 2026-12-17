@@ -56,7 +56,8 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
     def __init__(self,
                  pman: ProcessManagerType | None = None,
                  levels: Sequence[DmesgLevelType] = (),
-                 captured: Sequence[str] = ()):
+                 captured: Sequence[str] = (),
+                 su: bool = False):
         """
         Initialize a class instance.
 
@@ -67,6 +68,8 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
                     'dmesg --level' option values. Include messages of all levels if empty. Use
                     'ERROR_LEVELS' or 'WARNING_LEVELS' to include errors or warnings and errors.
             captured: The initial capture, refer to 'get_new_messages()'.
+            su: Run 'dmesg' with superuser privileges, for example when the
+                'kernel.dmesg_restrict' sysctl allows only privileged users to read the kernel log.
         """
 
         self._close_pman = pman is None
@@ -78,6 +81,7 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
             self._pman = pman
 
         self.captured: list[str] = list(captured)
+        self._su = su
 
         self._cmd = "dmesg"
         if levels:
@@ -98,9 +102,13 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
         Returns:
             The output of the 'dmesg' command as a list of lines.
+
+        Raises:
+            ErrorPermissionDenied: 'su' was True in the constructor, but there is no superuser
+                                   access and 'sudo' cannot be used without a password.
         """
 
-        output, _ = self._pman.run_verify(self._cmd, join=False)
+        output, _ = self._pman.run_verify(self._cmd, join=False, su=self._su)
 
         if capture:
             self.captured = output
@@ -138,6 +146,10 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
         Returns:
             New 'dmesg' messages as a single string (if join is True) or as a list of lines.
+
+        Raises:
+            ErrorPermissionDenied: 'su' was True in the constructor, but there is no superuser
+                                   access and 'sudo' cannot be used without a password.
         """
 
         new_output = self.run(strip=False, capture=False)

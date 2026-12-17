@@ -13,7 +13,10 @@ import shlex
 import subprocess
 import typing
 
+import pytest
+
 from pepclibs.helperlibs import Dmesg, LocalProcessManager
+from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
@@ -23,7 +26,16 @@ if typing.TYPE_CHECKING:
 _DMESG_LINES: Final = ("line 1\n", "line 2\n", "line 3\n")
 
 class _FakeDmesgProcessManager(LocalProcessManager.LocalProcessManager):
-    """A local process manager that prints '_DMESG_LINES' instead of running every command."""
+    """
+    A local process manager that prints '_DMESG_LINES' instead of running every command, and
+    records the 'su' argument values in 'su_args'.
+    """
+
+    def __init__(self):
+        """Initialize a class instance."""
+
+        super().__init__()
+        self.su_args: list[bool] = []
 
     def _run_async(self,
                    command: str | Path,
@@ -36,6 +48,7 @@ class _FakeDmesgProcessManager(LocalProcessManager.LocalProcessManager):
                    su: bool = False) -> LocalProcessManager.LocalProcess:
         """Print '_DMESG_LINES' instead of running 'command'."""
 
+        self.su_args.append(su)
         cmd = "printf %s " + shlex.quote("".join(_DMESG_LINES))
         return super()._run_async(cmd, cwd=cwd, stdin=stdin, stdout=stdout, stderr=stderr,
                                   env=env, newgrp=newgrp, su=su)
@@ -56,3 +69,27 @@ def test_captured():
             captured = dmesg.captured
         with Dmesg.Dmesg(pman=pman, captured=captured) as dmesg:
             assert not dmesg.get_new_messages()
+
+def test_su(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test the 'su' argument, which makes 'dmesg' run with superuser privileges.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    with _FakeDmesgProcessManager() as pman:
+        with Dmesg.Dmesg(pman=pman) as dmesg:
+            dmesg.run()
+        assert pman.su_args == [False]
+
+        # Claim superuser access, so that the command runs without 'sudo'.
+        monkeypatch.setattr(pman, "is_superuser", lambda: True)
+        with Dmesg.Dmesg(pman=pman, su=True) as dmesg:
+            assert dmesg.run() == list(_DMESG_LINES)
+        assert pman.su_args == [False, True]
+
+        monkeypatch.setattr(pman, "is_superuser", lambda: False)
+        monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: False)
+        with Dmesg.Dmesg(pman=pman, su=True) as dmesg, pytest.raises(ErrorPermissionDenied):
+            dmesg.run()
