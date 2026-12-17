@@ -14,16 +14,17 @@ from __future__ import annotations
 
 import contextlib
 import typing
+from pathlib import Path
 
 import pytest
 
 from pepclibs import CPUInfo, CPUOnline
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNoSpace, ErrorNotSupported
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import cast
+    from typing import Any, cast
 
     from tests._TestsCommon import CommonTestParamsTypedDict
 
@@ -136,3 +137,60 @@ def test_cpuonline_bad(params: _TestParamsTypedDict):
     for cpu in bad_cpus:
         with pytest.raises(Error):
             onl.is_online(cpu) # type: ignore
+
+def test_cpuonline_no_space(params: _TestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'offline()' reports the kernel refusing to offline a CPU with 'ENOSPC', and the CPUs
+    that went offline before the failure.
+
+    Args:
+        params: The test parameters.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    pman = params["pman"]
+    onl = params["cpuonline"]
+    cpuinfo = params["cpuinfo"]
+
+    if not pman.is_emulated:
+        pytest.skip("The test fakes a sysfs write failure, which needs an emulated host")
+
+    cpus = [cpu for cpu in cpuinfo.get_cpus() if cpu != 0][:3]
+    if len(cpus) < 3:
+        pytest.skip("The test needs at least 3 online CPUs other than CPU 0")
+
+    fail_path = Path(f"/sys/devices/system/cpu/cpu{cpus[2]}/online")
+    sysfs_io = onl._sysfs_io # pylint: disable=protected-access
+    write = sysfs_io._write # pylint: disable=protected-access
+
+    def _write_no_space(path: Path, *args: Any, **kwargs: Any):
+        """
+        Fail writing the 'online' sysfs file of the last CPU like the kernel does, write others.
+
+        Args:
+            path: The path of the file to write.
+            *args: The other positional arguments of '_write()'.
+            **kwargs: The keyword arguments of '_write()'.
+        """
+
+        if path == fail_path:
+            raise ErrorNoSpace(f"Failed to write '{path}': No space left on device", path=path)
+        write(path, *args, **kwargs)
+
+    monkeypatch.setattr(sysfs_io, "_write", _write_no_space)
+
+    try:
+        with pytest.raises(ErrorNoSpace) as excinfo:
+            onl.offline(cpus=cpus)
+
+        errmsg = str(excinfo.value)
+        assert errmsg.startswith(f"The kernel refused to offline CPU{cpus[2]}"), errmsg
+        assert f"(CPUs {cpuinfo.cpus_to_str(cpus[:2])} are offline now)" in errmsg, errmsg
+
+        assert set(cpus[:2]) <= set(cpuinfo.get_offline_cpus())
+        assert not onl.is_online(cpus[0])
+        assert not onl.is_online(cpus[1])
+        assert onl.is_online(cpus[2])
+    finally:
+        monkeypatch.undo()
+        onl.online(cpus=cpus[:2])

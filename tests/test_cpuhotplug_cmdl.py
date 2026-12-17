@@ -18,7 +18,7 @@ import typing
 import pytest
 
 from pepclibs import CPUInfo, CPUOnline
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorNoSpace
 from tests import _PropsCommonCmdl, _TestsCommon
 
 if typing.TYPE_CHECKING:
@@ -101,6 +101,26 @@ def _online_all_cpus(pman: ProcessManagerType):
 
     _PropsCommonCmdl.run_pepc("cpu-hotplug online --cpus all", pman)
 
+def _offline_cpus(options: str, pman: ProcessManagerType):
+    """
+    Run the 'pepc cpu-hotplug offline' command, and skip the test if the kernel refuses to offline a
+    CPU.
+
+    Args:
+        options: The command options, for example '--packages 1'.
+        pman: The process manager for the target system.
+
+    Notes:
+        - The kernel refuses to offline a CPU when the online CPUs do not have enough free IRQ
+          vectors to take over its interrupts, for example on a system with many network queues.
+          Neither the topology nor the kernel version tells when this happens.
+    """
+
+    try:
+        _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline {options}", pman, re_raise=True)
+    except ErrorNoSpace as err:
+        pytest.skip(f"The kernel refused to offline a CPU{pman.hostmsg}:\n{err.indent(2)}")
+
 def test_cpuhotplug_info(params: _TestParamsTypedDict):
     """
     Run and verify the 'pepc cpu-hotplug info' command.
@@ -130,7 +150,7 @@ def _test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
     # skipped when package 0 is targeted.
     for pkg in params["packages"]:
         pkg_cpus = cpuinfo.package_to_cpus(pkg)
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --packages {pkg}", pman)
+        _offline_cpus(f"--packages {pkg}", pman)
 
         # Make sure the 'info' subcommand works with a mixed online/offline state.
         _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
@@ -186,7 +206,7 @@ def _test_cpuhotplug_offline_dies(params: _TestParamsTypedDict):
             continue
         dies_to_offline = pkg_dies[::2]
         dies_str = ",".join(str(d) for d in dies_to_offline)
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --packages {pkg} --dies {dies_str}", pman)
+        _offline_cpus(f"--packages {pkg} --dies {dies_str}", pman)
         offline_cpus += cpuinfo.dies_to_cpus(dies=dies_to_offline, packages=(pkg,))
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
@@ -238,7 +258,7 @@ def _test_cpuhotplug_offline_modules(params: _TestParamsTypedDict):
     # Offline every other module using a comma-separated list.
     modules_to_offline = modules[::2]
     modules_str = ",".join(str(m) for m in modules_to_offline)
-    _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline --modules {modules_str}", pman)
+    _offline_cpus(f"--modules {modules_str}", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
@@ -285,8 +305,7 @@ def _test_cpuhotplug(params: _TestParamsTypedDict):
     for pkg, cores in params["cores"].items():
         for core in cores:
             if core % 2 == 0:
-                cmd = f"cpu-hotplug offline --packages {pkg} --cores {core}"
-                _PropsCommonCmdl.run_pepc(cmd, pman)
+                _offline_cpus(f"--packages {pkg} --cores {core}", pman)
 
     # Offline odd cores divisible by 3 (even ones are already offline).
     for pkg, cores in params["cores"].items():
@@ -299,8 +318,7 @@ def _test_cpuhotplug(params: _TestParamsTypedDict):
             continue
 
         cores_str = ",".join(str(core) for core in cores_to_offline)
-        cmd = f"cpu-hotplug offline --packages {pkg} --cores {cores_str}"
-        _PropsCommonCmdl.run_pepc(cmd, pman)
+        _offline_cpus(f"--packages {pkg} --cores {cores_str}", pman)
 
     # Make sure the 'info' subcommand works.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
@@ -370,7 +388,7 @@ def _test_cpuhotplug_offline_core_siblings(params: _TestParamsTypedDict):
     if not cpus_to_offline:
         pytest.skip("No core has more than one CPU, cannot test core sibling offline targeting")
 
-    _PropsCommonCmdl.run_pepc("cpu-hotplug offline --core-siblings 1", pman)
+    _offline_cpus("--core-siblings 1", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
@@ -420,7 +438,7 @@ def _test_cpuhotplug_offline_module_siblings(params: _TestParamsTypedDict):
     if not cpus_to_offline:
         pytest.skip("No module has more than one CPU, cannot test module sibling offline targeting")
 
-    _PropsCommonCmdl.run_pepc("cpu-hotplug offline --module-siblings 1", pman)
+    _offline_cpus("--module-siblings 1", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
@@ -465,14 +483,7 @@ def _test_cpuhotplug_offline_all(params: _TestParamsTypedDict):
 
     # '--cpus all' uses 'skip_unsupported=True' internally, so CPU 0 is silently skipped and
     # remains online even though it is included in the target set.
-    try:
-        _PropsCommonCmdl.run_pepc("cpu-hotplug offline --cpus all", pman, re_raise=True)
-    except Error as err:
-        # A real host kernel may refuse to offline the last CPUs, for example when the remaining
-        # online CPUs do not have enough free IRQ vectors.
-        if pman.is_emulated:
-            raise
-        pytest.skip(f"Failed to offline all CPUs{pman.hostmsg}:\n{err.indent(2)}")
+    _offline_cpus("--cpus all", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
     _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)

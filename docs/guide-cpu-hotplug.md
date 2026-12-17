@@ -52,22 +52,14 @@ Offline CPUs 5,6,7,8 and CPU 87.
 
 ```text
 $ pepc cpu-hotplug offline --cpus 5-8,87
-Offlining CPU5
-Offlining CPU6
-Offlining CPU7
-Offlining CPU8
-Offlining CPU87
+Offlining CPUs 5-8,87
 ```
 
 ### Online All CPUs
 
 ```text
 $ pepc cpu-hotplug online --cpus all
-Onlining CPU5
-Onlining CPU6
-Onlining CPU7
-Onlining CPU8
-Onlining CPU87
+Onlining CPUs 5-8,87
 ```
 
 ### Disable Hyperthreads

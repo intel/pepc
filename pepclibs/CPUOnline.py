@@ -18,9 +18,9 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
-from pepclibs import CPUInfo
+from pepclibs import CPUInfo, _SysfsIO
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNoSpace, ErrorNotFound, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
@@ -75,10 +75,15 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         self._sysfs_base = Path("/sys/devices/system/cpu")
 
+        # Do not cache, because the class provides a synchronous service: for example, 'online()'
+        # returns when the CPUs are online, and 'is_online()' reports the current CPU state.
+        self._sysfs_io = _SysfsIO.SysfsIO(pman=self._pman, enable_cache=False)
+
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = {"_cpuinfo": self._close_cpuinfo, "_pman": self._close_pman}
+        close_attrs = {"_sysfs_io": True, "_cpuinfo": self._close_cpuinfo,
+                       "_pman": self._close_pman}
         ClassHelpers.close(self, close_attrs=close_attrs)
 
     def _get_cpuinfo(self) -> CPUInfo.CPUInfo:
@@ -166,6 +171,45 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         return self._sysfs_base / f"cpu{cpu}" / "online"
 
+    def _get_toggle_error(self, err: Error, path_to_cpu: dict[Path, int], online: bool) -> Error:
+        """
+        Return the error object for a failure to write the 'online' sysfs files of CPUs.
+
+        Args:
+            err: The error from writing the 'online' sysfs files.
+            path_to_cpu: The 'online' sysfs file paths and their CPU numbers, in the write order.
+            online: Whether the CPUs were being onlined or offlined.
+
+        Returns:
+            The error object of the same type as 'err', with a message naming the failed CPU and
+            the CPUs that changed the state before the failure.
+        """
+
+        cpuinfo = self._get_cpuinfo()
+        state_str = "online" if online else "offline"
+
+        path = err.attrs.get("path")
+        if path not in path_to_cpu:
+            cpus_str = cpuinfo.cpus_to_str(list(path_to_cpu.values()))
+            return err.wrap(f"Failed to {state_str} CPUs {cpus_str} (some of them may be "
+                            f"{state_str} now)")
+
+        cpu = path_to_cpu[path]
+        if isinstance(err, ErrorNoSpace) and not online:
+            msg = f"The kernel refused to offline CPU{cpu}{self._pman.hostmsg}, probably because " \
+                  f"the online CPUs do not have enough free IRQ vectors to take over its interrupts"
+        else:
+            msg = f"Failed to {state_str} CPU{cpu}"
+
+        toggle_cpus = list(path_to_cpu.values())
+        done_cpus = toggle_cpus[:toggle_cpus.index(cpu)]
+        if len(done_cpus) == 1:
+            msg += f" (CPU{done_cpus[0]} is {state_str} now)"
+        elif done_cpus:
+            msg += f" (CPUs {cpuinfo.cpus_to_str(done_cpus)} are {state_str} now)"
+
+        return err.wrap(msg)
+
     def _toggle(self,
                 cpus: Iterable[int] | Literal["all"],
                 online: bool,
@@ -180,6 +224,8 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: A CPU does not support hotplugging and skip_unsupported is False.
+            ErrorNoSpace: The kernel refused to offline a CPU, for example because the online CPUs
+                          do not have enough free IRQ vectors to take over its interrupts.
         """
 
         cpuinfo = self._get_cpuinfo()
@@ -211,7 +257,7 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("CPUs to %s: %s", state_str, ", ".join([str(cpu) for cpu in cpus]))
 
-        toggled = []
+        path_to_cpu: dict[Path, int] = {}
         for cpu in cpus:
             if cpu in ready_cpus:
                 _LOG.log(self._loglevel, "CPU%d is already %s, skipping", cpu, state_str)
@@ -226,18 +272,25 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
                 _LOG.info(err)
                 continue
 
-            _LOG.log(self._loglevel, "%s CPU%d", action_str, cpu)
+            path_to_cpu[path] = cpu
 
-            try:
-                with self._pman.open(path, "r+", su=True) as fobj:
-                    fobj.write(data)
-            except Error as err:
-                raise err.wrap(f"Failed to {state_str} CPU{cpu}") from err
-            toggled.append(cpu)
+        if not path_to_cpu:
+            return
 
-        if toggled:
+        toggle_cpus = list(path_to_cpu.values())
+        _LOG.log(self._loglevel, "%s CPUs %s", action_str, cpuinfo.cpus_to_str(toggle_cpus))
+
+        # Use the batch write method, because it reports the error code of the kernel on all hosts,
+        # see the '_SysfsIO' module docstring. The error code tells why the kernel refused.
+        try:
+            self._sysfs_io.write_paths(list(path_to_cpu), data, su=True)
+        except Error as err:
+            # Some CPUs may have changed the state before the failure.
             cpuinfo.cpus_hotplugged()
-            self._validate_hotplugged_cpus(toggled, online)
+            raise self._get_toggle_error(err, path_to_cpu, online) from err
+
+        cpuinfo.cpus_hotplugged()
+        self._validate_hotplugged_cpus(toggle_cpus, online)
 
     def online(self, cpus: Iterable[int] | Literal["all"] = "all", skip_unsupported: bool = False):
         """
@@ -269,6 +322,8 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
             ErrorPermissionDenied: No permissions to offline CPUs.
             ErrorNotSupported: A CPU does not support onlining/offlining and 'skip_unsupported'
                                is False.
+            ErrorNoSpace: The kernel refused to offline a CPU, for example because the online CPUs
+                          do not have enough free IRQ vectors to take over its interrupts.
         """
 
         self._toggle(cpus, False, skip_unsupported)
