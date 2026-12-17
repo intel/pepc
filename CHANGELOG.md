@@ -12,6 +12,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc tpmi` commands using the Granite Rapids TPMI spec files on all
   platforms, instead of the spec files of the target platform, for example
   Diamond Rapids.
+- Fix `pepc uncore` failing with "die 0 in package 0 has no TPMI information"
+  when TPMI is not supported, for example without debugfs, on platforms with the
+  new `uncoreXX` sysfs API, such as Granite Rapids. The sysfs uncore frequency
+  mechanism is reported as not supported then.
 
 ### Added
 

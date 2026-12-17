@@ -307,7 +307,19 @@ class UncoreFreqSysfs(_UncoreFreqBase.UncoreFreqBase):
         Returns:
             A dictionary mapping directory names (e.g., 'uncore00') to tuples of
             (package, die, die_info).
+
+        Raises:
+            ErrorNotSupported: TPMI is not supported on the target system.
+            ErrorPermissionDenied: The TPMI debugfs files are not accessible.
         """
+
+        dieinfo = self._cpuinfo.get_dieinfo()
+        try:
+            dieinfo.get_tpmi()
+        except Error as err:
+            raise err.wrap(f"The new uncore frequency sysfs API is in use{self._pman.hostmsg}, "
+                           f"but TPMI, which is needed to map the sysfs directories to dies, is "
+                           f"not available") from err
 
         dies_info = self._cpuinfo.get_all_dies_info()
 

@@ -14,13 +14,19 @@ from pathlib import Path
 
 import pytest
 
-from pepclibs import CPUInfo, _UncoreFreqSysfs, _UncoreFreqTPMI
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
+from pepclibs import TPMI, CPUInfo, _UncoreFreqSysfs, _UncoreFreqTPMI
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadOrder,
+    ErrorNotSupported,
+    ErrorOutOfRange,
+    ErrorPermissionDenied,
+)
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Union
+    from typing import Any, Union
 
     from pepclibs.CPUInfoTypes import RelNumsType
     from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
@@ -711,3 +717,29 @@ def test_sysfs_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unloa
         if unload_fails:
             assert "Also failed to unload the 'intel_uncore_frequency" in errmsg, \
                    f"The error message does not mention the unload failure:\n{errmsg}"
+
+@pytest.mark.parametrize("errcls", (ErrorNotSupported, ErrorPermissionDenied))
+def test_sysfs_new_api_no_tpmi(monkeypatch: pytest.MonkeyPatch, errcls: type[Error]):
+    """
+    Test that the new uncore frequency sysfs API reports the TPMI error, with its type, when TPMI
+    is not available.
+    """
+
+    tpmi_errmsg = "TPMI debugfs is not available"
+
+    def _tpmi_init(*_args: Any, **_kwargs: Any):
+        """Fail as if TPMI is not available."""
+
+        raise errcls(tpmi_errmsg)
+
+    monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
+
+    with _TestsCommon.get_pman("emulation:dmr-1s-x4") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         _UncoreFreqSysfs.UncoreFreqSysfs(cpuinfo, pman=pman) as uncfreq_obj:
+        dies = {0: [0]}
+        with pytest.raises(errcls) as excinfo:
+            list(uncfreq_obj.get_min_freq_dies(dies))
+
+    errmsg = str(excinfo.value)
+    assert tpmi_errmsg in errmsg, f"The error message does not include the TPMI error:\n{errmsg}"
