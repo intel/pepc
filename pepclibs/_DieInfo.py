@@ -199,6 +199,7 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorNotSupported: TPMI is not supported on the target system.
+            ErrorPermissionDenied: The TPMI debugfs files are not accessible.
 
         Notes:
             If creating the 'TPMI.TPMI' object fails, later calls raise an error of the same type
@@ -723,8 +724,10 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
             proc_percpuinfo: The per-CPU '/proc/cpuinfo' topology information dictionary.
 
         Notes:
-            On failure, clear all discovered die information. Later calls raise an error of the
-            same type with the same message, without trying again.
+            - Non-compute dies are discovered via TPMI. When TPMI is not supported or not
+              accessible, assume there are no non-compute dies.
+            - On failure, clear all discovered die information. Later calls raise an error of the
+              same type with the same message, without trying again.
         """
 
         if self._noncomp_err:
@@ -732,9 +735,8 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
 
         try:
             self.get_tpmi()
-        except ErrorNotSupported:
-            _LOG.debug("TPMI is not supported on the target system, cannot discover "
-                       "non-compute dies")
+        except (ErrorNotSupported, ErrorPermissionDenied) as err:
+            _LOG.debug("Skip discovering non-compute dies via TPMI:\n%s", err.indent(2))
             self._noncomp_discovered = True
             return
 

@@ -16,7 +16,7 @@ import pytest
 
 from pepclibs import TPMI, CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
 from pepclibs.helperlibs import EmulProcessManager
-from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorPermissionDenied
 from pepclibs.msr import _SimpleMSR
 from tests import _TestsCommon
 
@@ -177,9 +177,9 @@ def test_noncomp_dies_tpmi_error(monkeypatch: pytest.MonkeyPatch):
     """
 
     def _tpmi_init(*_args: Any, **_kwargs: Any):
-        """Fail as if TPMI debugfs files are not accessible."""
+        """Fail as if reading TPMI debugfs files failed."""
 
-        raise ErrorPermissionDenied("Permission denied: TPMI debugfs")
+        raise ErrorIO("I/O error: TPMI debugfs")
 
     monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
 
@@ -189,8 +189,48 @@ def test_noncomp_dies_tpmi_error(monkeypatch: pytest.MonkeyPatch):
 
         with _DieInfo.DieInfo(pman) as dieinfo:
             for _ in range(2):
-                with pytest.raises(ErrorPermissionDenied):
+                with pytest.raises(ErrorIO):
                     dieinfo.get_noncomp_dies(proc_percpuinfo)
+
+def test_noncomp_dies_tpmi_permission_denied(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that when TPMI is not accessible, 'DieInfo' reports no non-compute dies and still discovers
+    the compute dies.
+    """
+
+    with EmulProcessManager.EmulProcessManager() as pman:
+        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
+
+        with _DieInfo.DieInfo(pman) as dieinfo:
+            expected = dieinfo.get_compute_dies(proc_percpuinfo)
+        assert expected, "No compute dies found in the 'gnr0' dataset"
+
+        def _tpmi_init(*_args: Any, **_kwargs: Any):
+            """Fail as if TPMI debugfs files are not accessible."""
+
+            raise ErrorPermissionDenied("Permission denied: TPMI debugfs")
+
+        monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
+
+        with _DieInfo.DieInfo(pman) as dieinfo:
+            noncomp_dies = dieinfo.get_noncomp_dies(proc_percpuinfo)
+            assert not noncomp_dies, \
+                   f"Non-compute dies without TPMI access are {noncomp_dies}, expected none"
+
+            all_dies = dieinfo.get_all_dies(proc_percpuinfo)
+            assert all_dies == expected, \
+                   f"All dies without TPMI access are {all_dies}, expected the compute dies " \
+                   f"{expected}"
+
+            all_dies_info = dieinfo.get_all_dies_info(proc_percpuinfo)
+            assert list(all_dies_info) == list(expected), \
+                   f"Packages in all dies info without TPMI access are {list(all_dies_info)}, " \
+                   f"expected {list(expected)}"
+            for package, dies_info in all_dies_info.items():
+                assert list(dies_info) == expected[package], \
+                       f"Dies in package {package} info without TPMI access are " \
+                       f"{list(dies_info)}, expected the compute dies {expected[package]}"
 
 def test_compute_dies_msr_error(monkeypatch: pytest.MonkeyPatch):
     """

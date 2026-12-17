@@ -16,6 +16,10 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   when TPMI is not supported, for example without debugfs, on platforms with the
   new `uncoreXX` sysfs API, such as Granite Rapids. The sysfs uncore frequency
   mechanism is reported as not supported then.
+- Fix `pepc topology info` failing for non-root users without passwordless
+  `sudo`. It now shows the topology without non-compute dies. On Granite
+  Rapids, Sierra Forest, and Clearwater Forest, die discovery still needs MSR
+  access.
 
 ### Added
 
