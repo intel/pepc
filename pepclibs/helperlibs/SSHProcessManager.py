@@ -1888,8 +1888,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
             ssh_args += ["-o", f"ProxyCommand={proxy_cmd}"]
 
-        ssh_args += ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
-                     "-o", "GlobalKnownHostsFile=/dev/null"]
+        # Fail instead of asking for a password or a passphrase, and do not verify host keys.
+        ssh_args += ["-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no",
+                     "-o", "UserKnownHostsFile=/dev/null", "-o", "GlobalKnownHostsFile=/dev/null"]
 
         if self.ipaddr:
             ssh_args += ["-o", f"HostName={self.ipaddr}"]

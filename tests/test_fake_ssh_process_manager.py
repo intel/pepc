@@ -43,9 +43,10 @@ if typing.TYPE_CHECKING:
     from collections.abc import Sequence
     from typing import Final
 
-# The SSH options disabling host key verification.
-_NO_HOSTKEY_OPTS: Final = ("-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
-                           "-o", "GlobalKnownHostsFile=/dev/null")
+# The SSH options disabling prompts and host key verification.
+_NONINTERACTIVE_OPTS: Final = ("-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no",
+                               "-o", "UserKnownHostsFile=/dev/null",
+                               "-o", "GlobalKnownHostsFile=/dev/null")
 
 def _get_fake_ssh_pman(tmp_path: Path,
                        hostname: str = "testhost",
@@ -103,7 +104,7 @@ def test_ssh_jump_opts(tmp_path: Path):
     args = shlex.split(guest.get_ssh_opts())
     jump_args = shlex.split(jump.get_ssh_opts())
     assert _get_proxy_cmd(args) == ["ssh", *jump_args, "-W", "[127.0.0.1]:7000", "jumphost"]
-    assert args[2:12] == [*_NO_HOSTKEY_OPTS, "-o", "Port=7000", "-o", "User=testuser"]
+    assert args[2:14] == [*_NONINTERACTIVE_OPTS, "-o", "Port=7000", "-o", "User=testuser"]
 
     # A chain of two jump hosts: the inner 'ProxyCommand' is nested in the outer one.
     guest2 = _get_fake_ssh_pman(tmp_path, hostname="guest2", jump_pman=guest)
@@ -149,14 +150,14 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     assert (dst / "keep file").read_text(encoding="utf-8") == "keep"
     assert not (dst / "exclude ' file").exists()
     args = json.loads(args_path.read_text(encoding="utf-8"))
-    assert args[:12] == [*_NO_HOSTKEY_OPTS, "-o", "Port=22", "-o", "User=testuser", "-i",
+    assert args[:14] == [*_NONINTERACTIVE_OPTS, "-o", "Port=22", "-o", "User=testuser", "-i",
                          pman.privkeypaths[0]]
 
     # With 'ipaddr', 'ssh' must connect to it rather than to whatever 'hostname' resolves to.
     pman.ipaddr = "127.0.0.1"
     pman.rsync(str(src) + "/", dst, remotedst=True)
     args = json.loads(args_path.read_text(encoding="utf-8"))
-    assert args[6:10] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
+    assert args[8:12] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
     pman.ipaddr = ""
 
     # Through a jump host, the 'ProxyCommand' option must survive the 'rsync -e' quoting.
@@ -207,7 +208,7 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     pman.put(src, dst)
     args = json.loads(args_path.read_text(encoding="utf-8"))
-    assert args[:14] == ["-r", "-s", *_NO_HOSTKEY_OPTS, "-o", "Port=22", "-o", "User=testuser",
+    assert args[:16] == ["-r", "-s", *_NONINTERACTIVE_OPTS, "-o", "Port=22", "-o", "User=testuser",
                          "-i", pman.privkeypaths[0]]
     assert args[-2:] == [src, f"testhost:{dst}"]
     pman.get(src, dst)
@@ -218,7 +219,7 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     pman.ipaddr = "127.0.0.1"
     pman.get(src, dst)
     args = json.loads(args_path.read_text(encoding="utf-8"))
-    assert args[8:12] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
+    assert args[10:14] == ["-o", "HostName=127.0.0.1", "-o", "Port=22"]
     pman.ipaddr = ""
 
     # Through a jump host, 'scp' gets the jump host options and the target host name.

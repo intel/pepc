@@ -46,6 +46,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   one line per CPU. On remote hosts and via `sudo`, it toggles all CPUs with one command.
 - `pepc` fails with an error instead of asking for a `sudo` password when the `sudo` credentials
   expire during a run.
+- `pepc` fails with an error instead of asking for an SSH password or key passphrase when it copies
+  files to or from a remote host with the `scp` or `rsync` tools.
 
 ## [2.0.13] - 2026-12-16
 
