@@ -24,16 +24,16 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
     ErrorVerifyFailed,
 )
-from tests import _PropsCommon, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
     from typing import cast
 
-    from tests._PropsCommon import PropsTestParamsTypedDict
+    from tests._TestsPropsCommon import PropsTestParamsTypedDict
 
-@pytest.fixture(name="params", scope="module", params=_PropsCommon.get_enable_cache_param())
+@pytest.fixture(name="params", scope="module", params=_TestsPropsCommon.get_enable_cache_param())
 def get_params(hostspec: str,
                username: str,
                request: pytest.FixtureRequest) -> Generator[PropsTestParamsTypedDict, None, None]:
@@ -56,7 +56,7 @@ def get_params(hostspec: str,
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
         params = _TestsCommon.build_params(pman)
-        yield _PropsCommon.extend_params(params, pobj, cpuinfo)
+        yield _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
                              cpu: int) -> Generator[tuple[str, str | int], None, None]:
@@ -117,7 +117,7 @@ def test_pstates_set_and_verify(params: PropsTestParamsTypedDict):
     """
 
     props_vals = _get_set_and_verify_data(params, 0)
-    _PropsCommon.set_and_verify(params, props_vals, 0)
+    _TestsPropsCommon.set_and_verify(params, props_vals, 0)
 
 def test_pstates_get_all_props(params: PropsTestParamsTypedDict):
     """
@@ -127,7 +127,7 @@ def test_pstates_get_all_props(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _PropsCommon.verify_get_all_props(params, 0)
+    _TestsPropsCommon.verify_get_all_props(params, 0)
 
 def test_pstates_prop_is_supported(params: PropsTestParamsTypedDict):
     """
@@ -137,7 +137,7 @@ def test_pstates_prop_is_supported(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _PropsCommon.verify_prop_is_supported(params, 0)
+    _TestsPropsCommon.verify_prop_is_supported(params, 0)
 
 def test_pstates_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
     """
@@ -148,7 +148,7 @@ def test_pstates_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _PropsCommon.verify_set_bool_props(params, 0)
+    _TestsPropsCommon.verify_set_bool_props(params, 0)
 
 def test_freq_msr_vs_sysfs(params: PropsTestParamsTypedDict):
     """
