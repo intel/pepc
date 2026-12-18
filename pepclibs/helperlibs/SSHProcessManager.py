@@ -1908,6 +1908,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         to 'self.ipaddr', not to 'self.hostname'. With a jump host, the options include a
         'ProxyCommand' that connects through the jump host.
 
+        The options disable host key verification and make 'ssh' fail instead of asking for a
+        password or a passphrase ('BatchMode=yes').
+
         Returns:
             The 'ssh' options string.
         """
