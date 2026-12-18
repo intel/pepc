@@ -30,6 +30,7 @@ from pepclibs.helperlibs import (
     SSHProcessManager,
     _ProcessManagerBase,
 )
+from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultJoinType
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorConnect,
@@ -41,7 +42,7 @@ from tests import _FakeSSHServer
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
-    from typing import Final
+    from typing import Any, Final
 
 # The SSH options disabling prompts and host key verification.
 _NONINTERACTIVE_OPTS: Final = ("-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no",
@@ -179,6 +180,40 @@ def test_ssh_rsync_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
                    exclude=("exclude ' file",))
     assert (remote_dst / "keep file").read_text(encoding="utf-8") == "keep"
     assert not (remote_dst / "exclude ' file").exists()
+
+def test_ssh_rsync_locale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SSHProcessManager' runs the local 'rsync' in the C locale."""
+
+    envs: list[dict[str, str] | None] = []
+
+    def _run(_: LocalProcessManager.LocalProcessManager,
+             cmd: str,
+             env: dict[str, str] | None = None,
+             **__: Any) -> ProcWaitResultJoinType:
+        """
+        Record the 'env' argument value instead of running 'cmd'.
+
+        Args:
+            cmd: The command to run.
+            env: The 'env' argument value to record.
+
+        Returns:
+            Empty standard output and standard error, and exit code 0.
+        """
+
+        assert cmd.startswith("rsync ")
+        envs.append(env)
+        return ProcWaitResultJoinType("", "", 0)
+
+    monkeypatch.setattr(LocalProcessManager.LocalProcessManager, "run", _run)
+
+    # The object is not connected, but the copy methods require a connection.
+    monkeypatch.setattr(SSHProcessManager.SSHProcessManager, "is_connected", lambda _: True)
+    pman = _get_fake_ssh_pman(tmp_path)
+
+    pman.rsync(tmp_path / "src", tmp_path / "dst", remotedst=True)
+    pman.rsync(tmp_path / "src", tmp_path / "dst", remotesrc=True)
+    assert envs == [{"LC_ALL": "C"}, {"LC_ALL": "C"}]
 
 def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Test 'SSHProcessManager' 'scp' commands with shell metacharacters in paths."""

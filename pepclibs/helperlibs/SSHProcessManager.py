@@ -1962,9 +1962,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             ssh_cmd = " ".join('"' + arg.replace('"', '""') + '"' for arg in ssh_args)
             cmd = (f"rsync {opts}{exclude_opts} --protect-args -e {shlex.quote(ssh_cmd)} -- "
                    f"{shlex.quote(src)} {shlex.quote(dst)}")
+            # The error check below matches the English "command not found" message of the remote
+            # shell. 'ssh' may pass the locale variables to the remote shell, so force the C
+            # locale.
+            env = {"LC_ALL": "C"}
             lpman = LocalProcessManager.LocalProcessManager(default_timeout=self._default_timeout)
             with lpman:
-                result = lpman.run(cmd, output_fobjs=output_fobjs)
+                result = lpman.run(cmd, output_fobjs=output_fobjs, env=env)
             is_local = True
 
         if result.exitcode == 0:
