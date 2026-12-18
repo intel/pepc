@@ -84,7 +84,7 @@ def _get_fake_mount_setup(tmp_path: Path) -> tuple[Path, Path]:
 @pytest.mark.parametrize("use_su", (False, True))
 def test_mount_debugfs_su(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use_su: bool):
     """
-    Test that 'mount_debugfs()' runs 'mount' with the 'su' argument value.
+    Test that 'mount_debugfs()' runs 'mount' in the C locale and with the 'su' argument value.
 
     Args:
         tmp_path: A temporary directory for the fake '/proc/mounts' and the mount point.
@@ -93,21 +93,25 @@ def test_mount_debugfs_su(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use_s
     """
 
     mounts_path, mnt = _get_fake_mount_setup(tmp_path)
-    cmds: list[tuple[str, bool]] = []
+    cmds: list[tuple[str, dict[str, str] | None, bool]] = []
 
-    def _run(cmd: str, su: bool = False, **_: Any) -> tuple[str, str, int]:
+    def _run(cmd: str,
+             env: dict[str, str] | None = None,
+             su: bool = False,
+             **_: Any) -> tuple[str, str, int]:
         """
-        Record 'cmd' and 'su' instead of running 'cmd'.
+        Record 'cmd', 'env', and 'su' instead of running 'cmd'.
 
         Args:
             cmd: The command to record.
+            env: The 'env' argument value to record.
             su: The 'su' argument value to record.
 
         Returns:
             Empty standard output and standard error, and exit code 0.
         """
 
-        cmds.append((cmd, su))
+        cmds.append((cmd, env, su))
         return "", "", 0
 
     with _FakeMountsProcessManager(mounts_path) as pman:
@@ -115,7 +119,7 @@ def test_mount_debugfs_su(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use_s
         mount_point, mounted = FSHelpers.mount_debugfs(mnt, pman=pman, su=use_su)
 
     assert (mount_point, mounted) == (mnt, True)
-    assert cmds == [(f"mount -t debugfs none {mnt}", use_su)]
+    assert cmds == [(f"mount -t debugfs none {mnt}", {"LC_ALL": "C"}, use_su)]
 
 _MOUNT_ERRORS: Final = (("mount: /sys/kernel/debug: must be superuser to use mount.\n",
                          ErrorPermissionDenied),

@@ -158,8 +158,9 @@ def mount_debugfs(mnt: Path | str = "",
                 # Already mounted.
                 return mount_point, False
 
+        # The error check below matches English 'mount' messages, so force the C locale.
         cmd = f"mount -t debugfs none {shlex.quote(str(mount_point))}"
-        stdout, stderr, exitcode = wpman.run(cmd, su=su)
+        stdout, stderr, exitcode = wpman.run(cmd, env={"LC_ALL": "C"}, su=su)
         if exitcode == 0:
             return mount_point, True
 
