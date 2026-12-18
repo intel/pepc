@@ -32,7 +32,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
-    from typing import Final, Union, cast
+    from typing import Final, Union
 
     from pepclibs import _SysfsIO, _UncoreFreqSysfs, _UncoreFreqTPMI
     from pepclibs._PropsTypes import MechanismNameType, PropertyValueType
@@ -401,6 +401,29 @@ class Uncore(_PropsClassBase.PropsClassBase):
         else:
             raise Error(f"BUG: Unexpected uncore frequency property {pname}")
 
+    def _get_freq_limit_dies(self,
+                             pname: str,
+                             dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
+        """
+        Yield the uncore frequency limit from sysfs for each die.
+
+        Args:
+            pname: The frequency limit property name ("min_freq_limit" or "max_freq_limit").
+            dies: A dictionary mapping package numbers to collections of die numbers.
+
+        Yields:
+            Tuples of (package, die, val), where 'package' is the package number, 'die' is the die
+            number, and 'val' is the frequency limit in Hz.
+
+        Raises:
+            ErrorNotSupported: The property is not supported with the 'sysfs' mechanism.
+        """
+
+        for package, die, val in self._get_prop_dies_mnames(pname, dies, ("sysfs",)):
+            if not isinstance(val, int):
+                raise Error(f"BUG: Unexpected '{pname}' value type '{type(val).__name__}'")
+            yield package, die, val
+
     def _get_special_freq(self,
                           freq: str,
                           dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
@@ -418,33 +441,17 @@ class Uncore(_PropsClassBase.PropsClassBase):
         """
 
         if freq == "min":
-            _iterator = self._get_prop_dies_mnames("min_freq_limit", dies, ("sysfs",))
-            if typing.TYPE_CHECKING:
-                iterator_min = cast(Generator[tuple[int, int, int], None, None], _iterator)
-            else:
-                iterator_min = _iterator
-            yield from iterator_min
+            yield from self._get_freq_limit_dies("min_freq_limit", dies)
         elif freq == "max":
-            _iterator = self._get_prop_dies_mnames("max_freq_limit", dies, ("sysfs",))
-            if typing.TYPE_CHECKING:
-                iterator_max = cast(Generator[tuple[int, int, int], None, None], _iterator)
-            else:
-                iterator_max = _iterator
-            yield from iterator_max
+            yield from self._get_freq_limit_dies("max_freq_limit", dies)
         elif freq == "mdl":
             # pylint: disable-next=import-outside-toplevel
             from pepclibs import _UncoreFreqTPMI
 
-            min_limit_iter = self._get_prop_dies_mnames("min_freq_limit", dies, ("sysfs",))
-            max_limit_iter = self._get_prop_dies_mnames("max_freq_limit", dies, ("sysfs",))
-            iter_zip = zip(min_limit_iter, max_limit_iter)
-            if typing.TYPE_CHECKING:
-                iterator_mdl = cast(Generator[tuple[tuple[int, int, int], tuple[int, int, int]],
-                                              None, None], iter_zip)
-            else:
-                iterator_mdl = iter_zip
+            min_limit_iter = self._get_freq_limit_dies("min_freq_limit", dies)
+            max_limit_iter = self._get_freq_limit_dies("max_freq_limit", dies)
             ratio = _UncoreFreqTPMI.RATIO_MULTIPLIER
-            for (package, die, min_limit), (_, _, max_limit) in iterator_mdl:
+            for (package, die, min_limit), (_, _, max_limit) in zip(min_limit_iter, max_limit_iter):
                 yield package, die, ratio * round(statistics.mean([min_limit, max_limit]) / ratio)
         else:
             raise Error(f"BUG: Unexpected special uncore frequency value '{freq}'")
@@ -543,11 +550,9 @@ class Uncore(_PropsClassBase.PropsClassBase):
         elif pname == "elc_high_threshold":
             uncfreq_obj.set_elc_high_threshold_dies(val, dies)
         elif pname == "elc_high_threshold_status":
-            if typing.TYPE_CHECKING:
-                _val_bool = cast(bool, val)
-            else:
-                _val_bool = val
-            uncfreq_obj.set_elc_high_threshold_status_dies(_val_bool, dies)
+            if not isinstance(val, bool):
+                raise Error(f"BUG: Unexpected '{pname}' value type '{type(val).__name__}'")
+            uncfreq_obj.set_elc_high_threshold_status_dies(val, dies)
         else:
             raise Error(f"BUG: Unexpected uncore ELC threshold property {pname}")
 
@@ -563,16 +568,12 @@ class Uncore(_PropsClassBase.PropsClassBase):
                    pname, val, mname, self._cpuinfo.dies_to_str(dies))
 
         if pname in {"min_freq", "max_freq", "elc_low_zone_min_freq", "elc_mid_zone_min_freq"}:
-            if typing.TYPE_CHECKING:
-                _val = cast(Union[str, int], val)
-            else:
-                _val = val
-            self._set_freq_dies(pname, _val, dies, mname)
+            if not isinstance(val, (str, int)):
+                raise Error(f"BUG: Unexpected '{pname}' value type '{type(val).__name__}'")
+            self._set_freq_dies(pname, val, dies, mname)
         elif pname in {"elc_low_threshold", "elc_high_threshold", "elc_high_threshold_status"}:
-            if typing.TYPE_CHECKING:
-                _val = cast(Union[int, bool], val)
-            else:
-                _val = val
-            self._set_elc_threshold_dies(pname, _val, dies, mname)
+            if not isinstance(val, int):
+                raise Error(f"BUG: Unexpected '{pname}' value type '{type(val).__name__}'")
+            self._set_elc_threshold_dies(pname, val, dies, mname)
         else:
             raise Error(f"BUG: Unexpected uncore frequency property {pname}")
