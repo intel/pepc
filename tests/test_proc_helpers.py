@@ -30,7 +30,7 @@ from tests import _TestsCommon
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
-    from typing import IO, Final, cast
+    from typing import IO, Any, Final, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestsCommon import CommonTestParamsTypedDict
@@ -309,6 +309,58 @@ def test_signal_pids_bad_args(params: _TestParamsTypedDict, secs: int):
 
     procs = _find_procs(secs, pman)
     assert len(procs) == 1, f"Expected the process to stay alive{pman.hostmsg}: {procs}"
+
+def test_signal_pids_sigkill_locale(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'signal_pids()' sends 'SIGKILL' in the C locale, and accepts a process that exited
+    before the 'SIGKILL'.
+    """
+
+    alive: list[list[int]] = [[1234], []]
+    cmds: list[tuple[str, dict[str, str] | None]] = []
+
+    def _wait_for_pids_to_die(*_: Any, **__: Any) -> list[int]:
+        """
+        Return the PIDs that are alive after the next wait.
+
+        Returns:
+            The PIDs that did not exit.
+        """
+
+        return alive.pop(0)
+
+    def _run_verify(cmd: str,
+                    env: dict[str, str] | None = None,
+                    **_: Any) -> tuple[str, str]:
+        """
+        Record 'cmd' and 'env' instead of running 'cmd', and fail 'SIGKILL' like for an exited
+        process.
+
+        Args:
+            cmd: The command to record.
+            env: The 'env' argument value to record.
+
+        Returns:
+            Empty standard output and standard error.
+
+        Raises:
+            Error: 'cmd' sends 'SIGKILL'.
+        """
+
+        cmds.append((cmd, env))
+        if cmd.startswith("kill -9 "):
+            raise Error("kill: (1234) - No such process")
+        return "", ""
+
+    monkeypatch.setattr(ProcHelpers, "_filter_pids", lambda pids, *_: list(pids))
+    monkeypatch.setattr(ProcHelpers, "_wait_for_pids_to_die", _wait_for_pids_to_die)
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        monkeypatch.setattr(pman, "run_verify", _run_verify)
+        ProcHelpers.signal_pids([1234], pman=pman, must_die=True)
+
+    assert cmds[-1] == ("kill -9 1234", {"LC_ALL": "C"})
+    assert not alive
 
 def test_signal_processes(params: _TestParamsTypedDict, secs: int):
     """Test that 'signal_processes()' signals the processes that match a regex."""

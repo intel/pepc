@@ -323,7 +323,8 @@ def signal_pids(pids: Iterable[int],
             # Something refused to die, try 'SIGKILL'.
             try:
                 pids_space = " ".join(str(p) for p in pids_list)
-                wpman.run_verify(f"kill -9 {pids_space}", su=su)
+                # The error check below matches the English 'kill' message, so force the C locale.
+                wpman.run_verify(f"kill -9 {pids_space}", env={"LC_ALL": "C"}, su=su)
             except Error as err:
                 # It is fine if one of the processes exited meanwhile.
                 if "No such process" not in str(err):
