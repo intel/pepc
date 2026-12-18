@@ -121,8 +121,7 @@ def cstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
             if pnames:
                 printed += pprinter.print_props(pnames, optar, mnames=mnames)
 
-        if not printed:
-            _LOG.info("No C-state properties supported%s", pman.hostmsg)
+        _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "C-state", pman)
 
 def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """

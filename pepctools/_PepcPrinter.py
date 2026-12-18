@@ -188,6 +188,9 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
         self._fobj = fobj
         self._fmt = fmt
 
+        # Names of the properties that were not printed because of denied permissions.
+        self.denied_pnames: set[str] = set()
+
         if self._fmt not in _SUPPORTED_PRINT_FORMATS:
             formats = ", ".join(_SUPPORTED_PRINT_FORMATS)
             raise Error(f"Unsupported format '{self._fmt}', supported formats are: {formats}")
@@ -821,6 +824,8 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
             is_unsupp_or_perm = val is _UNSUPPORTED_PROP or val is _PERMISSION_DENIED
             if skip_unsupp_props and is_unsupp_or_perm:
+                if val is _PERMISSION_DENIED:
+                    self.denied_pnames.add(pname)
                 continue
 
             # Dictionary keys must be of an immutable type, turn lists into tuples.

@@ -18,7 +18,13 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorBadOrder, ErrorNotSupported, ErrorOutOfRange
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadOrder,
+    ErrorNotSupported,
+    ErrorOutOfRange,
+    ErrorPermissionDenied,
+)
 from pepclibs.Uncore import ErrorTryAnotherMechanism
 from tests import _TestsCommon, _TestsPropsCommonCmdl
 
@@ -407,3 +413,26 @@ def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict) -> None:
             all_cpus_str = Trivial.rangify(all_cpus)
             cmd = f"uncore config --max-freq max --cpus {all_cpus_str}"
             _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+
+def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'pepc uncore info' reports properties hidden because of denied permissions, instead
+    of reporting that no properties are supported.
+    """
+
+    def _deny(*_args, **_kwargs):
+        """Fail reading any property with a permission error."""
+
+        raise ErrorPermissionDenied("Permission denied")
+
+    for method in ("get_prop_cpus", "get_prop_dies", "get_prop_packages", "get_prop_global"):
+        monkeypatch.setattr(Uncore.Uncore, method, _deny)
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman:
+        stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info", pman, capture_output=True)
+
+    output = stdout + stderr
+    assert "not shown" in output and "permission denied" in output, \
+           f"No permission denied message in the output:\n{output}"
+    assert "No uncore properties supported" not in output, \
+           f"Unexpected 'not supported' message in the output:\n{output}"

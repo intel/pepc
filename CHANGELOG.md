@@ -7,6 +7,11 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Fix `pepc pstates info`, `pepc cstates info`, `pepc uncore info`, and
+  `pepc pmqos info` silently hiding properties that cannot be read because of
+  denied permissions, or saying "No properties supported" when all of them were
+  denied. Now they say how many properties were not shown and why.
+
 ### Added
 
 ### Removed

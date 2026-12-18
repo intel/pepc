@@ -23,6 +23,7 @@ Public functions overview.
     3. Properties.
         - 'expand_subprops()' - expand property names to include their sub-properties.
         - 'get_sname_and_nums()' - return the scope and target numbers for a property operation.
+        - 'report_unprinted_props()' - log why an 'info' command did not print properties.
     4. Miscellaneous.
         - 'check_tuned_presence()' - warn if the 'tuned' service may override pepc changes.
 
@@ -298,6 +299,29 @@ def expand_subprops(pnames: Iterable[str], props: Mapping[str, PropertyTypedDict
             expanded.extend(spnames)
 
     return expanded
+
+def report_unprinted_props(printed: int,
+                           denied_pnames: set[str],
+                           what: str,
+                           pman: ProcessManagerType):
+    """
+    Log why an 'info' command did not print properties: denied permissions, or no supported
+    properties.
+
+    Args:
+        printed: The number of printed properties.
+        denied_pnames: Names of the properties not printed because of denied permissions.
+        what: The kind of the properties for the messages, for example "uncore".
+        pman: The process manager object for the target host.
+    """
+
+    if denied_pnames:
+        count = len(denied_pnames)
+        noun = "property" if count == 1 else "properties"
+        _LOG.info("%d %s %s not shown%s: permission denied. Run as root or with passwordless "
+                  "sudo.", count, what, noun, pman.hostmsg)
+    elif not printed:
+        _LOG.info("No %s properties supported%s", what, pman.hostmsg)
 
 def parse_mechanisms(mechanisms: str | None, pobj: PropsClassType) -> list[MechanismNameType]:
     """
