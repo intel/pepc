@@ -32,7 +32,7 @@ import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Human, Logging, ProcessManager
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -137,7 +137,8 @@ def mount_debugfs(mnt: Path | str = "",
     Raises:
         ErrorNotFound: The mount point directory does not exist on the host.
         ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo' cannot be
-                               used without a password.
+                               used without a password, or the kernel refused the mount, for
+                               example in a container without the 'CAP_SYS_ADMIN' capability.
 
     Notes:
         - If debugfs is already mounted at the specified mount point, do not remount it.
@@ -157,8 +158,19 @@ def mount_debugfs(mnt: Path | str = "",
                 # Already mounted.
                 return mount_point, False
 
-        wpman.run_verify(f"mount -t debugfs none {shlex.quote(str(mount_point))}", su=su)
-        return mount_point, True
+        cmd = f"mount -t debugfs none {shlex.quote(str(mount_point))}"
+        stdout, stderr, exitcode = wpman.run(cmd, su=su)
+        if exitcode == 0:
+            return mount_point, True
+
+        msg = wpman.get_cmd_failure_msg(cmd, stdout, stderr, exitcode)
+
+        # The 'mount' tool says "must be superuser" for a non-root user, and "permission denied"
+        # when the kernel refuses the mount.
+        errmsg = stderr.lower()
+        if "permission denied" in errmsg or "must be superuser" in errmsg:
+            raise ErrorPermissionDenied(msg)
+        raise Error(msg)
 
 def wait_for_a_file(path: Path,
                     interval: int = 1,

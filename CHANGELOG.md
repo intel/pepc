@@ -31,6 +31,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   on device" or "Invalid argument", on systems where `/bin/sh` is `dash`, such as Ubuntu.
 - Fix TPMI-based `pepc` features failing for a non-root user with passwordless `sudo` when
   debugfs is not mounted: `pepc` now mounts and unmounts debugfs via `sudo`.
+- Fix `pepc topology info` and other commands failing when debugfs cannot be mounted, for example
+  in a container without the `CAP_SYS_ADMIN` capability. They now work without TPMI information.
 
 ### Added
 
