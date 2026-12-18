@@ -19,7 +19,7 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs.Exceptions import Error, ErrorNoSpace
-from tests import _PropsCommonCmdl, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -99,7 +99,7 @@ def _online_all_cpus(pman: ProcessManagerType):
         pman: The process manager for the target system.
     """
 
-    _PropsCommonCmdl.run_pepc("cpu-hotplug online --cpus all", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug online --cpus all", pman)
 
 def _offline_cpus(options: str, pman: ProcessManagerType):
     """
@@ -117,7 +117,7 @@ def _offline_cpus(options: str, pman: ProcessManagerType):
     """
 
     try:
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline {options}", pman, re_raise=True)
+        _TestsPropsCommonCmdl.run_pepc(f"cpu-hotplug offline {options}", pman, re_raise=True)
     except ErrorNoSpace as err:
         pytest.skip(f"The kernel refused to offline a CPU{pman.hostmsg}:\n{err.indent(2)}")
 
@@ -131,7 +131,7 @@ def test_cpuhotplug_info(params: _TestParamsTypedDict):
 
     pman = params["pman"]
     _online_all_cpus(pman)
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
 def _test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
     """
@@ -153,7 +153,7 @@ def _test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
         _offline_cpus(f"--packages {pkg}", pman)
 
         # Make sure the 'info' subcommand works with a mixed online/offline state.
-        _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+        _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
         offline_set = set(pkg_cpus) - {0}
         online_set = set(all_cpus) - offline_set
@@ -163,7 +163,7 @@ def _test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
             assert onl.is_online(cpu)
 
         cpus_str = ",".join(str(cpu) for cpu in pkg_cpus)
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug online --cpus {cpus_str}", pman)
+        _TestsPropsCommonCmdl.run_pepc(f"cpu-hotplug online --cpus {cpus_str}", pman)
 
 def test_cpuhotplug_offline_packages(params: _TestParamsTypedDict):
     """
@@ -210,7 +210,7 @@ def _test_cpuhotplug_offline_dies(params: _TestParamsTypedDict):
         offline_cpus += cpuinfo.dies_to_cpus(dies=dies_to_offline, packages=(pkg,))
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
     offline_set = set(offline_cpus) - {0}
@@ -261,7 +261,7 @@ def _test_cpuhotplug_offline_modules(params: _TestParamsTypedDict):
     _offline_cpus(f"--modules {modules_str}", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
     offline_set = set(cpuinfo.modules_to_cpus(modules=modules_to_offline)) - {0}
@@ -321,7 +321,7 @@ def _test_cpuhotplug(params: _TestParamsTypedDict):
         _offline_cpus(f"--packages {pkg} --cores {cores_str}", pman)
 
     # Make sure the 'info' subcommand works.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Online every 2nd core.
     cpus_to_online = []
@@ -331,7 +331,7 @@ def _test_cpuhotplug(params: _TestParamsTypedDict):
                 cpus_to_online += cpuinfo.cores_to_cpus(cores=(core,), packages=(pkg,))
 
     cpus_str = ",".join(str(cpu) for cpu in cpus_to_online)
-    _PropsCommonCmdl.run_pepc(f"cpu-hotplug online --cpus {cpus_str}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"cpu-hotplug online --cpus {cpus_str}", pman)
 
     # Verify that the expected cores are offline, other cores are online.
     offline_cpus: list[int] = []
@@ -391,7 +391,7 @@ def _test_cpuhotplug_offline_core_siblings(params: _TestParamsTypedDict):
     _offline_cpus("--core-siblings 1", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
     offline_set = set(cpus_to_offline) - {0}
@@ -441,7 +441,7 @@ def _test_cpuhotplug_offline_module_siblings(params: _TestParamsTypedDict):
     _offline_cpus("--module-siblings 1", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     # Build the expected offline CPU set. CPU 0 cannot be offlined.
     offline_set = set(cpus_to_offline) - {0}
@@ -486,7 +486,7 @@ def _test_cpuhotplug_offline_all(params: _TestParamsTypedDict):
     _offline_cpus("--cpus all", pman)
 
     # Make sure the 'info' subcommand works with a mixed online/offline state.
-    _PropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
+    _TestsPropsCommonCmdl.run_pepc("cpu-hotplug info", pman)
 
     for cpu in all_cpus:
         if cpu == 0:
@@ -526,7 +526,7 @@ def test_cpuhotplug_online_bad(params: _TestParamsTypedDict):
            f"--cpus {params['cpus'][-1] + 1}"]
 
     for option in bad:
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug online {option}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"cpu-hotplug online {option}", pman, exp_exc=Error)
 
 def test_cpuhotplug_offline_bad(params: _TestParamsTypedDict):
     """
@@ -546,4 +546,4 @@ def test_cpuhotplug_offline_bad(params: _TestParamsTypedDict):
            "--cores -1"]
 
     for option in bad:
-        _PropsCommonCmdl.run_pepc(f"cpu-hotplug offline {option}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"cpu-hotplug offline {option}", pman, exp_exc=Error)

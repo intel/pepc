@@ -16,7 +16,7 @@ import pytest
 
 from pepclibs import CPUInfo, PMQoS
 from pepclibs.helperlibs.Exceptions import Error
-from tests import _PropsCommonCmdl, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -80,8 +80,8 @@ def test_pmqos_info(params: _TestParamsTypedDict):
 
     pman = params["pman"]
 
-    _PropsCommonCmdl.run_pepc("pmqos info", pman)
-    _PropsCommonCmdl.run_pepc("pmqos info --cpus 0", pman)
+    _TestsPropsCommonCmdl.run_pepc("pmqos info", pman)
+    _TestsPropsCommonCmdl.run_pepc("pmqos info --cpus 0", pman)
 
 def _get_good_config_opts(params: _TestParamsTypedDict) -> Generator[str, None, None]:
     """
@@ -114,7 +114,7 @@ def test_pmqos_config_good(params: _TestParamsTypedDict):
 
     for opt in _get_good_config_opts(params):
         cmd = f"pmqos config {opt} --cpus 0"
-        _PropsCommonCmdl.run_pepc(cmd, pman)
+        _TestsPropsCommonCmdl.run_pepc(cmd, pman)
 
 def _get_bad_config_opts() -> Generator[str, None, None]:
     """
@@ -138,5 +138,5 @@ def test_pmqos_config_bad(params: _TestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_bad_config_opts():
-        _PropsCommonCmdl.run_pepc(f"pmqos config {opt}", pman, exp_exc=Error)
-        _PropsCommonCmdl.run_pepc(f"pmqos config --cpus 0 {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pmqos config {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pmqos config --cpus 0 {opt}", pman, exp_exc=Error)

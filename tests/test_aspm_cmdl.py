@@ -24,7 +24,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorNotSupported,
     ErrorPermissionDenied,
 )
-from tests import _PropsCommonCmdl, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -70,16 +70,16 @@ def test_aspm_info(params: CommonTestParamsTypedDict):
     pman = params["pman"]
 
     for option in good:
-        _PropsCommonCmdl.run_pepc(f"aspm info {option}", pman)
+        _TestsPropsCommonCmdl.run_pepc(f"aspm info {option}", pman)
 
     # Error: bad device address.
-    _PropsCommonCmdl.run_pepc("aspm info --device bad:dev:addr.0", pman, exp_exc=Error)
-    _PropsCommonCmdl.run_pepc("aspm info --policy --policies --device bad:dev:addr.0", pman,
-                              exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm info --device bad:dev:addr.0", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm info --policy --policies --device bad:dev:addr.0", pman,
+                                   exp_exc=Error)
 
     device = _get_l1_device(pman)
-    _PropsCommonCmdl.run_pepc(f"aspm info --device {device}", pman)
-    _PropsCommonCmdl.run_pepc(f"aspm info --policy --policies --device {device}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm info --device {device}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm info --policy --policies --device {device}", pman)
 
 def test_aspm_config(params: CommonTestParamsTypedDict):
     """
@@ -96,20 +96,20 @@ def test_aspm_config(params: CommonTestParamsTypedDict):
     pman = params["pman"]
 
     # Error: no options provided.
-    _PropsCommonCmdl.run_pepc("aspm config", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm config", pman, exp_exc=Error)
 
     # Error: bad policy name, no superuser or passwordless sudo needed.
-    _PropsCommonCmdl.run_pepc("aspm config --policy badpolicyname", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm config --policy badpolicyname", pman, exp_exc=Error)
 
     # Display the current ASPM policy without changing it.
-    _PropsCommonCmdl.run_pepc("aspm config --policy", pman)
+    _TestsPropsCommonCmdl.run_pepc("aspm config --policy", pman)
 
     if not pman.has_su():
         pytest.skip("Superuser or passwordless sudo access is required")
 
     for option in good:
         try:
-            _PropsCommonCmdl.run_pepc(f"aspm config {option}", pman, re_raise=True)
+            _TestsPropsCommonCmdl.run_pepc(f"aspm config {option}", pman, re_raise=True)
         except ErrorPermissionDenied as err:
             # Quirk: some real hosts reject global ASPM policy sysfs writes even for root.
             # In that case the test cannot validate policy changes, so skip it.
@@ -169,10 +169,10 @@ def test_aspm_info_l1(params: CommonTestParamsTypedDict):
     pman = params["pman"]
 
     # Error: '--l1-aspm' requires '--device'.
-    _PropsCommonCmdl.run_pepc("aspm info --l1-aspm", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm info --l1-aspm", pman, exp_exc=Error)
 
     device = _get_l1_device(pman)
-    _PropsCommonCmdl.run_pepc(f"aspm info --l1-aspm --device {device}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm info --l1-aspm --device {device}", pman)
 
 def test_aspm_config_l1(params: CommonTestParamsTypedDict):
     """
@@ -185,26 +185,26 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
     pman = params["pman"]
 
     # Error: '--l1-aspm' requires '--device', no superuser or passwordless sudo needed.
-    _PropsCommonCmdl.run_pepc("aspm config --l1-aspm on", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm config --l1-aspm on", pman, exp_exc=Error)
 
     device = _get_l1_device(pman)
 
     # Error paths that need a device address but not superuser or passwordless sudo.
-    _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm badval --device {device}", pman,
-                              exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --l1-aspm badval --device {device}", pman,
+                                   exp_exc=Error)
 
-    _PropsCommonCmdl.run_pepc("aspm config --l1-aspm on --device bad:dev:addr.0", pman,
-                              exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc("aspm config --l1-aspm on --device bad:dev:addr.0", pman,
+                                   exp_exc=Error)
 
-    _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --device {device}", pman,
-                              exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --policy performance --device {device}", pman,
+                                   exp_exc=Error)
 
-    _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm badval --device "
-                             f"{device}", pman, exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm badval --device "
+                                   f"{device}", pman, exp_exc=Error)
 
     # Display the current L1 ASPM state and ASPM policy without changing them.
-    _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm --device {device}", pman)
-    _PropsCommonCmdl.run_pepc(f"aspm config --policy --l1-aspm --device {device}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --l1-aspm --device {device}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --policy --l1-aspm --device {device}", pman)
 
     if not pman.has_su():
         pytest.skip("Superuser or passwordless sudo access is required")
@@ -212,10 +212,10 @@ def test_aspm_config_l1(params: CommonTestParamsTypedDict):
     # Toggle through all valid state values.
     vals = ("on", "off", "enable", "disable", "true", "false")
     for val in vals:
-        _PropsCommonCmdl.run_pepc(f"aspm config --l1-aspm {val} --device {device}", pman)
+        _TestsPropsCommonCmdl.run_pepc(f"aspm config --l1-aspm {val} --device {device}", pman)
 
-    _PropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm on --device {device}",
-                              pman)
+    _TestsPropsCommonCmdl.run_pepc(f"aspm config --policy performance --l1-aspm on "
+                                   f"--device {device}", pman)
 
 class _NoCreateSysfsProcessManager(LocalProcessManager.LocalProcessManager):
     """

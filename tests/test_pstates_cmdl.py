@@ -21,7 +21,7 @@ from pepclibs import CPUInfo, CPUOnline, PStates
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
 from pepclibs.PStates import ErrorTryAnotherMechanism
-from tests import _PropsCommonCmdl, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
-    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
+    from tests._TestsPropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
 # If the '--mechanism' option is present, the command may fail because the mechanism may not be
 # supported. Ignore these failures.
@@ -60,7 +60,7 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
             # complete CPU set regardless of the initial system state.
             cpuonline.online(cpus="all")
         params = _TestsCommon.build_params(pman)
-        yield _PropsCommonCmdl.extend_params(params, pobj, cpuinfo)
+        yield _TestsPropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
 def _get_good_info_opts(sname: ScopeNameType = "package") -> Generator[str, None, None]:
     """
@@ -106,16 +106,16 @@ def test_pstates_info(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_info_opts(sname="CPU"):
-        for mopt in _PropsCommonCmdl.get_mechanism_opts(params):
-            for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+        for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params):
+            for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
                 cmd = f"pstates info {opt} {cpu_opt} {mopt}"
-                _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+                _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
-    for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
-        _PropsCommonCmdl.run_pepc(f"pstates info {cpu_opt}", pman, exp_exc=Error)
+    for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
+        _TestsPropsCommonCmdl.run_pepc(f"pstates info {cpu_opt}", pman, exp_exc=Error)
 
     # Cover '--list-mechanisms'.
-    _PropsCommonCmdl.run_pepc("pstates info --list-mechanisms", pman)
+    _TestsPropsCommonCmdl.run_pepc("pstates info --list-mechanisms", pman)
 
 def _get_good_config_freq_opts(sname: ScopeNameType = "CPU") -> Generator[str, None, None]:
     """
@@ -156,9 +156,9 @@ def test_pstates_config_freq_good(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_config_freq_opts(sname="CPU"):
-        for mopt in _PropsCommonCmdl.get_mechanism_opts(params, allow_readonly=True):
+        for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=True):
             cmd = f"pstates config {opt} {mopt}"
-            _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+            _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
 def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     """
@@ -186,11 +186,11 @@ def test_pstates_config_freq_bad(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_bad_config_freq_opts():
-        _PropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
 
     for opt in _get_good_config_freq_opts():
-        for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
-            _PropsCommonCmdl.run_pepc(f"pstates config {opt} {cpu_opt}", pman, exp_exc=Error)
+        for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
+            _TestsPropsCommonCmdl.run_pepc(f"pstates config {opt} {cpu_opt}", pman, exp_exc=Error)
 
 def _get_good_config_non_freq_opts(params: PropsCmdlTestParamsTypedDict,
                                    sname: ScopeNameType = "package") -> Generator[str, None, None]:
@@ -254,15 +254,15 @@ def test_pstates_config_non_freq_good(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_config_non_freq_opts(params, sname="CPU"):
-        for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="CPU"):
-            for mopt in _PropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
+        for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="CPU"):
+            for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
                 cmd = f"pstates config {opt} {cpu_opt} {mopt}"
-                _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+                _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
     for opt in _get_good_config_non_freq_opts(params, sname="global"):
-        for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+        for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
             cmd = f"pstates config {opt} {cpu_opt}"
-            _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+            _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
 def _get_bad_config_non_freq_opts(sname: ScopeNameType = "package") -> Generator[str, None, None]:
     """
@@ -296,10 +296,10 @@ def test_pstates_config_non_freq_bad(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_bad_config_non_freq_opts(sname="package"):
-        _PropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
 
     for opt in _get_bad_config_non_freq_opts(sname="global"):
-        _PropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pstates config {opt}", pman, exp_exc=Error)
 
 def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pname: str) -> None:
     """
@@ -341,15 +341,15 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict, min_pname: str, max_pn
 
     # [Min ------------------ Max ----------------------------------------------------------]
     freq_opts = f"{min_opt} {freq0} {max_opt} {freq1}"
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
 
     # [-------------------------------------------------------- Min -------------------- Max]
     freq_opts = f"{min_opt} {freq2} {max_opt} {freq3}"
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
 
     # [Min ------------------ Max ----------------------------------------------------------]
     freq_opts = f"{min_opt} {freq0} {max_opt} {freq1}"
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {freq_opts}", pman)
 
 def test_pstates_hwp_perf_set_order(params: PropsCmdlTestParamsTypedDict):
     """
@@ -379,19 +379,19 @@ def test_pstates_hwp_perf_set_order(params: PropsCmdlTestParamsTypedDict):
     high_opts = f"--hwp-min-perf {highest - 1} --hwp-max-perf {highest}"
 
     # Moving both levels up or down requires setting them in the right order.
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {high_opts}", pman)
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {high_opts}", pman)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} {low_opts}", pman)
 
     # A minimum level above the current maximum level, alone, must fail.
-    _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-min-perf {highest}", pman,
-                              exp_exc=Error)
+    _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-min-perf {highest}", pman,
+                                   exp_exc=Error)
 
     for val in (lowest - 1, highest + 1):
         if val < 0:
             continue
-        _PropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-max-perf {val}", pman,
-                                  exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"pstates config {cpus_opt} --hwp-max-perf {val}", pman,
+                                       exp_exc=Error)
 
 def test_pstates_frequency_set_order(params: PropsCmdlTestParamsTypedDict):
     """
@@ -433,7 +433,7 @@ def test_pstates_config_partial_failure():
 
         opts = f"--cpus {cpu} --governor performance --hwp-min-perf {highest + 1}"
         with pytest.raises(Error) as excinfo:
-            _PropsCommonCmdl.run_pepc(f"pstates config {opts}", pman, re_raise=True)
+            _TestsPropsCommonCmdl.run_pepc(f"pstates config {opts}", pman, re_raise=True)
 
         errmsg = str(excinfo.value)
         assert "Properties that were set: 'governor'." in errmsg, \

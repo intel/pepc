@@ -19,7 +19,7 @@ import pytest
 from pepclibs import CPUInfo, CPUOnline, CStates
 from pepclibs.CStates import ErrorTryAnotherMechanism
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
-from tests import _PropsCommonCmdl, _TestsCommon
+from tests import _TestsCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
-    from tests._PropsCommonCmdl import PropsCmdlTestParamsTypedDict
+    from tests._TestsPropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
     class TestParamsTypedDict(PropsCmdlTestParamsTypedDict, total=False):
         """
@@ -69,7 +69,7 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
             # complete CPU set regardless of the initial system state.
             cpuonline.online(cpus="all")
         params = _TestsCommon.build_params(pman)
-        _params = _PropsCommonCmdl.extend_params(params, pobj, cpuinfo)
+        _params = _TestsPropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
         if typing.TYPE_CHECKING:
             params = cast(TestParamsTypedDict, _params)
@@ -98,19 +98,19 @@ def test_cstates_info(params: TestParamsTypedDict):
 
     pman = params["pman"]
 
-    for opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="package"):
-        _PropsCommonCmdl.run_pepc(f"cstates info {opt}", pman)
+    for opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="package"):
+        _TestsPropsCommonCmdl.run_pepc(f"cstates info {opt}", pman)
 
-    for opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
-        _PropsCommonCmdl.run_pepc(f"cstates info {opt}", pman, exp_exc=Error)
+    for opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
+        _TestsPropsCommonCmdl.run_pepc(f"cstates info {opt}", pman, exp_exc=Error)
 
     for cstate in params["cstates"]:
-        _PropsCommonCmdl.run_pepc(f"cstates info --cpus 0 --cstates {cstate}", pman)
+        _TestsPropsCommonCmdl.run_pepc(f"cstates info --cpus 0 --cstates {cstate}", pman)
 
-    _PropsCommonCmdl.run_pepc("cstates info --cpus 0 --cstates all", pman)
+    _TestsPropsCommonCmdl.run_pepc("cstates info --cpus 0 --cstates all", pman)
 
     # Cover '--list-mechanisms'.
-    _PropsCommonCmdl.run_pepc("cstates info --list-mechanisms", pman)
+    _TestsPropsCommonCmdl.run_pepc("cstates info --list-mechanisms", pman)
 
 def _get_good_config_opts(params: TestParamsTypedDict,
                           sname: ScopeNameType = "package") -> Generator[str, None, None]:
@@ -196,23 +196,23 @@ def test_cstates_config_good(params: TestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_config_opts(params, sname="CPU"):
-        for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="CPU"):
-            for mopt in _PropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
+        for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="CPU"):
+            for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
                 cmd = f"cstates config {opt} {cpu_opt} {mopt}"
-                _PropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+                _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
-    for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+    for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
         for opt in _get_good_config_opts(params, sname="package"):
-            for mopt in _PropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
+            for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
                 cmd = f"cstates config {opt} {cpu_opt} {mopt}"
-                _PropsCommonCmdl.run_pepc(cmd , pman, ignore=_IGNORE)
+                _TestsPropsCommonCmdl.run_pepc(cmd , pman, ignore=_IGNORE)
         break
 
-    for mopt in _PropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
+    for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=False):
         for opt in _get_good_config_opts(params, sname="global"):
-            for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+            for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
                 cmd = f"cstates config {opt} {cpu_opt} {mopt}"
-                _PropsCommonCmdl.run_pepc(cmd , pman, ignore=_IGNORE)
+                _TestsPropsCommonCmdl.run_pepc(cmd , pman, ignore=_IGNORE)
         break
 
 def _get_bad_config_opts() -> Generator[str, None, None]:
@@ -240,13 +240,13 @@ def test_cstates_config_bad(params: TestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_bad_config_opts():
-        _PropsCommonCmdl.run_pepc(f"cstates config {opt}", pman, exp_exc=Error)
+        _TestsPropsCommonCmdl.run_pepc(f"cstates config {opt}", pman, exp_exc=Error)
 
     for opt in _get_bad_config_opts():
-        for cpu_opt in _PropsCommonCmdl.get_good_optarget_opts(params, sname="package"):
-            _PropsCommonCmdl.run_pepc(f"cstates config {opt} {cpu_opt}", pman, exp_exc=Error)
+        for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="package"):
+            _TestsPropsCommonCmdl.run_pepc(f"cstates config {opt} {cpu_opt}", pman, exp_exc=Error)
             break
 
-        for cpu_opt in _PropsCommonCmdl.get_bad_optarget_opts(params):
-            _PropsCommonCmdl.run_pepc(f"cstates config {opt} {cpu_opt}", pman, exp_exc=Error)
+        for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
+            _TestsPropsCommonCmdl.run_pepc(f"cstates config {opt} {cpu_opt}", pman, exp_exc=Error)
         break
