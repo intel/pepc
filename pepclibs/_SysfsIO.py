@@ -812,9 +812,11 @@ for path, (val, verify, retries, sleep) in winfo.items():
                 _LOG.debug("Optimized: Read: %d sysfs files (indices %s)%s",
                            len(read_paths), paths_range, self._pman.hostmsg)
 
-            paths_str = ",\n".join(f"\"{path}\"" for path in read_paths)
+            # Use 'repr()' to embed the paths as Python string literals, so that quotes and
+            # backslashes in them do not break the script.
+            paths_str = ",\n".join(repr(str(path)) for path in read_paths)
 
-            cmd = f"""{python_path} -c '
+            script = f"""
 paths = [{paths_str}]
 for path in paths:
     try:
@@ -829,7 +831,8 @@ for path in paths:
         print("ERROR: General: Read: Path: %s: Error: %s" % (path, err))
         raise SystemExit(0)
     print(val)
-'"""
+"""
+            cmd = f"{python_path} -c {shlex.quote(script)}"
 
             try:
                 stdout, stderr = self._pman.run_verify(cmd, join=False, su=su)
