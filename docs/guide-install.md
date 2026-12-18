@@ -113,6 +113,11 @@ and run it directly.
 ./pepc-standalone --help
 ```
 
+**Note**: The standalone executable works only on the local host, and the `-H` option fails. The
+`-H` option uses the `paramiko` SSH module, and its dependencies come with compiled extension
+modules (`.so` files). Python cannot load `.so` files from inside a zip file, because the system
+loader needs them as regular files on disk.
+
 `tools/make-standalone` accepts the same `--src-path` option as `tools/install-pepc`, so you can
 build a standalone from a local clone or a specific Git URL. Run `./tools/make-standalone --help`
 for all options.
