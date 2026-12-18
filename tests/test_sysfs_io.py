@@ -144,6 +144,33 @@ def test_read_file_vanished(monkeypatch: pytest.MonkeyPatch):
 
         assert sysfs_io.read(path, val_if_not_found="none") == "none"
 
+class _FailingWriteFObj(io.StringIO):
+    """A file object that fails writes with a generic error."""
+
+    def write(self, s: str) -> int:
+        """Fail the write."""
+
+        raise Error("Generic write failure")
+
+@pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))
+def test_write_generic_failure(monkeypatch: pytest.MonkeyPatch, transaction: bool):
+    """Test that a generic failure writing an opened sysfs file raises 'ErrorIO'."""
+
+    path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
+
+    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _FailingWriteFObj())
+
+        if transaction:
+            sysfs_io.start_transaction()
+            sysfs_io.write(path, "powersave")
+            with pytest.raises(ErrorIO, match="Generic write failure"):
+                sysfs_io.commit_transaction()
+        else:
+            with pytest.raises(ErrorIO, match="Generic write failure"):
+                sysfs_io.write(path, "powersave")
+
 def _get_failing_path(tmp_path: Path, kind: str) -> Path:
     """
     Return the path of a file that fails writing in the way that 'kind' names.

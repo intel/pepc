@@ -340,6 +340,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             ErrorPermissionDenied: No permissions to write to the sysfs file.
             ErrorNotSupported: The file is not found.
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+            ErrorIO: Writing the opened sysfs file failed.
         """
 
         _LOG.debug("Writing value '%s' to%s sysfs file '%s'%s",
@@ -399,6 +400,8 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         Raises:
             ErrorPermissionDenied: No permissions to read the sysfs file.
+            ErrorNotSupported: The sysfs file does not exist.
+            ErrorIO: Reading the sysfs file failed.
             ErrorVerifyFailed: The value in the file does not match 'val' after all retries.
         """
 
@@ -591,6 +594,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
 
         Raises:
             ErrorPermissionDenied: No permissions to write to a sysfs file.
+            ErrorNotSupported: A sysfs file to write does not exist.
+            ErrorIO: Writing or reading back a sysfs file failed.
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
             ErrorVerifyFailed: Verification of any write operation fails.
         """
@@ -638,7 +643,16 @@ for path, (val, verify, retries, sleep) in winfo.items():
             self._write_paths_vals_batch_helper(batch_info, winfo, su=current_su)
 
     def flush_transaction(self) -> None:
-        """Flush the transaction buffer and write all buffered data to sysfs files."""
+        """
+        Flush the transaction buffer and write all buffered data to sysfs files.
+
+        Raises:
+            ErrorPermissionDenied: No permissions to write to a sysfs file.
+            ErrorNotSupported: A sysfs file does not exist.
+            ErrorIO: Writing or reading back a sysfs file failed.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+            ErrorVerifyFailed: Verification of a write operation failed.
+        """
 
         if not self._enable_cache:
             return
@@ -680,6 +694,14 @@ for path, (val, verify, retries, sleep) in winfo.items():
 
         This operation does not provide atomicity. It is intended as an optimization to reduce the
         number of sysfs I/O operations.
+
+        Raises:
+            Error: No transaction is in progress.
+            ErrorPermissionDenied: No permissions to write to a sysfs file.
+            ErrorNotSupported: A sysfs file does not exist.
+            ErrorIO: Writing or reading back a sysfs file failed.
+            ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
+            ErrorVerifyFailed: Verification of a write operation failed.
         """
 
         if not self._in_transaction:
