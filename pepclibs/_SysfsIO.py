@@ -6,35 +6,35 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-Provide API for reading and writing sysfs files. Implement transactions, caching, and optimized I/O
+Provide API for reading and writing sysfs files. Implement transactions, caching, and batch I/O
 operations.
 
 Note: Despite the name, this module can be used for reading and writing any files, not just sysfs
       files.
 
-Direct writes and optimized I/O.
+Direct writes and batch I/O.
 
     'SysfsIO' writes files in one of two ways.
 
     - Directly, by opening each file with the process manager. This is the fastest way to write a
       single file, well under a millisecond locally and about a millisecond over SSH. But every file
       costs a separate operation, for example an SFTP request or a sudo invocation.
-    - With optimized I/O: a Python script on the target host writes a batch of files in one run.
+    - With batch I/O: a Python script on the target host writes a batch of files in one run.
       Starting Python takes tens of milliseconds, so this is slower for a single file, but faster
       for many files on remote hosts and via sudo.
 
-    The batch write methods, 'write_paths*()' and transactions, use optimized I/O on remote hosts
+    The batch write methods, 'write_paths*()' and transactions, use batch I/O on remote hosts
     and for writes via sudo. Outside a transaction, single file write methods, such as 'write()'
     and 'write_verify()', always write directly.
 
     The way of writing also affects write errors. Direct remote writes without sudo go via SFTP,
     which reports every error as a generic failure, so they raise 'ErrorIO'. All other writes,
-    including optimized I/O, report the error code of the kernel, for example 'ErrorNoSpace' for
+    including batch I/O, report the error code of the kernel, for example 'ErrorNoSpace' for
     'ENOSPC'. So on remote hosts, use the batch write methods when the error code matters.
 
 Public classes overview.
 
-    - 'SysfsIO' - read and write sysfs files with transactions, caching, and optimized I/O.
+    - 'SysfsIO' - read and write sysfs files with transactions, caching, and batch I/O.
 """
 
 from __future__ import annotations
@@ -85,12 +85,12 @@ if typing.TYPE_CHECKING:
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
-# The maximum total length of file paths for the optimized I/O operations.
+# The maximum total length of file paths for the batch I/O operations.
 _MAX_PATHS_LEN: Final = 32000
 
 class SysfsIO(ClassHelpers.SimpleCloseContext):
     """
-    Provide API for reading and writing sysfs files with transactions, caching, and optimized I/O.
+    Provide API for reading and writing sysfs files with transactions, caching, and batch I/O.
 
     Public methods overview.
 
@@ -125,7 +125,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
           caching (cache is indexed by file path).
         - Despite the name, this class can be used for reading and writing any files, not just
           sysfs files.
-        - Optimized I/O: bulk read/write operations run a small Python script that reads or writes
+        - Batch I/O: bulk read/write operations run a small Python script that reads or writes
           all files in a single operation, rather than opening each file individually. This is used
           for remote hosts (fewer SSH round-trips) and for the sudo case (fewer sudo invocations).
         - Transactions are not atomic. Their purpose is I/O optimization: multiple writes to
@@ -165,9 +165,9 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             self._pman = pman
 
         if self._pman.is_emulated:
-            self._optimize_io = False
+            self._batch_io = False
         else:
-            self._optimize_io = self._pman.is_remote
+            self._batch_io = self._pman.is_remote
 
         # The write-through data cache, indexed by the file path.
         self._cache: dict[Path, str] = {}
@@ -308,18 +308,18 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         self._in_transaction = True
 
-    def _use_optimized_io(self, su: bool) -> bool:
+    def _use_batch_io(self, su: bool) -> bool:
         """
-        Check whether to write a batch of files with optimized I/O.
+        Check whether to write multiple files with batch I/O.
 
         Args:
             su: Whether the files are written with superuser privileges.
 
         Returns:
-            'True' to write the files with optimized I/O, 'False' to write each file directly.
+            'True' to write the files with batch I/O, 'False' to write each file directly.
         """
 
-        if self._optimize_io:
+        if self._batch_io:
             return True
 
         # One sudo invocation for all files is faster than one per file.
@@ -425,12 +425,12 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
                                 f"'{path}'{self._pman.hostmsg}:\n  Wrote '{val}', but read "
                                 f"'{new_val}' back", expected=val, actual=new_val, path=path)
 
-    def _write_paths_vals_optimized_helper(self,
-                                           batch_info: dict[Path, _TransactionItemTypedDict],
-                                           winfo: str,
-                                           su: bool = False) -> None:
+    def _write_paths_vals_batch_helper(self,
+                                       batch_info: dict[Path, _TransactionItemTypedDict],
+                                       winfo: str,
+                                       su: bool = False) -> None:
         """
-        Write multiple paths and values using optimized I/O.
+        Write multiple paths and values using batch I/O.
 
         Args:
             batch_info: The batch write information dictionary, same format as the transaction
@@ -448,7 +448,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
 
         python_path = self._pman.get_python_path()
 
-        _LOG.debug("Optimized: Write: %d sysfs files with verification%s",
+        _LOG.debug("Batch: Write: %d sysfs files with verification%s",
                    len(batch_info), self._pman.hostmsg)
 
         script = f"""
@@ -579,9 +579,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
                                 f"but read '{actual_val}' back",
                                 expected=expected_val, actual=actual_val, path=path)
 
-    def _write_paths_vals_optimized(self, batch_info: dict[Path, _TransactionItemTypedDict]):
+    def _write_paths_vals_batch(self, batch_info: dict[Path, _TransactionItemTypedDict]):
         """
-        Write multiple paths and values using optimized I/O.
+        Write multiple paths and values using batch I/O.
 
         The input argument is the batch write information dictionary in the same format as the
         transaction buffer.
@@ -615,7 +615,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
             winfo_line = f"{str(path)!r}: ({val!r}, {verify}, {retries}, {sleep})"
 
             if len(winfo_line) > _MAX_PATHS_LEN:
-                raise Error(f"Write line '{winfo_line}' is too long for optimized writing (length "
+                raise Error(f"Write line '{winfo_line}' is too long for batch writing (length "
                             f"{len(winfo_line)}: It exceeds the limit of {_MAX_PATHS_LEN} "
                             f"characters)")
 
@@ -628,14 +628,14 @@ for path, (val, verify, retries, sleep) in winfo.items():
 
             # Either the batch is full, or there is a change in 'su' value. Flush the current batch
             # and start a new one.
-            self._write_paths_vals_optimized_helper(batch_info, winfo, su=current_su)
+            self._write_paths_vals_batch_helper(batch_info, winfo, su=current_su)
             current_su = su
             winfo = f"{winfo_line},\n"
 
         if winfo:
             if typing.TYPE_CHECKING:
                 assert current_su is not None
-            self._write_paths_vals_optimized_helper(batch_info, winfo, su=current_su)
+            self._write_paths_vals_batch_helper(batch_info, winfo, su=current_su)
 
     def flush_transaction(self) -> None:
         """Flush the transaction buffer and write all buffered data to sysfs files."""
@@ -652,9 +652,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
             self.cache_remove(path)
 
         su_operations_present = any(item["su"] for item in self._transaction_buffer.values())
-        optimize = self._use_optimized_io(su_operations_present)
-        if optimize:
-            self._write_paths_vals_optimized(self._transaction_buffer)
+        use_batch = self._use_batch_io(su_operations_present)
+        if use_batch:
+            self._write_paths_vals_batch(self._transaction_buffer)
         else:
             for path, val_info in self._transaction_buffer.items():
                 val = val_info["val"]
@@ -788,13 +788,13 @@ for path, (val, verify, retries, sleep) in winfo.items():
             msg = f"Bad contents of{what} sysfs file '{path}'{self._pman.hostmsg}"
             raise err.wrap_as(ErrorBadFormat, msg, path=path) from err
 
-    def _read_paths_optimized_helper(self,
-                                     paths: Sequence[Path],
-                                     what: str = "",
-                                     val_if_not_found: str | None = None,
-                                     su: bool = False) -> Generator[tuple[Path, str], None, None]:
+    def _read_paths_batch_helper(self,
+                                 paths: Sequence[Path],
+                                 what: str = "",
+                                 val_if_not_found: str | None = None,
+                                 su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Read the specified list of paths in a single optimized I/O operation. The arguments are
+        Read the specified list of paths in a single batch I/O operation. The arguments are
         the same as for 'read_paths()'.
 
         Yields:
@@ -809,7 +809,7 @@ for path, (val, verify, retries, sleep) in winfo.items():
         if read_paths:
             if _LOG.getEffectiveLevel() == Logging.DEBUG:
                 paths_range = Trivial.rangify(list(range(len(read_paths))))
-                _LOG.debug("Optimized: Read: %d sysfs files (indices %s)%s",
+                _LOG.debug("Batch: Read: %d sysfs files (indices %s)%s",
                            len(read_paths), paths_range, self._pman.hostmsg)
 
             # Use 'repr()' to embed the paths as Python string literals, so that quotes and
@@ -845,7 +845,7 @@ for path in paths:
                             f"{self._pman.hostmsg}:\n{stderr_str}")
 
             if len(stdout) > len(read_paths):
-                raise Error(f"BUG: Unexpected number of lines from the optimized read command:\n"
+                raise Error(f"BUG: Unexpected number of lines from the batch read command:\n"
                             f"- Expected: {len(read_paths)}\n"
                             f"- Actual: {len(stdout)}")
 
@@ -885,13 +885,13 @@ for path in paths:
             else:
                 yield path, self._cache[path]
 
-    def _read_paths_optimized(self,
-                              paths: Iterable[Path],
-                              what: str = "",
-                              val_if_not_found: str | None = None,
-                              su: bool = False) -> Generator[tuple[Path, str], None, None]:
+    def _read_paths_batch(self,
+                          paths: Iterable[Path],
+                          what: str = "",
+                          val_if_not_found: str | None = None,
+                          su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Implement 'read_paths()' with optimized I/O. The arguments are the same as for
+        Implement 'read_paths()' with batch I/O. The arguments are the same as for
         'read_paths()'.
 
         Instead of opening each sysfs file individually, read multiple files in a single operation
@@ -901,7 +901,7 @@ for path in paths:
             Tuples of (path, value) for each successfully read path.
         """
 
-        _LOG.debug("Reading multiple sysfs files with I/O optimizations")
+        _LOG.debug("Reading multiple sysfs files with batch I/O")
 
         read_paths: list[Path] = []
         read_paths_len = 0
@@ -913,7 +913,7 @@ for path in paths:
 
             path_len = len(str(path))
             if path_len > _MAX_PATHS_LEN:
-                raise Error(f"Path '{path}' is too long for optimized reading (length {path_len}: "
+                raise Error(f"Path '{path}' is too long for batch reading (length {path_len}: "
                             f"It exceeds the limit of {_MAX_PATHS_LEN} characters)")
 
             if read_paths_len + path_len < _MAX_PATHS_LEN:
@@ -921,15 +921,15 @@ for path in paths:
                 read_paths.append(path)
                 continue
 
-            yield from self._read_paths_optimized_helper(read_paths, what=what,
-                                                         val_if_not_found=val_if_not_found, su=su)
+            yield from self._read_paths_batch_helper(read_paths, what=what,
+                                                     val_if_not_found=val_if_not_found, su=su)
 
             read_paths = [path]
             read_paths_len = path_len
 
         if read_paths:
-            yield from self._read_paths_optimized_helper(read_paths, what=what,
-                                                         val_if_not_found=val_if_not_found, su=su)
+            yield from self._read_paths_batch_helper(read_paths, what=what,
+                                                     val_if_not_found=val_if_not_found, su=su)
 
     def _read_paths(self,
                     paths: Iterable[Path],
@@ -937,7 +937,7 @@ for path in paths:
                     val_if_not_found: str | None = None,
                     su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Implement 'read_paths()' without optimized I/O. The arguments are the same as for
+        Implement 'read_paths()' without batch I/O. The arguments are the same as for
         'read_paths()'.
 
         Yields:
@@ -975,11 +975,11 @@ for path in paths:
         """
 
         use_sudo = not self._pman.is_superuser() and self._pman.has_passwdless_sudo()
-        optimize = self._optimize_io or (su and use_sudo)
+        use_batch = self._batch_io or (su and use_sudo)
 
-        if optimize:
-            yield from self._read_paths_optimized(paths, what=what,
-                                                  val_if_not_found=val_if_not_found, su=su)
+        if use_batch:
+            yield from self._read_paths_batch(paths, what=what,
+                                              val_if_not_found=val_if_not_found, su=su)
         else:
             yield from self._read_paths(paths, what=what, val_if_not_found=val_if_not_found,
                                         su=su)
@@ -1176,13 +1176,13 @@ for path in paths:
             self._verify_error_vals_to_int(err)
             raise
 
-    def _write_paths_optimized_helper(self,
-                                      paths: Sequence[Path],
-                                      val: str,
-                                      what: str = "",
-                                      su: bool = False) -> None:
+    def _write_paths_batch_helper(self,
+                                  paths: Sequence[Path],
+                                  val: str,
+                                  what: str = "",
+                                  su: bool = False) -> None:
         """
-        Write a value to multiple sysfs files using optimized I/O.
+        Write a value to multiple sysfs files using batch I/O.
 
         Args:
             paths: List of file paths to write to.
@@ -1200,7 +1200,7 @@ for path in paths:
 
         python_path = self._pman.get_python_path()
 
-        _LOG.debug("Optimized: Write: Value '%s' to %d sysfs files%s",
+        _LOG.debug("Batch: Write: Value '%s' to %d sysfs files%s",
                    val, len(paths), self._pman.hostmsg)
 
         # Use 'repr()' ('!r') to embed the paths and the value as Python string literals, so that
@@ -1279,20 +1279,20 @@ for path in paths:
         raise ErrorIO(f"Failed to write value '{val}' to{what} sysfs file '{path}'"
                       f"{self._pman.hostmsg}:\n{stdout}", path=path)
 
-    def _write_paths_optimized(self,
-                               paths: Iterable[Path],
-                               val: str,
-                               what: str = "",
-                               su: bool = False):
+    def _write_paths_batch(self,
+                           paths: Iterable[Path],
+                           val: str,
+                           what: str = "",
+                           su: bool = False):
         """
-        Implement 'write_paths()' with optimized I/O. The arguments are the same as for
+        Implement 'write_paths()' with batch I/O. The arguments are the same as for
         'write_paths()'.
 
         Instead of opening each sysfs file individually, write to multiple files in a single
         operation by running a Python script.
         """
 
-        _LOG.debug("Writing to multiple sysfs files with I/O optimizations")
+        _LOG.debug("Writing to multiple sysfs files with batch I/O")
 
         write_paths: list[Path] = []
         paths_len = 0
@@ -1300,7 +1300,7 @@ for path in paths:
         for path in paths:
             path_len = len(str(path))
             if path_len > _MAX_PATHS_LEN:
-                raise Error(f"Path '{path}' is too long for optimized writing (length {path_len}: "
+                raise Error(f"Path '{path}' is too long for batch writing (length {path_len}: "
                             f"It exceeds the limit of {_MAX_PATHS_LEN} characters)")
 
             if paths_len + path_len < _MAX_PATHS_LEN:
@@ -1308,11 +1308,11 @@ for path in paths:
                 paths_len += path_len
                 continue
 
-            self._write_paths_optimized_helper(write_paths, val, what=what, su=su)
+            self._write_paths_batch_helper(write_paths, val, what=what, su=su)
             write_paths = [path]
             paths_len = path_len
 
-        self._write_paths_optimized_helper(write_paths, val, what=what, su=su)
+        self._write_paths_batch_helper(write_paths, val, what=what, su=su)
 
     def write_paths(self, paths: Iterable[Path], val: str, what: str = "", su: bool = False):
         """
@@ -1343,13 +1343,13 @@ for path in paths:
         for path in paths_list:
             self.cache_remove(path)
 
-        optimize = self._use_optimized_io(su)
+        use_batch = self._use_batch_io(su)
 
         if self._in_transaction:
             for path in paths_list:
                 self._add_for_transaction(path, val, what, su=su)
-        elif optimize:
-            self._write_paths_optimized(paths_list, val, what=what, su=su)
+        elif use_batch:
+            self._write_paths_batch(paths_list, val, what=what, su=su)
         else:
             for path in paths_list:
                 self._write(path, val, what, su=su)
@@ -1432,7 +1432,7 @@ for path in paths:
             for path in paths_list:
                 self.cache_remove(path)
 
-            if self._use_optimized_io(su):
+            if self._use_batch_io(su):
                 # Prepare the batch buffer.
                 batch_info: dict[Path, _TransactionItemTypedDict] = {}
                 for path in paths_list:
@@ -1444,7 +1444,7 @@ for path in paths:
                         "sleep": sleep,
                         "su": su
                     }
-                self._write_paths_vals_optimized(batch_info)
+                self._write_paths_vals_batch(batch_info)
             else:
                 for path in paths_list:
                     self._write(path, val, what, su=su)

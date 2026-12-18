@@ -299,7 +299,7 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
         Notes:
             - Module numbers are read from the sysfs files under
               '/sys/devices/system/cpu/cpu<cpu>/cache/index2/'.
-            - This implementation uses bulk I/O for efficiency on remote hosts.
+            - This implementation uses batch I/O for efficiency on remote hosts.
         """
 
         sysfs_io = self._get_sysfs_io()
@@ -365,10 +365,10 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
 
         _LOG.debug("Reading CPU module information from sysfs")
 
-        # For remote hosts, use bulk I/O for efficiency. For local hosts, use a loop-based
+        # For remote hosts, use batch I/O for efficiency. For local hosts, use a loop-based
         # approach instead. Reading the 'shared_cpu_list' file for one CPU reveals module
         # information for multiple CPUs at once (all siblings in the module). This allows early
-        # termination, often reading significantly fewer files than the bulk I/O approach would.
+        # termination, often reading significantly fewer files than the batch I/O approach would.
         if self._pman.is_remote:
             self._add_modules_remote(cpu_tdict, cpus)
 
@@ -939,10 +939,10 @@ class CPUInfoBase(ClassHelpers.SimpleCloseContext):
             - They are identified by the fact that they do not have the L3 cache.
         """
 
-        # No bulk I/O optimization for remote hosts here. Hybrid platforms are currently only
-        # client systems with low CPU counts (big servers are not hybrid). The L3 cache hierarchy
-        # typically has only one or a few levels, so the loop terminates after one or a few
-        # iterations. Bulk I/O would read all files instead of benefiting from early termination.
+        # No batch I/O for remote hosts here. Hybrid platforms are currently only client systems
+        # with low CPU counts (big servers are not hybrid). The L3 cache hierarchy typically has
+        # only one or a few levels, so the loop terminates after one or a few iterations. Batch I/O
+        # would read all files instead of benefiting from early termination.
         cpus = self._get_online_cpus_set()
 
         has_l3: set[int] = set()

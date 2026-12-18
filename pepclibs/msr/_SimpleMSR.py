@@ -309,12 +309,12 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
             regval = int.from_bytes(regval_bytes, byteorder=CPU_BYTEORDER)
             yield cpu, regval
 
-    def _cpus_read_optimized(self,
-                             regaddr: int,
-                             cpus: Iterable[int],
-                             su: bool = False) -> Generator[tuple[int, int], None, None]:
+    def _cpus_read_batch(self,
+                         regaddr: int,
+                         cpus: Iterable[int],
+                         su: bool = False) -> Generator[tuple[int, int], None, None]:
         """
-        Read an MSR from specified CPUs using optimized I/O.
+        Read an MSR from specified CPUs using batch I/O.
 
         Execute a small Python script in a single operation to read the specified MSR for a set of
         CPUs, instead of opening each MSR device file individually.
@@ -335,7 +335,7 @@ class SimpleMSR(ClassHelpers.SimpleCloseContext):
 
         if _LOG.getEffectiveLevel() == Logging.DEBUG:
             cpus_range = Trivial.rangify(cpus_list)
-            _LOG.debug("Optimized: Read: MSR 0x%x from CPUs %s%s",
+            _LOG.debug("Batch: Read: MSR 0x%x from CPUs %s%s",
                        regaddr, cpus_range, self._pman.hostmsg)
 
         cmd = f"""{python_path} -c '
@@ -467,7 +467,7 @@ for cpu in cpus:
         if self._pman.is_emulated:
             yield from self._cpus_read_pman(regaddr, cpus)
         elif self._pman.is_remote or self._use_sudo:
-            yield from self._cpus_read_optimized(regaddr, cpus, su=self._use_sudo)
+            yield from self._cpus_read_batch(regaddr, cpus, su=self._use_sudo)
         else:
             yield from self._cpus_read_local(regaddr, cpus)
 
@@ -557,13 +557,13 @@ for cpu in cpus:
                               f"{cpu}{self._pman.hostmsg} (file '{path}'): {err}",
                               cpu=cpu, path=path) from err
 
-    def _cpus_write_optimized(self,
-                              regaddr: int,
-                              regval: int,
-                              cpus: Iterable[int],
-                              su: bool = False) -> None:
+    def _cpus_write_batch(self,
+                          regaddr: int,
+                          regval: int,
+                          cpus: Iterable[int],
+                          su: bool = False) -> None:
         """
-        Write a value to an MSR on specified CPUs using optimized I/O.
+        Write a value to an MSR on specified CPUs using batch I/O.
 
         Execute a small Python script in a single operation to write the specified MSR for a set of
         CPUs, instead of opening each MSR device file individually.
@@ -597,7 +597,7 @@ for cpu in cpus:
         raise SystemExit(0)
 '"""
 
-        _LOG.debug("Optimized: Write: MSR 0x%x: 0x%x%s",
+        _LOG.debug("Batch: Write: MSR 0x%x: 0x%x%s",
                    regaddr, regval, self._pman.hostmsg)
 
         try:
@@ -695,7 +695,7 @@ for cpu in cpus:
         if self._pman.is_emulated:
             self._cpus_write_pman(regaddr, regval, cpus)
         elif self._pman.is_remote or self._use_sudo:
-            self._cpus_write_optimized(regaddr, regval, cpus, su=self._use_sudo)
+            self._cpus_write_batch(regaddr, regval, cpus, su=self._use_sudo)
         else:
             self._cpus_write_local(regaddr, regval, cpus)
 

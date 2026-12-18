@@ -132,7 +132,7 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
                               what: str) -> Generator[tuple[int, int], None, None]:
         """
         Read the specified ACPI CPPC sysfs file for a sequence of CPUs and gracefully handle errors.
-        This method uses bulk I/O operations when reading from remote hosts. Cache the values read
+        This method uses batch I/O operations when reading from remote hosts. Cache the values read
         from the sysfs files to avoid repeated reads.
 
         Args:

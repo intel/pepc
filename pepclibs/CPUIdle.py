@@ -205,7 +205,7 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
               sort, so state0, state1, ..., state9, state10, etc.).
         """
 
-        # Use optimized remote I/O for remote hosts.
+        # Use batch I/O for remote hosts.
         if self._pman.is_remote:
             yield from self._get_cstate_dirs_remote(cpus)
             return
@@ -253,9 +253,9 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
 
     def _get_cstate_dirs_remote(self, cpus: Sequence[int]) -> Generator[Path, None, None]:
         """
-        Yield C-state directory paths for the specified CPUs using optimized remote I/O.
+        Yield C-state directory paths for the specified CPUs using batch I/O.
 
-        This method is similar to '_get_cstate_dirs()' but optimized for remote hosts. Instead of
+        This method is similar to '_get_cstate_dirs()' but intended for remote hosts. Instead of
         calling 'lsdir()' separately for each CPU, it creates a Python script that lists all
         C-state directories for multiple CPUs in a single SSH command.
 

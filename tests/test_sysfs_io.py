@@ -179,17 +179,17 @@ _WRITE_FAILURES: Final = (("missing", ErrorNotSupported),
                           ("readonly", ErrorPermissionDenied),
                           ("nospace", ErrorNoSpace))
 
-@pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
+@pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
 @pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))
 @pytest.mark.parametrize(("kind", "errtype"), _WRITE_FAILURES, ids=[k for k, _ in _WRITE_FAILURES])
 def test_write_failure_types(tmp_path: Path,
                              monkeypatch: pytest.MonkeyPatch,
-                             optimize: bool,
+                             batch: bool,
                              transaction: bool,
                              kind: str,
                              errtype: type[Error]):
     """
-    Test that a failed sysfs write raises the same error type with and without optimized I/O,
+    Test that a failed sysfs write raises the same error type with and without batch I/O,
     for direct writes and for transactions.
     """
 
@@ -197,8 +197,8 @@ def test_write_failure_types(tmp_path: Path,
 
     with LocalProcessManager.LocalProcessManager() as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
-        # Remote hosts use optimized I/O. Set it explicitly to test both on the local host.
-        monkeypatch.setattr(sysfs_io, "_optimize_io", optimize)
+        # Remote hosts use batch I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_batch_io", batch)
 
         with pytest.raises(errtype):
             if transaction:
@@ -208,15 +208,15 @@ def test_write_failure_types(tmp_path: Path,
             else:
                 sysfs_io.write_paths((path,), "0")
 
-@pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
+@pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
 @pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))
 def test_write_special_chars(tmp_path: Path,
                              monkeypatch: pytest.MonkeyPatch,
-                             optimize: bool,
+                             batch: bool,
                              transaction: bool):
     """
-    Test that values with quotes and backslashes are written as is, with and without optimized
-    I/O, for direct writes and for transactions.
+    Test that values with quotes and backslashes are written as is, with and without batch I/O,
+    for direct writes and for transactions.
     """
 
     path = tmp_path / "file"
@@ -225,8 +225,8 @@ def test_write_special_chars(tmp_path: Path,
 
     with LocalProcessManager.LocalProcessManager() as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
-        # Remote hosts use optimized I/O. Set it explicitly to test both on the local host.
-        monkeypatch.setattr(sysfs_io, "_optimize_io", optimize)
+        # Remote hosts use batch I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_batch_io", batch)
 
         if transaction:
             sysfs_io.start_transaction()
@@ -237,11 +237,10 @@ def test_write_special_chars(tmp_path: Path,
 
     assert path.read_text(encoding="utf-8") == val
 
-@pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
-def test_read_special_chars_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, optimize: bool):
+@pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
+def test_read_special_chars_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, batch: bool):
     """
-    Test that files with quotes and backslashes in the path are read, with and without optimized
-    I/O.
+    Test that files with quotes and backslashes in the path are read, with and without batch I/O.
     """
 
     path = tmp_path / "a'b\"c\\d"
@@ -249,21 +248,21 @@ def test_read_special_chars_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
     with LocalProcessManager.LocalProcessManager() as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
-        # Remote hosts use optimized I/O. Set it explicitly to test both on the local host.
-        monkeypatch.setattr(sysfs_io, "_optimize_io", optimize)
+        # Remote hosts use batch I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_batch_io", batch)
 
         assert list(sysfs_io.read_paths((path,))) == [(path, "val")]
 
-@pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
-def test_read_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, optimize: bool):
-    """Test that reading a missing sysfs file behaves the same with and without optimized I/O."""
+@pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
+def test_read_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, batch: bool):
+    """Test that reading a missing sysfs file behaves the same with and without batch I/O."""
 
     path = tmp_path / "missing"
 
     with LocalProcessManager.LocalProcessManager() as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
-        # Remote hosts use optimized I/O. Set it explicitly to test both on the local host.
-        monkeypatch.setattr(sysfs_io, "_optimize_io", optimize)
+        # Remote hosts use batch I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_batch_io", batch)
 
         with pytest.raises(ErrorNotSupported):
             list(sysfs_io.read_paths((path,)))
@@ -287,14 +286,14 @@ def _check_no_space(pman: ProcessManagerType, monkeypatch: pytest.MonkeyPatch):
 
     def _write(*_args: Any, **_kwargs: Any):
         """
-        Fail the test, because batch writes on remote hosts must use optimized I/O.
+        Fail the test, because 'write_paths*()' and transactions on remote hosts must use batch I/O.
 
         Args:
             *_args: The positional arguments of '_write()'.
             **_kwargs: The keyword arguments of '_write()'.
         """
 
-        raise AssertionError("A batch write on a remote host did not use optimized I/O")
+        raise AssertionError("A multi-file write on a remote host did not use batch I/O")
 
     for su in su_vals:
         via_sudo = su and not pman.is_superuser()
@@ -349,6 +348,6 @@ def test_no_space(hostspec: str, username: str, monkeypatch: pytest.MonkeyPatch)
 
     with _TestsCommon.get_pman(hostspec, username=username) as pman:
         if pman.is_emulated:
-            pytest.skip("Emulated hosts have no '/dev/full' and do not use optimized I/O")
+            pytest.skip("Emulated hosts have no '/dev/full' and do not use batch I/O")
 
         _check_no_space(pman, monkeypatch)
