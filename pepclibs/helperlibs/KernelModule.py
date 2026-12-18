@@ -59,6 +59,9 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
             - If you already have a 'Dmesg' object with the first snapshot captured, you can pass
               it via the 'dmesg' argument, in which case the 'dmesg' tool will be invoked one less
               time, which is more optimal.
+            - Loading and unloading the module requires superuser privileges, so the 'modprobe' and
+              'rmmod' commands, and the 'dmesg' command of the 'Dmesg' object created by this
+              class, run with superuser privileges.
         """
 
         if not name:
@@ -85,7 +88,7 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
         elif isinstance(dmesg, Dmesg.Dmesg):
             self._dmesg_obj = dmesg
         else:
-            self._dmesg_obj = Dmesg.Dmesg(pman=self._pman)
+            self._dmesg_obj = Dmesg.Dmesg(pman=self._pman, su=True)
 
     def close(self):
         """Uninitialize the class instance."""
@@ -133,6 +136,10 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
 
         Args:
             cmd: The command to run.
+
+        Raises:
+            ErrorPermissionDenied: There is no superuser access and 'sudo' cannot be used without a
+                                   password.
         """
 
         if self._dmesg_obj:
@@ -140,14 +147,14 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
                 self._dmesg_obj.run(capture=True)
 
             try:
-                self._pman.run_verify(cmd)
+                self._pman.run_verify(cmd, su=True)
             except Error as err:
                 raise err.copy(f"{err}\n{self._get_new_dmesg()}") from err
 
             if _LOG.getEffectiveLevel() == Logging.DEBUG:
                 _LOG.debug("The following command finished: %s\n%s", cmd, self._get_new_dmesg())
         else:
-            self._pman.run_verify(cmd)
+            self._pman.run_verify(cmd, su=True)
 
     def is_loaded(self) -> bool:
         """
@@ -170,7 +177,13 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
             self._run_mod_cmd(f"rmmod {self.name}")
 
     def unload(self) -> None:
-        """Unload the module if it is loaded."""
+        """
+        Unload the module if it is loaded.
+
+        Raises:
+            ErrorPermissionDenied: There is no superuser access and 'sudo' cannot be used without a
+                                   password.
+        """
 
         if self._pman.is_emulated:
             return
@@ -184,6 +197,10 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
         Args:
             opts: Options to pass to 'modprobe'. No extra options by default.
             unload: If 'True', unload the module first before loading.
+
+        Raises:
+            ErrorPermissionDenied: There is no superuser access and 'sudo' cannot be used without a
+                                   password.
         """
 
         if self._pman.is_emulated:
