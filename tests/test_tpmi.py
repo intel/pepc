@@ -72,6 +72,8 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
                 yield params
         except ErrorNotSupported:
             pytest.skip(f"TPMI is not supported by {hostspec}.")
+        except ErrorPermissionDenied as err:
+            pytest.skip(f"TPMI is not accessible on {hostspec}:\n{err.indent(2)}")
 
 def test_get_unknown_features(params: _TestParamsTypedDict):
     """

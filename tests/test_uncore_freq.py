@@ -72,7 +72,9 @@ def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> \
         with _UncoreFreqTPMI.UncoreFreqTPMI(pman=params["pman"],
                                             cpuinfo=params["cpuinfo"]) as uncfreq_obj:
             yield uncfreq_obj
-    except ErrorNotSupported:
+    except (ErrorNotSupported, ErrorPermissionDenied):
+        # 'ErrorPermissionDenied' means that TPMI debugfs is not accessible, for example, in a
+        # container.
         pass
 
 def _test_freq_methods_dies_good(uncfreq_obj: _UncoreFreqObjType, all_dies: RelNumsType):
@@ -621,7 +623,7 @@ def _get_cross_mechanisms_uncore_freq_objects(params: _TestParamsTypedDict) -> \
              _UncoreFreqTPMI.UncoreFreqTPMI(pman=params["pman"],
                                             cpuinfo=params["cpuinfo"]) as uncfreq_obj1:
             yield uncfreq_obj0, uncfreq_obj1
-    except ErrorNotSupported:
+    except (ErrorNotSupported, ErrorPermissionDenied):
         pytest.skip("Less than two uncore frequency mechanisms are supported, skipping the "
                     "cross-mechanism test")
 
