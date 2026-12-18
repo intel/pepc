@@ -44,6 +44,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   reason, and the CPUs that went offline.
 - `pepc cpu-hotplug` prints one line for all CPUs, such as "Offlining CPUs 5-8,87", instead of
   one line per CPU. On remote hosts and via `sudo`, it toggles all CPUs with one command.
+- `pepc` fails with an error instead of asking for a `sudo` password when the `sudo` credentials
+  expire during a run.
 
 ## [2.0.13] - 2026-12-16
 

@@ -1838,6 +1838,32 @@ def test_open_su(params: CommonTestParamsTypedDict):
     # Cleanup.
     pman.rmtree(tmpdir)
 
+def test_su_sudo_noninteractive(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """
+    Test that commands with 'su=True' run 'sudo' with the '-n' option, so that 'sudo' fails instead
+    of asking for a password.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+        tmp_path: A temporary directory for the fake 'sudo' tool.
+    """
+
+    # A fake 'sudo' tool, which fails without '-n' and runs the command otherwise.
+    sudo_path = tmp_path / "sudo"
+    sudo_path.write_text("#!/bin/sh\n"
+                         "[ \"$1\" = -n ] || { echo \"No '-n' option\" >&2; exit 1; }\n"
+                         "shift\n"
+                         "exec \"$@\"\n")
+    sudo_path.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        monkeypatch.setattr(pman, "is_superuser", lambda: False)
+        monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: True)
+
+        stdout, _ = pman.run_verify("echo hello", su=True)
+        assert stdout == "hello\n"
+
 def test_su_without_sudo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """
     Test that file and directory operations with 'su=True' raise 'ErrorPermissionDenied' when the

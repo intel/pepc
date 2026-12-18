@@ -1113,6 +1113,10 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         Returns:
             Command that runs the original command with superuser privileges.
+
+        Notes:
+            - The command uses 'sudo -n', which fails instead of asking for a password, for
+              example when the 'sudo' credentials expired.
         """
 
         prefix = ProcessManagerBase._format_env_exports(env)
@@ -1120,7 +1124,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             prefix += f"cd {shlex.quote(str(cwd))} && "
 
         cmd = prefix + str(cmd)
-        return "sudo sh -c " + shlex.quote(str(cmd))
+        return "sudo -n sh -c " + shlex.quote(str(cmd))
 
     def run_async(self,
                   cmd: str | Path,
