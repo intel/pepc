@@ -2023,8 +2023,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         lpman = LocalProcessManager.LocalProcessManager(default_timeout=self._default_timeout)
         with lpman:
             if self._scp_has_sftp is not False:
+                # The error check below matches the English 'scp' message about an unknown option,
+                # so force the C locale.
                 cmd = _format_cmd(True)
-                stdout, stderr, exitcode = lpman.run(cmd)
+                stdout, stderr, exitcode = lpman.run(cmd, env={"LC_ALL": "C"})
                 if exitcode == 0:
                     self._scp_has_sftp = True
                     return

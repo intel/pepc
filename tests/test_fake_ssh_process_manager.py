@@ -277,6 +277,41 @@ def test_scp_quoted_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert args[-2:] == [f"testhost:{shlex.quote(src)}", dst]
     assert pman._scp_has_sftp is False  # pylint: disable=protected-access
 
+def test_scp_locale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SSHProcessManager' checks for the 'scp -s' option in the C locale."""
+
+    cmds: list[tuple[str, dict[str, str] | None]] = []
+
+    def _run(_: LocalProcessManager.LocalProcessManager,
+             cmd: str,
+             env: dict[str, str] | None = None,
+             **__: Any) -> ProcWaitResultJoinType:
+        """
+        Record 'cmd' and 'env' instead of running 'cmd'.
+
+        Args:
+            cmd: The command to record.
+            env: The 'env' argument value to record.
+
+        Returns:
+            Empty standard output and standard error, and exit code 0.
+        """
+
+        cmds.append((cmd, env))
+        return ProcWaitResultJoinType("", "", 0)
+
+    monkeypatch.setattr(LocalProcessManager.LocalProcessManager, "run", _run)
+
+    # The object is not connected, but the copy methods require a connection.
+    monkeypatch.setattr(SSHProcessManager.SSHProcessManager, "is_connected", lambda _: True)
+    pman = _get_fake_ssh_pman(tmp_path)
+    pman._scp_has_sftp = None  # pylint: disable=protected-access
+
+    pman.put(tmp_path / "src", tmp_path / "dst")
+    assert len(cmds) == 1
+    assert cmds[0][0].startswith("scp -r -s ")
+    assert cmds[0][1] == {"LC_ALL": "C"}
+
 def test_ssh_copy_default_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Test that the local 'rsync' and 'scp' of 'SSHProcessManager' honor the default timeout."""
 
