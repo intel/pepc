@@ -123,6 +123,15 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         assert dproc.read_stdout() == "alive\n"
         assert dproc.is_running()
 
+        # After "alive", the command process execs 'sleep', so 'dproc.pid' must show 'sleep'.
+        comm_path = f"/proc/{dproc.pid}/comm"
+        start_time = time.monotonic()
+        comm = pman.read_file(comm_path).strip()
+        while comm != "sleep" and time.monotonic() - start_time < _TIMEOUT:
+            time.sleep(0.1)
+            comm = pman.read_file(comm_path).strip()
+        assert comm == "sleep", f"Process {dproc.pid} runs '{comm}', expected 'sleep'"
+
         # The wrapper shell waits for the detached process even without the exit code file. The
         # detached process leads its own process group, and the wrapper shell is not in it.
         assert dproc.pgid == dproc.pid
