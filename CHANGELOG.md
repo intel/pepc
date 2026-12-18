@@ -25,6 +25,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   compiled modules in a separate `lib64` directory, such as Fedora.
 - Fix the `tools/make-standalone` executable crashing with a traceback when
   used with `-H`. It now reports that the `paramiko` module is not available.
+- Fix `pepc` failing to load the `msr` and uncore frequency kernel drivers when
+  run by a non-root user with passwordless `sudo`.
 
 ### Added
 

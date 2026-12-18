@@ -29,6 +29,10 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
     """
     Represent a Linux kernel module.
 
+    Run the 'modprobe' and 'rmmod' commands with superuser privileges, because loading and
+    unloading modules requires them. Run 'dmesg' with superuser privileges too, unless the
+    constructor got a 'Dmesg' object, which is used as is.
+
     Public methods overview.
 
     - 'is_loaded()' - check if the module is loaded.
@@ -59,9 +63,6 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
             - If you already have a 'Dmesg' object with the first snapshot captured, you can pass
               it via the 'dmesg' argument, in which case the 'dmesg' tool will be invoked one less
               time, which is more optimal.
-            - Loading and unloading the module requires superuser privileges, so the 'modprobe' and
-              'rmmod' commands, and the 'dmesg' command of the 'Dmesg' object created by this
-              class, run with superuser privileges.
         """
 
         if not name:

@@ -17,7 +17,7 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs import KernelModule, LocalProcessManager
+from pepclibs.helperlibs import Dmesg, KernelModule, LocalProcessManager
 from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
@@ -76,8 +76,43 @@ def test_su(monkeypatch: pytest.MonkeyPatch):
             kmod.unload()
             assert pman.cmds == [("rmmod", True)]
 
+def test_su_dmesg_obj(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a 'Dmesg' object passed to the constructor is used as is, without superuser
+    privileges forced on it.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    with _FakeCmdProcessManager() as pman:
+        monkeypatch.setattr(pman, "is_superuser", lambda: True)
+
+        with Dmesg.Dmesg(pman=pman) as dmesg, \
+             KernelModule.KernelModule(_MODNAME, pman=pman, dmesg=dmesg) as kmod:
+            kmod.load()
+            assert pman.cmds == [("dmesg", False), ("modprobe", True)]
+
+@pytest.mark.parametrize("dmesg", (True, False))
+def test_no_su(monkeypatch: pytest.MonkeyPatch, dmesg: bool):
+    """
+    Test that loading a module without superuser access raises 'ErrorPermissionDenied' at the first
+    command, which is 'dmesg' if the 'KernelModule' object has its own 'Dmesg' object.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+        dmesg: The 'dmesg' argument of the 'KernelModule' constructor.
+    """
+
+    with _FakeCmdProcessManager() as pman:
         monkeypatch.setattr(pman, "is_superuser", lambda: False)
         monkeypatch.setattr(pman, "has_passwdless_sudo", lambda: False)
-        with KernelModule.KernelModule(_MODNAME, pman=pman, dmesg=False) as kmod, \
+
+        with KernelModule.KernelModule(_MODNAME, pman=pman, dmesg=dmesg) as kmod, \
              pytest.raises(ErrorPermissionDenied):
             kmod.load()
+
+        if dmesg:
+            assert pman.cmds == [("dmesg", True)]
+        else:
+            assert pman.cmds == [("modprobe", True)]
