@@ -24,7 +24,7 @@ from __future__ import annotations
 import contextlib
 import typing
 
-from pepclibs import PStatesVars, _PropsClassBase
+from pepclibs import PStatesVars, _EPBPropsClassBase
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
 from pepclibs.helperlibs import ClassHelpers, Human, Logging
 from pepclibs.helperlibs.Exceptions import (
@@ -39,7 +39,6 @@ if typing.TYPE_CHECKING:
     from typing import Final, NoReturn, Union, cast
 
     from pepclibs import (
-        EPB,
         EPP,
         CPUInfo,
         _CPPCSysfs,
@@ -58,7 +57,7 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 # Re-exported for users of this module.
 PROPS: Final = PStatesVars.PROPS
 
-class PStates(_PropsClassBase.PropsClassBase):
+class PStates(_EPBPropsClassBase.EPBPropsClassBase):
     """
     Provide API for managing platform settings related to P-states.
 
@@ -77,7 +76,6 @@ class PStates(_PropsClassBase.PropsClassBase):
                          enable_cache=enable_cache)
 
         self._eppobj: EPP.EPP | None = None
-        self._epbobj: EPB.EPB | None = None
         self._fsbfreq: FSBFreq.FSBFreq | None = None
         self._platinfo: PlatformInfo.PlatformInfo | None = None
 
@@ -93,7 +91,7 @@ class PStates(_PropsClassBase.PropsClassBase):
     def close(self):
         """Uninitialize the class instance."""
 
-        close_attrs = ("_eppobj", "_epbobj", "_platinfo", "_fsbfreq", "_cpufreq_sysfs_obj",
+        close_attrs = ("_eppobj", "_platinfo", "_fsbfreq", "_cpufreq_sysfs_obj",
                        "_cppc_sysfs_obj", "_hwp_msr_obj", "_hwp_perf_obj")
         ClassHelpers.close(self, close_attrs=close_attrs)
 
@@ -151,24 +149,6 @@ class PStates(_PropsClassBase.PropsClassBase):
                                    enable_cache=self._enable_cache)
 
         return self._eppobj
-
-    def _get_epbobj(self) -> EPB.EPB:
-        """
-        Get an 'EPB' object.
-
-        Returns:
-            An instance of 'EPB.EPB'.
-        """
-
-        if not self._epbobj:
-            # pylint: disable-next=import-outside-toplevel
-            from pepclibs import EPB
-
-            msr = self._get_msr()
-            self._epbobj = EPB.EPB(pman=self._pman, cpuinfo=self._cpuinfo, msr=msr,
-                                   enable_cache=self._enable_cache)
-
-        return self._epbobj
 
     def _get_cpufreq_sysfs_obj(self) -> _CPUFreqSysfs.CPUFreqSysfs:
         """
@@ -334,23 +314,6 @@ class PStates(_PropsClassBase.PropsClassBase):
         """
 
         for cpu, val, _ in self._get_eppobj().get_vals(cpus, mnames=(mname,)):
-            yield cpu, str(val)
-
-    def _get_epb(self,
-                 cpus: AbsNumsType,
-                 mname: MechanismNameType) -> Generator[tuple[int, str], None, None]:
-        """
-        Retrieve and yield EPB values for the specified CPUs using the specified mechanism.
-
-        Args:
-            cpus: CPU numbers to retrieve EPB values for.
-            mname: Mechanism name to use for retrieving EPB values.
-
-        Yields:
-            Tuples of (cpu, val), where 'cpu' is the CPU number and 'val' is its EPB value.
-        """
-
-        for cpu, val, _ in self._get_epbobj().get_vals(cpus, mnames=(mname,)):
             yield cpu, str(val)
 
     def _get_hwp(self,
@@ -1176,11 +1139,7 @@ class PStates(_PropsClassBase.PropsClassBase):
                     raise err.copy(msg) from err
                 raise
         elif pname == "epb":
-            if typing.TYPE_CHECKING:
-                _epb_val = cast(bool, val)
-            else:
-                _epb_val = val
-            self._get_epbobj().set_vals(_epb_val, cpus, mnames=(mname,))
+            self._set_epb(val, cpus, mname)
         elif pname == "turbo":
             if typing.TYPE_CHECKING:
                 _turbo_val = cast(bool, val)
@@ -1227,8 +1186,7 @@ class PStates(_PropsClassBase.PropsClassBase):
             return
 
         if pname == "epb":
-            epbobj = self._get_epbobj()
-            prop["sname"] = epbobj.sname
+            prop["sname"] = self._get_epbobj().sname
         elif pname == "bus_clock":
             try:
                 fsbfreq = self._get_fsbfreq()
