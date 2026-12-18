@@ -209,6 +209,35 @@ def test_write_failure_types(tmp_path: Path,
                 sysfs_io.write_paths((path,), "0")
 
 @pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
+@pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))
+def test_write_special_chars(tmp_path: Path,
+                             monkeypatch: pytest.MonkeyPatch,
+                             optimize: bool,
+                             transaction: bool):
+    """
+    Test that values with quotes and backslashes are written as is, with and without optimized
+    I/O, for direct writes and for transactions.
+    """
+
+    path = tmp_path / "file"
+    path.write_text("", encoding="utf-8")
+    val = "a'b\"c\\d"
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        # Remote hosts use optimized I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_optimize_io", optimize)
+
+        if transaction:
+            sysfs_io.start_transaction()
+            sysfs_io.write(path, val)
+            sysfs_io.commit_transaction()
+        else:
+            sysfs_io.write_paths((path,), val)
+
+    assert path.read_text(encoding="utf-8") == val
+
+@pytest.mark.parametrize("optimize", (False, True), ids=("plain", "optimized"))
 def test_read_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, optimize: bool):
     """Test that reading a missing sysfs file behaves the same with and without optimized I/O."""
 

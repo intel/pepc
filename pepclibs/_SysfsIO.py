@@ -40,6 +40,7 @@ Public classes overview.
 from __future__ import annotations
 
 import re
+import shlex
 import time
 import typing
 from pathlib import Path
@@ -450,7 +451,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
         _LOG.debug("Optimized: Write: %d sysfs files with verification%s",
                    len(batch_info), self._pman.hostmsg)
 
-        cmd = f"""{python_path} -c '
+        script = f"""
 import errno
 import time
 winfo = {{{winfo}}}
@@ -492,7 +493,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
             raise SystemExit(0)
 
         time.sleep(sleep)
-'"""
+"""
+        cmd = f"{python_path} -c {shlex.quote(script)}"
 
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
@@ -608,8 +610,9 @@ for path, (val, verify, retries, sleep) in winfo.items():
             sleep = val_info["sleep"]
             su = val_info["su"]
 
-            val_quoted = val.replace("'", "\'").replace('"', '\"')
-            winfo_line = f"\"{path}\": (\"{val_quoted}\", {verify}, {retries}, {sleep})"
+            # Use 'repr()' ('!r') to embed the path and the value as Python string literals, so
+            # that quotes and backslashes in them do not break the script.
+            winfo_line = f"{str(path)!r}: ({val!r}, {verify}, {retries}, {sleep})"
 
             if len(winfo_line) > _MAX_PATHS_LEN:
                 raise Error(f"Write line '{winfo_line}' is too long for optimized writing (length "
@@ -1197,14 +1200,16 @@ for path in paths:
         _LOG.debug("Optimized: Write: Value '%s' to %d sysfs files%s",
                    val, len(paths), self._pman.hostmsg)
 
-        paths_str = ",\n".join(f"\"{path}\"" for path in paths)
-        cmd = f"""{python_path} -c '
+        # Use 'repr()' ('!r') to embed the paths and the value as Python string literals, so that
+        # quotes and backslashes in them do not break the script.
+        paths_str = ",\n".join(repr(str(path)) for path in paths)
+        script = f"""
 import errno
 paths = [{paths_str}]
 for path in paths:
     try:
         with open(path, "r+") as fobj:
-            fobj.write("{val}")
+            fobj.write({val!r})
     except PermissionError as err:
         print("ERROR: Permission: Path: %s: Error: %s" % (path, err))
         break
@@ -1215,7 +1220,8 @@ for path in paths:
         kind = "NoSpace" if getattr(err, "errno", None) == errno.ENOSPC else "Write"
         print("ERROR: %s: Path: %s: Error: %s" % (kind, path, err))
         break
-'"""
+"""
+        cmd = f"{python_path} -c {shlex.quote(script)}"
 
         try:
             stdout, stderr = self._pman.run_verify(cmd, su=su)
