@@ -178,8 +178,8 @@ def _get_failing_path(tmp_path: Path, kind: str) -> Path:
     Args:
         tmp_path: A temporary directory to create files in.
         kind: The kind of failure: "missing" for a file that does not exist, "readonly" for a file
-              without write permissions, or "nospace" for a file that fails every write with
-              'ENOSPC'.
+              without write permissions, "nospace" for a file that fails every write with
+              'ENOSPC', or "directory" for a directory, which fails opening with a generic error.
 
     Returns:
         The file path.
@@ -200,11 +200,15 @@ def _get_failing_path(tmp_path: Path, kind: str) -> Path:
     if kind == "nospace":
         return Path("/dev/full")
 
+    if kind == "directory":
+        return tmp_path
+
     raise Error(f"BUG: Unknown failure kind '{kind}'")
 
 _WRITE_FAILURES: Final = (("missing", ErrorNotSupported),
                           ("readonly", ErrorPermissionDenied),
-                          ("nospace", ErrorNoSpace))
+                          ("nospace", ErrorNoSpace),
+                          ("directory", ErrorIO))
 
 @pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
 @pytest.mark.parametrize("transaction", (False, True), ids=("direct", "transaction"))
@@ -296,6 +300,18 @@ def test_read_missing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, batc
 
         result = list(sysfs_io.read_paths((path,), val_if_not_found="none"))
         assert result == [(path, "none")], f"Bad result of reading missing file '{path}': {result}"
+
+@pytest.mark.parametrize("batch", (False, True), ids=("plain", "batch"))
+def test_read_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, batch: bool):
+    """Test that reading a directory raises 'ErrorIO' with and without batch I/O."""
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
+        # Remote hosts use batch I/O. Set it explicitly to test both on the local host.
+        monkeypatch.setattr(sysfs_io, "_batch_io", batch)
+
+        with pytest.raises(ErrorIO):
+            list(sysfs_io.read_paths((tmp_path,)))
 
 def _check_no_space(pman: ProcessManagerType, monkeypatch: pytest.MonkeyPatch):
     """

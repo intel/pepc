@@ -340,7 +340,7 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             ErrorPermissionDenied: No permissions to write to the sysfs file.
             ErrorNotSupported: The file is not found.
             ErrorNoSpace: The kernel or the device has no space for the write ('ENOSPC').
-            ErrorIO: Writing the opened sysfs file failed.
+            ErrorIO: Opening or writing the sysfs file failed for another reason.
         """
 
         _LOG.debug("Writing value '%s' to%s sysfs file '%s'%s",
@@ -369,8 +369,10 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
             raise err.wrap(f"Failed to write value '{val_str}' to{what} sysfs file '{path}'"
                            f"{self._pman.hostmsg}", path=path) from err
         except Error as err:
-            if fobj is None:
-                # Keep the type of errors from opening the file, such as a lost connection.
+            # pylint: disable-next=unidiomatic-typecheck
+            if fobj is None and type(err) is not Error:
+                # A specific error from opening the file is about reaching the file, such as a
+                # lost connection or a sudo failure, not about the file itself, so keep its type.
                 raise err.copy(path=path) from err
             msg = f"Failed to write value '{val_str}' to{what} sysfs file '{path}'" \
                   f"{self._pman.hostmsg}"
@@ -768,8 +770,10 @@ for path, (val, verify, retries, sleep) in winfo.items():
             raise err.wrap(f"No permissions to read{what} from '{path}'"
                            f"{self._pman.hostmsg}", path=path) from err
         except Error as err:
-            if fobj is None:
-                # Keep the type of errors from opening the file, such as a lost connection.
+            # pylint: disable-next=unidiomatic-typecheck
+            if fobj is None and type(err) is not Error:
+                # A specific error from opening the file is about reaching the file, such as a
+                # lost connection or a sudo failure, not about the file itself, so keep its type.
                 raise err.copy(path=path) from err
             msg = f"Failed to read{what} from '{path}'{self._pman.hostmsg}"
             raise err.wrap_as(ErrorIO, msg, path=path) from err
