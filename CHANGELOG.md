@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.14] - 2026-12-18
+
+### Fixed
+
 - Fix `pepc aspm config --l1-aspm` failing with "permission denied" instead of
   "not supported" for PCI devices without the `l1_aspm` sysfs file.
 - Fix `pepc tpmi` commands using the Granite Rapids TPMI spec files on all
@@ -42,8 +52,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Add the `--epb` option to `pepc cstates info` and `pepc cstates config`. It is
   the same setting as `--epb` in `pepc pstates`. On CPUs with EPP, EPB affects
   mostly C-states.
-
-### Removed
 
 ### Changed
 

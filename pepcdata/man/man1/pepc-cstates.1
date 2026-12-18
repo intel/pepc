@@ -229,6 +229,21 @@ Different governors implement different selection policies.
 Read from
 \f[CR]/sys/devices/system/cpu/cpuidle/available_governors\f[R].
 .TP
+\f[B]\-\-epb\f[R]
+Retrieve EPB (Energy Performance Bias) using \f[CR]sysfs\f[R]
+(preferred) or \f[CR]msr\f[R] mechanisms.
+This is the same setting as \f[CR]pepc pstates info \-\-epb\f[R].
+EPB is a hint to the CPU on energy efficiency versus performance.
+On CPUs with EPP, the P\-state bias comes from EPP, and EPB affects
+mostly C\-states.
+The value ranges from 0\-15 (maximum performance to maximum energy
+efficiency) or can be a policy name (supported by \f[CR]sysfs\f[R]
+only).
+The \f[CR]sysfs\f[R] mechanism reads
+\f[CR]/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias\f[R], while
+the \f[CR]msr\f[R] mechanism reads \f[CR]MSR_ENERGY_PERF_BIAS\f[R]
+(0x1B0), bits 3:0.
+.TP
 \f[B]\-\-yaml\f[R]
 Display output in YAML format.
 .SS Subcommand \f[I]config\f[R]
@@ -303,3 +318,18 @@ Writes to \f[CR]MSR_POWER_CTL\f[R] (0x1FC), bit 30.
 Configure the idle governor, which decides the C\-state to request for
 an idle CPU.
 Updates \f[CR]/sys/devices/system/cpu/cpuidle/current_governor\f[R].
+.TP
+\f[B]\-\-epb\f[R] \f[I][EPB]\f[R]
+Set EPB (Energy Performance Bias) using \f[CR]sysfs\f[R] (preferred) or
+\f[CR]msr\f[R] mechanisms.
+This is the same setting as \f[CR]pepc pstates config \-\-epb\f[R].
+EPB is a hint to the CPU on energy efficiency versus performance.
+On CPUs with EPP, the P\-state bias comes from EPP, and EPB affects
+mostly C\-states.
+The value ranges from 0\-15 (maximum performance to maximum energy
+efficiency) or can be a policy name (supported by \f[CR]sysfs\f[R]
+only).
+The \f[CR]sysfs\f[R] mechanism writes to
+\f[CR]/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias\f[R], while
+the \f[CR]msr\f[R] mechanism writes to \f[CR]MSR_ENERGY_PERF_BIAS\f[R]
+(0x1B0), bits 3:0.
