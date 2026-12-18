@@ -19,7 +19,7 @@ import typing
 import pytest
 
 from pepclibs import PStates
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -319,7 +319,8 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
     """
     Verify 'get_cpu_prop()' works for all available properties.
 
-    Check all mechanisms, verify the type of the returned property value.
+    Check all mechanisms, verify the type of the returned property value. Skip properties that are
+    not supported or not accessible, for example, TPMI properties when debugfs is not accessible.
 
     Args:
         params: The test parameters dictionary.
@@ -329,7 +330,7 @@ def verify_get_all_props(params: PropsTestParamsTypedDict, cpu: int):
     pobj = params["pobj"]
 
     for pname, pinfo in pobj.props.items():
-        with contextlib.suppress(ErrorNotSupported):
+        with contextlib.suppress(ErrorNotSupported, ErrorPermissionDenied):
             # Test all mechanisms one by one.
             for mname in pinfo["mnames"]:
                 pvinfo = pobj.get_cpu_prop(pname, cpu, mnames=(mname,))
@@ -437,7 +438,7 @@ def verify_prop_is_supported(params: PropsTestParamsTypedDict, cpu: int):
 
     For every property, check that 'prop_is_supported_cpu()' returns 'True' if and only if
     'get_cpu_prop()' succeeds for CPU 'cpu'. For die and package scope properties, check the same
-    for the die and package of CPU 'cpu'.
+    for the die and package of CPU 'cpu'. Skip properties that are not accessible.
 
     Args:
         params: The test parameters dictionary.
@@ -456,6 +457,10 @@ def verify_prop_is_supported(params: PropsTestParamsTypedDict, cpu: int):
             supported = True
         except ErrorNotSupported:
             supported = False
+        except ErrorPermissionDenied:
+            # The property is not accessible, for example, a TPMI property when debugfs is not
+            # accessible. The 'prop_is_supported_*()' methods raise the same error, skip it.
+            continue
 
         assert pobj.prop_is_supported_cpu(pname, cpu) == supported, \
                f"'prop_is_supported_cpu(\"{pname}\", {cpu})' did not return '{supported}'"

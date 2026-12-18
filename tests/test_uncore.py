@@ -15,14 +15,15 @@ import typing
 
 import pytest
 
-from pepclibs import CPUInfo, Uncore
+from pepclibs import CPUInfo, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import EmulProcessManager
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
 from tests import _PropsCommon, _TestsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
+    from typing import Any
 
     from tests._PropsCommon import PropsTestParamsTypedDict
 
@@ -247,3 +248,31 @@ def test_special_freq_without_sysfs(tmp_path: Path):
                 match = f"Cannot resolve special uncore frequency value '{val}'"
                 with pytest.raises(ErrorNotSupported, match=match):
                     uncore.set_prop_cpus("elc_mid_zone_min_freq", val, cpus)
+
+def test_props_tpmi_not_accessible(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test the common property checks with TPMI not accessible, as when debugfs cannot be mounted.
+
+    Args:
+        monkeypatch: The pytest fixture for monkeypatching.
+    """
+
+    def _uncfreq_tpmi_init(*_args: Any, **_kwargs: Any):
+        """Fail as if TPMI debugfs is not accessible."""
+
+        raise ErrorPermissionDenied("TPMI debugfs is not accessible")
+
+    monkeypatch.setattr(_UncoreFreqTPMI, "UncoreFreqTPMI", _uncfreq_tpmi_init)
+
+    with _TestsCommon.get_pman("emulation:gnr0") as pman, \
+         CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
+         Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
+        params = _TestsCommon.build_params(pman)
+        params = _PropsCommon.extend_params(params, pobj, cpuinfo)
+
+        # Make sure the TPMI-only properties fail the way the common checks must handle.
+        with pytest.raises(ErrorPermissionDenied):
+            pobj.get_cpu_prop("elc_mid_zone_min_freq", 0)
+
+        _PropsCommon.verify_get_all_props(params, 0)
+        _PropsCommon.verify_prop_is_supported(params, 0)
