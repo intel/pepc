@@ -27,17 +27,21 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   used with `-H`. It now reports that the `paramiko` module is not available.
 - Fix `pepc` failing to load the `msr` and uncore frequency kernel drivers when
   run by a non-root user with passwordless `sudo`.
-- Fix writes via `sudo` reporting "I/O error" instead of the actual error, such as "No space left
-  on device" or "Invalid argument", on systems where `/bin/sh` is `dash`, such as Ubuntu.
-- Fix TPMI-based `pepc` features failing for a non-root user with passwordless `sudo` when
-  debugfs is not mounted: `pepc` now mounts and unmounts debugfs via `sudo`.
-- Fix `pepc topology info` and other commands failing when debugfs cannot be mounted, for example
-  in a container without the `CAP_SYS_ADMIN` capability. They now work without TPMI information.
+- Fix writes via `sudo` reporting "I/O error" instead of the actual error, such
+  as "No space left on device" or "Invalid argument", on systems where `/bin/sh`
+  is `dash`, such as Ubuntu.
+- Fix TPMI-based `pepc` features failing for a non-root user with passwordless
+  `sudo` when debugfs is not mounted: `pepc` now mounts and unmounts debugfs via
+  `sudo`.
+- Fix `pepc topology info` and other commands failing when debugfs cannot be
+  mounted, for example in a container without the `CAP_SYS_ADMIN` capability.
+  They now work without TPMI information.
 
 ### Added
 
-- Add the `--epb` option to `pepc cstates info` and `pepc cstates config`. It is the same
-  setting as `--epb` in `pepc pstates`. On CPUs with EPP, EPB affects mostly C-states.
+- Add the `--epb` option to `pepc cstates info` and `pepc cstates config`. It is
+  the same setting as `--epb` in `pepc pstates`. On CPUs with EPP, EPB affects
+  mostly C-states.
 
 ### Removed
 
@@ -48,15 +52,17 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   the container device cgroup in MSR permission errors of the superuser, and
   kernel lockdown and `msr.allow_writes=off` for writes.
 - Exit with code 130 on Ctrl-C, instead of 0.
-- Improve the `pepc cpu-hotplug offline` error when the kernel refuses to offline a CPU, for
-  example because the online CPUs do not have enough free IRQ vectors. Name the CPU, the likely
-  reason, and the CPUs that went offline.
-- `pepc cpu-hotplug` prints one line for all CPUs, such as "Offlining CPUs 5-8,87", instead of
-  one line per CPU. On remote hosts and via `sudo`, it toggles all CPUs with one command.
-- `pepc` fails with an error instead of asking for a `sudo` password when the `sudo` credentials
-  expire during a run.
-- `pepc` fails with an error instead of asking for an SSH password or key passphrase when it copies
-  files to or from a remote host with the `scp` or `rsync` tools.
+- Improve the `pepc cpu-hotplug offline` error when the kernel refuses to
+  offline a CPU, for example because the online CPUs do not have enough free IRQ
+  vectors. Name the CPU, the likely reason, and the CPUs that went offline.
+- `pepc cpu-hotplug` prints one line for all CPUs, such as "Offlining CPUs
+  5-8,87", instead of one line per CPU. On remote hosts and via `sudo`, it
+  toggles all CPUs with one command.
+- `pepc` fails with an error instead of asking for a `sudo` password when the
+  `sudo` credentials expire during a run.
+- `pepc` fails with an error instead of asking for an SSH password or key
+  passphrase when it copies files to or from a remote host with the `scp` or
+  `rsync` tools.
 
 ## [2.0.13] - 2026-12-16
 
