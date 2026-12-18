@@ -362,6 +362,40 @@ def test_sudo_fobj_canned_errors(pman: LocalProcessManager.LocalProcessManager, 
     with pman.open(path, "r+", su=True) as fobj, pytest.raises(ErrorPermissionDenied, match=match):
         fobj.truncate(1)
 
+def test_sudo_fobj_locale(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path,
+                          monkeypatch: pytest.MonkeyPatch):
+    """Test that 'SudoFObj' runs the commands that may fail in the C locale."""
+
+    path = tmp_path / "test.txt"
+    run = pman.run
+    envs: dict[str, Any] = {}
+
+    def _run_record_env(cmd: str, **kwargs: Any) -> Any:
+        """
+        Record the 'env' argument value for the first word of 'cmd', and run 'cmd'.
+
+        Args:
+            cmd: The command to run.
+            **kwargs: The 'run()' arguments.
+
+        Returns:
+            The value 'run()' returns.
+        """
+
+        envs[cmd.split()[0]] = kwargs.get("env")
+        return run(cmd, **kwargs)
+
+    monkeypatch.setattr(pman, "run", _run_record_env)
+
+    with pman.open(path, "w+", su=True) as fobj:
+        fobj.write("data")
+        fobj.flush()
+        fobj.seek(0)
+        assert fobj.read() == "data"
+
+    assert envs["printf"] == {"LC_ALL": "C"}
+    assert envs["cat"] == {"LC_ALL": "C"}
+
 def test_sudo_fobj_timeout(pman: LocalProcessManager.LocalProcessManager, tmp_path: Path,
                            monkeypatch: pytest.MonkeyPatch):
     """Test that 'SudoFObj' passes the process manager errors, such as timeouts, through."""

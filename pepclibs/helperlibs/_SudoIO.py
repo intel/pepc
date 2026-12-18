@@ -149,7 +149,8 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             ErrorTimeOut: The command did not finish within the process manager default timeout.
         """
 
-        stdout, stderr, exitcode = self._pman.run(cmd, su=True)
+        # The error checks below match English messages, so force the C locale.
+        stdout, stderr, exitcode = self._pman.run(cmd, env={"LC_ALL": "C"}, su=True)
         if exitcode == 0:
             return stdout
 
