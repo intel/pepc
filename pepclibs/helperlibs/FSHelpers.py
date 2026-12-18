@@ -118,7 +118,8 @@ def get_mount_points(pman: ProcessManagerType | None = None) -> \
         yield mntinfo
 
 def mount_debugfs(mnt: Path | str = "",
-                  pman: ProcessManagerType | None = None) -> tuple[Path, bool]:
+                  pman: ProcessManagerType | None = None,
+                  su: bool = False) -> tuple[Path, bool]:
     """
     Mount the debugfs file system at the specified mount point.
 
@@ -126,6 +127,7 @@ def mount_debugfs(mnt: Path | str = "",
         mnt: The mount point path. Use 'DEBUGFS_MOUNT_POINT' if empty.
         pman: The process manager object specifying the host to mount debugfs on. If not provided,
               the local host is used.
+        su: Run 'mount' with superuser privileges.
 
     Returns:
         A tuple containing:
@@ -134,6 +136,8 @@ def mount_debugfs(mnt: Path | str = "",
 
     Raises:
         ErrorNotFound: The mount point directory does not exist on the host.
+        ErrorPermissionDenied: 'su' is 'True', but there is no superuser access and 'sudo' cannot be
+                               used without a password.
 
     Notes:
         - If debugfs is already mounted at the specified mount point, do not remount it.
@@ -153,7 +157,7 @@ def mount_debugfs(mnt: Path | str = "",
                 # Already mounted.
                 return mount_point, False
 
-        wpman.run_verify(f"mount -t debugfs none {shlex.quote(str(mount_point))}")
+        wpman.run_verify(f"mount -t debugfs none {shlex.quote(str(mount_point))}", su=su)
         return mount_point, True
 
 def wait_for_a_file(path: Path,

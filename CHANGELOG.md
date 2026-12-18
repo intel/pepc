@@ -29,6 +29,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   run by a non-root user with passwordless `sudo`.
 - Fix writes via `sudo` reporting "I/O error" instead of the actual error, such as "No space left
   on device" or "Invalid argument", on systems where `/bin/sh` is `dash`, such as Ubuntu.
+- Fix TPMI-based `pepc` features failing for a non-root user with passwordless `sudo` when
+  debugfs is not mounted: `pepc` now mounts and unmounts debugfs via `sudo`.
 
 ### Added
 

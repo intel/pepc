@@ -794,7 +794,8 @@ class TPMI(ClassHelpers.SimpleCloseContext):
 
         if not self.base:
             try:
-                self._debugfs_mnt, self._unmount_debugfs = FSHelpers.mount_debugfs(pman=self._pman)
+                self._debugfs_mnt, self._unmount_debugfs = FSHelpers.mount_debugfs(pman=self._pman,
+                                                                                   su=self._use_su)
             except ErrorNotFound as err:
                 raise ErrorNotSupported(f"TPMI is not supported{self._pman.hostmsg}: The debugfs "
                                         f"mount point was not found.\n{err.indent(2)}") from err
@@ -847,7 +848,7 @@ class TPMI(ClassHelpers.SimpleCloseContext):
         """Unmount debugfs, which was mounted when the class instance was created."""
 
         self._unmount_debugfs = False
-        self._pman.run_verify(f"umount {shlex.quote(str(self._debugfs_mnt))}")
+        self._pman.run_verify(f"umount {shlex.quote(str(self._debugfs_mnt))}", su=self._use_su)
 
     def _close_on_init_failure(self) -> str:
         """

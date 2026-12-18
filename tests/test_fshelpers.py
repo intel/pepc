@@ -12,10 +12,12 @@ from __future__ import annotations
 import typing
 from pathlib import Path
 
+import pytest
+
 from pepclibs.helperlibs import FSHelpers, LocalProcessManager
 
 if typing.TYPE_CHECKING:
-    from typing import IO
+    from typing import IO, Any
 
 class _FakeMountsProcessManager(LocalProcessManager.LocalProcessManager):
     """A local process manager that opens a fake file instead of '/proc/mounts'."""
@@ -60,3 +62,43 @@ def test_get_mount_points(tmp_path: Path):
         mntinfos = list(FSHelpers.get_mount_points(pman=pman))
 
     assert mntinfos == expected, f"Bad mount points:\nexpected {expected}\ngot {mntinfos}"
+
+@pytest.mark.parametrize("use_su", (False, True))
+def test_mount_debugfs_su(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use_su: bool):
+    """
+    Test that 'mount_debugfs()' runs 'mount' with the 'su' argument value.
+
+    Args:
+        tmp_path: A temporary directory for the fake '/proc/mounts' and the mount point.
+        monkeypatch: The pytest monkeypatch fixture.
+        use_su: The 'su' argument value to test.
+    """
+
+    mounts_path = tmp_path / "mounts"
+    mounts_path.write_text("/dev/sda1 / ext4 rw,relatime 0 0\n")
+    mnt = tmp_path / "debug"
+    mnt.mkdir()
+
+    cmds: list[tuple[str, bool]] = []
+
+    def _run_verify(cmd: str, su: bool = False, **_: Any) -> tuple[str, str]:
+        """
+        Record 'cmd' and 'su' instead of running 'cmd'.
+
+        Args:
+            cmd: The command to record.
+            su: The 'su' argument value to record.
+
+        Returns:
+            Empty standard output and standard error.
+        """
+
+        cmds.append((cmd, su))
+        return "", ""
+
+    with _FakeMountsProcessManager(mounts_path) as pman:
+        monkeypatch.setattr(pman, "run_verify", _run_verify)
+        mount_point, mounted = FSHelpers.mount_debugfs(mnt, pman=pman, su=use_su)
+
+    assert (mount_point, mounted) == (mnt, True)
+    assert cmds == [(f"mount -t debugfs none {mnt}", use_su)]
