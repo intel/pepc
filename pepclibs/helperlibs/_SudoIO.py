@@ -385,8 +385,11 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             # All other modes: write at the current offset.
             #
             # Read the current content, insert the new data at the current offset, and write the
-            # full modified content back.
-            stdout = self._run("write", f"cat {path_quoted}")
+            # full modified content back. Do not read existing files that are not regular files,
+            # such as devices: they are not seekable, and some never end, such as '/dev/zero'.
+            read_cmd = f"if [ -e {path_quoted} ] && [ ! -f {path_quoted} ]; then :; " \
+                       f"else cat {path_quoted}; fi"
+            stdout = self._run("write", read_cmd)
             end = self._offset + write_len
             file_content = stdout[:self._offset] + str_data + stdout[end:]
             cmd = self._format_write_cmd(file_content, path_quoted)

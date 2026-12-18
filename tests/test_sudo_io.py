@@ -238,11 +238,20 @@ def test_sudo_fobj_no_space(pman: LocalProcessManager.LocalProcessManager,
 
     monkeypatch.setattr(pman, "run", _run_shell)
 
-    # Use the append mode, because writing at an offset first reads the file, and reading
-    # '/dev/full' never ends.
     match = "No space left on device"
-    with pman.open("/dev/full", "a", su=True) as fobj, pytest.raises(ErrorNoSpace, match=match):
-        fobj.write("data")
+    for mode in ("a", "r+"):
+        with pman.open("/dev/full", mode, su=True) as fobj, \
+             pytest.raises(ErrorNoSpace, match=match):
+            fobj.write("data")
+
+def test_sudo_fobj_write_device(pman: LocalProcessManager.LocalProcessManager):
+    """
+    Test that 'SudoFObj' writes to a device that never ends in a non-append mode, without reading
+    it first.
+    """
+
+    with pman.open("/dev/zero", "r+", su=True) as fobj:
+        assert fobj.write("data") == 4
 
 def test_sudo_fobj_permission_denied(pman: LocalProcessManager.LocalProcessManager,
                                      tmp_path: Path):
