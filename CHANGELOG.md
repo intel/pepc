@@ -23,6 +23,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix the `tools/make-standalone` executable failing with "No module named
   'yaml'" on systems where the Python virtual environment keeps packages with
   compiled modules in a separate `lib64` directory, such as Fedora.
+- Fix the `tools/make-standalone` executable crashing with a traceback when
+  used with `-H`. It now reports that the `paramiko` module is not available.
 
 ### Added
 

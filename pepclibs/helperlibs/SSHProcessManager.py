@@ -923,7 +923,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Raises:
             ErrorBadFormat: 'default_timeout' is not a positive number.
-            ErrorConnect: The SSH connection cannot be established (e.g., authentication fails).
+            ErrorConnect: The SSH connection cannot be established (e.g., authentication fails or
+                          the 'paramiko' module is not available).
 
         Notes:
             - With 'jump_pman', SSH config files are looked up the same way as without it, but the
@@ -946,6 +947,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             self.hostmsg = f" on host {hostname}"
             if jump_pman:
                 self.hostmsg += f" via {jump_pman.hostname}"
+
+        if paramiko is DummyParamiko:
+            raise ErrorConnect(f"Cannot connect to the SSH server{self.hostmsg}: The 'paramiko' "
+                               f"Python module is not available")
 
         self._jump_pman = jump_pman
         self._jump_chan: paramiko.Channel | None = None
