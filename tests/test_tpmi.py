@@ -43,6 +43,10 @@ if typing.TYPE_CHECKING:
         cpuinfo: CPUInfo.CPUInfo
         tpmi: TPMI.TPMI
 
+# TPMI features that may have only unimplemented instances, where the version register reads 0xFF.
+# For example, 'rit' in the 'dmr-1s-x4' dataset.
+_UNIMPLEMENTED_FEATURES: Final = frozenset(("rit",))
+
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, None, None]:
     """
@@ -242,10 +246,10 @@ def test_iter_feature(params: _TestParamsTypedDict):
             clusters.setdefault(instance, []).append(cluster)
 
         if not packages:
-            # A feature may have only unimplemented instances, where the version register reads
-            # 0xFF, for example 'rit' in the 'dmr-1s-x4' dataset.
             all_instances_iter = tpmi.iter_feature(fname, unimplemented=True)
             assert next(all_instances_iter, None), f"TPMI feature '{fname}' has no instances"
+            assert fname in _UNIMPLEMENTED_FEATURES, \
+                   f"TPMI feature '{fname}' unexpectedly has only unimplemented instances"
             continue
 
         for package in packages:
