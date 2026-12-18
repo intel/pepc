@@ -33,5 +33,5 @@ jobs:
     if: ${{ github.repository_owner != 'intel-innersource' }}
     uses: ./.github/workflows/pytest.yml
     with:
-      # setup-python has no Python 3.9 for Ubuntu 26.04.
+      # setup-python has no Python 3.9 for Ubuntu 26.04. Remove when dropping Python 3.9.
       runs_on: ubuntu-24.04
