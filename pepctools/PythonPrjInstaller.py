@@ -405,34 +405,58 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
             if tmpdir:
                 self._pman.rmtree(tmpdir)
 
-    def _find_site_packages(self) -> Path:
+    def _find_site_packages(self) -> list[Path]:
         """
-        Find and return the path to the 'site-packages' directory inside the project's virtual
+        Find and return the paths to the 'site-packages' directories inside the project's virtual
         environment.
 
         Returns:
-            The path to the 'site-packages' directory.
+            The paths to the 'site-packages' directories.
+
+        Notes:
+            - Some systems, such as Fedora, have separate 'site-packages' directories under 'lib'
+              and 'lib64'. The 'lib' one holds pure Python packages, and the 'lib64' one holds
+              packages with compiled modules. On other systems 'lib64' is a symlink to 'lib', or
+              does not exist.
         """
 
-        lib_dir = self.install_path / "lib"
-        found: list[Path] = []
-        try:
-            for entry in lib_dir.iterdir():
-                if entry.is_dir() and entry.name.startswith("python"):
+        # The 'site-packages' directories, by Python version directory name, such as "python3.12".
+        found: dict[str, list[Path]] = {}
+        resolved_paths: set[Path] = set()
+
+        for libname in ("lib", "lib64"):
+            lib_dir = self.install_path / libname
+            try:
+                if not lib_dir.is_dir():
+                    continue
+                for entry in sorted(lib_dir.iterdir()):
+                    if not entry.name.startswith("python"):
+                        continue
                     candidate = entry / "site-packages"
-                    if candidate.is_dir():
-                        found.append(candidate)
-        except OSError as err:
-            errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to find 'site-packages' under '{lib_dir}':\n{errmsg}") from err
+                    if not candidate.is_dir():
+                        continue
+
+                    # Skip the directories already found via a symlink, such as 'lib64' to 'lib'.
+                    resolved_path = candidate.resolve()
+                    if resolved_path in resolved_paths:
+                        continue
+
+                    resolved_paths.add(resolved_path)
+                    found.setdefault(entry.name, []).append(candidate)
+            except OSError as err:
+                errmsg = Error(str(err)).indent(2)
+                raise Error(f"Failed to find 'site-packages' under '{lib_dir}':\n{errmsg}") from err
 
         if not found:
-            raise Error(f"Failed to find 'site-packages' under '{lib_dir}'")
-        if len(found) > 1:
-            _LOG.warning("Found multiple 'site-packages' directories under '%s': %s\n"
-                         "Using '%s'.", lib_dir, ", ".join(str(p) for p in found), found[0])
+            raise Error(f"Failed to find 'site-packages' under '{self.install_path}'")
 
-        return found[0]
+        pyname = next(iter(found))
+        if len(found) > 1:
+            _LOG.warning("Found 'site-packages' directories of multiple Python versions under "
+                         "'%s': %s\nUsing the '%s' ones.",
+                         self.install_path, ", ".join(found), pyname)
+
+        return found[pyname]
 
     def _add_packages_to_zip(self,
                              zipobj: zipfile.ZipFile,
@@ -495,7 +519,7 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to access '{tool_path}':\n{errmsg}") from err
 
-        site_packages_path = self._find_site_packages()
+        site_packages_paths = self._find_site_packages()
         exclude_python_packages = _NON_RUNTIME_PYTHON_PACKAGES | set(exclude_pkgs)
 
         # Read the tool source and strip its shebang if it has one. This step is not strictly
@@ -517,14 +541,16 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
 
         # Build the zipapp: a Python shebang line followed by a zip archive containing:
         #   - '__main__.py' at the root - the entry point executed by Python.
-        #   - All required Python packages from 'site-packages'.
+        #   - All required Python packages from the 'site-packages' directories.
         try:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with output_path.open("wb") as fobj:
                 fobj.write(b"#!/usr/bin/env python3\n")
                 with zipfile.ZipFile(fobj, "w", compression=zipfile.ZIP_DEFLATED) as zipobj:
                     zipobj.writestr("__main__.py", tool_contents)
-                    self._add_packages_to_zip(zipobj, site_packages_path, exclude_python_packages)
+                    for site_packages_path in site_packages_paths:
+                        self._add_packages_to_zip(zipobj, site_packages_path,
+                                                  exclude_python_packages)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to create standalone '{output_path}':\n{errmsg}") from err

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import stat
 import subprocess
+import sys
 import typing
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -200,3 +202,62 @@ def test_standalone_data_files(params: _TestParamsTypedDict, tmp_path: Path):
     assert result.returncode == 0, \
            f"Standalone 'pepc tpmi ls' failed with exit code {result.returncode}:\n" \
            f"{result.stderr.decode()}"
+
+def _create_fake_venv(install_path: Path, lib64_symlink: bool):
+    """
+    Create a fake virtual environment with a tool that imports a package from each 'site-packages'
+    directory.
+
+    Args:
+        install_path: Path to the fake virtual environment to create.
+        lib64_symlink: If True, make 'lib64' a symlink to 'lib', otherwise make 'lib64' a separate
+                       directory, as on Fedora.
+    """
+
+    purelib = install_path / "lib" / "python3.99" / "site-packages"
+    if lib64_symlink:
+        platlib = purelib
+    else:
+        platlib = install_path / "lib64" / "python3.99" / "site-packages"
+
+    for pkgdir, name in ((purelib, "purepkg"), (platlib, "platpkg")):
+        (pkgdir / name).mkdir(parents=True)
+        (pkgdir / name / "__init__.py").write_text(f"NAME = '{name}'\n", encoding="utf-8")
+
+    if lib64_symlink:
+        (install_path / "lib64").symlink_to("lib")
+
+    bindir = install_path / "bin"
+    bindir.mkdir()
+    tool = "#!/usr/bin/python3\nimport platpkg, purepkg\nprint(purepkg.NAME, platpkg.NAME)\n"
+    (bindir / "tool").write_text(tool, encoding="utf-8")
+
+@pytest.mark.parametrize("lib64_symlink", (False, True))
+def test_standalone_site_packages(tmp_path: Path, lib64_symlink: bool):
+    """
+    Verify the standalone zipapp bundles the packages of the 'lib' and 'lib64' 'site-packages'
+    directories, once each when 'lib64' is a symlink to 'lib'.
+
+    Args:
+        tmp_path: The pytest temporary directory for the fake virtual environment.
+        lib64_symlink: Whether 'lib64' is a symlink to 'lib'.
+    """
+
+    install_path = tmp_path / "venv"
+    _create_fake_venv(install_path, lib64_symlink)
+
+    output_path = tmp_path / "tool-standalone"
+    with PythonPrjInstaller.PythonPrjInstaller("tool", str(tmp_path),
+                                               install_path=install_path) as installer:
+        installer.create_standalone("tool", output_path)
+
+    with zipfile.ZipFile(output_path) as zipobj:
+        names = zipobj.namelist()
+    assert len(names) == len(set(names)), f"Duplicate entries in '{output_path}': {names}"
+
+    result = subprocess.run((sys.executable, str(output_path)), capture_output=True, check=False)
+    assert result.returncode == 0, \
+           f"Standalone 'tool' failed with exit code {result.returncode}:\n" \
+           f"{result.stderr.decode()}"
+    assert result.stdout.decode().split() == ["purepkg", "platpkg"], \
+           f"Unexpected standalone 'tool' output: {result.stdout.decode()}"
