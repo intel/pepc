@@ -73,6 +73,7 @@ Source: Linux sysfs file-system
  - Idle driver: intel_idle
  - Idle governor: 'menu' for CPUs 0-87 (all CPUs)
  - Available idle governors: menu
+ - EPB: '6' for CPUs 0-87 (all CPUs)
 ```
 
 ### Get Information About C1, C1E Autopromote, and C1 Demotion

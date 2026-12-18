@@ -30,6 +30,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Add the `--epb` option to `pepc cstates info` and `pepc cstates config`. It is the same
+  setting as `--epb` in `pepc pstates`. On CPUs with EPP, EPB affects mostly C-states.
+
 ### Removed
 
 ### Changed

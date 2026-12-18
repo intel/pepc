@@ -204,6 +204,16 @@ target CPU specification options to define a subset of CPUs, cores, dies, or pac
     idle CPU. Different governors implement different selection policies. Read from
     `/sys/devices/system/cpu/cpuidle/available_governors`.
 
+**--epb**
+
+:   Retrieve EPB (Energy Performance Bias) using `sysfs` (preferred) or `msr` mechanisms. This is
+    the same setting as `pepc pstates info --epb`. EPB is a hint to the CPU on energy efficiency
+    versus performance. On CPUs with EPP, the P-state bias comes from EPP, and EPB affects mostly
+    C-states. The value ranges from 0-15 (maximum performance to maximum energy efficiency) or can
+    be a policy name (supported by `sysfs` only). The `sysfs` mechanism reads
+    `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`, while the `msr` mechanism reads
+    `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.
+
 **--yaml**
 
 :   Display output in YAML format.
@@ -273,3 +283,13 @@ packages.
 
 :   Configure the idle governor, which decides the C-state to request for an idle CPU. Updates
     `/sys/devices/system/cpu/cpuidle/current_governor`.
+
+**--epb** *[EPB]*
+
+:   Set EPB (Energy Performance Bias) using `sysfs` (preferred) or `msr` mechanisms. This is the
+    same setting as `pepc pstates config --epb`. EPB is a hint to the CPU on energy efficiency
+    versus performance. On CPUs with EPP, the P-state bias comes from EPP, and EPB affects mostly
+    C-states. The value ranges from 0-15 (maximum performance to maximum energy efficiency) or can
+    be a policy name (supported by `sysfs` only). The `sysfs` mechanism writes to
+    `/sys/devices/system/cpu/cpu<N>/power/energy_perf_bias`, while the `msr` mechanism writes to
+    `MSR_ENERGY_PERF_BIAS` (0x1B0), bits 3:0.

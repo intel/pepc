@@ -19,6 +19,8 @@ from __future__ import annotations
 import typing
 from types import MappingProxyType
 
+from pepclibs import _EPBVars
+
 # pylint: disable=unused-import
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism, ErrorUsePerCPU
 
@@ -114,4 +116,5 @@ PROPS: Final[MappingProxyType[str, PropertyTypedDict]] = MappingProxyType({
         "mnames": ("sysfs",),
         "writable": False,
     },
+    "epb": _EPBVars.EPB_PROP,
 })

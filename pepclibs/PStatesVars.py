@@ -19,6 +19,8 @@ from __future__ import annotations
 import typing
 from types import MappingProxyType
 
+from pepclibs import _EPBVars
+
 if typing.TYPE_CHECKING:
     from typing import Final
 
@@ -122,13 +124,7 @@ PROPS: Final[MappingProxyType[str, PropertyTypedDict]] = MappingProxyType({
         "mnames": ("sysfs", "msr"),
         "writable": True,
     },
-    "epb": {
-        "name": "EPB",
-        "type": "str",
-        "sname": None,
-        "mnames": ("sysfs", "msr"),
-        "writable": True,
-    },
+    "epb": _EPBVars.EPB_PROP,
     "driver": {
         "name": "CPU frequency driver",
         "type": "str",

@@ -79,6 +79,9 @@ def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
         yield pname, "on"
         yield pname, "off"
 
+    yield "epb", "0"
+    yield "epb", "15"
+
     with contextlib.suppress(ErrorNotSupported):
         pvinfo = pobj.get_cpu_prop("governors", cpu)
 

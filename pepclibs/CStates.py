@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import typing
 
-from pepclibs import CPUIdle, CStatesVars, _PropsClassBase
+from pepclibs import CPUIdle, CStatesVars, _EPBPropsClassBase
 from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
 from pepclibs.helperlibs import ClassHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound, ErrorNotSupported
@@ -49,7 +49,7 @@ if typing.TYPE_CHECKING:
 # Re-exported for users of this module.
 PROPS: Final = CStatesVars.PROPS
 
-class CStates(_PropsClassBase.PropsClassBase):
+class CStates(_EPBPropsClassBase.EPBPropsClassBase):
     """
     Provide API for managing platform settings related to C-states.
 
@@ -289,6 +289,8 @@ class CStates(_PropsClassBase.PropsClassBase):
             yield from self._get_pkg_cstate_limit(pname, cpus)
         elif pname in ("idle_driver", "governor", "governors"):
             yield from self._get_cpuidle_prop(pname, cpus)
+        elif pname == "epb":
+            yield from self._get_epb(cpus, mname)
         elif mname == "msr":
             yield from self._get_prop_from_msr(pname, cpus)
         else:
@@ -301,6 +303,10 @@ class CStates(_PropsClassBase.PropsClassBase):
                        mname: MechanismNameType,
                        mnames: Sequence[MechanismNameType]) -> None:
         """Refer to 'PropsClassBase._set_prop_cpus()'."""
+
+        if pname == "epb":
+            self._set_epb(val, cpus, mname)
+            return
 
         if typing.TYPE_CHECKING:
             _val = cast(FeatureValueType, val)
@@ -335,6 +341,11 @@ class CStates(_PropsClassBase.PropsClassBase):
 
         prop = self._props[pname]
         if prop["sname"]:
+            return
+
+        if pname == "epb":
+            prop["sname"] = prop["iosname"] = self._get_epbobj().sname
+            self.props[pname]["sname"] = prop["sname"]
             return
 
         finfo = None
