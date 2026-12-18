@@ -15,6 +15,8 @@ without sudo. This way 'open(su=True)' returns a 'SudoFObj' object on any host.
 from __future__ import annotations
 
 import os
+import shlex
+import shutil
 import typing
 
 import pytest
@@ -23,6 +25,7 @@ from pepclibs.helperlibs import LocalProcessManager, _ProcessManagerFObjBase, _S
 from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultJoinType
 from pepclibs.helperlibs.Exceptions import (
     Error,
+    ErrorNoSpace,
     ErrorNotFound,
     ErrorPermissionDenied,
     ErrorTimeOut,
@@ -199,6 +202,47 @@ def test_sudo_fobj_not_found(pman: LocalProcessManager.LocalProcessManager, tmp_
 
     with pytest.raises(ErrorNotFound, match=r"Method 'open\(\)' failed for file"):
         pman.open(path / "subdir.txt", "w", su=True)
+
+@pytest.mark.parametrize("shell", ("sh", "dash"))
+def test_sudo_fobj_no_space(pman: LocalProcessManager.LocalProcessManager,
+                            monkeypatch: pytest.MonkeyPatch, shell: str):
+    """
+    Test that 'SudoFObj' raises 'ErrorNoSpace' when writing to '/dev/full'. Run the commands with
+    'dash' too, because the 'printf' built-in of 'dash' reports every write error as an "I/O
+    error". 'dash' is the default shell on some distributions, such as Ubuntu.
+
+    Args:
+        pman: The local process manager that runs the sudo commands without sudo.
+        monkeypatch: The pytest monkeypatch fixture.
+        shell: The shell to run the commands with.
+    """
+
+    if not shutil.which(shell):
+        pytest.skip(f"The '{shell}' shell is not available")
+
+    run = pman.run
+
+    def _run_shell(cmd: str, **kwargs: Any) -> Any:
+        """
+        Run 'cmd' with 'shell'.
+
+        Args:
+            cmd: The command to run.
+            **kwargs: The 'run()' arguments.
+
+        Returns:
+            The value 'run()' returns.
+        """
+
+        return run(f"{shell} -c {shlex.quote(cmd)}", **kwargs)
+
+    monkeypatch.setattr(pman, "run", _run_shell)
+
+    # Use the append mode, because writing at an offset first reads the file, and reading
+    # '/dev/full' never ends.
+    match = "No space left on device"
+    with pman.open("/dev/full", "a", su=True) as fobj, pytest.raises(ErrorNoSpace, match=match):
+        fobj.write("data")
 
 def test_sudo_fobj_permission_denied(pman: LocalProcessManager.LocalProcessManager,
                                      tmp_path: Path):

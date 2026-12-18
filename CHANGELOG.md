@@ -27,6 +27,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   used with `-H`. It now reports that the `paramiko` module is not available.
 - Fix `pepc` failing to load the `msr` and uncore frequency kernel drivers when
   run by a non-root user with passwordless `sudo`.
+- Fix writes via `sudo` reporting "I/O error" instead of the actual error, such as "No space left
+  on device" or "Invalid argument", on systems where `/bin/sh` is `dash`, such as Ubuntu.
 
 ### Added
 

@@ -168,6 +168,28 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         raise Error(msg)
 
     @staticmethod
+    def _format_write_cmd(data: str, path_quoted: str, append: bool = False) -> str:
+        """
+        Format a shell command that writes data to a file.
+
+        Args:
+            data: The data to write.
+            path_quoted: The shell-quoted file path.
+            append: Append the data to the file instead of overwriting the file.
+
+        Returns:
+            The shell command.
+
+        Notes:
+            - The 'printf' built-in of some shells, such as 'dash', reports every write error as an
+              "I/O error" instead of the actual error, such as "No space left on device". The 'cat'
+              tool reports the actual error, so 'cat' writes the data to the file.
+        """
+
+        redirect = ">>" if append else ">"
+        return f"printf '%s' {shlex.quote(data)} | cat {redirect} {path_quoted}"
+
+    @staticmethod
     def _split_lines(data: str) -> list[str]:
         """
         Split data into lines at newline characters, like 'readline()' does.
@@ -354,10 +376,10 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
 
         if "a" in self._mode:
             # Append mode: always write after the end of the file.
-            cmd = f"printf '%s' {shlex.quote(str_data)} >> {path_quoted}"
+            cmd = self._format_write_cmd(str_data, path_quoted, append=True)
         elif self._path.startswith("/sys"):
             # Sysfs files are not seekable and always expect writes from the beginning.
-            cmd = f"printf '%s' {shlex.quote(str_data)} > {path_quoted}"
+            cmd = self._format_write_cmd(str_data, path_quoted)
         else:
             # All other modes: write at the current offset.
             #
@@ -366,7 +388,7 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             stdout = self._run("write", f"cat {path_quoted}")
             end = self._offset + write_len
             file_content = stdout[:self._offset] + str_data + stdout[end:]
-            cmd = f"printf '%s' {shlex.quote(file_content)} > {path_quoted}"
+            cmd = self._format_write_cmd(file_content, path_quoted)
 
         self._run("write", cmd)
         self._offset += write_len
@@ -416,7 +438,8 @@ class SudoFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             return size
 
         new_content = stdout[:size]
-        self._run("truncate", f"printf '%s' {shlex.quote(new_content)} > {path_quoted}")
+        cmd = self._format_write_cmd(new_content, path_quoted)
+        self._run("truncate", cmd)
 
         return size
 
