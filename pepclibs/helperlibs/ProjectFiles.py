@@ -32,7 +32,7 @@ import tempfile
 import typing
 from pathlib import Path
 
-from pepclibs.helperlibs import Logging, ProcessManager
+from pepclibs.helperlibs import Logging, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
@@ -176,7 +176,7 @@ def _get_python_data_package_path(pkgname: str) -> Path | None:
             multiplexed_path = _importlib_resources_files(pkgname)
             pkgpath = Path(str(multiplexed_path.joinpath(f"../{pkgname}")))
         if pkgpath:
-            pkgpath = pkgpath.resolve()
+            pkgpath = Trivial.realpath(pkgpath)
     except OSError as err:
         msg = Error(str(err)).indent(2)
         raise Error(f"Failed to find the python package directory for '{pkgname}':{msg}") from err
@@ -256,9 +256,9 @@ def search_project_data(tpath: str | Path,
     with ProcessManager.pman_or_local(pman) as wpman:
         # Check the directory of the running program first.
         if not wpman.is_remote:
-            check_candidates = [Path(sys.argv[0]).parent.resolve().absolute() / tpath]
+            check_candidates = [Trivial.realpath(Path(sys.argv[0]).parent) / tpath]
             if pkgname:
-                path_with_pkgname = Path(sys.argv[0]).parent.resolve().absolute() / pkgname / tpath
+                path_with_pkgname = Trivial.realpath(Path(sys.argv[0]).parent) / pkgname / tpath
                 check_candidates.append(path_with_pkgname)
 
             for candidate in check_candidates:
@@ -408,7 +408,7 @@ def get_project_data_search_descr(prjname: str, tpath: str | Path) -> str:
     pkgname = _get_project_data_package_name(prjname)
     pkgpath = _get_python_data_package_path(pkgname)
 
-    proc_path = Path(sys.argv[0]).parent.resolve().absolute()
+    proc_path = Trivial.realpath(Path(sys.argv[0]).parent)
     paths = [f"{proc_path}/{tpath} (local host only)",
              f"{proc_path}/{pkgname}/{tpath} (local host only)",
              f"${envar}/{tpath}",

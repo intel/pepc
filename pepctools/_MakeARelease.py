@@ -130,7 +130,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
     cmdl: _CmdlineArgsTypedDict = {}
 
     src_path: Path = args.src_path
-    cmdl["src_path"] = src_path.resolve()
+    cmdl["src_path"] = Trivial.realpath(src_path)
 
     cmdl["patch"] = args.patch
     cmdl["minor"] = args.minor

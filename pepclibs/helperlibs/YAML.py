@@ -26,7 +26,7 @@ from pathlib import Path, PosixPath
 
 import yaml
 
-from pepclibs.helperlibs import Logging
+from pepclibs.helperlibs import Logging, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
@@ -422,8 +422,7 @@ def _load(fobj: IO[str],
 
         try:
             if not incl_path.is_absolute():
-                incl_path = path.parent / incl_path
-                incl_path = incl_path.resolve().absolute()
+                incl_path = Trivial.realpath(path.parent / incl_path)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to resolve 'include' path '{incl_path}' in YAML file '{path}':\n"
@@ -481,7 +480,7 @@ def load(path: str | Path,
     path = Path(path)
 
     try:
-        path = path.resolve().absolute()
+        path = Trivial.realpath(path)
     except OSError as err:
         errmsg = Error(str(err)).indent(2)
         raise Error(f"Failed to resolve path '{path}':\n{errmsg}") from None

@@ -247,6 +247,22 @@ def test_yaml_load_include_twice(tmp_path: Path):
     with pytest.raises(Error, match="Circular dependency found"):
         YAML.load(tmp_path / "file1.yaml")
 
+def test_yaml_load_symlink_loop(tmp_path: Path):
+    """
+    Test that loading a symlink loop, directly or through an 'include' statement, raises 'Error'.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    loop = tmp_path / "loop.yaml"
+    loop.symlink_to(loop)
+    (tmp_path / "file1.yaml").write_text("include: loop.yaml\n", encoding="utf-8")
+
+    for path in (loop, tmp_path / "file1.yaml"):
+        with pytest.raises(Error, match="Failed to open"):
+            YAML.load(path)
+
 def _check_load_error(yaml_str: str, pattern: str):
     """
     Verify that loading a YAML string fails with an error message matching a pattern.

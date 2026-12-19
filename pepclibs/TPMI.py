@@ -565,7 +565,7 @@ def _get_features(specdirs: Iterable[Path] = (),
     # look confusing compared to a path like '/my/path/tpmi'.
     _specdirs: list[Path] = []
     for specdir in specdirs:
-        _specdirs.append(Path(specdir).resolve().absolute())
+        _specdirs.append(Trivial.realpath(specdir))
     specdirs = _specdirs
 
     sdicts: dict[str, SDictTypedDict] = {}
