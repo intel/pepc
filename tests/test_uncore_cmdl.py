@@ -438,8 +438,7 @@ def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
     assert "No uncore properties supported" not in output, \
            f"Unexpected 'not supported' message in the output:\n{output}"
 
-def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch,
-                                           capfd: pytest.CaptureFixture[str]):
+def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch):
     """
     Test that 'pepc uncore info --yaml' prints only YAML data when some properties cannot be read
     because of denied permissions.
@@ -459,13 +458,9 @@ def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch,
 
         monkeypatch.setattr(Uncore.Uncore, method, _deny)
 
-    # The YAML data goes directly to 'sys.stdout', and the log messages go to the captured logger
-    # streams. Concatenate them in this order to reproduce the real standard output.
     with _TestsCommon.get_pman("emulation:spr1") as pman:
-        capfd.readouterr()
-        log_stdout, log_stderr = _TestsPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
-                                                                capture_output=True)
-        stdout = capfd.readouterr().out + log_stdout
+        stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
+                                                        capture_output=True)
 
     # A note line with ': ' parses as an extra key, so check that every key is a property.
     data = yaml.safe_load(stdout)
@@ -475,5 +470,5 @@ def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch,
         assert isinstance(val, dict) and "values" in val, \
                f"Bad YAML output key '{key}':\n{stdout}"
 
-    output = stdout + log_stderr
+    output = stdout + stderr
     assert "not shown" not in output, f"Unexpected 'not shown' message in the output:\n{output}"
