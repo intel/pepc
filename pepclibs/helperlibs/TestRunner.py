@@ -16,6 +16,7 @@ Public functions overview.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import sys
 import typing
@@ -104,9 +105,10 @@ def run_tool(tool: ModuleType,
     Notes:
         - Raise 'AssertionError' when the tool raises an unexpected exception, or does not raise
           the exception type specified by 'exp_exc', and 're_raise' is 'False'.
-        - When 'capture_output' is True, stdout and stderr are redirected to 'io.StringIO' buffers.
-          'io.StringIO.isatty()' returns 'False', so the logger treats output as non-TTY and
-          suppresses ANSI color codes unless '--force-color' is specified.
+        - When 'capture_output' is True, 'sys.stdout', 'sys.stderr', and the log messages are
+          redirected to 'io.StringIO' buffers. 'io.StringIO.isatty()' returns 'False', so the
+          logger treats output as non-TTY and suppresses ANSI color codes unless '--force-color'
+          is specified.
         - Combining 're_raise' with 'exp_exc' or 'ignore' is a programming error.
     """
 
@@ -123,40 +125,38 @@ def run_tool(tool: ModuleType,
     saved_argv = sys.argv.copy()
     sys.argv = argv
 
-    stdout_buf = None
-    stderr_buf = None
+    stdout_buf = io.StringIO()
+    stderr_buf = io.StringIO()
     log = None
     saved_handlers = None
     saved_level = None
 
     try:
-        if capture_output:
-            stdout_buf = io.StringIO()
-            stderr_buf = io.StringIO()
-            log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
+        with contextlib.ExitStack() as stack:
+            if capture_output:
+                log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
-            # Save existing handlers and log level to restore later (for test isolation).
-            saved_handlers = log.handlers.copy()
-            saved_level = log.level
+                # Save existing handlers and log level to restore later (for test isolation).
+                saved_handlers = log.handlers.copy()
+                saved_level = log.level
 
-            # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
-            log.configure(prefix=toolname, argv=argv)
-            log.add_info_stream(stdout_buf)
-            log.add_error_stream(stderr_buf)
+                # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
+                log.configure(prefix=toolname, argv=argv, info_stream=stdout_buf,
+                              error_stream=stderr_buf)
 
-        _run_tool(tool, toolname, arguments, pman, exp_exc, ignore, re_raise)
+                stack.enter_context(contextlib.redirect_stdout(stdout_buf))
+                stack.enter_context(contextlib.redirect_stderr(stderr_buf))
+
+            _run_tool(tool, toolname, arguments, pman, exp_exc, ignore, re_raise)
     finally:
         sys.argv = saved_argv
-        if capture_output and log and stdout_buf and stderr_buf:
-            log.remove_info_stream(stdout_buf)
-            log.remove_error_stream(stderr_buf)
-
+        if log is not None:
             # Restore the original handlers and log level to maintain test isolation.
             if saved_handlers is not None:
                 log.handlers = saved_handlers
             if saved_level is not None:
                 log.setLevel(saved_level)
 
-    if capture_output and stdout_buf and stderr_buf:
+    if capture_output:
         return (stdout_buf.getvalue(), stderr_buf.getvalue())
     return ("", "")
