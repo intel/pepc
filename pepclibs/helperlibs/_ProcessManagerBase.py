@@ -383,10 +383,26 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                       "partial line: %s", streamid, repr(lines), repr(self._partial[streamid]))
 
         self._lines_cnt[streamid] += len(lines)
+        self._emit_lines(streamid, lines, capture_output, output_fobjs)
+
+    def _emit_lines(self,
+                    streamid: int,
+                    lines: list[str],
+                    capture_output: bool,
+                    output_fobjs: Sequence[IO[str] | None]) -> None:
+        """
+        Store process output lines in the output buffer and write them to the output file objects.
+
+        Args:
+            streamid: The stream ID the lines belong to.
+            lines: The lines to emit.
+            capture_output: Whether to store the lines in the output buffer.
+            output_fobjs: Tuple of file objects for writing the lines, one for each stream (do not
+                          write if 'None').
+        """
 
         if capture_output:
-            for line in lines:
-                self._output[streamid].append(line)
+            self._output[streamid] += lines
 
         fobj = output_fobjs[streamid]
         if fobj is not None:
@@ -446,13 +462,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                 continue
 
             self._partial[streamid] = ""
-            if capture_output:
-                self._output[streamid].append(partial)
-
-            fobj = output_fobjs[streamid]
-            if fobj is not None:
-                fobj.write(partial)
-                fobj.flush()
+            self._emit_lines(streamid, [partial], capture_output, output_fobjs)
 
     def _get_lines_to_return(self, lines: tuple[int, int]) -> list[list[str]]:
         """
