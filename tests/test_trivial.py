@@ -17,6 +17,7 @@ from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import ErrorBadFormat, ErrorOutOfRange
 
 if typing.TYPE_CHECKING:
+    from pathlib import Path
     from typing import Final, TypedDict
 
     class _SplitCSVLineTestDataType(TypedDict, total=False):
@@ -77,3 +78,32 @@ def test_str_to_int_in_range():
 
     with pytest.raises(ErrorOutOfRange, match="CPU frequency '11'"):
         Trivial.str_to_int_in_range("11", 0, 10, what="CPU frequency")
+
+def test_realpath(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'realpath()' resolves symlinks and relative paths, and does not fail on a symlink
+    loop.
+
+    Args:
+        tmp_path: A temporary directory for the test files and symlinks.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+
+    tmpdir = tmp_path.resolve()
+    target = tmpdir / "target"
+    target.write_text("data")
+    link = tmpdir / "link"
+    link.symlink_to(target)
+
+    assert Trivial.realpath(link) == target
+    assert Trivial.realpath(str(link)) == target
+
+    monkeypatch.chdir(tmpdir)
+    assert Trivial.realpath("target") == target
+
+    loop1 = tmpdir / "loop1"
+    loop2 = tmpdir / "loop2"
+    loop1.symlink_to(loop2)
+    loop2.symlink_to(loop1)
+
+    assert Trivial.realpath(loop1) in (loop1, loop2)

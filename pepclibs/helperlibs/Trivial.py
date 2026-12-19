@@ -38,6 +38,8 @@ Public functions overview.
 4. Text.
     - 'natural_sort_key()' - return a sort key for natural sorting of strings with numbers.
     - 'extract_full_lines()' - split text into full lines and the last partial line.
+5. Paths.
+    - 'realpath()' - resolve all symlinks in a local path, without failing on a symlink loop.
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ import os
 import pwd
 import re
 import typing
+from pathlib import Path
 
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorOutOfRange
 
@@ -652,3 +655,23 @@ def extract_full_lines(text: str, keepends: bool = True) -> tuple[list[str], str
         full = [line.rstrip("\r\n") for line in full]
 
     return (full, partial)
+
+def realpath(path: str | Path) -> Path:
+    """
+    Return the absolute local path with all symlinks resolved.
+
+    Use it instead of 'Path.resolve()', which raises 'RuntimeError' on a symlink loop before
+    Python 3.13, so callers that expect 'Error' exceptions would get a 'RuntimeError'.
+
+    Args:
+        path: The path to resolve.
+
+    Returns:
+        The resolved path. For a symlink loop, the path resolved up to the loop.
+
+    Notes:
+        - Do not raise an exception on a symlink loop or a missing path.
+    """
+
+    # Switch to 'Path.resolve()' when the minimum Python version is 3.13.
+    return Path(os.path.realpath(path))

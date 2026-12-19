@@ -5,7 +5,7 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Tests for the 'FSHelpers' module. The tests do not need a host."""
+"""Tests for the 'FSHelpers' module. The tests use a fake '/proc/mounts' and do not need a host."""
 
 from __future__ import annotations
 
@@ -150,32 +150,3 @@ def test_mount_debugfs_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, s
     if exc_type is Error:
         assert not isinstance(excinfo.value, ErrorPermissionDenied)
     assert stderr.strip() in str(excinfo.value)
-
-def test_realpath(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """
-    Test that 'realpath()' resolves symlinks and relative paths, and does not fail on a symlink
-    loop.
-
-    Args:
-        tmp_path: A temporary directory for the test files and symlinks.
-        monkeypatch: The pytest monkeypatch fixture.
-    """
-
-    tmpdir = tmp_path.resolve()
-    target = tmpdir / "target"
-    target.write_text("data")
-    link = tmpdir / "link"
-    link.symlink_to(target)
-
-    assert FSHelpers.realpath(link) == target
-    assert FSHelpers.realpath(str(link)) == target
-
-    monkeypatch.chdir(tmpdir)
-    assert FSHelpers.realpath("target") == target
-
-    loop1 = tmpdir / "loop1"
-    loop2 = tmpdir / "loop2"
-    loop1.symlink_to(loop2)
-    loop2.symlink_to(loop1)
-
-    assert FSHelpers.realpath(loop1) in (loop1, loop2)
