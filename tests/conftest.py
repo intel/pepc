@@ -31,7 +31,7 @@ The test categories are the following.
 - Host-dependent tests need host capabilities and split into the following sub-groups.
   - Emulation-capable tests can run on a real host or on emulation datasets.
     Example: 'tests/test_cstates.py'.
-  - Real-host-only tests can run on the local host or a remote host, but never on emulation.
+  - No-emulation tests can run on the local host or a remote host, but never on emulation.
     Example: 'tests/test_process_manager.py'.
 
 The command line options map to execution targets as follows.
@@ -58,7 +58,7 @@ the pytest-xdist 'worksteal' distribution mode unless '--dist' is given.
 The "no option" behavior and '-D all' differ as follows.
 
 - '-D all': Emulation-capable host-dependent tests run on all emulation datasets.
-- No option: real-host-only tests run on 'localhost', while emulation-capable host-dependent
+- No option: no-emulation tests run on 'localhost', while emulation-capable host-dependent
   tests either run on all emulation datasets or on one or a few representative datasets when they
   only need specific emulated features and broader dataset coverage adds little value.
 """
@@ -98,8 +98,8 @@ _HOST_INDEPENDENT_MODULES: Final = frozenset({
     "tests.test_yaml",
 })
 
-# Real-host-only host-dependent tests.
-_REAL_HOST_ONLY_MODULES: Final = frozenset({
+# No-emulation host-dependent tests.
+_NO_EMULATION_MODULES: Final = frozenset({
     "tests.test_detached_process",
     "tests.test_proc_helpers",
     "tests.test_process_manager",
@@ -223,8 +223,8 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
         username = _TestsCommon.SUDO_USER
 
     # Choose which real host or emulation datasets pytest will run this test with.
-    if hostname != "emulation" and test_name in _REAL_HOST_ONLY_MODULES:
-        # A real host was requested for a real-host-only test, so parametrize only that host.
+    if hostname != "emulation" and test_name in _NO_EMULATION_MODULES:
+        # A real host was requested for a no-emulation test, so parametrize only that host.
         # Ignore any accompanying '--dataset' request because these tests never run on emulation.
         metafunc.parametrize("hostspec", [hostname], scope="module")
     elif hostname != "emulation":
@@ -239,13 +239,13 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
             hostspecs.append(f"emulation:{dataset}")
 
         metafunc.parametrize("hostspec", hostspecs, scope="module")
-    elif test_name in _REAL_HOST_ONLY_MODULES:
+    elif test_name in _NO_EMULATION_MODULES:
         # No real host was requested, but this test needs one. Skip explicit emulation runs, and
         # use the local host only for the default no-option case.
         if dataset == _NO_DATASET:
             metafunc.parametrize("hostspec", ["localhost"], scope="module")
         else:
-            pytest.skip("Real-host-only tests do not run with emulation datasets.")
+            pytest.skip("No-emulation tests do not run with emulation datasets.")
     else:
         # Either explicitly requested emulation or the no-option case for an emulation-capable
         # test.
