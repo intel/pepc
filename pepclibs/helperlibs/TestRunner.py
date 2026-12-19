@@ -130,15 +130,22 @@ def run_tool(tool: ModuleType,
     log = None
     saved_handlers = None
     saved_level = None
+    saved_prefix = ""
+    saved_colored = False
+    saved_debug_module_names: set[str] = set()
 
     try:
         with contextlib.ExitStack() as stack:
             if capture_output:
                 log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
-                # Save existing handlers and log level to restore later (for test isolation).
+                # Save the logger state that 'configure()' changes to restore later (for test
+                # isolation).
                 saved_handlers = log.handlers.copy()
                 saved_level = log.level
+                saved_prefix = log.prefix
+                saved_colored = log.colored
+                saved_debug_module_names = log.debug_module_names
 
                 # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
                 log.configure(prefix=toolname, argv=argv, info_stream=stdout_buf,
@@ -151,11 +158,14 @@ def run_tool(tool: ModuleType,
     finally:
         sys.argv = saved_argv
         if log is not None:
-            # Restore the original handlers and log level to maintain test isolation.
+            # Restore the original logger state to maintain test isolation.
             if saved_handlers is not None:
                 log.handlers = saved_handlers
             if saved_level is not None:
                 log.setLevel(saved_level)
+            log.prefix = saved_prefix
+            log.colored = saved_colored
+            log.debug_module_names = saved_debug_module_names
 
     if capture_output:
         return (stdout_buf.getvalue(), stderr_buf.getvalue())
