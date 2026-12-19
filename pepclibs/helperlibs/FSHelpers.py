@@ -13,6 +13,7 @@ Public functions overview.
     - 'get_mount_points()' - yield mount point information from '/proc/mounts'.
     - 'mount_debugfs()' - mount debugfs, unless it is already mounted.
     - 'wait_for_a_file()' - wait for a file or directory to appear.
+    - 'realpath()' - resolve all symlinks in a local path, without failing on a symlink loop.
 
 Public types overview.
 
@@ -25,6 +26,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import time
@@ -197,3 +199,23 @@ def wait_for_a_file(path: Path,
 
         timeout_str = Human.duration(timeout)
         raise Error(f"File '{path}' did not appear{wpman.hostmsg} within '{timeout_str}'")
+
+def realpath(path: str | Path) -> Path:
+    """
+    Return the absolute local path with all symlinks resolved.
+
+    Use it instead of 'Path.resolve()', which raises 'RuntimeError' on a symlink loop before
+    Python 3.13, so callers that expect 'Error' exceptions would get a 'RuntimeError'.
+
+    Args:
+        path: The path to resolve.
+
+    Returns:
+        The resolved path. For a symlink loop, the path resolved up to the loop.
+
+    Notes:
+        - Do not raise an exception on a symlink loop or a missing path.
+    """
+
+    # Switch to 'Path.resolve()' when the minimum Python version is 3.13.
+    return Path(os.path.realpath(path))
