@@ -244,10 +244,8 @@ def test_run_verify_output_fobjs_partial_line(params: CommonTestParamsTypedDict)
     """
 
     pman = params["pman"]
-
-    # Over SSH, full lines that arrive together with the PID line are not written to the output
-    # file objects, so the command prints only lines without the newline.
-    cmd = "printf out; printf err >&2"
+    cmd = "printf 'out1\\nout2'; printf 'err1\\nerr2' >&2"
+    expected = ("out1\nout2", "err1\nerr2")
 
     for capture_output in (False, True):
         fobjs = (io.StringIO(), io.StringIO())
@@ -255,11 +253,11 @@ def test_run_verify_output_fobjs_partial_line(params: CommonTestParamsTypedDict)
                                          output_fobjs=fobjs)
 
         written = (fobjs[0].getvalue(), fobjs[1].getvalue())
-        assert written == ("out", "err"), \
+        assert written == expected, \
                f"Bad output written with capture_output={capture_output}: {written}"
 
         if capture_output:
-            assert (stdout, stderr) == ("out", "err"), f"Bad captured output: {(stdout, stderr)}"
+            assert (stdout, stderr) == expected, f"Bad captured output: {(stdout, stderr)}"
 
 def test_run_verify_cwd(params: CommonTestParamsTypedDict):
     """Test the 'cwd' argument of the 'run_verify()' method."""

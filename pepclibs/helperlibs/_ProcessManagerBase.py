@@ -162,6 +162,10 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         # The last partial lines of the stdout and stderr streams of the process.
         self._partial = ["", ""]
 
+        # The lines in 'self._output' that were not written to output file objects yet. The next
+        # 'wait()' call writes them to the output file objects it gets.
+        self._unechoed: list[list[str]] = [[], []]
+
         # The threads fetching data from the stdout/stderr streams of the process.
         self._threads: list[threading.Thread | None] = [None, None]
 
@@ -189,6 +193,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         self._threads_exit = False
         self._output = [[], []]
         self._partial = ["", ""]
+        self._unechoed = [[], []]
 
     def close(self):
         """
@@ -625,6 +630,13 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                     self._threads[streamid] = thread
         else:
             self._dbg("ProcessBase.wait(): Queue is empty: %s", self._queue.empty())
+
+        for streamid in (0, 1):
+            fobj = output_fobjs[streamid]
+            if fobj is not None and self._unechoed[streamid]:
+                fobj.write("".join(self._unechoed[streamid]))
+                fobj.flush()
+            self._unechoed[streamid] = []
 
         output = self._wait(timeout=timeout, capture_output=capture_output,
                             output_fobjs=output_fobjs, lines=lines)

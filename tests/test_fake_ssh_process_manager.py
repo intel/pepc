@@ -582,13 +582,12 @@ def test_local_output_fobjs_partial_line():
 
 def test_ssh_output_fobjs_partial_line(tmp_path: Path):
     """
-    Test that 'SSHProcessManager' writes the last output line without the newline to the output
-    file objects.
+    Test that 'SSHProcessManager' writes all the output to the output file objects, including the
+    lines read together with the PID line and the last line without the newline.
     """
 
-    # Full lines that arrive together with the PID line are not written to the output file objects,
-    # so the fake command prints only lines without the newline.
-    exec_output = (b"out", b"err")
+    # The fake server sends the output together with the PID line.
+    exec_output = (b"out1\nout2", b"err1\nerr2")
     with _FakeSSHServer.FakeSSHServer(exec_output=exec_output) as server, \
          _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
-        _check_partial_line_output(pman, "true", ("out", "err"))
+        _check_partial_line_output(pman, "true", ("out1\nout2", "err1\nerr2"))

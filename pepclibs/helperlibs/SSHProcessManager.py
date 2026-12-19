@@ -679,6 +679,10 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         # decrement the lines counter.
         self._lines_cnt[0] -= 1
 
+        # The process output read together with the PID line was not written to the output file
+        # objects, which the user passes only to the next 'wait()' call.
+        self._unechoed = [list(self._output[0]), list(self._output[1])]
+
         if len(pid) > 128:
             raise Error(f"Received too long and probably bogus PID: {pid}{msg}")
         if not Trivial.is_int(pid):
