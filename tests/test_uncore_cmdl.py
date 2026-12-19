@@ -15,6 +15,7 @@ import typing
 from types import MappingProxyType
 
 import pytest
+import yaml
 
 from pepclibs import CPUInfo, CPUOnline, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import Trivial
@@ -436,3 +437,43 @@ def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
            f"No permission denied message in the output:\n{output}"
     assert "No uncore properties supported" not in output, \
            f"Unexpected 'not supported' message in the output:\n{output}"
+
+def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch,
+                                           capfd: pytest.CaptureFixture[str]):
+    """
+    Test that 'pepc uncore info --yaml' prints only YAML data when some properties cannot be read
+    because of denied permissions.
+    """
+
+    denied_pname = "max_freq"
+
+    for method in ("get_prop_cpus", "get_prop_dies", "get_prop_packages", "get_prop_global"):
+        orig = getattr(Uncore.Uncore, method)
+
+        def _deny(self: Uncore.Uncore, pname: str, *args, _orig=orig, **kwargs):
+            """Fail reading the 'denied_pname' property with a permission error."""
+
+            if pname == denied_pname:
+                raise ErrorPermissionDenied("Permission denied")
+            return _orig(self, pname, *args, **kwargs)
+
+        monkeypatch.setattr(Uncore.Uncore, method, _deny)
+
+    # The YAML data goes directly to 'sys.stdout', and the log messages go to the captured logger
+    # streams. Concatenate them in this order to reproduce the real standard output.
+    with _TestsCommon.get_pman("emulation:spr1") as pman:
+        capfd.readouterr()
+        log_stdout, log_stderr = _TestsPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
+                                                                capture_output=True)
+        stdout = capfd.readouterr().out + log_stdout
+
+    # A note line with ': ' parses as an extra key, so check that every key is a property.
+    data = yaml.safe_load(stdout)
+    assert isinstance(data, dict) and data and denied_pname not in data, \
+           f"Bad YAML output:\n{stdout}"
+    for key, val in data.items():
+        assert isinstance(val, dict) and "values" in val, \
+               f"Bad YAML output key '{key}':\n{stdout}"
+
+    output = stdout + log_stderr
+    assert "not shown" not in output, f"Unexpected 'not shown' message in the output:\n{output}"

@@ -62,7 +62,8 @@ def pstates_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         stack.enter_context(optar)
 
         printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
-        _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "P-states", pman)
+        if not cmdl["yaml"]:
+            _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "P-states", pman)
 
 def pstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """

@@ -60,7 +60,8 @@ def pmqos_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         stack.enter_context(optar)
 
         printed = pprinter.print_props_info(cmdl["oargs"], optar)
-        _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "PM QoS", pman)
+        if not cmdl["yaml"]:
+            _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "PM QoS", pman)
 
 def pmqos_config_command(args: argparse.Namespace, pman: ProcessManagerType):
     """
