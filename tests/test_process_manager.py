@@ -1597,6 +1597,12 @@ def test_abspath(params: CommonTestParamsTypedDict):
     with pytest.raises(ErrorNotFound):
         pman.abspath(bogus_path)
 
+    # A symlink loop does not exist either.
+    loop_path = tmpdir / "loop"
+    pman.run_verify(f"ln -s -- loop {shlex.quote(str(loop_path))}")
+    with pytest.raises(ErrorNotFound):
+        pman.abspath(loop_path)
+
 def test_no_trailing_newline(params: CommonTestParamsTypedDict):
     """Test that 'run_verify(join=False)' captures the last line without a trailing newline."""
 

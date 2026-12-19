@@ -2301,7 +2301,7 @@ except OSError as err:
         """Refer to 'ProcessManagerBase.abspath()'."""
 
         python_path = self.get_python_path()
-        script = f"from pathlib import Path; print(Path({str(path)!r}).resolve())"
+        script = f"import os; print(os.path.realpath({str(path)!r}))"
         cmd = f"{python_path} -c {shlex.quote(script)}"
         stdout, _ = self.run_verify(cmd)
 

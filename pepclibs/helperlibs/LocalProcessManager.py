@@ -709,7 +709,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """Refer to 'ProcessManagerBase.abspath()'."""
 
         try:
-            rpath = Path(path).resolve()
+            rpath = Trivial.realpath(path)
         except OSError as err:
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to get real path for '{path}':\n{msg}") from err
