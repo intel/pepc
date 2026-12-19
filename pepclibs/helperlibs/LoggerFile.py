@@ -45,13 +45,14 @@ class LoggerFile(IO[str]):
     and 'fileno()' methods raise 'io.UnsupportedOperation'.
 
     Examples:
-        - Route command stdout to the logger at INFO level and stderr at WARNING level:
-            stdout_fobj = LoggerFile(Logging.INFO)
-            stderr_fobj = LoggerFile(Logging.WARNING)
-            pman.run_verify(cmd, output_fobjs=(stdout_fobj, stderr_fobj))
+        - Route command stdout to the logger at INFO level and stderr at WARNING level. Close the
+          objects, for example with 'with', to log the last line if it has no newline:
+            with LoggerFile(Logging.INFO) as stdout_fobj, \
+                 LoggerFile(Logging.WARNING) as stderr_fobj:
+                pman.run_verify(cmd, output_fobjs=(stdout_fobj, stderr_fobj))
         - Add a prefix to distinguish the command output from other log messages:
-            fobj = LoggerFile(Logging.DEBUG, prefix="[my command] ")
-            pman.run_verify(cmd, output_fobjs=(fobj, None))
+            with LoggerFile(Logging.DEBUG, prefix="[my command] ") as fobj:
+                pman.run_verify(cmd, output_fobjs=(fobj, None))
     """
 
     @property

@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import logging
 import stat
 import subprocess
 import sys
@@ -18,13 +19,14 @@ from pathlib import Path
 
 import pytest
 
+from pepclibs.helperlibs import LocalProcessManager, Logging
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import InstallPepc, PythonPrjInstaller
 from tests import _TestsCommon
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator
-    from typing import Final
+    from collections.abc import Generator, Sequence
+    from typing import IO, Final
 
     from tests._TestsCommon import CommonTestParamsTypedDict
 
@@ -261,3 +263,49 @@ def test_standalone_site_packages(tmp_path: Path, lib64_symlink: bool):
            f"{result.stderr.decode()}"
     assert result.stdout.decode().split() == ["purepkg", "platpkg"], \
            f"Unexpected standalone 'tool' output: {result.stdout.decode()}"
+
+def test_install_logs_last_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                caplog: pytest.LogCaptureFixture):
+    """
+    Verify that 'install()' with logging enabled logs the last 'rsync' and 'pip' output line, which
+    does not end with a newline.
+
+    Args:
+        tmp_path: The pytest temporary directory for the installation sources and path.
+        monkeypatch: The pytest monkeypatch fixture.
+        caplog: The pytest log capture fixture.
+    """
+
+    def _write_output(output_fobjs: Sequence[IO[str] | None]):
+        """Write output without a newline at the end to the output file objects."""
+
+        for fobj in output_fobjs:
+            assert fobj is not None
+            fobj.write("first line\nlast line")
+
+    def _rsync(*_args, output_fobjs: Sequence[IO[str] | None] = (None, None), **_kwargs):
+        """Fake 'rsync()': only write output."""
+
+        _write_output(output_fobjs)
+
+    def _run_verify(*_args, output_fobjs: Sequence[IO[str] | None] = (None, None),
+                    **_kwargs) -> tuple[str, str]:
+        """Fake 'run_verify()': only write output."""
+
+        _write_output(output_fobjs)
+        return "", ""
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        monkeypatch.setattr(pman, "rsync", _rsync)
+        monkeypatch.setattr(pman, "run_verify", _run_verify)
+
+        with caplog.at_level(logging.INFO, logger=f"{Logging.MAIN_LOGGER_NAME}.pepc"), \
+             PythonPrjInstaller.PythonPrjInstaller("tool", str(tmp_path), pman=pman,
+                                                   install_path=tmp_path / "venv",
+                                                   logging=True) as installer:
+            installer.install()
+
+    messages = [record.getMessage() for record in caplog.records]
+    for tool in ("rsync", "pip"):
+        line = f"  [{tool}] last line"
+        assert messages.count(line) == 2, f"'{line}' was not logged twice:\n{messages}"

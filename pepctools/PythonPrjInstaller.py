@@ -24,6 +24,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import stat
 import typing
@@ -226,14 +227,14 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
         cmd = f"python3 -m venv '{self.install_path}' && " \
               f"'{self.install_path}/bin/python3' -m pip install --upgrade '{src}'"
 
-        output_fobjs: tuple[IO | None, IO | None]
-        if self._logging:
-            pfx = "  [pip] "
-            output_fobjs = (LoggerFile.LoggerFile(prefix=pfx), LoggerFile.LoggerFile(prefix=pfx))
-        else:
-            output_fobjs = (None, None)
+        output_fobjs: tuple[IO | None, IO | None] = (None, None)
+        with contextlib.ExitStack() as stack:
+            if self._logging:
+                pfx = "  [pip] "
+                output_fobjs = (stack.enter_context(LoggerFile.LoggerFile(prefix=pfx)),
+                                stack.enter_context(LoggerFile.LoggerFile(prefix=pfx)))
 
-        self._pman.run_verify(cmd, output_fobjs=output_fobjs)
+            self._pman.run_verify(cmd, output_fobjs=output_fobjs)
 
     def create_rc_file(self, argcomplete_tools: Sequence[str] = ()) -> Path:
         """
@@ -384,21 +385,21 @@ export MANPATH="$MANPATH:$($VENV_BIN/{self._prjname} --print-man-path)"
                 # Exclude unnecessary directories and files.
                 all_excludes = ("**/*.pyc", "__pycache__", "build", "*.egg-info") + tuple(exclude)
 
-                output_fobjs: tuple[IO | None, IO | None]
-                if self._logging:
-                    pfx = "  [rsync] "
-                    output_fobjs = (LoggerFile.LoggerFile(prefix=pfx),
-                                    LoggerFile.LoggerFile(prefix=pfx))
-                    opts = ProcessManager.DEFAULT_RSYNC_OPTS + " -v"
-                else:
-                    output_fobjs = (None, None)
-                    opts = ProcessManager.DEFAULT_RSYNC_OPTS
+                output_fobjs: tuple[IO | None, IO | None] = (None, None)
+                opts = ProcessManager.DEFAULT_RSYNC_OPTS
+                with contextlib.ExitStack() as stack:
+                    if self._logging:
+                        pfx = "  [rsync] "
+                        output_fobjs = (stack.enter_context(LoggerFile.LoggerFile(prefix=pfx)),
+                                        stack.enter_context(LoggerFile.LoggerFile(prefix=pfx)))
+                        opts += " -v"
 
-                # Use trailing slash on 'src' so rsync copies the directory's contents into
-                # 'target_src_path', not the directory itself (which would create a subdirectory).
-                self._pman.rsync(str(self._src_path) + "/", target_src_path, opts=opts,
-                                 remotesrc=False, remotedst=self._pman.is_remote,
-                                 exclude=all_excludes, output_fobjs=output_fobjs)
+                    # Use trailing slash on 'src' so rsync copies the directory's contents into
+                    # 'target_src_path', not the directory itself (which would create a
+                    # subdirectory).
+                    self._pman.rsync(str(self._src_path) + "/", target_src_path, opts=opts,
+                                     remotesrc=False, remotedst=self._pman.is_remote,
+                                     exclude=all_excludes, output_fobjs=output_fobjs)
 
             self._run_installation(target_src_path)
         finally:
