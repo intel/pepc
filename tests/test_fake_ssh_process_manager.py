@@ -573,6 +573,9 @@ def _check_partial_line_output(pman: ProcessManagerType,
 
         if capture_output:
             assert (stdout, stderr) == expected, f"Bad captured output: {(stdout, stderr)}"
+        else:
+            assert (stdout, stderr) == ("", ""), \
+                   f"Output returned with capture_output=False: {(stdout, stderr)}"
 
 def test_local_output_fobjs_partial_line():
     """

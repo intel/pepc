@@ -678,6 +678,10 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             # pylint: disable=protected-access
             raise self.pman._command_not_found(self.cmd, errmsg=errmsg)
 
+        if not capture_output:
+            # Buffered lines and the partial last line are kept regardless of 'capture_output'.
+            output = [[], []]
+
         if self._process_is_done():
             exitcode = self.exitcode
         else:

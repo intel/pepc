@@ -258,6 +258,9 @@ def test_run_verify_output_fobjs_partial_line(params: CommonTestParamsTypedDict)
 
         if capture_output:
             assert (stdout, stderr) == expected, f"Bad captured output: {(stdout, stderr)}"
+        else:
+            assert (stdout, stderr) == ("", ""), \
+                   f"Output returned with capture_output=False: {(stdout, stderr)}"
 
 def test_run_verify_cwd(params: CommonTestParamsTypedDict):
     """Test the 'cwd' argument of the 'run_verify()' method."""
