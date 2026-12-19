@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import io
 import logging
 import os
 import shlex
@@ -235,6 +236,30 @@ def test_run_verify_output_fobjs(params: CommonTestParamsTypedDict, tmp_path: Pa
         assert sorted(stdout.splitlines()) == ["1: hello", "1: hello-x",
                                                "2: world", "2: world-x"]
         assert stderr == ""
+
+def test_run_verify_output_fobjs_partial_line(params: CommonTestParamsTypedDict):
+    """
+    Test that 'run_verify()' writes the output that does not end with a newline to the output file
+    objects.
+    """
+
+    pman = params["pman"]
+
+    # Over SSH, full lines that arrive together with the PID line are not written to the output
+    # file objects, so the command prints only lines without the newline.
+    cmd = "printf out; printf err >&2"
+
+    for capture_output in (False, True):
+        fobjs = (io.StringIO(), io.StringIO())
+        stdout, stderr = pman.run_verify(cmd, timeout=_TIMEOUT, capture_output=capture_output,
+                                         output_fobjs=fobjs)
+
+        written = (fobjs[0].getvalue(), fobjs[1].getvalue())
+        assert written == ("out", "err"), \
+               f"Bad output written with capture_output={capture_output}: {written}"
+
+        if capture_output:
+            assert (stdout, stderr) == ("out", "err"), f"Bad captured output: {(stdout, stderr)}"
 
 def test_run_verify_cwd(params: CommonTestParamsTypedDict):
     """Test the 'cwd' argument of the 'run_verify()' method."""

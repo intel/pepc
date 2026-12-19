@@ -641,12 +641,18 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         if self._process_is_done():
             exitcode = self.exitcode
-            if self._partial[0]:
-                output[0].append(self._partial[0])
-                self._partial[0] = ""
-            if self._partial[1]:
-                output[1].append(self._partial[1])
-                self._partial[1] = ""
+            for streamid in (0, 1):
+                partial = self._partial[streamid]
+                if not partial:
+                    continue
+
+                output[streamid].append(partial)
+                self._partial[streamid] = ""
+
+                fobj = output_fobjs[streamid]
+                if fobj is not None:
+                    fobj.write(partial)
+                    fobj.flush()
         else:
             exitcode = None
 

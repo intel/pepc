@@ -12,6 +12,7 @@ paramiko objects, and the fake SSH server, and do not need a host.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import shlex
@@ -43,6 +44,8 @@ from tests import _FakeSSHServer
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
     from typing import Any, Final
+
+    from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
 # The SSH options disabling prompts and host key verification.
 _NONINTERACTIVE_OPTS: Final = ("-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no",
@@ -543,3 +546,49 @@ def test_ssh_intsh_stdin(tmp_path: Path):
             proc.write_stdin(b"line 1\n")
         with pytest.raises(ErrorNotSupported):
             proc.close_stdin()
+
+def _check_partial_line_output(pman: ProcessManagerType, cmd: str, expected: tuple[str, str]):
+    """
+    Run a command whose stdout and stderr output do not end with a newline, and check that the
+    output file objects get all the output, and that the captured output is the same.
+
+    Args:
+        pman: The process manager to run the command with.
+        cmd: The command to run.
+        expected: The expected stdout and stderr output of the command.
+    """
+
+    for capture_output in (False, True):
+        fobjs = (io.StringIO(), io.StringIO())
+        stdout, stderr, _ = pman.run(cmd, capture_output=capture_output, output_fobjs=fobjs,
+                                     intsh=False)
+
+        written = (fobjs[0].getvalue(), fobjs[1].getvalue())
+        assert written == expected, \
+               f"Bad output written with capture_output={capture_output}: {written}"
+
+        if capture_output:
+            assert (stdout, stderr) == expected, f"Bad captured output: {(stdout, stderr)}"
+
+def test_local_output_fobjs_partial_line():
+    """
+    Test that 'LocalProcessManager' writes the last output line without the newline to the output
+    file objects.
+    """
+
+    cmd = "printf 'out1\\nout2'; printf 'err1\\nerr2' >&2"
+    with LocalProcessManager.LocalProcessManager() as pman:
+        _check_partial_line_output(pman, cmd, ("out1\nout2", "err1\nerr2"))
+
+def test_ssh_output_fobjs_partial_line(tmp_path: Path):
+    """
+    Test that 'SSHProcessManager' writes the last output line without the newline to the output
+    file objects.
+    """
+
+    # Full lines that arrive together with the PID line are not written to the output file objects,
+    # so the fake command prints only lines without the newline.
+    exec_output = (b"out", b"err")
+    with _FakeSSHServer.FakeSSHServer(exec_output=exec_output) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        _check_partial_line_output(pman, "true", ("out", "err"))
