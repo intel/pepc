@@ -144,3 +144,12 @@ def test_force_color():
 
     assert _ANSI_COLOR_REGEX.search(stdout + stderr), \
            "Expected ANSI color codes in non-TTY output with '--force-color'"
+
+def test_no_color_after_force_color():
+    """Test that '--force-color' in one run does not enable ANSI color codes in the next run."""
+
+    _run(options="--force-color -d", capture_output=True)
+    stdout, stderr = _run(options="-d", capture_output=True)
+
+    assert not _ANSI_COLOR_REGEX.search(stdout + stderr), \
+           "Expected no ANSI color codes in non-TTY output after a '--force-color' run"

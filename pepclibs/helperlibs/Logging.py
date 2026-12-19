@@ -384,7 +384,7 @@ class Logger(logging.Logger):
         self.handlers = []
         self._formatters = []
 
-        formatter = _MyFormatter(prefix=self.prefix, colors=self._colors)
+        formatter = _MyFormatter(prefix=self.prefix, colors=self._colors if colored else {})
         self._formatters.append(formatter)
 
         stream_handler = logging.StreamHandler(info_stream)
