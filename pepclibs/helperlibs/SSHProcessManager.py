@@ -564,6 +564,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("SSHProcess._wait_intsh(): Stop waiting for the process: Timeout")
                 break
 
+        self._flush_partial_lines(output_fobjs)
         result = self._get_lines_to_return(lines)
 
         if self._process_is_done():
@@ -632,6 +633,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("SSHProcess._wait_nointsh(): Stop waiting for the process: Timeout")
                 break
 
+        self._flush_partial_lines(output_fobjs)
         return self._get_lines_to_return(lines)
 
     def _wait(self,

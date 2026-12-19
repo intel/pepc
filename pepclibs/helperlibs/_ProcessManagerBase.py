@@ -423,6 +423,32 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         return all(result)
 
+    def _flush_partial_lines(self, output_fobjs: Sequence[IO[str] | None]) -> None:
+        """
+        If the process exited and all its output was read, move the partial last lines (output
+        without a trailing newline) to the output buffer, and write them to the output file objects.
+
+        Args:
+            output_fobjs: Tuple of file objects for writing the partial lines, one for each stream
+                          (do not write if 'None').
+        """
+
+        if self.exitcode is None or (self._queue and not self._queue.empty()):
+            return
+
+        for streamid in (0, 1):
+            partial = self._partial[streamid]
+            if not partial:
+                continue
+
+            self._partial[streamid] = ""
+            self._output[streamid].append(partial)
+
+            fobj = output_fobjs[streamid]
+            if fobj is not None:
+                fobj.write(partial)
+                fobj.flush()
+
     def _get_lines_to_return(self, lines: tuple[int, int]) -> list[list[str]]:
         """
         Fetch the portion of captured output to return to the user, and which portion should stay in
@@ -492,7 +518,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
         Wait for the process to complete and optionally capture its output.
 
-        Implement the 'wait()' method, the matching arguments are similar.
+        Implement the 'wait()' method, the matching arguments are similar. Once the process exited
+        and all its output was read, include the partial last lines with '_flush_partial_lines()'.
 
         Args:
             timeout: Maximum time to wait for the process to complete. If 0, wait indefinitely.
@@ -653,18 +680,6 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         if self._process_is_done():
             exitcode = self.exitcode
-            for streamid in (0, 1):
-                partial = self._partial[streamid]
-                if not partial:
-                    continue
-
-                output[streamid].append(partial)
-                self._partial[streamid] = ""
-
-                fobj = output_fobjs[streamid]
-                if fobj is not None:
-                    fobj.write(partial)
-                    fobj.flush()
         else:
             exitcode = None
 

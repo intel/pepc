@@ -29,6 +29,7 @@ Public constants overview.
 from __future__ import annotations
 
 import contextlib
+import re
 import socket
 import threading
 import typing
@@ -47,6 +48,10 @@ LINES_DATA: Final = b"line 1\nline 2\nline 3\n"
 
 # The default stdout and stderr data of the fake commands.
 _EXEC_OUTPUT: Final = (b"", b"The fake SSH server does not run commands\n")
+
+# Matches the 'printf' commands printing the interactive shell markers. Group 1 is the exit code
+# format, "%d" for stdout or the fake exit code for stderr, group 2 is the marker.
+_MARKER_PRINTF_REGEX: Final = re.compile(rb'printf "%s, (%d|\d+) ---" "(--- [0-9a-f]+)"')
 
 class _SFTPHandle(paramiko.SFTPHandle):
     """An SFTP file handle of the test SFTP server."""
@@ -141,7 +146,8 @@ class _ServerInterface(paramiko.ServerInterface):
                  exit_signal: str = "",
                  hang_cmds: int = 0,
                  intsh: bool = False,
-                 exec_output: tuple[bytes, bytes] = _EXEC_OUTPUT):
+                 exec_output: tuple[bytes, bytes] = _EXEC_OUTPUT,
+                 intsh_output: tuple[bytes, ...] = ()):
         """
         Initialize a class instance.
 
@@ -154,6 +160,7 @@ class _ServerInterface(paramiko.ServerInterface):
             hang_cmds: Same as in 'FakeSSHServer.__init__()'.
             intsh: Same as in 'FakeSSHServer.__init__()'.
             exec_output: Same as in 'FakeSSHServer.__init__()'.
+            intsh_output: Same as in 'FakeSSHServer.__init__()'.
         """
 
         self._unfreeze = unfreeze
@@ -163,6 +170,7 @@ class _ServerInterface(paramiko.ServerInterface):
         self._hang_cmds = hang_cmds
         self._intsh = intsh
         self._exec_output = exec_output
+        self._intsh_output = intsh_output
 
         # The sockets of the tunnels to the loopback interface, by channel ID.
         self.tunnel_socks: dict[int, socket.socket] = {}
@@ -231,23 +239,45 @@ class _ServerInterface(paramiko.ServerInterface):
         send_user_message = getattr(channel.transport, "_send_user_message")  # noqa: B009
         send_user_message(msg)
 
-    @staticmethod
-    def _run_intsh(channel: paramiko.Channel) -> None:
+    def _run_intsh(self, channel: paramiko.Channel) -> None:
         """
-        Fake an interactive shell: print a fake PID for every command line, and never finish the
-        commands.
+        Fake an interactive shell. If 'intsh_output' is empty, print a fake PID for every command
+        line and never finish the commands. Otherwise, finish every command: send the fake PID
+        line, the 'intsh_output' stdout data and the stdout marker in one chunk, and the
+        'intsh_output' stderr data and the stderr marker in another.
 
         Args:
             channel: The channel of the interactive shell.
         """
 
+        buf = b""
         try:
             while True:
                 data = channel.recv(65536)
                 if not data:
                     return
-                for _ in range(data.count(b"\n")):
-                    channel.sendall(b"1\n")
+
+                if not self._intsh_output:
+                    for _ in range(data.count(b"\n")):
+                        channel.sendall(b"1\n")
+                    continue
+
+                # A command may span several lines, it ends with the line printing the markers.
+                buf += data
+                while True:
+                    matches = list(_MARKER_PRINTF_REGEX.finditer(buf))
+                    if len(matches) < 2:
+                        break
+                    end = buf.find(b"\n", matches[1].end())
+                    if end < 0:
+                        break
+                    buf = buf[end + 1:]
+
+                    stdout, stderr = self._intsh_output
+                    marker = matches[0].group(2)
+                    fake_exitcode = matches[1].group(1)
+                    channel.sendall(b"1\n" + stdout + marker + b", 0 ---")
+                    channel.sendall_stderr(stderr + marker + b", " + fake_exitcode + b" ---")
         except (OSError, EOFError):
             return
 
@@ -311,7 +341,8 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
                  exit_signal: str = "",
                  hang_cmds: int = 0,
                  intsh: bool = False,
-                 exec_output: tuple[bytes, bytes] = _EXEC_OUTPUT):
+                 exec_output: tuple[bytes, bytes] = _EXEC_OUTPUT,
+                 intsh_output: tuple[bytes, ...] = ()):
         """
         Initialize a class instance and start the server on a free port of the loopback interface.
 
@@ -321,9 +352,12 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
                          exit code 1. The signal name has no "SIG" prefix, for example "KILL".
             hang_cmds: The number of first commands that hang, never sending an exit status.
             intsh: If True, run the 'sh -s' command as a fake interactive shell, which prints a
-                   fake PID for every command and never finishes the commands.
+                   fake PID for every command and never finishes the commands, unless
+                   'intsh_output' is given.
             exec_output: The stdout and stderr data every command prints after the fake PID. By
                          default, an error message on stderr.
+            intsh_output: If not empty, the stdout and stderr data the fake interactive shell
+                          prints for every command, then it finishes the command with exit code 0.
         """
 
         # The event that ends all freezes.
@@ -338,6 +372,7 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         self._hang_cmds = hang_cmds
         self._intsh = intsh
         self._exec_output = exec_output
+        self._intsh_output = intsh_output
         self._transport: paramiko.Transport | None = None
         self._key = paramiko.RSAKey.generate(2048)
 
@@ -415,7 +450,8 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         unfreeze = self.unfreeze if self._freeze_subsystem else None
         server = _ServerInterface(unfreeze, self.exec_cmds, self.exec_chans,
                                   exit_signal=self._exit_signal, hang_cmds=self._hang_cmds,
-                                  intsh=self._intsh, exec_output=self._exec_output)
+                                  intsh=self._intsh, exec_output=self._exec_output,
+                                  intsh_output=self._intsh_output)
         transport.start_server(server=server)
 
         while transport.is_active():

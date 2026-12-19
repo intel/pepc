@@ -547,7 +547,10 @@ def test_ssh_intsh_stdin(tmp_path: Path):
         with pytest.raises(ErrorNotSupported):
             proc.close_stdin()
 
-def _check_partial_line_output(pman: ProcessManagerType, cmd: str, expected: tuple[str, str]):
+def _check_partial_line_output(pman: ProcessManagerType,
+                               cmd: str,
+                               expected: tuple[str, str],
+                               intsh: bool = False):
     """
     Run a command whose stdout and stderr output do not end with a newline, and check that the
     output file objects get all the output, and that the captured output is the same.
@@ -556,12 +559,13 @@ def _check_partial_line_output(pman: ProcessManagerType, cmd: str, expected: tup
         pman: The process manager to run the command with.
         cmd: The command to run.
         expected: The expected stdout and stderr output of the command.
+        intsh: Whether to run the command in the interactive shell.
     """
 
     for capture_output in (False, True):
         fobjs = (io.StringIO(), io.StringIO())
         stdout, stderr, _ = pman.run(cmd, capture_output=capture_output, output_fobjs=fobjs,
-                                     intsh=False)
+                                     intsh=intsh)
 
         written = (fobjs[0].getvalue(), fobjs[1].getvalue())
         assert written == expected, \
@@ -591,3 +595,14 @@ def test_ssh_output_fobjs_partial_line(tmp_path: Path):
     with _FakeSSHServer.FakeSSHServer(exec_output=exec_output) as server, \
          _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         _check_partial_line_output(pman, "true", ("out1\nout2", "err1\nerr2"))
+
+def test_ssh_intsh_partial_line(tmp_path: Path):
+    """
+    Test that an interactive shell command succeeds and returns all the output when the PID line,
+    the output without a newline, and the marker arrive in one chunk.
+    """
+
+    intsh_output = (b"out", b"err")
+    with _FakeSSHServer.FakeSSHServer(intsh=True, intsh_output=intsh_output) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        _check_partial_line_output(pman, "true", ("out", "err"), intsh=True)
