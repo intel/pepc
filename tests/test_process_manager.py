@@ -1603,6 +1603,8 @@ def test_abspath(params: CommonTestParamsTypedDict):
     with pytest.raises(ErrorNotFound):
         pman.abspath(loop_path)
 
+    pman.rmtree(tmpdir)
+
 def test_no_trailing_newline(params: CommonTestParamsTypedDict):
     """Test that 'run_verify(join=False)' captures the last line without a trailing newline."""
 
