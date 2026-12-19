@@ -148,8 +148,8 @@ def run_tool(tool: ModuleType,
                 saved_debug_module_names = log.debug_module_names
 
                 # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
-                log.configure(prefix=toolname, argv=argv, info_stream=stdout_buf,
-                              error_stream=stderr_buf)
+                log.configure(prefix=toolname, info_stream=stdout_buf, error_stream=stderr_buf,
+                              argv=argv)
 
                 stack.enter_context(contextlib.redirect_stdout(stdout_buf))
                 stack.enter_context(contextlib.redirect_stderr(stderr_buf))
