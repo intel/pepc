@@ -221,7 +221,10 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
         if dataset == _NO_DATASET:
             metafunc.parametrize("hostspec", ["localhost"], scope="module")
         else:
-            pytest.skip("No-emulation tests do not run with emulation datasets.")
+            # Do not call 'pytest.skip()' here, it would skip the host-free tests of the module too.
+            mark = pytest.mark.skip(reason="No-emulation tests do not run with emulation datasets.")
+            metafunc.parametrize("hostspec", [pytest.param("emulation", marks=mark)],
+                                 scope="module")
     else:
         # Either explicitly requested emulation or the no-option case for an emulation-capable
         # test.
