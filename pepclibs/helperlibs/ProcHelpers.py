@@ -17,6 +17,7 @@ Public functions overview.
     - 'get_argv()' - return the command line arguments of a process.
     - 'get_io_counters()' - return the I/O counters of a process.
     - 'get_wait_state()' - return what a process waits for.
+    - 'get_start_time()' - return the start time of a process.
 
 Public types overview.
 
@@ -648,3 +649,49 @@ def get_wait_state(pid: int,
 
     wait_state: ProcWaitStateTypedDict = {"state": state, "wchan": wchan, "stack": stack}
     return wait_state
+
+def get_start_time(pid: int, pman: ProcessManagerType | None = None) -> int:
+    """
+    Return the start time of a process.
+
+    Args:
+        pid: The process PID.
+        pman: The process manager object for the host the process runs on. Use the local host by
+              default.
+
+    Returns:
+        The start time of the process in clock ticks since boot, from field 22 of
+        '/proc/<pid>/stat'.
+
+    Raises:
+        ErrorNotFound: The process does not exist.
+        ErrorPermissionDenied: No permissions to read '/proc/<pid>/stat', for example with the
+                               'hidepid=1' mount option of '/proc'.
+        ErrorBadFormat: The contents of '/proc/<pid>/stat' are malformed.
+
+    Notes:
+        - The start time and the PID together identify a process, because the kernel may reuse the
+          PID after the process exits. The start time is comparable only within one boot of the
+          host.
+    """
+
+    with ProcessManager.pman_or_local(pman) as wpman:
+        stat = _read_proc_file(pid, "stat", wpman)
+        hostmsg = wpman.hostmsg
+
+    # The line starts with the PID (field 1) and the command name in parentheses (field 2). The
+    # command name may contain spaces and parentheses, so split the line after the last ')'. The
+    # remaining fields start with field 3, so field 22 has index 19.
+    #
+    # For example, process 1234 with command name "a) b" has the following line:
+    #
+    #   1234 (a) b) S 1 1234 ...
+    #
+    # Field 1 is "1234", field 2 is "(a) b)", field 3 is "S", and field 4 is "1".
+    _, sep, rest = stat.rpartition(")")
+    fields = rest.split()
+    if not sep or len(fields) < 20:
+        raise ErrorBadFormat(f"Bad contents of '/proc/{pid}/stat'{hostmsg}:\n{stat}")
+
+    what = f"start time in '/proc/{pid}/stat'{hostmsg}"
+    return Trivial.str_to_int(fields[19], base=10, what=what)

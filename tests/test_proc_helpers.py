@@ -794,6 +794,45 @@ def test_get_wait_state_zombie(params: _TestParamsTypedDict, secs: int):
         assert wait_state == expected, \
                f"Bad wait state of a zombie with su={su}: {wait_state}, expected {expected}"
 
+# Fields 3 to 21 of '/proc/<pid>/stat' for the 'get_start_time()' tests.
+_STAT_FIELDS_3_21: Final = "S 1 100 100 0 -1 4194560 90 0 0 0 0 0 0 0 20 0 1 0"
+
+def test_get_start_time_parse():
+    """Test that 'get_start_time()' parses '/proc/<pid>/stat' and reports bad contents."""
+
+    files = {"/proc/1/stat": f"1 (sleep) {_STAT_FIELDS_3_21} 123456 8478720 180\n",
+             "/proc/2/stat": f"2 ((a) b (c)) {_STAT_FIELDS_3_21} 654321 8478720 180\n",
+             "/proc/3/stat": f"3 sleep {_STAT_FIELDS_3_21} 123456 8478720 180\n",
+             "/proc/4/stat": f"4 (sleep) {_STAT_FIELDS_3_21}\n",
+             "/proc/5/stat": f"5 (sleep) {_STAT_FIELDS_3_21} 0x10 8478720 180\n"}
+
+    with _FakeProcProcessManager(files) as pman:
+        assert ProcHelpers.get_start_time(1, pman=pman) == 123456
+
+        # The command name of process 2 contains spaces and parentheses.
+        assert ProcHelpers.get_start_time(2, pman=pman) == 654321
+
+        with pytest.raises(ErrorBadFormat, match="Bad contents"):
+            ProcHelpers.get_start_time(3, pman=pman)
+
+        with pytest.raises(ErrorBadFormat, match="Bad contents"):
+            ProcHelpers.get_start_time(4, pman=pman)
+
+        with pytest.raises(ErrorBadFormat, match="start time.* '0x10'"):
+            ProcHelpers.get_start_time(5, pman=pman)
+
+        with pytest.raises(ErrorNotFound, match="Process 6 does not exist"):
+            ProcHelpers.get_start_time(6, pman=pman)
+
+def test_get_start_time():
+    """Test that 'get_start_time()' returns the same positive start time of the test process."""
+
+    pid = Trivial.get_pid()
+
+    start_time = ProcHelpers.get_start_time(pid)
+    assert start_time > 0, f"Bad start time {start_time} of the test process"
+    assert ProcHelpers.get_start_time(pid) == start_time
+
 def test_su_fake():
     """Test that the process helpers read the files that need superuser privileges with 'su'."""
 
