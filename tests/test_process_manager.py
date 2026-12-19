@@ -280,6 +280,21 @@ def test_wait_no_capture_partial_line(params: CommonTestParamsTypedDict):
             assert (res.stdout, res.exitcode) == ("", 0), \
                    f"Bad output or exit code {res} with intsh={intsh}"
 
+def test_wait_partial_line_stream_closed(params: CommonTestParamsTypedDict):
+    """
+    Test that 'wait()' returns the partial last line of a stream once the stream is closed, before
+    the process exits.
+    """
+
+    pman = params["pman"]
+
+    with pman.run_async("printf out; exec >&-; sleep 1", intsh=False) as proc:
+        res = proc.wait(timeout=_TIMEOUT, lines=(1, 0))
+        assert (res.stdout, res.exitcode) == ("out", None), f"Bad result {res}"
+
+        res = proc.wait(timeout=_TIMEOUT)
+        assert (res.stdout, res.exitcode) == ("", 0), f"Bad result {res}"
+
 def test_run_verify_cwd(params: CommonTestParamsTypedDict):
     """Test the 'cwd' argument of the 'run_verify()' method."""
 

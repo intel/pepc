@@ -439,28 +439,22 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         return all(result)
 
-    def _flush_partial_lines(self,
-                             capture_output: bool,
-                             output_fobjs: Sequence[IO[str] | None]) -> None:
+    def _flush_partial_line(self,
+                            streamid: int,
+                            capture_output: bool,
+                            output_fobjs: Sequence[IO[str] | None]) -> None:
         """
-        If the process exited and all its output was read, move the partial last lines (output
-        without a trailing newline) to the output buffer if 'capture_output' is True, and write them
-        to the output file objects.
+        Emit the partial last line (output without a trailing newline) of a stream that ended.
 
         Args:
-            capture_output: Whether to store the partial lines in the output buffer.
-            output_fobjs: Tuple of file objects for writing the partial lines, one for each stream
+            streamid: The stream ID that ended.
+            capture_output: Whether to store the partial line in the output buffer.
+            output_fobjs: Tuple of file objects for writing the partial line, one for each stream
                           (do not write if 'None').
         """
 
-        if self.exitcode is None or (self._queue and not self._queue.empty()):
-            return
-
-        for streamid in (0, 1):
-            partial = self._partial[streamid]
-            if not partial:
-                continue
-
+        partial = self._partial[streamid]
+        if partial:
             self._partial[streamid] = ""
             self._emit_lines(streamid, [partial], capture_output, output_fobjs)
 
@@ -533,8 +527,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         """
         Wait for the process to complete and optionally capture its output.
 
-        Implement the 'wait()' method, the matching arguments are similar. Once the process exited
-        and all its output was read, include the partial last lines with '_flush_partial_lines()'.
+        Implement the 'wait()' method, the matching arguments are similar. Once a stream ended,
+        include its partial last line with '_flush_partial_line()'.
 
         Args:
             timeout: Maximum time to wait for the process to complete. If 0, wait indefinitely.
@@ -599,8 +593,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                           of 'capture_output'.
             lines: The number of lines from stdout and stderr to wait for. A tuple where the first
                    element is the stdout line limit and the second is the stderr line limit. For
-                   example, 'lines=(1, 5)' will wait for one full line in stdout or five full lines
-                   in stderr (or wait until timeout, whatever happens first). Value 0 means
+                   example, 'lines=(1, 5)' will wait for one line in stdout or five lines in stderr
+                   (or wait until timeout, whatever happens first). The last line of a stream
+                   without a trailing newline counts once the stream ends. Value 0 means
                    "whatever is available". For example 'lines=(1, 0)' will wait for one line in
                    stdout any number of lines in stderr. Value -1 means "nothing". For example,
                    'lines=(-1, 2)' will wait for 2 lines in stderr and will collect all the

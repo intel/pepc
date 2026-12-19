@@ -239,6 +239,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
             else:
                 # One of the output streams closed.
                 self._dbg("LocalProcess._wait(): Stream %d closed", streamid)
+                self._flush_partial_line(streamid, capture_output, output_fobjs)
 
                 thread = self._threads[streamid]
                 self._threads[streamid] = None
@@ -261,7 +262,6 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("LocalProcess._wait(): Stop waiting for the process: Timeout")
                 break
 
-        self._flush_partial_lines(capture_output, output_fobjs)
         return self._get_lines_to_return(lines)
 
 class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):

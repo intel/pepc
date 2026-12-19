@@ -556,6 +556,9 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             if data is not None:
                 self._handle_queue_item(streamid, data, capture_output=capture_output,
                                         output_fobjs=output_fobjs)
+                if exitcode[streamid] is not None:
+                    # The marker ends the output of the command in this stream.
+                    self._flush_partial_line(streamid, capture_output, output_fobjs)
 
             if not timeout:
                 self._dbg(f"SSHProcess._wait_intsh(): Timeout is {timeout}, exit immediately")
@@ -564,7 +567,6 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("SSHProcess._wait_intsh(): Stop waiting for the process: Timeout")
                 break
 
-        self._flush_partial_lines(capture_output, output_fobjs)
         result = self._get_lines_to_return(lines)
 
         if self._process_is_done():
@@ -613,6 +615,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                                         output_fobjs=output_fobjs)
             else:
                 self._dbg("SSHProcess._wait_nointsh(): Stream %d closed", streamid)
+                self._flush_partial_line(streamid, capture_output, output_fobjs)
 
                 thread = self._threads[streamid]
                 self._threads[streamid] = None
@@ -633,7 +636,6 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("SSHProcess._wait_nointsh(): Stop waiting for the process: Timeout")
                 break
 
-        self._flush_partial_lines(capture_output, output_fobjs)
         return self._get_lines_to_return(lines)
 
     def _wait(self,
