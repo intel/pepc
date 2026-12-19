@@ -262,6 +262,24 @@ def test_run_verify_output_fobjs_partial_line(params: CommonTestParamsTypedDict)
             assert (stdout, stderr) == ("", ""), \
                    f"Output returned with capture_output=False: {(stdout, stderr)}"
 
+def test_wait_no_capture_partial_line(params: CommonTestParamsTypedDict):
+    """
+    Test that 'wait()' without 'capture_output' does not keep the partial last line, so that it
+    returns the exit code.
+    """
+
+    pman = params["pman"]
+
+    for intsh in (True, False):
+        with pman.run_async("printf 'out1\\nout2'", intsh=intsh) as proc:
+            # With -1, the stdout lines buffered in the process object are not returned.
+            res = proc.wait(timeout=_TIMEOUT, capture_output=False, lines=(-1, 0))
+            assert res.exitcode == 0, f"Bad exit code {res.exitcode} with intsh={intsh}"
+
+            res = proc.wait(timeout=_TIMEOUT)
+            assert (res.stdout, res.exitcode) == ("", 0), \
+                   f"Bad output or exit code {res} with intsh={intsh}"
+
 def test_run_verify_cwd(params: CommonTestParamsTypedDict):
     """Test the 'cwd' argument of the 'run_verify()' method."""
 

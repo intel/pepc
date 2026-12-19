@@ -423,12 +423,16 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         return all(result)
 
-    def _flush_partial_lines(self, output_fobjs: Sequence[IO[str] | None]) -> None:
+    def _flush_partial_lines(self,
+                             capture_output: bool,
+                             output_fobjs: Sequence[IO[str] | None]) -> None:
         """
         If the process exited and all its output was read, move the partial last lines (output
-        without a trailing newline) to the output buffer, and write them to the output file objects.
+        without a trailing newline) to the output buffer if 'capture_output' is True, and write them
+        to the output file objects.
 
         Args:
+            capture_output: Whether to store the partial lines in the output buffer.
             output_fobjs: Tuple of file objects for writing the partial lines, one for each stream
                           (do not write if 'None').
         """
@@ -442,7 +446,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                 continue
 
             self._partial[streamid] = ""
-            self._output[streamid].append(partial)
+            if capture_output:
+                self._output[streamid].append(partial)
 
             fobj = output_fobjs[streamid]
             if fobj is not None:
@@ -679,7 +684,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             raise self.pman._command_not_found(self.cmd, errmsg=errmsg)
 
         if not capture_output:
-            # Buffered lines and the partial last line are kept regardless of 'capture_output'.
+            # '_wait()' returns the lines buffered by earlier calls regardless of 'capture_output'.
             output = [[], []]
 
         if self._process_is_done():

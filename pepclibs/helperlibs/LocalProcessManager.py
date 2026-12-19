@@ -261,7 +261,7 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
                 self._dbg("LocalProcess._wait(): Stop waiting for the process: Timeout")
                 break
 
-        self._flush_partial_lines(output_fobjs)
+        self._flush_partial_lines(capture_output, output_fobjs)
         return self._get_lines_to_return(lines)
 
 class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
