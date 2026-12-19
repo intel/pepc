@@ -25,10 +25,9 @@ behavior. Other tests do not need host capabilities at all.
 
 The test categories are the following.
 
-- Host-independent tests run locally, but they neither depend on host-specific state nor modify host
-  configuration.
+- Host-free tests do not use the 'hostspec' fixture. They run once, regardless of '-H' and '-D'.
   Example: 'tests/test_yaml.py'.
-- Host-dependent tests need host capabilities and split into the following sub-groups.
+- Tests that use a host split into the following sub-groups.
   - Emulation-capable tests can run on a real host or on emulation datasets.
     Example: 'tests/test_cstates.py'.
   - No-emulation tests can run on the local host or a remote host, but never on emulation.
@@ -45,9 +44,9 @@ The command line options map to execution targets as follows.
 - '-H localhost': Run on the local host.
     WARNING: This may modify the local host configuration, for example by offlining CPUs, which may
              affect the system performance and stability. Without root access or passwordless
-             sudo, many host-dependent tests will fail due to insufficient permissions.
+             sudo, many emulation-capable tests will fail due to insufficient permissions.
 - '-D <dataset>': Run on the named emulation dataset.
-- '-D all': Run host-dependent tests on all emulation datasets.
+- '-D all': Run emulation-capable tests on all emulation datasets.
 - No option: Use the default execution target and dataset selection policy. This is the safest
   choice when you do not need to force a specific real host or dataset selection.
 
@@ -57,10 +56,10 @@ the pytest-xdist 'worksteal' distribution mode unless '--dist' is given.
 
 The "no option" behavior and '-D all' differ as follows.
 
-- '-D all': Emulation-capable host-dependent tests run on all emulation datasets.
-- No option: no-emulation tests run on 'localhost', while emulation-capable host-dependent
-  tests either run on all emulation datasets or on one or a few representative datasets when they
-  only need specific emulated features and broader dataset coverage adds little value.
+- '-D all': Emulation-capable tests run on all emulation datasets.
+- No option: no-emulation tests run on 'localhost', while emulation-capable tests either run on all
+  emulation datasets or on one or a few representative datasets when they only need specific
+  emulated features and broader dataset coverage adds little value.
 """
 
 from __future__ import annotations
@@ -80,25 +79,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Final
 
-# Host-independent tests.
-_HOST_INDEPENDENT_MODULES: Final = frozenset({
-    "tests.test_class_helpers",
-    "tests.test_default_timeout",
-    "tests.test_dmesg",
-    "tests.test_fake_ssh_process_manager",
-    "tests.test_fobj_errors",
-    "tests.test_human",
-    "tests.test_kernel_version",
-    "tests.test_logging_cmdl",
-    "tests.test_ssh_close",
-    "tests.test_ssh_hostmsg",
-    "tests.test_tcp_ports",
-    "tests.test_tpmi_nohost",
-    "tests.test_trivial",
-    "tests.test_yaml",
-})
-
-# No-emulation host-dependent tests.
+# No-emulation tests.
 _NO_EMULATION_MODULES: Final = frozenset({
     "tests.test_detached_process",
     "tests.test_proc_helpers",
@@ -202,12 +183,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
 
     test_name = metafunc.module.__name__
 
-    # Host-independent tests do not use the 'hostspec' and 'username' parameters, so leave them
-    # unparametrized and let pytest run each test only once.
-    if test_name in _HOST_INDEPENDENT_MODULES:
-        return
-
-    # Tests that do not use 'hostspec' do not depend on the target host. Run them only once.
+    # Host-free tests do not use 'hostspec'. Run them only once.
     if "hostspec" not in metafunc.fixturenames:
         return
 
