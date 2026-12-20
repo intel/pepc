@@ -1658,6 +1658,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         # delivered. 'send()' may return without sending all bytes when the SSH send window is
         # full, silently dropping the rest of the command (including the terminating newline).
         # The remote shell then hangs waiting for more input, and 'wait()' times out.
+        # 'sendall()' has no timeout on purpose: it blocks only while the 2 MiB SSH send window
+        # is full.
         proc.pobj.sendall(cmd.encode())
 
         # Re-initialize the interactive shell process object to match the new command.
