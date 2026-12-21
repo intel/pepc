@@ -292,7 +292,9 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
         msg = f"Failed to find tool '{tool}'{self._pman.hostmsg}."
 
-        with contextlib.suppress(ErrorNotFound):
+        # The OS package suggestion is best effort, report the missing tool even if building the
+        # suggestion fails, for example because the OS information cannot be read.
+        with contextlib.suppress(Error):
             osid = self.get_osid()
             pkgname = self.tool_to_pkg(Path(tool).name, osid=osid)
             osname = self.get_os_name()
