@@ -26,7 +26,7 @@ import typing
 from pathlib import Path
 from types import MappingProxyType
 
-from pepclibs.helperlibs import ClassHelpers, Logging
+from pepclibs.helperlibs import ClassHelpers, Logging, OSRelease
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
@@ -192,52 +192,11 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
         """Uninitialize the class object."""
         ClassHelpers.close(self, unref_attrs=("_pman",))
 
-    def _read_os_release(self, sysroot: str = "/") -> dict[str, str]:
-        """
-        Read and parse the '/etc/os-release' file, and return its contents as a dictionary.
-
-        Args:
-            sysroot: The system root directory to use when locating the os-release file.
-
-        Returns:
-            A dictionary containing the OS information from the os-release file.
-        """
-
-        path_strs = ("/usr/lib/os-release", "/etc/os-release")
-        paths = [Path(sysroot) / path.lstrip("/") for path in path_strs]
-        osinfo: dict[str, str] = {}
-
-        for path in paths:
-            with contextlib.suppress(Error), self._pman.open(path, "r") as fobj:
-                for line in fobj:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    if line.startswith("#"):
-                        continue
-
-                    split_line = line.split("=", 1)
-                    if len(split_line) != 2:
-                        _LOG.warning("Unexpected line in '%s'%s:\n%s\nExpected lines have "
-                                     "'key=value' format.", path, self._pman.hostmsg, line)
-                        continue
-
-                    osinfo[split_line[0]] = split_line[1].strip("\"")
-            if osinfo:
-                break
-
-        if not osinfo:
-            files = "\n".join([str(path) for path in paths])
-            raise ErrorNotFound(f"Cannot discover OS information{self._pman.hostmsg}, these files "
-                                f"were checked:\n{files}")
-
-        return osinfo
-
     def _get_osinfo(self) -> dict[str, str]:
         """Return the OS information dictionary."""
 
         if not self._osinfo:
-            self._osinfo = self._read_os_release()
+            self._osinfo = OSRelease.read_os_release(self._pman)
         return self._osinfo
 
     def get_os_name(self) -> str:

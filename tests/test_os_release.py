@@ -1,0 +1,77 @@
+# vim: ts=4 sw=4 tw=100 et ai si
+#
+# Copyright (C) 2026 Intel Corporation
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
+
+"""
+Tests for the 'OSRelease' module. The tests create 'os-release' files in a temporary system root
+directory and do not need a host.
+"""
+
+from __future__ import annotations
+
+import typing
+
+import pytest
+
+from pepclibs.helperlibs import LocalProcessManager, OSRelease
+from pepclibs.helperlibs.Exceptions import ErrorNotFound
+
+if typing.TYPE_CHECKING:
+    from pathlib import Path
+
+def _write_os_release(sysroot: Path, relpath: str, text: str):
+    """
+    Create an 'os-release' file in a system root directory.
+
+    Args:
+        sysroot: The system root directory.
+        relpath: Path of the 'os-release' file relative to 'sysroot', such as 'etc/os-release'.
+        text: The contents of the 'os-release' file.
+    """
+
+    path = sysroot / relpath
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+def test_read_os_release(tmp_path: Path):
+    """Test that 'read_os_release()' parses quoted and unquoted values, comments and blank lines."""
+
+    lines = ("# A comment.\n",
+             "\n",
+             'NAME="Fedora Linux"\n',
+             "  \n",
+             "ID=fedora\n",
+             "VERSION_ID=44\n",
+             "  # An indented comment.\n",
+             'PRETTY_NAME="Fedora Linux 44 (Server Edition)"\n')
+    _write_os_release(tmp_path, "usr/lib/os-release", "".join(lines))
+
+    expected = {"NAME": "Fedora Linux", "ID": "fedora", "VERSION_ID": "44",
+                "PRETTY_NAME": "Fedora Linux 44 (Server Edition)"}
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
+
+    assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+
+def test_read_os_release_fallback(tmp_path: Path):
+    """Test that 'read_os_release()' reads '/etc/os-release' if '/usr/lib/os-release' is missing."""
+
+    _write_os_release(tmp_path, "etc/os-release", "ID=ubuntu\nVERSION_ID=\"24.04\"\n")
+
+    expected = {"ID": "ubuntu", "VERSION_ID": "24.04"}
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        osinfo = OSRelease.read_os_release(pman, sysroot=str(tmp_path))
+
+    assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+
+def test_read_os_release_not_found(tmp_path: Path):
+    """Test that 'read_os_release()' raises 'ErrorNotFound' if no 'os-release' file exists."""
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         pytest.raises(ErrorNotFound, match="Cannot discover OS information"):
+        OSRelease.read_os_release(pman, sysroot=tmp_path)
