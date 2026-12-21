@@ -21,6 +21,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
+    from typing import Final
 
 def _write_os_release(sysroot: Path, relpath: str, text: str):
     """
@@ -56,6 +57,52 @@ def test_read_os_release(tmp_path: Path):
         osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
 
     assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+
+# The 'os-release' values as written, as expected after parsing, and whether parsing them logs a
+# warning.
+_VALUES: Final = (
+    ('"Fedora Linux"', "Fedora Linux", False),
+    ("'Fedora Linux'", "Fedora Linux", False),
+    ("fedora", "fedora", False),
+    ("", "", False),
+    ('""', "", False),
+    ('"A \\"b\\" \\$c \\\\ \\`d\\`"', 'A "b" $c \\ `d`', False),
+    ("'A \\b'", "A \\b", False),
+    ('"A\\nb"', "A\\nb", False),
+    ("a\\;b", "a;b", False),
+    ("a=b", "a=b", False),
+    ("a#b", "a#b", False),
+    ('"Fedora', '"Fedora', True),
+    ("Fedora Linux", "Fedora Linux", True),
+    ('"a"b', '"a"b', True),
+    ("a\\", "a\\", True),
+)
+
+@pytest.mark.parametrize(("value", "expected", "warns"), _VALUES)
+def test_read_os_release_quoting(tmp_path: Path, caplog: pytest.LogCaptureFixture, value: str,
+                                 expected: str, warns: bool):
+    """
+    Test that 'read_os_release()' removes shell quotes and backslash escapes from values, and keeps
+    an invalid value as written with a warning.
+
+    Args:
+        tmp_path: A temporary directory for the system root.
+        caplog: The pytest log capture fixture.
+        value: The value as written in the 'os-release' file.
+        expected: The expected value after parsing.
+        warns: Whether parsing 'value' logs a warning.
+    """
+
+    _write_os_release(tmp_path, "etc/os-release", f"NAME={value}\n")
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
+
+    assert osinfo == {"NAME": expected}, \
+           f"Bad OS information for value {value!r}:\nexpected {expected!r}\ngot {osinfo}"
+
+    warned = "Unexpected value" in caplog.text
+    assert warned == warns, f"Bad warning for value {value!r}: expected {warns}, got {warned}"
 
 def test_read_os_release_precedence(tmp_path: Path):
     """Test that 'read_os_release()' prefers '/etc/os-release' over '/usr/lib/os-release'."""
