@@ -57,15 +57,44 @@ def test_read_os_release(tmp_path: Path):
 
     assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
 
-def test_read_os_release_fallback(tmp_path: Path):
-    """Test that 'read_os_release()' reads '/etc/os-release' if '/usr/lib/os-release' is missing."""
+def test_read_os_release_precedence(tmp_path: Path):
+    """Test that 'read_os_release()' prefers '/etc/os-release' over '/usr/lib/os-release'."""
 
-    _write_os_release(tmp_path, "etc/os-release", "ID=ubuntu\nVERSION_ID=\"24.04\"\n")
+    _write_os_release(tmp_path, "etc/os-release", "ID=fedora\nVERSION_ID=44\n")
+    _write_os_release(tmp_path, "usr/lib/os-release", "NAME=CentOS\nID=centos\nVERSION_ID=9\n")
+
+    expected = {"ID": "fedora", "VERSION_ID": "44"}
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
+
+    assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+
+def test_read_os_release_fallback(tmp_path: Path):
+    """Test that 'read_os_release()' reads '/usr/lib/os-release' if '/etc/os-release' is missing."""
+
+    _write_os_release(tmp_path, "usr/lib/os-release", "ID=ubuntu\nVERSION_ID=\"24.04\"\n")
 
     expected = {"ID": "ubuntu", "VERSION_ID": "24.04"}
 
     with LocalProcessManager.LocalProcessManager() as pman:
         osinfo = OSRelease.read_os_release(pman, sysroot=str(tmp_path))
+
+    assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+
+def test_read_os_release_empty_fallback(tmp_path: Path):
+    """
+    Test that 'read_os_release()' reads '/usr/lib/os-release' if '/etc/os-release' has only
+    comments.
+    """
+
+    _write_os_release(tmp_path, "etc/os-release", "# A comment.\n\n")
+    _write_os_release(tmp_path, "usr/lib/os-release", "ID=debian\nVERSION_ID=13\n")
+
+    expected = {"ID": "debian", "VERSION_ID": "13"}
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
 
     assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
 

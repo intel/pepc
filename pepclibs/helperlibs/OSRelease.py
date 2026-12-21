@@ -43,7 +43,10 @@ def read_os_release(pman: ProcessManagerType, sysroot: str | Path = "/") -> dict
         ErrorNotFound: No 'os-release' file with OS information exists.
     """
 
-    path_strs = ("/usr/lib/os-release", "/etc/os-release")
+    # The '/etc/os-release' file takes precedence, '/usr/lib/os-release' is the fallback. Unlike
+    # os-release(5), which falls back only if '/etc/os-release' does not exist, fall back also if
+    # '/etc/os-release' has no data or cannot be read.
+    path_strs = ("/etc/os-release", "/usr/lib/os-release")
     paths = [Path(sysroot) / path.lstrip("/") for path in path_strs]
     osinfo: dict[str, str] = {}
 
