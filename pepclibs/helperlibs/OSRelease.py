@@ -16,12 +16,11 @@ Public functions overview.
 
 from __future__ import annotations
 
-import contextlib
 import typing
 from pathlib import Path
 
 from pepclibs.helperlibs import Logging
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
+from pepclibs.helperlibs.Exceptions import ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
@@ -40,18 +39,23 @@ def read_os_release(pman: ProcessManagerType, sysroot: str | Path = "/") -> dict
         The 'os-release' keys and values, for example '{"ID": "fedora", "VERSION_ID": "44"}'.
 
     Raises:
-        ErrorNotFound: No 'os-release' file with OS information exists.
+        ErrorNotFound: No 'os-release' file exists.
     """
 
-    # The '/etc/os-release' file takes precedence, '/usr/lib/os-release' is the fallback. Unlike
-    # os-release(5), which falls back only if '/etc/os-release' does not exist, fall back also if
-    # '/etc/os-release' has no data or cannot be read.
+    # The '/etc/os-release' file takes precedence. Use only its data if it exists, and fall back
+    # to '/usr/lib/os-release' only if it does not exist.
     path_strs = ("/etc/os-release", "/usr/lib/os-release")
     paths = [Path(sysroot) / path.lstrip("/") for path in path_strs]
-    osinfo: dict[str, str] = {}
 
     for path in paths:
-        with contextlib.suppress(Error), pman.open(path, "r") as fobj:
+        try:
+            fobj = pman.open(path, "r")
+        except ErrorNotFound:
+            continue
+
+        osinfo: dict[str, str] = {}
+
+        with fobj:
             for line in fobj:
                 line = line.strip()
                 if not line:
@@ -66,12 +70,9 @@ def read_os_release(pman: ProcessManagerType, sysroot: str | Path = "/") -> dict
                     continue
 
                 osinfo[split_line[0]] = split_line[1].strip("\"")
-        if osinfo:
-            break
 
-    if not osinfo:
-        files = "\n".join([str(path) for path in paths])
-        raise ErrorNotFound(f"Cannot discover OS information{pman.hostmsg}, these files "
-                            f"were checked:\n{files}")
+        return osinfo
 
-    return osinfo
+    files = "\n".join([str(path) for path in paths])
+    raise ErrorNotFound(f"Cannot discover OS information{pman.hostmsg}, none of these files "
+                        f"exist:\n{files}")

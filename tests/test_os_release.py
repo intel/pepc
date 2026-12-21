@@ -17,7 +17,7 @@ import typing
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager, OSRelease
-from pepclibs.helperlibs.Exceptions import ErrorNotFound
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
@@ -82,21 +82,33 @@ def test_read_os_release_fallback(tmp_path: Path):
 
     assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
 
-def test_read_os_release_empty_fallback(tmp_path: Path):
+def test_read_os_release_no_data(tmp_path: Path):
     """
-    Test that 'read_os_release()' reads '/usr/lib/os-release' if '/etc/os-release' has only
-    comments.
+    Test that 'read_os_release()' returns an empty dictionary and ignores '/usr/lib/os-release' if
+    '/etc/os-release' has only comments.
     """
 
     _write_os_release(tmp_path, "etc/os-release", "# A comment.\n\n")
     _write_os_release(tmp_path, "usr/lib/os-release", "ID=debian\nVERSION_ID=13\n")
 
-    expected = {"ID": "debian", "VERSION_ID": "13"}
-
     with LocalProcessManager.LocalProcessManager() as pman:
         osinfo = OSRelease.read_os_release(pman, sysroot=tmp_path)
 
-    assert osinfo == expected, f"Bad OS information:\nexpected {expected}\ngot {osinfo}"
+    assert not osinfo, f"Bad OS information:\nexpected an empty dictionary\ngot {osinfo}"
+
+def test_read_os_release_unreadable(tmp_path: Path):
+    """
+    Test that 'read_os_release()' raises an error and ignores '/usr/lib/os-release' if
+    '/etc/os-release' cannot be read.
+    """
+
+    # A directory cannot be opened as a file, even by the superuser.
+    (tmp_path / "etc" / "os-release").mkdir(parents=True)
+    _write_os_release(tmp_path, "usr/lib/os-release", "ID=debian\nVERSION_ID=13\n")
+
+    with LocalProcessManager.LocalProcessManager() as pman, \
+         pytest.raises(Error, match="etc/os-release"):
+        OSRelease.read_os_release(pman, sysroot=tmp_path)
 
 def test_read_os_release_not_found(tmp_path: Path):
     """Test that 'read_os_release()' raises 'ErrorNotFound' if no 'os-release' file exists."""
