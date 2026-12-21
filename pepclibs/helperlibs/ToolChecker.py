@@ -183,7 +183,9 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
 
         self._pman = pman
 
-        self._osinfo: dict[str, str] = {}
+        # 'None': the 'os-release' file was not read yet.
+        # {}: no information found in the 'os-release' file.
+        self._osinfo: dict[str, str] | None = None
 
         # Tools name to tool path cache.
         self._cache: dict[str, Path] = {}
@@ -195,7 +197,7 @@ class ToolChecker(ClassHelpers.SimpleCloseContext):
     def _get_osinfo(self) -> dict[str, str]:
         """Return the OS information dictionary."""
 
-        if not self._osinfo:
+        if self._osinfo is None:
             self._osinfo = OSRelease.read_os_release(self._pman)
         return self._osinfo
 
