@@ -505,6 +505,113 @@ def test_ssh_read_vanished_file(tmp_path: Path):
         assert not isinstance(excinfo.value, ErrorNotFound), \
                f"A failed read of an existing file raised 'ErrorNotFound':\n{excinfo.value}"
 
+def _drop_ssh_connection(server: _FakeSSHServer.FakeSSHServer,
+                         pman: SSHProcessManager.SSHProcessManager):
+    """
+    Close the SSH connection on the fake SSH server side, and wait until the client transport
+    becomes inactive.
+
+    Args:
+        server: The fake SSH server.
+        pman: The SSH process manager connected to 'server'.
+    """
+
+    transport = pman.ssh.get_transport()
+    assert transport is not None
+
+    server.drop_connection()
+
+    deadline = time.monotonic() + 10
+    while transport.is_active():
+        assert time.monotonic() < deadline, "The client did not notice the lost SSH connection"
+        time.sleep(0.01)
+
+@pytest.mark.parametrize("op", ("read", "write", "open"))
+def test_ssh_sftp_conn_lost(tmp_path: Path, op: str):
+    """
+    Test that SFTP file object methods and 'open()' with an established SFTP session raise
+    'ErrorConnect' after the SSH connection is lost, and that SFTP failures on a working
+    connection do not.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with pytest.raises(Error) as excinfo:
+            pman.read_file("/failing")
+        assert not isinstance(excinfo.value, ErrorConnect), \
+               f"A failed read on a working connection raised 'ErrorConnect':\n{excinfo.value}"
+
+        with pman.openb("/lines", "rb") as rfobj, pman.openb("/hello", "wb") as wfobj:
+            _drop_ssh_connection(server, pman)
+
+            with pytest.raises(ErrorConnect):
+                if op == "read":
+                    rfobj.read()
+                elif op == "write":
+                    wfobj.write(b"data")
+                else:
+                    pman.read_file("/lines")
+
+            # pylint: disable-next=protected-access
+            assert pman._sftp is None, "The lost SFTP session was not dropped"
+
+def test_ssh_sftp_send_fails(tmp_path: Path):
+    """
+    Test that an SFTP file object method raises 'ErrorConnect' when sends fail, but paramiko still
+    considers the SSH connection active, as right after the connection is lost.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.openb("/hello", "wb") as fobj:
+        _FakeSSHServer.fail_sends(pman)
+
+        with pytest.raises(ErrorConnect):
+            fobj.write(b"data")
+
+        transport = pman.ssh.get_transport()
+        assert transport is not None and transport.is_active(), \
+               "The SSH connection became inactive, the test did not check the intended case"
+
+def test_ssh_sftp_dropped_session(tmp_path: Path):
+    """
+    Test that an SFTP file object raises 'ErrorConnect' after a timeout of another file object of
+    the same SFTP session dropped the session, while the SSH connection still works.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.openb("/lines", "rb") as fobj, \
+         pman.openb("/frozen-read", "rb") as frozen_fobj:
+        with pytest.raises(ErrorTimeOut):
+            frozen_fobj.read()
+
+        with pytest.raises(ErrorConnect):
+            fobj.read()
+
+        transport = pman.ssh.get_transport()
+        assert transport is not None and transport.is_active(), \
+               "The SSH connection became inactive, the test did not check the intended case"
+
+def test_ssh_sftp_eof_status(tmp_path: Path):
+    """
+    Test that an 'EOFError' with the SFTP end of file status text does not count as a lost SSH
+    connection, and an 'EOFError' without arguments does.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        pman.read_file("/hello")
+
+        # pylint: disable-next=protected-access
+        chan = pman._sftp_chan
+        assert chan is not None
+
+        # pylint: disable=protected-access
+        assert not SSHProcessManager._is_sftp_lost(chan, EOFError("End of file"))
+        assert not SSHProcessManager._is_sftp_lost(chan, EOFError(""))
+        assert SSHProcessManager._is_sftp_lost(chan, EOFError())
+
 def test_ssh_stdin(tmp_path: Path):
     """
     Test that 'write_stdin()' writes to the SSH channel, that 'close_stdin()' sends end of file to

@@ -401,6 +401,12 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
             with contextlib.suppress(OSError):
                 sock.close()
 
+    def drop_connection(self):
+        """Close the SSH connection of the client, like a host that went down."""
+
+        assert self._transport is not None, "No client connected to the fake SSH server"
+        self._transport.close()
+
     @staticmethod
     def _pump(src: socket.socket | paramiko.Channel, dst: socket.socket | paramiko.Channel):
         """

@@ -123,6 +123,50 @@ def _handle_chan_request(orig_handler: Callable[[paramiko.Channel, paramiko.Mess
     msg.packet.seek(pos)
     orig_handler(chan, msg)
 
+def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
+    """
+    Check whether an SFTP operation failed because the SSH connection or the SFTP session is lost.
+
+    Args:
+        chan: The channel of the SFTP session.
+        err: The exception the SFTP operation raised.
+
+    Returns:
+        True if the SSH connection or the SFTP session is lost, False otherwise. False for
+        exceptions that are not failures, such as 'KeyboardInterrupt'.
+
+    Notes:
+        - Paramiko raises 'EOFError' without arguments when a send fails on a lost connection, and
+          'EOFError' with the status text for the SFTP end of file status. The transport may stay
+          active for a while after the send failed.
+    """
+
+    if not isinstance(err, Exception):
+        return False
+    if isinstance(err, EOFError) and not err.args:
+        return True
+    if chan.closed:
+        return True
+
+    transport = chan.get_transport()
+    return transport is None or not transport.is_active()
+
+def _get_sftp_lost_msg(err: BaseException) -> str:
+    """
+    Return the message about a lost SSH connection or SFTP session.
+
+    Args:
+        err: The exception the SFTP operation raised.
+
+    Returns:
+        The message, followed by the message of 'err' if it is not empty.
+    """
+
+    msg = "Lost the SSH connection or the SFTP session"
+    if str(err):
+        msg += f":\n{Error(str(err)).indent(2)}"
+    return msg
+
 class SSHProcess(_ProcessManagerBase.ProcessBase):
     """
     A remote process created and managed by 'SSHProcessManager'.
@@ -706,6 +750,7 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
     Notes:
         - Every method waits for the remote host at most for the default timeout of the process
           manager, and raises 'ErrorTimeOut' after that.
+        - Every method raises 'ErrorConnect' when the SSH connection or the SFTP session is lost.
         - Paramiko SFTP file objects are binary. In text mode, 'read()' decodes and 'write()'
           encodes the data as UTF-8. Paramiko 'readline()' decodes the lines itself.
     """
@@ -771,13 +816,16 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             method: The name of the method that raised the exception.
 
         Returns:
-            An 'ErrorTimeOut' object for a 'socket.timeout', otherwise the same as in the base
-            class.
+            An 'ErrorTimeOut' object for a 'socket.timeout', an 'ErrorConnect' object for a lost SSH
+            connection or SFTP session, otherwise the same as in the base class.
         """
 
         if isinstance(err, socket.timeout):
             return ErrorTimeOut(f"{self._get_err_prefix(method)}: No reply within "
                                 f"{self._get_timeout():g} seconds")
+        if _is_sftp_lost(self._chan, err):
+            lostmsg = _get_sftp_lost_msg(err)
+            return ErrorConnect(f"{self._get_err_prefix(method)}: {lostmsg}")
         return super()._translate_error(err, method)
 
     def _call(self, method: str, func: Callable[..., Any], *args: Any) -> Any:
@@ -794,6 +842,7 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
 
         Raises:
             ErrorTimeOut: The remote host did not reply in time.
+            ErrorConnect: The SSH connection or the SFTP session is lost.
         """
 
         self._chan.settimeout(self._get_timeout())
@@ -801,6 +850,10 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             return super()._call(method, func, *args)
         except ErrorTimeOut:
             # The remote host may reply later, and the late reply would break the SFTP session.
+            self._drop_sftp()
+            raise
+        except ErrorConnect:
+            # The SFTP session does not work anymore.
             self._drop_sftp()
             raise
 
@@ -2160,6 +2213,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             raise ErrorTimeOut(f"{errmsg}No reply within {self._default_timeout:g} seconds") \
                   from err
         except BaseException as err:
+            if _is_sftp_lost(chan, err):
+                self._drop_sftp(chan)
+                lostmsg = _get_sftp_lost_msg(err)
+                raise ErrorConnect(errmsg + lostmsg) from err
             raise self._get_open_error(err, errmsg) from err
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
