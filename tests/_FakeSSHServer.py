@@ -19,6 +19,7 @@ Public classes overview.
 Public functions overview.
 
     - 'get_ssh_pman()' - connect to the fake SSH server.
+    - 'fail_sends()' - make the sends of an SSH connection fail like on a reset connection.
 
 Public constants overview.
 
@@ -29,6 +30,7 @@ Public constants overview.
 from __future__ import annotations
 
 import contextlib
+import errno
 import re
 import socket
 import threading
@@ -41,7 +43,7 @@ from pepclibs.helperlibs import ClassHelpers, SSHProcessManager
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
-    from typing import Final
+    from typing import Any, Final
 
 HELLO_DATA: Final = b"hello"
 LINES_DATA: Final = b"line 1\nline 2\nline 3\n"
@@ -501,3 +503,46 @@ def get_ssh_pman(server: FakeSSHServer,
                                                connection_timeout=connection_timeout,
                                                jump_pman=jump_pman, default_timeout=1,
                                                hostmsg=hostmsg)
+
+class _SendFailingSocket:
+    """A socket wrapper that fails every send like a reset connection, and keeps receiving."""
+
+    def __init__(self, sock: socket.socket):
+        """
+        Initialize a class instance.
+
+        Args:
+            sock: The socket to wrap.
+        """
+
+        self._sock = sock
+
+    def send(self, _: bytes) -> int:
+        """Fail like a send over a reset connection."""
+
+        raise BrokenPipeError(errno.EPIPE, "Broken pipe")
+
+    def __getattr__(self, name: str) -> Any:
+        """Return the attributes of the wrapped socket."""
+
+        return getattr(self._sock, name)
+
+def fail_sends(pman: SSHProcessManager.SSHProcessManager):
+    """
+    Make the socket sends of the SSH connection of 'pman' fail like on a reset connection.
+
+    Args:
+        pman: The SSH process manager connected to the fake SSH server.
+
+    Notes:
+        - Receiving keeps working, and paramiko still considers the connection active, as right
+          after the connection is lost.
+    """
+
+    transport = pman.ssh.get_transport()
+    assert transport is not None
+
+    # Paramiko keeps the socket of the transport in a private attribute of the packetizer.
+    packetizer = transport.packetizer
+    sock = getattr(packetizer, "_Packetizer__socket")  # noqa: B009
+    setattr(packetizer, "_Packetizer__socket", _SendFailingSocket(sock))  # noqa: B010
