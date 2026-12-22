@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import io
+import re
 import typing
 from pathlib import Path
 
@@ -17,7 +18,7 @@ import pytest
 import yaml
 
 from pepclibs.helperlibs import YAML
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from typing import IO, Any
@@ -260,7 +261,25 @@ def test_yaml_load_symlink_loop(tmp_path: Path):
     (tmp_path / "file1.yaml").write_text("include: loop.yaml\n", encoding="utf-8")
 
     for path in (loop, tmp_path / "file1.yaml"):
-        with pytest.raises(Error, match="Failed to open"):
+        with pytest.raises(Error, match="Failed to open") as excinfo:
+            YAML.load(path)
+        assert not isinstance(excinfo.value, ErrorNotFound)
+
+def test_yaml_load_not_found(tmp_path: Path):
+    """
+    Test that loading a missing YAML file, directly or through an 'include' statement, raises
+    'ErrorNotFound' naming the missing file.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    missing = tmp_path / "missing.yaml"
+    (tmp_path / "file1.yaml").write_text("include: missing.yaml\n", encoding="utf-8")
+    (tmp_path / "file2.yaml").write_text("include: file1.yaml\n", encoding="utf-8")
+
+    for path in (missing, tmp_path / "file1.yaml", tmp_path / "file2.yaml"):
+        with pytest.raises(ErrorNotFound, match=f"Failed to open .*'{re.escape(str(missing))}'"):
             YAML.load(path)
 
 def _check_load_error(yaml_str: str, pattern: str):

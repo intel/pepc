@@ -27,7 +27,7 @@ from pathlib import Path, PosixPath
 import yaml
 
 from pepclibs.helperlibs import Logging, Trivial
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -439,8 +439,10 @@ def _load(fobj: IO[str],
                 contents = _load(incl_fobj, incl_path, included, render=render)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to open included YAML file '{incl_path}':\n"
-                        f"{errmsg}") from None
+            msg = f"Failed to open included YAML file '{incl_path}':\n{errmsg}"
+            if isinstance(err, FileNotFoundError):
+                raise ErrorNotFound(msg) from None
+            raise Error(msg) from None
 
         # A file may be included more than once, as long as it does not include itself.
         del included[incl_path]
@@ -475,6 +477,9 @@ def load(path: str | Path,
 
     Returns:
         A dictionary representing the contents of the loaded YAML file.
+
+    Raises:
+        ErrorNotFound: The YAML file or an included file at any nesting level does not exist.
     """
 
     path = Path(path)
@@ -492,6 +497,9 @@ def load(path: str | Path,
                 return _load(load_fobj, path, included, render=render)
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
-            raise Error(f"Failed to open YAML file '{path}':\n{errmsg}") from None
+            msg = f"Failed to open YAML file '{path}':\n{errmsg}"
+            if isinstance(err, FileNotFoundError):
+                raise ErrorNotFound(msg) from None
+            raise Error(msg) from None
 
     return _load(fobj, path, included, render=render)
