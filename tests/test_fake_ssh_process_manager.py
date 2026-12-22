@@ -705,6 +705,12 @@ def test_ssh_intsh_closed(tmp_path: Path):
                f"A closed interactive shell on a working connection raised 'ErrorConnect':\n" \
                f"{excinfo.value}"
 
+        # The traceback of the exception keeps the 'wait()' frames, and so the stdin file object
+        # of the interactive shell, alive in a reference cycle with this frame. When the garbage
+        # collector frees the cycle, it may finalize the write buffer of the file object first,
+        # and then the paramiko 'close()' raises 'ValueError' from 'flush()'.
+        del excinfo
+
 def test_ssh_stdin(tmp_path: Path):
     """
     Test that 'write_stdin()' writes to the SSH channel, that 'close_stdin()' sends end of file to
@@ -732,6 +738,12 @@ def test_ssh_stdin(tmp_path: Path):
         errmsg = str(excinfo.value)
         assert "standard input" in errmsg and "sleep 100" in errmsg, \
                f"The error message does not name the standard input and the command:\n{errmsg}"
+
+        # The traceback of the exception keeps the failed paramiko 'write()' frame, and so the
+        # stdin file object, alive in a reference cycle with this frame. When the garbage
+        # collector frees the cycle, it may finalize the write buffer of the file object first,
+        # and then the paramiko 'close()' raises 'ValueError' from 'flush()'.
+        del excinfo
 
 @pytest.mark.parametrize("op", ("write", "close"))
 def test_ssh_stdin_send_fails(tmp_path: Path, op: str):
@@ -773,6 +785,12 @@ def test_ssh_stdin_conn_lost(tmp_path: Path):
         assert not isinstance(excinfo.value, ErrorConnect), \
                f"Writing to a closed channel on a working connection raised 'ErrorConnect':\n" \
                f"{excinfo.value}"
+
+        # The traceback of the exception keeps the failed paramiko 'write()' frame, and so the
+        # stdin file object, alive in a reference cycle with this frame. When the garbage
+        # collector frees the cycle, it may finalize the write buffer of the file object first,
+        # and then the paramiko 'close()' raises 'ValueError' from 'flush()'.
+        del excinfo
 
         _drop_ssh_connection(server, pman)
 
