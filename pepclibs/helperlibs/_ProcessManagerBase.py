@@ -197,7 +197,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
     def close(self):
         """
-        Free allocated resources.
+        Free allocated resources and close the standard input of the process.
 
         If the process is still running and 'kill_on_close' is 'True', kill it before freeing
         resources. Delegates to 'self._kill()', which must be implemented by the subclass.
@@ -211,6 +211,12 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         if self.exitcode is None and self.pid != -1 and self.kill_on_close:
             self._kill()
+
+        if self._stdin:
+            # Do not leave the standard input file object to the garbage collector. It would close
+            # the file object at an unknown time and print the errors of closing it.
+            with contextlib.suppress(Exception):
+                self._stdin.close()
 
         unref_attrs = ("pman", "pobj", "_streams", "_stdin", "_threads")
         ClassHelpers.close(self, unref_attrs=unref_attrs)

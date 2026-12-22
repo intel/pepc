@@ -22,6 +22,7 @@ import json
 import os
 import shlex
 import signal
+import sys
 import threading
 import time
 import types
@@ -746,6 +747,30 @@ def test_ssh_stdin_conn_lost(tmp_path: Path):
 
         with pytest.raises(ErrorConnect):
             proc.write_stdin(b"data")
+
+def test_ssh_close_stdin_send_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that 'close()' closes the standard input of the process without errors when sends fail,
+    but paramiko still considers the SSH connection active, as right after the connection is lost.
+    The garbage collector must not have to close the standard input file object and print the
+    error of closing it.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        proc = pman.run_async("cat", intsh=False)
+        _FakeSSHServer.fail_sends(pman)
+
+        with pytest.raises(ErrorConnect):
+            proc.write_stdin(b"data")
+
+        unraisables: list[Any] = []
+        monkeypatch.setattr(sys, "unraisablehook", unraisables.append)
+        proc.close()
+
+        assert not unraisables, \
+               f"Closing the standard input file object failed in the garbage collector:\n" \
+               f"{unraisables[0].exc_value!r}"
 
 def test_ssh_intsh_stdin(tmp_path: Path):
     """
