@@ -28,7 +28,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorTimeOut,
 )
 from pepclibs.msr import MSR, TurboRatioLimit, TurboRatioLimit1, _SimpleMSR
-from tests import _MSRCommon, _TestsCommon
+from tests import _MSRCommon, _TestCommon
 from tests._MSRCommon import get_params  # pylint: disable=unused-import
 
 if typing.TYPE_CHECKING:
@@ -384,10 +384,10 @@ def test_msr_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unload_
     appear, and reports a failure to unload it.
     """
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman:
+    with _TestCommon.get_pman("emulation:spr1") as pman:
         dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
-        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path,
-                                                      unload_fails=unload_fails)
+        calls = _TestCommon.fake_driver_without_path(monkeypatch, pman, dev_path,
+                                                     unload_fails=unload_fails)
 
         with pytest.raises(ErrorNotSupported) as excinfo:
             _SimpleMSR.SimpleMSR(pman=pman)
@@ -414,9 +414,9 @@ def test_msr_driver_not_loaded_on_superuser_check_failure(monkeypatch: pytest.Mo
 
         raise ErrorTimeOut("Timed out checking for superuser access")
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman:
+    with _TestCommon.get_pman("emulation:spr1") as pman:
         dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
-        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
+        calls = _TestCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
         monkeypatch.setattr(FSHelpers, "wait_for_a_file", _wait_for_a_file)
 
         # The sudo check is skipped on emulated hosts.
@@ -440,9 +440,9 @@ def test_msr_no_device_node(monkeypatch: pytest.MonkeyPatch):
 
         return True
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman:
+    with _TestCommon.get_pman("emulation:spr1") as pman:
         dev_path = _SimpleMSR.SimpleMSR.format_msr_device_path(0)
-        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
+        calls = _TestCommon.fake_driver_without_path(monkeypatch, pman, dev_path)
         monkeypatch.setattr(KernelModule.KernelModule, "is_loaded", _is_loaded)
 
         with pytest.raises(ErrorNotSupported) as excinfo:
@@ -490,7 +490,7 @@ def test_msr_eperm_hint(monkeypatch: pytest.MonkeyPatch, superuser: bool, write:
 
         raise PermissionError(errno.EPERM, "Operation not permitted", str(path))
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SimpleMSR.SimpleMSR(pman=pman) as msr:
         # Make MSR I/O take the code path of a real host.
         monkeypatch.setattr(pman, "is_emulated", False)
@@ -522,7 +522,7 @@ def test_msr_emulation_write_no_warnings(caplog: pytest.LogCaptureFixture):
     regaddr = 0x774
     cpus = [0, 1]
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          MSR.MSR(cpuinfo, pman=pman, enable_cache=False) as msr:
         orig_val = msr.read_cpu(regaddr, cpus[0])
@@ -551,7 +551,7 @@ def test_msr_transaction_flush_failure(monkeypatch: pytest.MonkeyPatch):
     regaddr = 0x774
     cpu = 0
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          MSR.MSR(cpuinfo, pman=pman) as msr:
         orig_val = msr.read_cpu(regaddr, cpu)

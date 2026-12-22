@@ -18,7 +18,7 @@ import pytest
 
 from pepclibs.helperlibs import Trivial, _DetachedProcess, _ProcessManagerBase
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorTimeOut
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -26,7 +26,7 @@ if typing.TYPE_CHECKING:
     from typing import Final
 
     from pepclibs.helperlibs.ProcessManager import DetachedProcessType, ProcessManagerType
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
 # The timeout for waiting for detached processes in seconds.
 _TIMEOUT: Final = 16
@@ -47,8 +47,8 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         A dictionary containing test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman:
-        params = _TestsCommon.build_params(pman)
+    with _TestCommon.get_pman(hostspec, username=username) as pman:
+        params = _TestCommon.build_params(pman)
         yield params
 
 def _cleanup_detached(pman: ProcessManagerType,
@@ -107,7 +107,7 @@ def test_run_detached_survives_pman(params: CommonTestParamsTypedDict,
         # only after the process manager that started the command is closed.
         marker_q = shlex.quote(str(tmpdir / "marker"))
         cmd = f"while [ ! -e {marker_q} ]; do sleep 0.1; done; echo alive; exec sleep 30"
-        with _TestsCommon.get_pman(hostspec, username=username) as start_pman:
+        with _TestCommon.get_pman(hostspec, username=username) as start_pman:
             start_time = time.monotonic()
             dproc = start_pman.run_detached(cmd, tmpdir / "stdout")
             dprocs.append(dproc)
@@ -550,7 +550,7 @@ def test_wait_exitcode_finish(params: CommonTestParamsTypedDict, hostspec: str, 
 
     try:
         # The process manager that started the process is closed before the wait.
-        with _TestsCommon.get_pman(hostspec, username=username) as start_pman:
+        with _TestCommon.get_pman(hostspec, username=username) as start_pman:
             dproc = start_pman.run_detached("sleep 1; exit 5", tmpdir / "stdout",
                                             exitcode_path=tmpdir / "exitcode")
             dprocs.append(dproc)

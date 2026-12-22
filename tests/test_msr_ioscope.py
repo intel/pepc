@@ -13,7 +13,7 @@ from __future__ import annotations
 from pepclibs import CPUInfo
 from pepclibs.msr import MSR
 from pepctools import _MSRIOScope
-from tests import _TestsCommon
+from tests import _TestCommon
 
 
 def test_detect_ioscope_not_cpu0():
@@ -27,7 +27,7 @@ def test_detect_ioscope_not_cpu0():
     bits = [7, 0]
     values = (1, 2)
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          MSR.MSR(cpuinfo, pman=pman, enable_cache=False) as msr:
         cpu = cpuinfo.get_cpus()[-1]

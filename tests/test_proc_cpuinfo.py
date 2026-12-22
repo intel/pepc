@@ -15,7 +15,7 @@ import typing
 import pytest
 
 from pepclibs import ProcCpuinfo
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
@@ -25,7 +25,7 @@ def test_colons_in_value(monkeypatch: pytest.MonkeyPatch):
 
     modelname = "Test CPU: rev 1:2"
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman:
+    with _TestCommon.get_pman("emulation:emr0") as pman:
         percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman=pman)
 
         orig_text = pman.read_file("/proc/cpuinfo")

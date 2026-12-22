@@ -22,13 +22,13 @@ import pytest
 from pepclibs.helperlibs import LocalProcessManager, Logging
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import InstallPepc, PythonPrjInstaller
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
     from typing import IO, Final
 
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -43,7 +43,7 @@ if typing.TYPE_CHECKING:
         tpmi_debugfs: Path
 
 # Path to the TPMI debugfs dump used for data-file verification tests.
-_TPMI_DEBUGFS_DUMP: Final = _TestsCommon.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
+_TPMI_DEBUGFS_DUMP: Final = _TestCommon.get_test_data_base() / "test_tpmi_nohost" / "debugfs-dump"
 
 # Messages that pip prints when it cannot connect to the package index or to the proxy.
 _PIP_NETWORK_ERRORS: Final = ("ConnectTimeoutError", "NewConnectionError", "ProxyError")
@@ -61,11 +61,11 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters including the installer and TPMI test data path.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+    with _TestCommon.get_pman(hostspec, username=username) as pman:
         install_path = pman.mkdtemp(prefix="pepc-venv-")
         tpmi_base: Path | None = None
         try:
-            prj_src_path = _TestsCommon.get_prj_src_path()
+            prj_src_path = _TestCommon.get_prj_src_path()
             inst = PythonPrjInstaller.PythonPrjInstaller("pepc", str(prj_src_path), pman=pman,
                                                          install_path=install_path, logging=True)
             try:
@@ -87,7 +87,7 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
             else:
                 tpmi_debugfs = _TPMI_DEBUGFS_DUMP
 
-            params: _TestParamsTypedDict = {**_TestsCommon.build_params(pman),
+            params: _TestParamsTypedDict = {**_TestCommon.build_params(pman),
                                             "installer": inst,
                                             "tpmi_debugfs": tpmi_debugfs}
             yield params

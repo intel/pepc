@@ -17,7 +17,7 @@ import pytest
 
 from pepclibs import EPB, EPP, CPUInfo, _CPUFreqSysfs, _LinuxPMQoS
 from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied, ErrorVerifyFailed
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from typing import IO, Callable, Final
@@ -59,7 +59,7 @@ def test_permission_error_cpu(reader: _ReaderType, path_str: str, monkeypatch: p
 
     path = Path(path_str)
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+    with _TestCommon.get_pman("emulation:emr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo:
         orig_open = pman.open
 
@@ -94,7 +94,7 @@ def test_verify_error_cpu(monkeypatch: pytest.MonkeyPatch):
 
     path = Path("/sys/devices/system/cpu/cpu2/power/pm_qos_resume_latency_us")
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+    with _TestCommon.get_pman("emulation:emr0") as pman, \
          _LinuxPMQoS.LinuxPMQoS(pman=pman) as pmqos:
         orig_open = pman.open
 

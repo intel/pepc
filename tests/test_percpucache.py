@@ -16,14 +16,14 @@ import pytest
 
 from pepclibs import CPUInfo, _PerCPUCache
 from pepclibs.helperlibs.Exceptions import ErrorNotFound
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Final
 
     from pepclibs.CPUInfoTypes import ScopeNameType
-    from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
+    from tests._TestCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
 
@@ -34,10 +34,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
     """
     Yield a dictionary with testing parameters.
 
-    Arguments are the same as in '_TestsCommon.get_cpuinfo_params()'.
+    Arguments are the same as in '_TestCommon.get_cpuinfo_params()'.
     """
 
-    yield from _TestsCommon.get_cpuinfo_params(hostspec, username)
+    yield from _TestCommon.get_cpuinfo_params(hostspec, username)
 
 def test_percpucache_scope(params: _TestParamsTypedDict):
     """

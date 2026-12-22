@@ -24,7 +24,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
 )
 from pepclibs.msr import _SimpleMSR
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
@@ -38,7 +38,7 @@ def test_emul_open_readonly():
 
     path = "/sys/devices/system/cpu/cpu0/topology/die_id"
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as pman:
+    with _TestCommon.get_pman("emulation:cpx0", username="") as pman:
         contents = pman.read_file(path)
 
         for mode in ("w", "r+", "a"):
@@ -54,7 +54,7 @@ def test_emul_file_io_error(tmp_path: Path):
     local_path = tmp_path / "file"
     local_path.write_text("1", encoding="utf-8")
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as emul_pman, \
+    with _TestCommon.get_pman("emulation:cpx0", username="") as emul_pman, \
          LocalProcessManager.LocalProcessManager() as local_pman:
         pmans_and_paths = ((emul_pman, "/sys/devices/system/cpu/cpu0/topology/die_id"),
                            (local_pman, str(local_path)))
@@ -90,7 +90,7 @@ def test_emul_lsdir_paths():
 
     dirpath = Path("/sys/devices/system/cpu")
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as pman:
+    with _TestCommon.get_pman("emulation:cpx0", username="") as pman:
         entries = list(pman.lsdir(dirpath))
         assert entries, f"No entries in '{dirpath}'"
 
@@ -109,7 +109,7 @@ def test_emul_unknown_msr():
     known_addr = 0x1b0
     unknown_addrs = (0x10, 0x1000)
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as pman, \
+    with _TestCommon.get_pman("emulation:cpx0", username="") as pman, \
          _SimpleMSR.SimpleMSR(pman=pman) as msr:
         regval = msr.cpu_read(known_addr, 0)
         msr.cpu_write(known_addr, regval + 1, 0)
@@ -134,7 +134,7 @@ def test_emul_epb_write():
     good_values = (("7", "7"), ("performance", "0"))
     bad_values = (("16", ErrorOutOfRange), ("-1", ErrorOutOfRange), ("fast", ErrorBadFormat))
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as pman:
+    with _TestCommon.get_pman("emulation:cpx0", username="") as pman:
         for value, expected in good_values:
             with pman.open(path, "r+") as fobj:
                 fobj.write(value)
@@ -196,7 +196,7 @@ def test_emul_cpufreq_write():
     gov_path = f"{dirpath}/scaling_governor"
     epp_path = f"{dirpath}/energy_performance_preference"
 
-    with _TestsCommon.get_pman("emulation:cpx0", username="") as pman:
+    with _TestCommon.get_pman("emulation:cpx0", username="") as pman:
         good_govs = ("performance", "powersave")
         bad_govs = (("schedutil", ErrorNotSupported),)
         _check_sysfs_writes(pman, gov_path, good_govs, bad_govs)
@@ -208,7 +208,7 @@ def test_emul_cpufreq_write():
         _check_sysfs_writes(pman, epp_path, good_epps, bad_epps)
 
     # The 'amd-pstate-epp' driver accepts only EPP policy names.
-    with _TestsCommon.get_pman("emulation:turin0", username="") as pman:
+    with _TestCommon.get_pman("emulation:turin0", username="") as pman:
         good_amd_epps = ("performance",)
         bad_amd_epps = (("128", ErrorNotSupported), ("power", ErrorNotSupported))
         _check_sysfs_writes(pman, epp_path, good_amd_epps, bad_amd_epps)

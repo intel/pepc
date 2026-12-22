@@ -18,7 +18,7 @@ import pytest
 from pepclibs import CPUInfo, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import EmulProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from tests import _TestsCommon, _TestsPropsCommon
+from tests import _TestCommon, _TestsPropsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -46,10 +46,10 @@ def get_params(hostspec: str,
 
     enable_cache = request.param
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         yield _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data() -> Generator[tuple[str, str | int], None, None]:
@@ -230,7 +230,7 @@ def test_special_freq_without_sysfs(tmp_path: Path):
 
     # Make a copy of a TPMI dataset without the uncore frequency sysfs files.
     dspath = tmp_path / "gnr0-nouncore"
-    shutil.copytree(_TestsCommon.get_emul_data_path("gnr0"), dspath)
+    shutil.copytree(_TestCommon.get_emul_data_path("gnr0"), dspath)
     inlinefiles = dspath / "sys" / "inlinefiles.txt"
     lines = inlinefiles.read_text(encoding="utf-8").splitlines(keepends=True)
     lines = [line for line in lines if "/intel_uncore_frequency/" not in line]
@@ -264,10 +264,10 @@ def test_props_tpmi_not_accessible(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(_UncoreFreqTPMI, "UncoreFreqTPMI", _uncfreq_tpmi_init)
 
-    with _TestsCommon.get_pman("emulation:gnr0") as pman, \
+    with _TestCommon.get_pman("emulation:gnr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         params = _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
 
         # Make sure the TPMI-only properties fail the way the common checks must handle.

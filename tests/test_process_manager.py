@@ -33,14 +33,14 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
     ErrorTimeOut,
 )
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Final
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
 @pytest.fixture(name="params", scope="module")
 def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedDict, None, None]:
@@ -58,8 +58,8 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         A dictionary containing test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman:
-        params = _TestsCommon.build_params(pman)
+    with _TestCommon.get_pman(hostspec, username=username) as pman:
+        params = _TestCommon.build_params(pman)
         yield params
 
 def test_get_envar(params: CommonTestParamsTypedDict):

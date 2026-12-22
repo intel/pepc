@@ -19,7 +19,7 @@ import pytest
 from pepclibs import CPUInfo
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 from pepclibs.msr import MSR
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.msr import _FeaturedMSR
     from pepclibs.msr._FeaturedMSR import FeatureTypedDict
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class FeaturedMSRTestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -80,9 +80,9 @@ def get_params(hostspec: str,
         A dictionary containing test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
 
         if typing.TYPE_CHECKING:
             params = cast(FeaturedMSRTestParamsTypedDict, params)

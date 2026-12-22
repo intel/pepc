@@ -22,14 +22,14 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorOutOfRange,
     ErrorPermissionDenied,
 )
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Union
 
     from pepclibs.CPUInfoTypes import RelNumsType
-    from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
+    from tests._TestCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _UncoreFreqObjType = Union[_UncoreFreqSysfs.UncoreFreqSysfs, _UncoreFreqTPMI.UncoreFreqTPMI]
 
@@ -40,10 +40,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
     """
     Yield a dictionary with testing parameters.
 
-    Arguments are the same as in '_TestsCommon.get_cpuinfo_params()'.
+    Arguments are the same as in '_TestCommon.get_cpuinfo_params()'.
     """
 
-    yield from _TestsCommon.get_cpuinfo_params(hostspec, username)
+    yield from _TestCommon.get_cpuinfo_params(hostspec, username)
 
 def _iter_uncore_freq_objects(params: _TestParamsTypedDict) -> \
                                                         Generator[_UncoreFreqObjType, None, None]:
@@ -703,11 +703,11 @@ def test_sysfs_driver_unloaded_on_failure(monkeypatch: pytest.MonkeyPatch, unloa
     directory does not appear, and reports a failure to unload it.
     """
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo:
         sysfs_base = Path("/sys/devices/system/cpu/intel_uncore_frequency")
-        calls = _TestsCommon.fake_driver_without_path(monkeypatch, pman, sysfs_base,
-                                                      unload_fails=unload_fails)
+        calls = _TestCommon.fake_driver_without_path(monkeypatch, pman, sysfs_base,
+                                                     unload_fails=unload_fails)
 
         with pytest.raises(ErrorNotSupported) as excinfo:
             _UncoreFreqSysfs.UncoreFreqSysfs(cpuinfo, pman=pman)
@@ -736,7 +736,7 @@ def test_sysfs_new_api_no_tpmi(monkeypatch: pytest.MonkeyPatch, errcls: type[Err
 
     monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
 
-    with _TestsCommon.get_pman("emulation:dmr-1s-x4") as pman, \
+    with _TestCommon.get_pman("emulation:dmr-1s-x4") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          _UncoreFreqSysfs.UncoreFreqSysfs(cpuinfo, pman=pman) as uncfreq_obj:
         dies = {0: [0]}

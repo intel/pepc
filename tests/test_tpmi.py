@@ -23,13 +23,13 @@ import pytest
 from pepclibs import TPMI, CPUInfo
 from pepclibs.helperlibs import YAML, FSHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from tests import _TestsCommon, _TestsPropsCommonCmdl
+from tests import _TestCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import Any, Final, cast
 
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -61,9 +61,9 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
 
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)
@@ -820,7 +820,7 @@ def test_debugfs_unmounted_on_failure(monkeypatch: pytest.MonkeyPatch, umount_fa
     monkeypatch.setattr(FSHelpers, "mount_debugfs", _mount_debugfs)
     monkeypatch.setattr(TPMI.TPMI, "_get_debugfs_tpmi_dirs", _get_debugfs_tpmi_dirs)
 
-    with _TestsCommon.get_pman("emulation:gnr0") as pman:
+    with _TestCommon.get_pman("emulation:gnr0") as pman:
         commands: list[str] = []
 
         def _run_verify(cmd: str, *_args: Any, **_kwargs: Any):

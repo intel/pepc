@@ -19,14 +19,14 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs.Exceptions import Error, ErrorNoSpace
-from tests import _TestsCommon, _TestsPropsCommonCmdl
+from tests import _TestCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from typing import cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -66,10 +66,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary containing test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as cpuonline:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
 
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)

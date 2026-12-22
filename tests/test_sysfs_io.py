@@ -29,7 +29,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
     ErrorVerifyFailed,
 )
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from typing import Any, Final
@@ -42,7 +42,7 @@ def test_commit_failure_ends_transaction(monkeypatch: pytest.MonkeyPatch):
 
     path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
         def _fail_write(path: Path, val: str, what: str, su: bool = False):
             """Fail writing a sysfs file."""
@@ -67,7 +67,7 @@ def test_commit_failure_drops_buffer(monkeypatch: pytest.MonkeyPatch):
     other_path = Path("/sys/devices/system/cpu/cpufreq/policy1/scaling_governor")
     written: list[tuple[Path, str]] = []
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
         def _fail_write(path: Path, val: str, what: str, su: bool = False):
             """Fail writing a sysfs file."""
@@ -105,7 +105,7 @@ def test_write_verify_int_failure_values(monkeypatch: pytest.MonkeyPatch):
 
     path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq")
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
         def _write(*_args: object, **_kwargs: object):
             """Pretend writing a sysfs file succeeded."""
@@ -138,7 +138,7 @@ def test_read_file_vanished(monkeypatch: pytest.MonkeyPatch):
 
     path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
         monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _VanishedFObj())
 
@@ -158,7 +158,7 @@ def test_write_generic_failure(monkeypatch: pytest.MonkeyPatch, transaction: boo
 
     path = Path("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor")
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          _SysfsIO.SysfsIO(pman=pman) as sysfs_io:
         monkeypatch.setattr(pman, "open", lambda *_args, **_kwargs: _FailingWriteFObj())
 
@@ -389,7 +389,7 @@ def test_no_space(hostspec: str, username: str, monkeypatch: pytest.MonkeyPatch)
         monkeypatch: The pytest monkeypatch fixture.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+    with _TestCommon.get_pman(hostspec, username=username) as pman:
         if pman.is_emulated:
             pytest.skip("Emulated hosts have no '/dev/full' and do not use batch I/O")
 

@@ -27,7 +27,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
 )
 from pepclibs.Uncore import ErrorTryAnotherMechanism
-from tests import _TestsCommon, _TestsPropsCommonCmdl
+from tests import _TestCommon, _TestsPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -58,13 +58,13 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
         A dictionary containing test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
         with CPUOnline.CPUOnline(pman=pman, cpuinfo=cpuinfo) as online:
             # Online all CPUs.
             online.online()
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         yield _TestsPropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
 def _get_good_info_opts() -> Generator[str, None, None]:
@@ -429,7 +429,7 @@ def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
     for method in ("get_prop_cpus", "get_prop_dies", "get_prop_packages", "get_prop_global"):
         monkeypatch.setattr(Uncore.Uncore, method, _deny)
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman:
+    with _TestCommon.get_pman("emulation:spr1") as pman:
         stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info", pman, capture_output=True)
 
     output = stdout + stderr
@@ -458,7 +458,7 @@ def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch):
 
         monkeypatch.setattr(Uncore.Uncore, method, _deny)
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman:
+    with _TestCommon.get_pman("emulation:spr1") as pman:
         stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
                                                         capture_output=True)
 

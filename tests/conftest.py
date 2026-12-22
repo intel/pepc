@@ -73,7 +73,7 @@ import pytest
 
 from pepclibs.helperlibs import Logging
 from pepclibs.helperlibs.emul import EmulCommon
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -141,7 +141,7 @@ def pytest_addoption(parser: pytest.Parser):
 
     text = f"""Run the tests via sudo, to test the 'sudo' code paths. Before the tests, prepare the
                remote host: log in as root, using '--username' if given, and create the non-root
-               user '{_TestsCommon.SUDO_USER}' with passwordless sudo if it does not exist. Then
+               user '{_TestCommon.SUDO_USER}' with passwordless sudo if it does not exist. Then
                run the tests as that user. The user is not removed after the tests. Requires
                '--host' with a remote host."""
     parser.addoption("--sudo-user", dest="sudo_user", action="store_true", help=text)
@@ -196,7 +196,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     assert isinstance(dataset, str)
 
     if metafunc.config.getoption("sudo_user"):
-        username = _TestsCommon.SUDO_USER
+        username = _TestCommon.SUDO_USER
 
     # Choose which real host or emulation datasets pytest will run this test with.
     if hostname != "emulation" and test_name in _NO_EMULATION_MODULES:
@@ -339,4 +339,4 @@ def prepare_sudo_tests_fixture(request: pytest.FixtureRequest):
         assert isinstance(hostname, str)
         assert isinstance(username, str)
 
-        _TestsCommon.prepare_host_for_sudo_tests(hostname, username=username)
+        _TestCommon.prepare_host_for_sudo_tests(hostname, username=username)

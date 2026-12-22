@@ -24,7 +24,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
     ErrorVerifyFailed,
 )
-from tests import _TestsCommon, _TestsPropsCommon
+from tests import _TestCommon, _TestsPropsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -52,10 +52,10 @@ def get_params(hostspec: str,
 
     enable_cache = request.param
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         yield _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
@@ -313,7 +313,7 @@ def test_turbo_toggle_cache():
     the kernel adjusts them to the new max. frequency limit.
     """
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
         cpus = [0, 1]
@@ -350,7 +350,7 @@ def test_cur_freq():
 
     path = "/sys/devices/system/cpu/cpufreq/policy1/scaling_cur_freq"
 
-    with _TestsCommon.get_pman("emulation:snr0") as pman, \
+    with _TestCommon.get_pman("emulation:snr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          _CPUFreqSysfs.CPUFreqSysfs(pman=pman, cpuinfo=cpuinfo) as cpufreq:
         assert dict(cpufreq.get_cur_freq([1])) == {1: 2200000000}
@@ -367,7 +367,7 @@ def test_frequencies_use_limits():
     limit, regardless of the current min. and max. CPU frequency settings.
     """
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         cpus = [0]
@@ -399,7 +399,7 @@ def test_sysfs_props_without_msr():
     has no MSR data.
     """
 
-    with _TestsCommon.get_pman("emulation:genoa0") as pman, \
+    with _TestCommon.get_pman("emulation:genoa0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         assert not pman.exists("/dev/cpu/0/msr"), "The 'genoa0' dataset unexpectedly has MSR data"
@@ -417,7 +417,7 @@ def test_epp_policy_cpu0_unreadable(monkeypatch: pytest.MonkeyPatch):
     policy0_path = "/sys/devices/system/cpu/cpufreq/policy0/" \
                    "energy_performance_available_preferences"
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+    with _TestCommon.get_pman("emulation:emr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          EPP.EPP(pman=pman, cpuinfo=cpuinfo) as epp:
         orig_open = pman.open
@@ -458,7 +458,7 @@ def test_epp_performance_governor_hint(monkeypatch: pytest.MonkeyPatch):
 
     epp_path = "/sys/devices/system/cpu/cpufreq/policy0/energy_performance_preference"
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+    with _TestCommon.get_pman("emulation:emr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         pobj.set_prop_cpus("governor", "performance", [0])
@@ -496,7 +496,7 @@ def test_max_freq_mismatch_turbo_hint(monkeypatch: pytest.MonkeyPatch):
 
     path = "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq"
 
-    with _TestsCommon.get_pman("emulation:emr0") as pman, \
+    with _TestCommon.get_pman("emulation:emr0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          PStates.PStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         pobj.set_prop_cpus("turbo", "off", cpuinfo.get_cpus())
@@ -536,7 +536,7 @@ def test_cppc_read_errors(monkeypatch: pytest.MonkeyPatch):
 
     base = "/sys/devices/system/cpu/cpu%d/acpi_cppc/nominal_perf"
 
-    with _TestsCommon.get_pman("emulation:adl0") as pman, \
+    with _TestCommon.get_pman("emulation:adl0") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          _CPPCSysfs.CPPCSysfs(pman=pman, cpuinfo=cpuinfo) as cppc:
         orig_open = pman.open

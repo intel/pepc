@@ -18,7 +18,7 @@ from pepclibs import TPMI, CPUInfo, CPUModels, ProcCpuinfo, _DieInfo
 from pepclibs.helperlibs import EmulProcessManager
 from pepclibs.helperlibs.Exceptions import ErrorIO, ErrorPermissionDenied
 from pepclibs.msr import _SimpleMSR
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -26,7 +26,7 @@ if typing.TYPE_CHECKING:
     from typing import Any, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class _TestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """
@@ -52,14 +52,14 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
         A dictionary with test parameters.
     """
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman:
+    with _TestCommon.get_pman(hostspec, username=username) as pman:
         proc_cpuinfo = ProcCpuinfo.get_proc_cpuinfo(pman)
 
         # TODO: Cover compute dies as well.
         if proc_cpuinfo["vfm"] not in CPUModels.MODELS_WITH_NONCOMP_DIES:
             pytest.skip(f"The CPU model '{proc_cpuinfo['vfm']}' does not support non-compute dies")
 
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         if typing.TYPE_CHECKING:
             params = cast(_TestParamsTypedDict, params)
 
@@ -135,7 +135,7 @@ def test_compute_dies_discovery_error():
     """
 
     with EmulProcessManager.EmulProcessManager() as pman:
-        pman.init_emul_data(_TestsCommon.get_emul_data_path("spr1"))
+        pman.init_emul_data(_TestCommon.get_emul_data_path("spr1"))
         proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
 
         with _DieInfo.DieInfo(pman) as dieinfo:
@@ -184,7 +184,7 @@ def test_noncomp_dies_tpmi_error(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(TPMI, "TPMI", _tpmi_init)
 
     with EmulProcessManager.EmulProcessManager() as pman:
-        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        pman.init_emul_data(_TestCommon.get_emul_data_path("gnr0"))
         proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
 
         with _DieInfo.DieInfo(pman) as dieinfo:
@@ -199,7 +199,7 @@ def test_noncomp_dies_tpmi_permission_denied(monkeypatch: pytest.MonkeyPatch):
     """
 
     with EmulProcessManager.EmulProcessManager() as pman:
-        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        pman.init_emul_data(_TestCommon.get_emul_data_path("gnr0"))
         proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
 
         with _DieInfo.DieInfo(pman) as dieinfo:
@@ -251,7 +251,7 @@ def test_compute_dies_msr_error(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(_SimpleMSR, "SimpleMSR", _FailingSimpleMSR)
 
     with EmulProcessManager.EmulProcessManager() as pman:
-        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        pman.init_emul_data(_TestCommon.get_emul_data_path("gnr0"))
 
         with CPUInfo.CPUInfo(pman=pman) as cpuinfo:
             proc_cpuinfo = cpuinfo.get_proc_cpuinfo()
@@ -289,7 +289,7 @@ def test_compute_dies_msr_closed(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(_SimpleMSR, "SimpleMSR", _RecordingSimpleMSR)
 
     with EmulProcessManager.EmulProcessManager() as pman:
-        pman.init_emul_data(_TestsCommon.get_emul_data_path("gnr0"))
+        pman.init_emul_data(_TestCommon.get_emul_data_path("gnr0"))
         proc_percpuinfo = ProcCpuinfo.get_proc_percpuinfo(pman)
 
         with _DieInfo.DieInfo(pman) as dieinfo:

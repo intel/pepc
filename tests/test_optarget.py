@@ -17,12 +17,12 @@ import pytest
 from pepclibs import CPUOnline
 from pepctools import _OpTarget
 from pepctools._OpTarget import Error, ErrorNoTarget
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Sequence
 
-    from tests._TestsCommon import CommonTestParamsAndCPUInfoTypedDict
+    from tests._TestCommon import CommonTestParamsAndCPUInfoTypedDict
 
     _TestParamsTypedDict = CommonTestParamsAndCPUInfoTypedDict
 
@@ -31,10 +31,10 @@ def get_params(hostspec: str, username: str) -> Generator[_TestParamsTypedDict, 
     """
     Yield a dictionary with testing parameters.
 
-    Arguments are the same as in '_TestsCommon.get_cpuinfo_params()'.
+    Arguments are the same as in '_TestCommon.get_cpuinfo_params()'.
     """
 
-    yield from _TestsCommon.get_cpuinfo_params(hostspec, username)
+    yield from _TestCommon.get_cpuinfo_params(hostspec, username)
 
 def test_all(params: _TestParamsTypedDict):
     """

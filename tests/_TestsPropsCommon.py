@@ -28,7 +28,7 @@ if typing.TYPE_CHECKING:
     from pepclibs import CPUInfo
     from pepclibs.CPUInfoTypes import AbsNumsType, RelNumsType
     from pepclibs.PropsTypes import PropertyTypeType, PropertyValueType, PropsClassType
-    from tests._TestsCommon import CommonTestParamsTypedDict
+    from tests._TestCommon import CommonTestParamsTypedDict
 
     class PropsTestParamsTypedDict(CommonTestParamsTypedDict, total=False):
         """

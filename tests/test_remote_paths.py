@@ -25,7 +25,7 @@ import pytest
 from pepclibs import EPP, CPUInfo, _CPUInfoBase, _HWPPerf
 from pepclibs.helperlibs.Exceptions import ErrorNotSupported
 from pepclibs.msr import MSR, HWPCapabilities, HWPRequest, HWPRequestPkg
-from tests import _TestsCommon
+from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -146,7 +146,7 @@ def test_topology_modules(hostspec: str, username: str, monkeypatch: pytest.Monk
 
     topologies = []
     for remote in (False, True):
-        with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+        with _TestCommon.get_pman(hostspec, username=username) as pman, \
              CPUInfo.CPUInfo(pman=_get_view(pman, remote)) as cpuinfo:
             topologies.append(cpuinfo.get_topology(order="CPU"))
 
@@ -269,7 +269,7 @@ def _run_both_paths(hostspec: str,
 
     results = []
     for remote in (False, True):
-        with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+        with _TestCommon.get_pman(hostspec, username=username) as pman, \
              CPUInfo.CPUInfo(pman=pman) as cpuinfo:
             try:
                 msr = MSR.MSR(cpuinfo, pman=pman)

@@ -23,7 +23,7 @@ from pepclibs import CPUIdle, CPUInfo, CStates
 from pepclibs.helperlibs import LocalProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import ErrorNotFound, ErrorNotSupported, ErrorPermissionDenied
 from pepctools import _PepcPrinter
-from tests import _TestsCommon, _TestsPropsCommon
+from tests import _TestCommon, _TestsPropsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -51,10 +51,10 @@ def get_params(hostspec: str,
 
     enable_cache = request.param
 
-    with _TestsCommon.get_pman(hostspec, username=username) as pman, \
+    with _TestCommon.get_pman(hostspec, username=username) as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CStates.CStates(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
-        params = _TestsCommon.build_params(pman)
+        params = _TestCommon.build_params(pman)
         yield _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data(params: PropsTestParamsTypedDict,
@@ -194,7 +194,7 @@ def test_print_cstates_differing_values(caplog: pytest.LogCaptureFixture):
 
     latency_path = "/sys/devices/system/cpu/cpu1/cpuidle/state2/latency"
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo:
         with pman.open(latency_path, "w") as fobj:
             fobj.write("5")
@@ -221,7 +221,7 @@ def test_print_cstates_fobj(caplog: pytest.LogCaptureFixture):
 
     fobj = io.StringIO()
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         with _PepcPrinter.CStatesPrinter(pobj, cpuinfo) as printer, caplog.at_level(logging.INFO):
@@ -246,7 +246,7 @@ def test_cstates_info_cpu_without_cpuidle(monkeypatch: pytest.MonkeyPatch):
     no_cpuidle_path = Path("/sys/devices/system/cpu/cpu1/cpuidle")
     cpus = [0, 1, 2]
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CPUIdle.CPUIdle(pman=pman, cpuinfo=cpuinfo) as cpuidle:
         orig_lsdir = pman.lsdir
@@ -354,7 +354,7 @@ def test_reduce_cpus_ioscope_partial_group():
     in the CPU list.
     """
 
-    with _TestsCommon.get_pman("emulation:spr1") as pman, \
+    with _TestCommon.get_pman("emulation:spr1") as pman, \
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          CStates.CStates(pman=pman, cpuinfo=cpuinfo) as pobj:
         siblings = cpuinfo.get_cpu_siblings(0, "core")
