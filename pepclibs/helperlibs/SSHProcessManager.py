@@ -13,6 +13,20 @@ locally and remotely.
 SECURITY NOTICE: this module and any part of it should only be used for debugging and development
 purposes. No security audit had been done. Not for production use.
 
+The module relies on the following paramiko internals, which are not public API and may change in
+a new paramiko version. Each use is marked with the words "relies on paramiko internals".
+    - The 'Transport._channel_handler_table' attribute, its message number keys, and the call
+      signature of its handlers, to handle the 'exit-signal' requests of one connection.
+    - The 'Message.packet' attribute, to save and restore the read position of a channel request
+      message.
+    - The 'Channel.exit_status' and 'Channel.status_event' attributes, to set and to wait for the
+      exit status of a process.
+    - The 'EOFError' that operations raise on a lost connection before 'Transport.is_active()'
+      returns 'False', and its arguments, to detect a lost connection early and to tell it from the
+      SFTP end of file status.
+    - A pending channel request failing when the channel is closed, and paramiko waiting for the
+      reply without a timeout, to add a timeout to channel requests.
+
 Public classes overview.
 
     - 'SSHProcess' - a process created by 'SSHProcessManager'.
@@ -136,9 +150,9 @@ def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
         exceptions that are not failures, such as 'KeyboardInterrupt'.
 
     Notes:
-        - Paramiko raises 'EOFError' without arguments when a send fails on a lost connection, and
-          'EOFError' with the status text for the SFTP end of file status. The transport may stay
-          active for a while after the send failed.
+        - The code relies on paramiko internals: paramiko raises 'EOFError' without arguments when
+          a send fails on a lost connection, and 'EOFError' with the status text for the SFTP end
+          of file status. The transport may stay active for a while after the send failed.
     """
 
     if not isinstance(err, Exception):
@@ -362,8 +376,8 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
                   timeout)
 
         # Wait on the 'status_event' attribute of the channel instead of polling
-        # 'exit_status_ready()'. The attribute is a paramiko implementation detail, not a public
-        # API.
+        # 'exit_status_ready()'. This relies on paramiko internals: the 'status_event' attribute of
+        # 'paramiko.Channel'.
         if not chan.status_event.wait(timeout=timeout):
             self._dbg("SSHProcess._recv_exit_status_timeout(): Exit status not ready for %s "
                       "seconds", timeout)
@@ -1226,7 +1240,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         if transport:
             # Handle the 'exit-signal' requests of this connection, but not of other paramiko
-            # connections in the process. The handler table is a paramiko implementation detail.
+            # connections in the process. This relies on paramiko internals: the
+            # '_channel_handler_table' attribute of 'paramiko.Transport', its message number keys,
+            # and the call signature of its handlers.
             handlers = dict(getattr(transport, "_channel_handler_table"))  # noqa: B009
             orig_handler = handlers[_MSG_CHANNEL_REQUEST]
             handlers[_MSG_CHANNEL_REQUEST] = functools.partial(_handle_chan_request, orig_handler)
@@ -1395,7 +1411,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
               'Transport.is_active()' flag, which a paramiko background thread clears only after
               it notices that the connection is closed. Until then, the flag says the connection is
               active, but operations on the connection already fail with 'EOFError'. So treat
-              'EOFError' as a lost connection too.
+              'EOFError' as a lost connection too. The code relies on paramiko internals: paramiko
+              does not document this 'EOFError'.
         """
 
         return isinstance(err, EOFError) or not self.is_connected()
@@ -1569,6 +1586,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         Raises:
             ErrorTimeOut: The reply did not arrive within the connection timeout.
+
+        Notes:
+            - The code relies on paramiko internals: paramiko does not document that closing the
+              channel makes a pending request fail, or that it waits for the reply without a
+              timeout.
         """
 
         expired = threading.Event()

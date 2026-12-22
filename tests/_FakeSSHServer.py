@@ -12,6 +12,14 @@ replies to every command with a fake PID and exit code 1, or with a fake PID and
 first commands can also hang, like on a frozen host. The server can also fake an interactive shell,
 and forwards tunnels to ports of the loopback interface, like a jump host.
 
+The module relies on the following paramiko internals, which are not public API and may change in
+a new paramiko version. Each use is marked with the words "relies on paramiko internals".
+    - The 'paramiko.common.cMSG_CHANNEL_REQUEST' constant and the 'Transport._send_user_message()'
+      method, to build and send the 'exit-signal' request.
+    - The 'Transport.packetizer' attribute, the private socket attribute of the packetizer, and
+      the packetizer sending through the 'send()' method of the socket, to make the sends of a
+      connection fail.
+
 Public classes overview.
 
     - 'FakeSSHServer' - a fake SSH server with the test SFTP server.
@@ -224,7 +232,9 @@ class _ServerInterface(paramiko.ServerInterface):
 
         Notes:
             - Paramiko has no method for sending 'exit-signal', so build the request the same way
-              as 'paramiko.Channel.send_exit_status()' does.
+              as 'paramiko.Channel.send_exit_status()' does. This relies on paramiko internals:
+              the 'cMSG_CHANNEL_REQUEST' constant of 'paramiko.common', and the
+              '_send_user_message()' method of 'paramiko.Transport'.
         """
 
         msg = paramiko.Message()
@@ -548,7 +558,9 @@ def fail_sends(pman: SSHProcessManager.SSHProcessManager):
     transport = pman.ssh.get_transport()
     assert transport is not None
 
-    # Paramiko keeps the socket of the transport in a private attribute of the packetizer.
+    # This relies on paramiko internals: the 'packetizer' attribute of 'paramiko.Transport', the
+    # private attribute of the packetizer that keeps the socket of the transport, and the
+    # packetizer sending through the 'send()' method of the socket.
     packetizer = transport.packetizer
     sock = getattr(packetizer, "_Packetizer__socket")  # noqa: B009
     setattr(packetizer, "_Packetizer__socket", _SendFailingSocket(sock))  # noqa: B010
