@@ -435,14 +435,16 @@ def _load(fobj: IO[str],
 
         included[incl_path] = path
         try:
-            with open(incl_path, "r", encoding="utf-8") as incl_fobj:
-                contents = _load(incl_fobj, incl_path, included, render=render)
+            incl_fobj = open(incl_path, "r", encoding="utf-8")
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             msg = f"Failed to open included YAML file '{incl_path}':\n{errmsg}"
             if isinstance(err, FileNotFoundError):
                 raise ErrorNotFound(msg) from None
             raise Error(msg) from None
+
+        with incl_fobj:
+            contents = _load(incl_fobj, incl_path, included, render=render)
 
         # A file may be included more than once, as long as it does not include itself.
         del included[incl_path]
@@ -493,13 +495,15 @@ def load(path: str | Path,
     included: dict[Path, str | Path] = {path: "the original (top level) YAML file"}
     if not fobj:
         try:
-            with open(path, "r", encoding="utf-8") as load_fobj:
-                return _load(load_fobj, path, included, render=render)
+            load_fobj = open(path, "r", encoding="utf-8")
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             msg = f"Failed to open YAML file '{path}':\n{errmsg}"
             if isinstance(err, FileNotFoundError):
                 raise ErrorNotFound(msg) from None
             raise Error(msg) from None
+
+        with load_fobj:
+            return _load(load_fobj, path, included, render=render)
 
     return _load(fobj, path, included, render=render)

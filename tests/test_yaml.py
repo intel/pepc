@@ -282,6 +282,40 @@ def test_yaml_load_not_found(tmp_path: Path):
         with pytest.raises(ErrorNotFound, match=f"Failed to open .*'{re.escape(str(missing))}'"):
             YAML.load(path)
 
+def test_yaml_load_render_error(tmp_path: Path):
+    """
+    Test that an exception raised by the render function for the top level or an included YAML
+    file propagates unchanged, and is not reported as a failure to open the YAML file.
+
+    Args:
+        tmp_path: A temporary directory path for testing (provided by the pytest framework).
+    """
+
+    def _render_func(path: Path, fobj: IO[str], bad_name: str) -> tuple[Path, IO[str]]:
+        """
+        A dummy YAML file render function that fails to find the template of one YAML file.
+
+        Args:
+            path: The path to the YAML file to render.
+            fobj: The file object to read the contents from.
+            bad_name: The name of the YAML file to fail for.
+
+        Returns:
+            A tuple of 'path' and 'fobj'.
+        """
+
+        if path.name == bad_name:
+            raise FileNotFoundError(f"Template for '{path}' not found")
+        return path, fobj
+
+    (tmp_path / "file1.yaml").write_text("include: file2.yaml\n", encoding="utf-8")
+    (tmp_path / "file2.yaml").write_text("a: 1\n", encoding="utf-8")
+
+    for bad_name in ("file1.yaml", "file2.yaml"):
+        render: YAML.RenderTypedDict = {"func": _render_func, "args": (bad_name,)}
+        with pytest.raises(FileNotFoundError, match=f"Template for '.*/{bad_name}' not found"):
+            YAML.load(tmp_path / "file1.yaml", render=render)
+
 def _check_load_error(yaml_str: str, pattern: str):
     """
     Verify that loading a YAML string fails with an error message matching a pattern.
