@@ -850,7 +850,7 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         Initialize a class instance.
 
         Args:
-            fobj: The paramiko SFTP file object to wrap.
+            fobj: The paramiko SFTP file object to wrap. Its class is replaced with '_SFTPFile'.
             path: Same as in 'ProcessManagerFObjBase.__init__()'.
             mode: Same as in 'ProcessManagerFObjBase.__init__()'.
             hostmsg: Same as in 'ProcessManagerFObjBase.__init__()'.
@@ -859,6 +859,10 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             get_timeout: A callable returning the timeout for the remote host replies, in seconds.
             drop_sftp: A callable closing the SFTP session of the file.
         """
+
+        # Paramiko creates the SFTP file object, so replace its class to override '_read()'. This
+        # relies on paramiko internals, see '_SFTPFile'.
+        fobj.__class__ = _SFTPFile
 
         super().__init__(fobj, path, mode, hostmsg)
 
@@ -2308,10 +2312,6 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 lostmsg = _get_sftp_lost_msg(err)
                 raise ErrorConnect(errmsg + lostmsg) from err
             raise self._get_open_error(err, errmsg) from err
-
-        # Paramiko creates the SFTP file object, so replace its class to override '_read()'. This
-        # relies on paramiko internals, see '_SFTPFile'.
-        fobj.__class__ = _SFTPFile
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
         return SSHFObj(fobj, path, mode, self.hostmsg, sftp, chan, self.get_default_timeout,
