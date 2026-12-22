@@ -46,7 +46,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorNotSupported,
     ErrorTimeOut,
 )
-from tests import _FakeSSHServer
+from tests import _TestFakeSSHServer
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
@@ -409,11 +409,11 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_ssh_fobj_lines(tmp_path: Path):
     """Test reading lines from a file over SFTP, in text and binary mode."""
 
-    blines =_FakeSSHServer.LINES_DATA.splitlines(keepends=True)
+    blines =_TestFakeSSHServer.LINES_DATA.splitlines(keepends=True)
     lines = [bline.decode() for bline in blines]
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         with pman.open("/lines", "r") as fobj:
             assert fobj.readline() == lines[0]
             assert fobj.readlines() == lines[1:]
@@ -432,8 +432,8 @@ def test_ssh_exit_signal(tmp_path: Path):
     like in 'LocalProcessManager'.
     """
 
-    with _FakeSSHServer.FakeSSHServer(exit_signal="KILL") as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(exit_signal="KILL") as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         exitcode = pman.run("true", intsh=False).exitcode
         assert exitcode == -signal.SIGKILL, \
                f"Bad exit code {exitcode} of a command killed by SIGKILL, expected " \
@@ -441,8 +441,8 @@ def test_ssh_exit_signal(tmp_path: Path):
 
     # Paramiko ignores an unknown signal name, and the exit code is -1, like without 'exit-signal'
     # support.
-    with _FakeSSHServer.FakeSSHServer(exit_signal="NOSUCHSIGNAL") as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(exit_signal="NOSUCHSIGNAL") as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         exitcode = pman.run("true", intsh=False).exitcode
         assert exitcode == -1, \
                f"Bad exit code {exitcode} of a command killed by an unknown signal, expected -1"
@@ -455,8 +455,8 @@ def test_ssh_hung_kill(tmp_path: Path):
 
     # The command and its kill command hang. Without the fix, the kill command of the hung kill
     # command, and so on, would hang too, until the server runs out of hanging commands.
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=10) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=10) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         with pytest.raises(ErrorTimeOut):
             pman.run("sleep 100", intsh=False)
 
@@ -474,10 +474,10 @@ def test_ssh_process_own_connection(tmp_path: Path):
     (tmp_path / "old").mkdir()
     (tmp_path / "new").mkdir()
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=2) as old_server, \
-         _FakeSSHServer.FakeSSHServer() as new_server, \
-         _FakeSSHServer.get_ssh_pman(old_server, tmp_path / "old") as pman, \
-         _FakeSSHServer.get_ssh_pman(new_server, tmp_path / "new") as new_pman:
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=2) as old_server, \
+         _TestFakeSSHServer.FakeSSHServer() as new_server, \
+         _TestFakeSSHServer.get_ssh_pman(old_server, tmp_path / "old") as pman, \
+         _TestFakeSSHServer.get_ssh_pman(new_server, tmp_path / "new") as new_pman:
         waited_proc = pman.run_async("sleep 100", intsh=False)
         closed_proc = pman.run_async("sleep 200", intsh=False)
 
@@ -502,8 +502,8 @@ def test_ssh_read_vanished_file(tmp_path: Path):
     plain 'Error' if it exists.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         with pytest.raises(ErrorNotFound):
             pman.read_file("/vanishing")
 
@@ -512,7 +512,7 @@ def test_ssh_read_vanished_file(tmp_path: Path):
         assert not isinstance(excinfo.value, ErrorNotFound), \
                f"A failed read of an existing file raised 'ErrorNotFound':\n{excinfo.value}"
 
-def _drop_ssh_connection(server: _FakeSSHServer.FakeSSHServer,
+def _drop_ssh_connection(server: _TestFakeSSHServer.FakeSSHServer,
                          pman: SSHProcessManager.SSHProcessManager):
     """
     Close the SSH connection on the fake SSH server side, and wait until the client transport
@@ -541,8 +541,8 @@ def test_ssh_sftp_conn_lost(tmp_path: Path, op: str):
     connection do not.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         with pytest.raises(Error) as excinfo:
             pman.read_file("/failing")
         assert not isinstance(excinfo.value, ErrorConnect), \
@@ -568,10 +568,10 @@ def test_ssh_sftp_send_fails(tmp_path: Path):
     considers the SSH connection active, as right after the connection is lost.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.openb("/hello", "wb") as fobj:
-        _FakeSSHServer.fail_sends(pman)
+        _TestFakeSSHServer.fail_sends(pman)
 
         with pytest.raises(ErrorConnect):
             fobj.write(b"data")
@@ -589,13 +589,13 @@ def test_ssh_sftp_read_send_fails(tmp_path: Path, op: str):
     already read.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.openb("/hello", "rb") as fobj:
         if op == "read_rest":
             fobj.read(1)
 
-        _FakeSSHServer.fail_sends(pman)
+        _TestFakeSSHServer.fail_sends(pman)
 
         with pytest.raises(ErrorConnect):
             if op in ("read", "read_rest"):
@@ -617,8 +617,8 @@ def test_ssh_sftp_dropped_session(tmp_path: Path):
     the same SFTP session dropped the session, while the SSH connection still works.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.openb("/lines", "rb") as fobj, \
          pman.openb("/frozen-read", "rb") as frozen_fobj:
         with pytest.raises(ErrorTimeOut):
@@ -637,8 +637,8 @@ def test_ssh_sftp_eof_status(tmp_path: Path):
     connection, and an 'EOFError' without arguments does.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         pman.read_file("/hello")
 
         # pylint: disable-next=protected-access
@@ -662,8 +662,8 @@ def test_ssh_wait_conn_lost(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, int
     else:
         server_kwargs = {"hang_cmds": 10}
 
-    with _FakeSSHServer.FakeSSHServer(**server_kwargs) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(**server_kwargs) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         transport = pman.ssh.get_transport()
         assert transport is not None
 
@@ -693,8 +693,8 @@ def test_ssh_intsh_closed(tmp_path: Path):
     channel of the interactive shell on a working SSH connection.
     """
 
-    with _FakeSSHServer.FakeSSHServer(intsh=True) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.run_async("sleep 100", intsh=True) as proc:
         # The first command is the interactive shell.
         server.exec_chans[0].close()
@@ -712,8 +712,8 @@ def test_ssh_stdin(tmp_path: Path):
     'close_stdin()'.
     """
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.run_async("sleep 100", intsh=False) as proc:
         proc.write_stdin(b"line 1\n")
         proc.close_stdin()
@@ -740,10 +740,10 @@ def test_ssh_stdin_send_fails(tmp_path: Path, op: str):
     paramiko still considers the SSH connection active, as right after the connection is lost.
     """
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.run_async("cat", intsh=False) as proc:
-        _FakeSSHServer.fail_sends(pman)
+        _TestFakeSSHServer.fail_sends(pman)
 
         with pytest.raises(ErrorConnect):
             if op == "write":
@@ -757,8 +757,8 @@ def test_ssh_stdin_conn_lost(tmp_path: Path):
     'Error' after the server closed the channel of the process on a working connection.
     """
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=2) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=2) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.run_async("cat", intsh=False) as closed_proc, \
          pman.run_async("cat", intsh=False) as proc:
         server.exec_chans[0].close()
@@ -787,10 +787,10 @@ def test_ssh_close_stdin_send_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     error of closing it.
     """
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         proc = pman.run_async("cat", intsh=False)
-        _FakeSSHServer.fail_sends(pman)
+        _TestFakeSSHServer.fail_sends(pman)
 
         with pytest.raises(ErrorConnect):
             proc.write_stdin(b"data")
@@ -809,8 +809,8 @@ def test_ssh_intsh_stdin(tmp_path: Path):
     command, because its standard input is the input of the interactive shell.
     """
 
-    with _FakeSSHServer.FakeSSHServer(intsh=True) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
          pman.run_async("sleep 100", intsh=True) as proc:
         with pytest.raises(ErrorNotSupported):
             proc.write_stdin(b"line 1\n")
@@ -865,8 +865,8 @@ def test_ssh_output_fobjs_partial_line(tmp_path: Path):
 
     # The fake server sends the output together with the PID line.
     exec_output = (b"out1\nout2", b"err1\nerr2")
-    with _FakeSSHServer.FakeSSHServer(exec_output=exec_output) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(exec_output=exec_output) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         _check_partial_line_output(pman, "true", ("out1\nout2", "err1\nerr2"))
 
 def test_ssh_intsh_partial_line(tmp_path: Path):
@@ -876,6 +876,6 @@ def test_ssh_intsh_partial_line(tmp_path: Path):
     """
 
     intsh_output = (b"out", b"err")
-    with _FakeSSHServer.FakeSSHServer(intsh=True, intsh_output=intsh_output) as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True, intsh_output=intsh_output) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         _check_partial_line_output(pman, "true", ("out", "err"), intsh=True)

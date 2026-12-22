@@ -18,15 +18,15 @@ from pathlib import Path
 
 import pytest
 
-from tests import _FakeSSHServer, _TestTCPRelay
+from tests import _TestFakeSSHServer, _TestTCPRelay
 
 
 def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
     """Test that closing an SSH process manager closes its SFTP session without warnings."""
 
-    with _FakeSSHServer.FakeSSHServer() as server:
-        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path)
-        assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
+    with _TestFakeSSHServer.FakeSSHServer() as server:
+        pman = _TestFakeSSHServer.get_ssh_pman(server, tmp_path)
+        assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
 
         # pylint: disable-next=protected-access
         sftp_chan = pman._sftp_chan
@@ -45,14 +45,14 @@ def test_close_send_fails(tmp_path: Path):
     connection is lost.
     """
 
-    with _FakeSSHServer.FakeSSHServer() as server:
-        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path)
+    with _TestFakeSSHServer.FakeSSHServer() as server:
+        pman = _TestFakeSSHServer.get_ssh_pman(server, tmp_path)
         pman.read_file("/hello")
 
         transport = pman.ssh.get_transport()
         assert transport is not None
 
-        _FakeSSHServer.fail_sends(pman)
+        _TestFakeSSHServer.fail_sends(pman)
         pman.close()
 
         assert not transport.is_active(), "Closing the SSH process manager left the connection open"
@@ -67,14 +67,14 @@ def test_close_frozen(tmp_path: Path, frozen: str):
     (tmp_path / "jump").mkdir()
     (tmp_path / "peer").mkdir()
 
-    with _FakeSSHServer.FakeSSHServer() as jump_server, \
-         _FakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server, \
+    with _TestFakeSSHServer.FakeSSHServer() as jump_server, \
+         _TestFakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server, \
          _TestTCPRelay.TCPRelay(jump_server.port) as jump_relay, \
          _TestTCPRelay.TCPRelay(server.port) as relay, \
-         _FakeSSHServer.get_ssh_pman(jump_server, tmp_path / "jump",
-                                     port=jump_relay.port) as jump_pman:
-        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path / "peer", port=relay.port,
-                                           jump_pman=jump_pman)
+         _TestFakeSSHServer.get_ssh_pman(jump_server, tmp_path / "jump",
+                                         port=jump_relay.port) as jump_pman:
+        pman = _TestFakeSSHServer.get_ssh_pman(server, tmp_path / "peer", port=relay.port,
+                                               jump_pman=jump_pman)
         pman.connection_timeout = 1
 
         # Open an SFTP session, and start commands in a new SSH session and in the interactive

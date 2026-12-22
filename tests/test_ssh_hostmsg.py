@@ -21,7 +21,7 @@ import pytest
 
 from pepclibs.helperlibs import Logging, SSHProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorNotFound
-from tests import _FakeSSHServer
+from tests import _TestFakeSSHServer
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
@@ -32,8 +32,8 @@ _HOSTMSG: Final = " in guest td0 on host node1"
 def test_hostmsg_default(tmp_path: Path):
     """Test that the default 'hostmsg' names the host."""
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         assert pman.hostmsg == " on host 127.0.0.1"
 
 def _write_privkey(tmp_path: Path) -> Path:
@@ -95,8 +95,8 @@ def test_hostmsg_jump_host(tmp_path: Path):
     keypath = _write_privkey(tmp_path)
 
     # The fake SSH server refuses tunnel channels, so opening the tunnel fails.
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path) as jump_pman, \
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as jump_pman, \
          pytest.raises(ErrorConnect) as excinfo:
         SSHProcessManager.SSHProcessManager("node1-td0", ipaddr="127.0.0.2", username="test",
                                             password="test", privkeypath=keypath,
@@ -109,8 +109,8 @@ def test_hostmsg_jump_host(tmp_path: Path):
 def test_hostmsg_read_file(tmp_path: Path):
     """Test that a custom 'hostmsg' is used in the error for reading a missing file."""
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
         assert pman.hostmsg == _HOSTMSG
 
         with pytest.raises(ErrorNotFound) as excinfo:
@@ -120,8 +120,8 @@ def test_hostmsg_read_file(tmp_path: Path):
 def test_hostmsg_cmd_failure(tmp_path: Path):
     """Test that a custom 'hostmsg' is used in the failure message of a command."""
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
         with pytest.raises(Error) as excinfo:
             pman.run_verify("false", intsh=False)
 
@@ -132,8 +132,8 @@ def test_hostmsg_cmd_failure(tmp_path: Path):
 def test_hostmsg_lost_connection(tmp_path: Path):
     """Test that a custom 'hostmsg' is used in the errors about a lost SSH connection."""
 
-    with _FakeSSHServer.FakeSSHServer() as server, \
-         _FakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path, hostmsg=_HOSTMSG) as pman:
         server.close()
 
         with pytest.raises(ErrorConnect) as excinfo:

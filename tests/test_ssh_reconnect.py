@@ -19,7 +19,7 @@ import typing
 import pytest
 
 from pepclibs.helperlibs.Exceptions import Error, ErrorConnect
-from tests import _FakeSSHServer, _TestTCPRelay
+from tests import _TestFakeSSHServer, _TestTCPRelay
 
 if typing.TYPE_CHECKING:
     from pathlib import Path
@@ -51,10 +51,10 @@ def test_reconnect(tmp_path: Path):
     for name in ("a", "b"):
         (tmp_path / name).mkdir()
 
-    with _FakeSSHServer.FakeSSHServer() as server1, \
-         _FakeSSHServer.FakeSSHServer() as server2, \
-         _FakeSSHServer.FakeSSHServer() as server3, \
-         _FakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server1, \
+         _TestFakeSSHServer.FakeSSHServer() as server2, \
+         _TestFakeSSHServer.FakeSSHServer() as server3, \
+         _TestFakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
         pman.set_default_timeout(5)
         settings = _get_settings(pman)
         hostmsg = pman.hostmsg
@@ -88,9 +88,9 @@ def test_reconnect_old_processes(tmp_path: Path):
 
     (tmp_path / "a").mkdir()
 
-    with _FakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server1, \
-         _FakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server2, \
-         _FakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
+    with _TestFakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server1, \
+         _TestFakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server2, \
+         _TestFakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
         procs = (pman.run_async("sleep 100", intsh=False), pman.run_async("sleep 200", intsh=True))
         pman.reconnect(port=server2.port)
 
@@ -112,9 +112,9 @@ def test_reconnect_sftp(tmp_path: Path):
 
     (tmp_path / "a").mkdir()
 
-    with _FakeSSHServer.FakeSSHServer() as server1, \
-         _FakeSSHServer.FakeSSHServer() as server2, \
-         _FakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server1, \
+         _TestFakeSSHServer.FakeSSHServer() as server2, \
+         _TestFakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
         fobj = pman.open("/hello", "r")
         pman.reconnect(port=server2.port)
 
@@ -122,7 +122,7 @@ def test_reconnect_sftp(tmp_path: Path):
             fobj.read()
         fobj.close()
 
-        assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
+        assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
 
 def _get_closed_port() -> int:
     """
@@ -142,9 +142,9 @@ def test_reconnect_failure(tmp_path: Path):
     src = tmp_path / "src"
     src.write_text("src", encoding="utf-8")
 
-    with _FakeSSHServer.FakeSSHServer() as server1, \
-         _FakeSSHServer.FakeSSHServer() as server2, \
-         _FakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
+    with _TestFakeSSHServer.FakeSSHServer() as server1, \
+         _TestFakeSSHServer.FakeSSHServer() as server2, \
+         _TestFakeSSHServer.get_ssh_pman(server1, tmp_path / "a") as pman:
         pman.read_file("/hello")
         port = _get_closed_port()
 
@@ -173,13 +173,13 @@ def test_reconnect_failure(tmp_path: Path):
 
         pman.reconnect(port=server2.port)
         assert pman.is_connected()
-        assert pman.read_file("/hello") == _FakeSSHServer.HELLO_DATA.decode()
+        assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
 
 def test_reconnect_failure_close(tmp_path: Path):
     """Test that 'close()' works after a failed 'reconnect()'."""
 
-    with _FakeSSHServer.FakeSSHServer() as server:
-        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path)
+    with _TestFakeSSHServer.FakeSSHServer() as server:
+        pman = _TestFakeSSHServer.get_ssh_pman(server, tmp_path)
         port = _get_closed_port()
 
         with pytest.raises(ErrorConnect):
@@ -196,17 +196,17 @@ def test_reconnect_frozen(tmp_path: Path, frozen: str):
     for name in ("jump1", "jump2", "peer"):
         (tmp_path / name).mkdir()
 
-    with _FakeSSHServer.FakeSSHServer() as jump_server1, \
-         _FakeSSHServer.FakeSSHServer() as jump_server2, \
-         _FakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server1, \
-         _FakeSSHServer.FakeSSHServer() as server2, \
+    with _TestFakeSSHServer.FakeSSHServer() as jump_server1, \
+         _TestFakeSSHServer.FakeSSHServer() as jump_server2, \
+         _TestFakeSSHServer.FakeSSHServer(hang_cmds=10, intsh=True) as server1, \
+         _TestFakeSSHServer.FakeSSHServer() as server2, \
          _TestTCPRelay.TCPRelay(jump_server1.port) as jump_relay, \
          _TestTCPRelay.TCPRelay(server1.port) as relay, \
-         _FakeSSHServer.get_ssh_pman(jump_server1, tmp_path / "jump1",
-                                     port=jump_relay.port) as jump_pman1, \
-         _FakeSSHServer.get_ssh_pman(jump_server2, tmp_path / "jump2") as jump_pman2, \
-         _FakeSSHServer.get_ssh_pman(server1, tmp_path / "peer", port=relay.port,
-                                     jump_pman=jump_pman1) as pman:
+         _TestFakeSSHServer.get_ssh_pman(jump_server1, tmp_path / "jump1",
+                                         port=jump_relay.port) as jump_pman1, \
+         _TestFakeSSHServer.get_ssh_pman(jump_server2, tmp_path / "jump2") as jump_pman2, \
+         _TestFakeSSHServer.get_ssh_pman(server1, tmp_path / "peer", port=relay.port,
+                                         jump_pman=jump_pman1) as pman:
         # Killing a command over the frozen connection would wait for the connection timeout.
         # Make it long, so that the test catches it.
         pman.connection_timeout = 5
