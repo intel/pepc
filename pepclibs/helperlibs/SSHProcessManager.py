@@ -373,6 +373,21 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             raise ErrorNotSupported(f"No standard input stream for the following interactive "
                                     f"shell command{self.hostmsg}:\n  {self.cmd}")
 
+    def _get_stdin_error(self, action: str, err: Exception) -> Error:
+        """
+        Refer to 'ProcessBase._get_stdin_error()'. Return an 'ErrorConnect' object if the SSH
+        connection is lost.
+        """
+
+        if not _is_send_eof(err) and not (self.pobj.closed and self._is_conn_lost_on_close()):
+            return super()._get_stdin_error(action, err)
+
+        errmsg = f"Lost SSH connection{self.hostmsg}, cannot {action} the standard input of the " \
+                 f"following command:\n  {self.cmd}"
+        if str(err):
+            errmsg += f"\nThe error is:\n{Error(str(err)).indent(2)}"
+        return ErrorConnect(errmsg)
+
     def write_stdin(self, data: bytes):
         """
         Refer to 'ProcessBase.write_stdin()'. Raise 'ErrorNotSupported' for an interactive shell

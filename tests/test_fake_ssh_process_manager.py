@@ -701,6 +701,52 @@ def test_ssh_stdin(tmp_path: Path):
         assert "standard input" in errmsg and "sleep 100" in errmsg, \
                f"The error message does not name the standard input and the command:\n{errmsg}"
 
+@pytest.mark.parametrize("op", ("write", "close"))
+def test_ssh_stdin_send_fails(tmp_path: Path, op: str):
+    """
+    Test that 'write_stdin()' and 'close_stdin()' raise 'ErrorConnect' when sends fail, but
+    paramiko still considers the SSH connection active, as right after the connection is lost.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=1) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.run_async("cat", intsh=False) as proc:
+        _FakeSSHServer.fail_sends(pman)
+
+        with pytest.raises(ErrorConnect):
+            if op == "write":
+                proc.write_stdin(b"data")
+            else:
+                proc.close_stdin()
+
+def test_ssh_stdin_conn_lost(tmp_path: Path):
+    """
+    Test that 'write_stdin()' raises 'ErrorConnect' after the SSH connection is lost, and a plain
+    'Error' after the server closed the channel of the process on a working connection.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(hang_cmds=2) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.run_async("cat", intsh=False) as closed_proc, \
+         pman.run_async("cat", intsh=False) as proc:
+        server.exec_chans[0].close()
+
+        deadline = time.monotonic() + 10
+        while not closed_proc.pobj.closed:
+            assert time.monotonic() < deadline, "The client did not notice the closed channel"
+            time.sleep(0.01)
+
+        with pytest.raises(Error) as excinfo:
+            closed_proc.write_stdin(b"data")
+        assert not isinstance(excinfo.value, ErrorConnect), \
+               f"Writing to a closed channel on a working connection raised 'ErrorConnect':\n" \
+               f"{excinfo.value}"
+
+        _drop_ssh_connection(server, pman)
+
+        with pytest.raises(ErrorConnect):
+            proc.write_stdin(b"data")
+
 def test_ssh_intsh_stdin(tmp_path: Path):
     """
     Test that 'write_stdin()' and 'close_stdin()' raise 'ErrorNotSupported' for an interactive shell
