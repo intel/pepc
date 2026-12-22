@@ -462,6 +462,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         with contextlib.suppress(BaseException):
             intsh.pobj.close()
 
+        # Close the stdin file object of the shell and drop the reference to it, so that it is not
+        # left to the garbage collector when the process object outlives the shell.
+        with contextlib.suppress(Exception):
+            intsh._stdin.close()
+        ClassHelpers.close(intsh, unref_attrs=("_stdin",))
+
         self._mark_intsh_idle()
 
     def close(self):

@@ -821,6 +821,26 @@ def test_ssh_close_stdin_send_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPa
                f"Closing the standard input file object failed in the garbage collector:\n" \
                f"{unraisables[0].exc_value!r}"
 
+def test_ssh_intsh_drop_stdin(tmp_path: Path):
+    """
+    Test that dropping the interactive shell closes its stdin file object and releases it, even
+    though the process object of the shell stays alive.
+    """
+
+    # pylint: disable=protected-access
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        proc = pman.run_async("sleep 100", intsh=True)
+        stdin = proc._stdin
+
+        # The command did not finish, so 'close()' drops the shell.
+        proc.close()
+
+        assert stdin.closed, "The stdin file object of the dropped interactive shell is not closed"
+        assert proc._stdin is None, \
+               "The process object of the dropped interactive shell still refers to its stdin " \
+               "file object"
+
 def test_ssh_intsh_stdin(tmp_path: Path):
     """
     Test that 'write_stdin()' and 'close_stdin()' raise 'ErrorNotSupported' for an interactive shell
