@@ -35,7 +35,13 @@ def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
         with caplog.at_level(logging.WARNING):
             pman.close()
 
-        assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
+        # The fake SSH server may log a connection reset if its reply arrives after the client
+        # closed the socket.
+        server_prefix = f"{_TestFakeSSHServer.SERVER_LOG_CHANNEL}."
+        records = [rec for rec in caplog.records if not f"{rec.name}.".startswith(server_prefix)]
+
+        msgs = "\n".join(f"{rec.name}: {rec.getMessage()}" for rec in records)
+        assert not records, f"Unexpected warnings:\n{msgs}"
         assert sftp_chan.closed
 
 def test_close_send_fails(tmp_path: Path):

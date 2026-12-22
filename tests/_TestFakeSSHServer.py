@@ -33,6 +33,7 @@ Public constants overview.
 
     - 'HELLO_DATA' - the contents of the '/hello' file of the test SFTP server.
     - 'LINES_DATA' - the contents of the '/lines' file of the test SFTP server.
+    - 'SERVER_LOG_CHANNEL' - the paramiko log channel of the fake SSH server.
 """
 
 from __future__ import annotations
@@ -55,6 +56,11 @@ if typing.TYPE_CHECKING:
 
 HELLO_DATA: Final = b"hello"
 LINES_DATA: Final = b"line 1\nline 2\nline 3\n"
+
+# The paramiko log channel of the server side of the connections. The server channels log to it,
+# and the SFTP server logs to its '.sftp' sub-channel. A child of the 'paramiko' logger, so that it
+# has its log level.
+SERVER_LOG_CHANNEL: Final = "paramiko.transport.fakeserver"
 
 # The default stdout and stderr data of the fake commands.
 _EXEC_OUTPUT: Final = (b"", b"The fake SSH server does not run commands\n")
@@ -460,6 +466,9 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
         sock, _ = self._listener.accept()
 
         transport = paramiko.Transport(sock)
+
+        # The server runs in the test process, so keep its log messages apart from the client ones.
+        transport.set_log_channel(SERVER_LOG_CHANNEL)
         transport.add_server_key(self._key)
         transport.set_subsystem_handler("sftp", paramiko.SFTPServer, _SFTPInterface,
                                         self.unfreeze)
