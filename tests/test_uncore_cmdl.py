@@ -27,7 +27,7 @@ from pepclibs.helperlibs.Exceptions import (
     ErrorPermissionDenied,
 )
 from pepclibs.Uncore import ErrorTryAnotherMechanism
-from tests import _TestCommon, _TestsPropsCommonCmdl
+from tests import _TestCommon, _TestPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -35,7 +35,7 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.CPUInfoTypes import ScopeNameType
     from pepclibs.helperlibs.Exceptions import ExceptionTypeType
-    from tests._TestsPropsCommonCmdl import PropsCmdlTestParamsTypedDict
+    from tests._TestPropsCommonCmdl import PropsCmdlTestParamsTypedDict
 
 _IGNORE: Final[MappingProxyType[ExceptionTypeType, str]] = MappingProxyType({
     ErrorNotSupported: "",
@@ -65,7 +65,7 @@ def get_params(hostspec: str, username: str) -> Generator[PropsCmdlTestParamsTyp
             # Online all CPUs.
             online.online()
         params = _TestCommon.build_params(pman)
-        yield _TestsPropsCommonCmdl.extend_params(params, pobj, cpuinfo)
+        yield _TestPropsCommonCmdl.extend_params(params, pobj, cpuinfo)
 
 def _get_good_info_opts() -> Generator[str, None, None]:
     """
@@ -99,16 +99,16 @@ def test_uncore_info(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_info_opts():
-        for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params):
-            for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+        for mopt in _TestPropsCommonCmdl.get_mechanism_opts(params):
+            for cpu_opt in _TestPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
                 cmd = f"uncore info {opt} {cpu_opt} {mopt}"
-                _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+                _TestPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
-    for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
-        _TestsPropsCommonCmdl.run_pepc(f"uncore info {cpu_opt}", pman, exp_exc=Error)
+    for cpu_opt in _TestPropsCommonCmdl.get_bad_optarget_opts(params):
+        _TestPropsCommonCmdl.run_pepc(f"uncore info {cpu_opt}", pman, exp_exc=Error)
 
     # Cover '--list-mechanisms'.
-    _TestsPropsCommonCmdl.run_pepc("uncore info --list-mechanisms", pman)
+    _TestPropsCommonCmdl.run_pepc("uncore info --list-mechanisms", pman)
 
 def test_uncore_dies_info(params: PropsCmdlTestParamsTypedDict):
     """
@@ -129,7 +129,7 @@ def test_uncore_dies_info(params: PropsCmdlTestParamsTypedDict):
     cpus_str = Trivial.rangify(cpus)
 
     cmd = f"uncore info --dies-info --cpus {cpus_str}"
-    stdout, _ = _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE, capture_output=True)
+    stdout, _ = _TestPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE, capture_output=True)
     if not stdout:
         pytest.skip("Uncore frequency scaling is not supported")
 
@@ -193,14 +193,14 @@ def test_uncore_config_good(params: PropsCmdlTestParamsTypedDict):
     pman = params["pman"]
 
     for opt in _get_good_config_opts():
-        for mopt in _TestsPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=True):
-            for cpu_opt in _TestsPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
+        for mopt in _TestPropsCommonCmdl.get_mechanism_opts(params, allow_readonly=True):
+            for cpu_opt in _TestPropsCommonCmdl.get_good_optarget_opts(params, sname="global"):
                 cmd = f"uncore config {opt} {cpu_opt} {mopt}"
-                _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+                _TestPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
-            for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
-                _TestsPropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
-                                               exp_exc=Error)
+            for cpu_opt in _TestPropsCommonCmdl.get_bad_optarget_opts(params):
+                _TestPropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt} {mopt}", pman,
+                                              exp_exc=Error)
 
 def _get_bad_config_freq_opts() -> Generator[str, None, None]:
     """
@@ -240,15 +240,15 @@ def test_uncore_config_freq_bad(params: PropsCmdlTestParamsTypedDict) -> None:
         pytest.skip("Uncore frequency limits are not supported")
 
     if min_limit != max_limit:
-        _TestsPropsCommonCmdl.run_pepc("uncore config --min-freq max --max-freq min",
-                                       pman, exp_exc=ErrorBadOrder)
+        _TestPropsCommonCmdl.run_pepc("uncore config --min-freq max --max-freq min",
+                                      pman, exp_exc=ErrorBadOrder)
 
     for opt in _get_bad_config_freq_opts():
-        _TestsPropsCommonCmdl.run_pepc(f"uncore config {opt}", pman, exp_exc=Error)
+        _TestPropsCommonCmdl.run_pepc(f"uncore config {opt}", pman, exp_exc=Error)
 
     for opt in _get_good_config_opts():
-        for cpu_opt in _TestsPropsCommonCmdl.get_bad_optarget_opts(params):
-            _TestsPropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt}", pman, exp_exc=Error)
+        for cpu_opt in _TestPropsCommonCmdl.get_bad_optarget_opts(params):
+            _TestPropsCommonCmdl.run_pepc(f"uncore config {opt} {cpu_opt}", pman, exp_exc=Error)
 
 def test_uncore_set_range(params: PropsCmdlTestParamsTypedDict) -> None:
     """
@@ -277,11 +277,11 @@ def test_uncore_set_range(params: PropsCmdlTestParamsTypedDict) -> None:
 
     # Only the "sysfs" mechanism validates against the min. and max. supported uncore frequency.
     cmd = f"uncore config --mechanisms sysfs --min-freq {bad_min_freq}"
-    _TestsPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
     cmd = f"uncore config --mechanisms sysfs --max-freq {bad_max_freq}"
-    _TestsPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
     cmd = f"uncore config --mechanisms sysfs --elc-low-zone-min-freq {bad_min_freq}"
-    _TestsPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorOutOfRange, ignore=_IGNORE)
 
 def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict,
                     min_pname: str,
@@ -312,15 +312,15 @@ def _set_freq_pairs(params: PropsCmdlTestParamsTypedDict,
 
     # [Min ------------------ Max ----------------------------------------------------------]
     freq_opts = f"{min_opt} {val1} {max_opt} {val2}"
-    _TestsPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
+    _TestPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
 
     # [-------------------------------------------------------- Min -------------------- Max]
     freq_opts = f"{min_opt} {val3} {max_opt} {val4}"
-    _TestsPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
+    _TestPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
 
     # [Min ------------------ Max ----------------------------------------------------------]
     freq_opts = f"{min_opt} {val1} {max_opt} {val2}"
-    _TestsPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
+    _TestPropsCommonCmdl.run_pepc(f"uncore config {cpus_opt} {freq_opts}", pman)
 
 def test_uncore_set_order(params: PropsCmdlTestParamsTypedDict):
     """
@@ -391,19 +391,19 @@ def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict) -> None:
     # Test 1: Single CPU from a die should fail validation (incomplete die).
     single_cpu = die_cpus[0]
     cmd = f"uncore config --max-freq max --cpus {single_cpu}"
-    _TestsPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=Error, ignore=_IGNORE)
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=Error, ignore=_IGNORE)
 
     # Test 2: Multiple CPUs from same die (but not all) should fail if it doesn't cover all
     # CPUs.
     if len(die_cpus) > 2:
         partial_cpus = f"{die_cpus[0]},{die_cpus[1]}"
         cmd = f"uncore config --max-freq max --cpus {partial_cpus}"
-        _TestsPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=Error, ignore=_IGNORE)
+        _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=Error, ignore=_IGNORE)
 
     # Test 3: All CPUs from a die should succeed.
     all_die_cpus = Trivial.rangify(die_cpus)
     cmd = f"uncore config --max-freq max --cpus {all_die_cpus}"
-    _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
     # Test 4: CPUs from multiple complete dies should succeed.
     if len(dies) > 1:
@@ -413,7 +413,7 @@ def test_uncore_cpus_option(params: PropsCmdlTestParamsTypedDict) -> None:
             all_cpus = die_cpus + die2_cpus
             all_cpus_str = Trivial.rangify(all_cpus)
             cmd = f"uncore config --max-freq max --cpus {all_cpus_str}"
-            _TestsPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
+            _TestPropsCommonCmdl.run_pepc(cmd, pman, ignore=_IGNORE)
 
 def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
     """
@@ -430,7 +430,7 @@ def test_uncore_info_permission_denied(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(Uncore.Uncore, method, _deny)
 
     with _TestCommon.get_pman("emulation:spr1") as pman:
-        stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info", pman, capture_output=True)
+        stdout, stderr = _TestPropsCommonCmdl.run_pepc("uncore info", pman, capture_output=True)
 
     output = stdout + stderr
     assert "not shown" in output and "permission denied" in output, \
@@ -459,8 +459,8 @@ def test_uncore_info_permission_denied_yaml(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(Uncore.Uncore, method, _deny)
 
     with _TestCommon.get_pman("emulation:spr1") as pman:
-        stdout, stderr = _TestsPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
-                                                        capture_output=True)
+        stdout, stderr = _TestPropsCommonCmdl.run_pepc("uncore info --yaml", pman,
+                                                       capture_output=True)
 
     # A note line with ': ' parses as an extra key, so check that every key is a property.
     data = yaml.safe_load(stdout)

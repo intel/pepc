@@ -23,7 +23,7 @@ import pytest
 from pepclibs import TPMI, CPUInfo
 from pepclibs.helperlibs import YAML, FSHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from tests import _TestCommon, _TestsPropsCommonCmdl
+from tests import _TestCommon, _TestPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
@@ -137,7 +137,7 @@ def test_tpmi_ls_cmdl(params: _TestParamsTypedDict, capsys: pytest.CaptureFixtur
     tpmi = params["tpmi"]
 
     capsys.readouterr()
-    _TestsPropsCommonCmdl.run_pepc("tpmi ls --yaml --unknown", params["pman"])
+    _TestPropsCommonCmdl.run_pepc("tpmi ls --yaml --unknown", params["pman"])
     stdout = capsys.readouterr().out
     info = YAML.load(Path("pepc-tpmi-ls.yml"), fobj=io.StringIO(stdout))
 
