@@ -142,6 +142,25 @@ def _handle_chan_request(orig_handler: Callable[[paramiko.Channel, paramiko.Mess
     msg.packet.seek(pos)
     orig_handler(chan, msg)
 
+def _is_send_eof(err: BaseException) -> bool:
+    """
+    Check whether an exception is the 'EOFError' that paramiko raises when a send fails on a lost
+    SSH connection.
+
+    Args:
+        err: The exception to check.
+
+    Returns:
+        True if 'err' is that 'EOFError', False otherwise.
+
+    Notes:
+        - The code relies on paramiko internals: paramiko raises 'EOFError' without arguments when
+          a send fails on a lost connection, and 'EOFError' with the status text for the SFTP end
+          of file status. The transport may stay active for a while after the send failed.
+    """
+
+    return isinstance(err, EOFError) and not err.args
+
 def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
     """
     Check whether an SFTP operation failed because the SSH connection or the SFTP session is lost.
@@ -153,16 +172,11 @@ def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
     Returns:
         True if the SSH connection or the SFTP session is lost, False otherwise. False for
         exceptions that are not failures, such as 'KeyboardInterrupt'.
-
-    Notes:
-        - The code relies on paramiko internals: paramiko raises 'EOFError' without arguments when
-          a send fails on a lost connection, and 'EOFError' with the status text for the SFTP end
-          of file status. The transport may stay active for a while after the send failed.
     """
 
     if not isinstance(err, Exception):
         return False
-    if isinstance(err, EOFError) and not err.args:
+    if _is_send_eof(err):
         return True
     if chan.closed:
         return True
