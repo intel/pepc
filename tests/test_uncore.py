@@ -18,16 +18,16 @@ import pytest
 from pepclibs import CPUInfo, Uncore, _UncoreFreqTPMI
 from pepclibs.helperlibs import EmulProcessManager
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
-from tests import _TestCommon, _TestsPropsCommon
+from tests import _TestCommon, _TestPropsCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
     from pathlib import Path
     from typing import Any
 
-    from tests._TestsPropsCommon import PropsTestParamsTypedDict
+    from tests._TestPropsCommon import PropsTestParamsTypedDict
 
-@pytest.fixture(name="params", scope="module", params=_TestsPropsCommon.get_enable_cache_param())
+@pytest.fixture(name="params", scope="module", params=_TestPropsCommon.get_enable_cache_param())
 def get_params(hostspec: str,
                username: str,
                request: pytest.FixtureRequest) -> Generator[PropsTestParamsTypedDict, None, None]:
@@ -50,7 +50,7 @@ def get_params(hostspec: str,
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo, enable_cache=enable_cache) as pobj:
         params = _TestCommon.build_params(pman)
-        yield _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
+        yield _TestPropsCommon.extend_params(params, pobj, cpuinfo)
 
 def _get_set_and_verify_data() -> Generator[tuple[str, str | int], None, None]:
     """
@@ -100,7 +100,7 @@ def test_uncore_set_and_verify(params: PropsTestParamsTypedDict):
     cpus = params["cpuinfo"].get_cpus()
     for cpu in sorted({0, cpus[-1]}):
         props_vals = _get_set_and_verify_data()
-        _TestsPropsCommon.set_and_verify(params, props_vals, cpu)
+        _TestPropsCommon.set_and_verify(params, props_vals, cpu)
 
 def test_uncore_get_all_props(params: PropsTestParamsTypedDict):
     """
@@ -110,7 +110,7 @@ def test_uncore_get_all_props(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _TestsPropsCommon.verify_get_all_props(params, 0)
+    _TestPropsCommon.verify_get_all_props(params, 0)
 
 def test_uncore_prop_is_supported(params: PropsTestParamsTypedDict):
     """
@@ -120,7 +120,7 @@ def test_uncore_prop_is_supported(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _TestsPropsCommon.verify_prop_is_supported(params, 0)
+    _TestPropsCommon.verify_prop_is_supported(params, 0)
 
 def test_uncore_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
     """
@@ -131,7 +131,7 @@ def test_uncore_set_props_mechanisms_bool(params: PropsTestParamsTypedDict):
         params: The test parameters.
     """
 
-    _TestsPropsCommon.verify_set_bool_props(params, 0)
+    _TestPropsCommon.verify_set_bool_props(params, 0)
 
 def test_uncore_set_prop_cpus(params: PropsTestParamsTypedDict) -> None:
     """
@@ -268,11 +268,11 @@ def test_props_tpmi_not_accessible(monkeypatch: pytest.MonkeyPatch):
          CPUInfo.CPUInfo(pman=pman) as cpuinfo, \
          Uncore.Uncore(pman=pman, cpuinfo=cpuinfo) as pobj:
         params = _TestCommon.build_params(pman)
-        params = _TestsPropsCommon.extend_params(params, pobj, cpuinfo)
+        params = _TestPropsCommon.extend_params(params, pobj, cpuinfo)
 
         # Make sure the TPMI-only properties fail the way the common checks must handle.
         with pytest.raises(ErrorPermissionDenied):
             pobj.get_cpu_prop("elc_mid_zone_min_freq", 0)
 
-        _TestsPropsCommon.verify_get_all_props(params, 0)
-        _TestsPropsCommon.verify_prop_is_supported(params, 0)
+        _TestPropsCommon.verify_get_all_props(params, 0)
+        _TestPropsCommon.verify_prop_is_supported(params, 0)
