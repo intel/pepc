@@ -12,13 +12,19 @@ and do not need a host.
 
 from __future__ import annotations
 
+import errno
 import logging
+import socket
 import time
+import typing
 from pathlib import Path
 
 import pytest
 
 from tests import _FakeSSHServer, _TestTCPRelay
+
+if typing.TYPE_CHECKING:
+    from typing import Any
 
 
 def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
@@ -37,6 +43,52 @@ def test_close_sftp(tmp_path: Path, caplog: pytest.LogCaptureFixture):
 
         assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
         assert sftp_chan.closed
+
+class _SendFailingSocket:
+    """A socket wrapper that fails every send like a reset connection, and keeps receiving."""
+
+    def __init__(self, sock: socket.socket):
+        """
+        Initialize a class instance.
+
+        Args:
+            sock: The socket to wrap.
+        """
+
+        self._sock = sock
+
+    def send(self, _: bytes) -> int:
+        """Fail like a send over a reset connection."""
+
+        raise BrokenPipeError(errno.EPIPE, "Broken pipe")
+
+    def __getattr__(self, name: str) -> Any:
+        """Return the attributes of the wrapped socket."""
+
+        return getattr(self._sock, name)
+
+def test_close_send_fails(tmp_path: Path):
+    """
+    Test that closing an SSH process manager with an SFTP session closes the SSH connection when
+    sends fail, but paramiko still considers the connection active, as right after the
+    connection is lost.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server:
+        pman = _FakeSSHServer.get_ssh_pman(server, tmp_path)
+        pman.read_file("/hello")
+
+        transport = pman.ssh.get_transport()
+        assert transport is not None
+
+        # Paramiko keeps the socket of the transport in a private attribute of the packetizer.
+        packetizer = transport.packetizer
+        sock = getattr(packetizer, "_Packetizer__socket")  # noqa: B009
+        setattr(packetizer, "_Packetizer__socket", _SendFailingSocket(sock))  # noqa: B010
+
+        pman.close()
+
+        assert not transport.is_active(), "Closing the SSH process manager left the connection open"
 
 @pytest.mark.parametrize("frozen", ("peer", "jump host"))
 def test_close_frozen(tmp_path: Path, frozen: str):

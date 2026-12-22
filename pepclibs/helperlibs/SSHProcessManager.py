@@ -1208,9 +1208,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                    self.hostname, self._connhost, self.port, self.username, self.privkeypaths)
 
         self._drop_intsh()
+        if self._sftp_chan:
+            self._drop_sftp(self._sftp_chan)
 
-        close_attrs = ("_sftp", "ssh")
-        ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_jump_pman",))
+        ClassHelpers.close(self, close_attrs=("ssh",), unref_attrs=("_jump_pman",))
         self._close_jump_chan()
 
         super().close()
