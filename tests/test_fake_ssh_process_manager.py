@@ -37,6 +37,7 @@ from pepclibs.helperlibs import (
     LocalProcessManager,
     SSHProcessManager,
     _ProcessManagerBase,
+    _SSHFObj,
 )
 from pepclibs.helperlibs._ProcessManagerTypes import ProcWaitResultJoinType
 from pepclibs.helperlibs.Exceptions import (
@@ -645,10 +646,9 @@ def test_ssh_sftp_eof_status(tmp_path: Path):
         chan = pman._sftp_chan
         assert chan is not None
 
-        # pylint: disable=protected-access
-        assert not SSHProcessManager._is_sftp_lost(chan, EOFError("End of file"))
-        assert not SSHProcessManager._is_sftp_lost(chan, EOFError(""))
-        assert SSHProcessManager._is_sftp_lost(chan, EOFError())
+        assert not _SSHFObj.is_sftp_lost(chan, EOFError("End of file"))
+        assert not _SSHFObj.is_sftp_lost(chan, EOFError(""))
+        assert _SSHFObj.is_sftp_lost(chan, EOFError())
 
 @pytest.mark.parametrize("intsh", (True, False))
 def test_ssh_wait_conn_lost(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, intsh: bool):
