@@ -17,6 +17,7 @@ Public classes overview.
     Each class is a dummy version of the 'paramiko' class with the same name.
 
     - 'SSHClient', 'SSHConfig', 'SFTPClient' - the SSH client, configuration, and SFTP client.
+    - 'SFTPFile' - the SFTP file object.
     - 'MissingHostKeyPolicy', 'AutoAddPolicy' - the host key policies.
     - 'AuthenticationException', 'ChannelException', 'ConfigParseError' - the exceptions.
 """
@@ -53,6 +54,9 @@ class SFTPClient:
     def lstat(self, path: str) -> Any:
         """A dummy version of 'paramiko.SFTPClient.lstat()'."""
         raise NotImplementedError("paramiko is not available")
+
+class SFTPFile:
+    """A dummy version of 'paramiko.SFTPFile'."""
 
 class MissingHostKeyPolicy:
     """A dummy version of 'paramiko.MissingHostKeyPolicy'."""

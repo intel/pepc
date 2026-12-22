@@ -580,6 +580,37 @@ def test_ssh_sftp_send_fails(tmp_path: Path):
         assert transport is not None and transport.is_active(), \
                "The SSH connection became inactive, the test did not check the intended case"
 
+@pytest.mark.parametrize("op", ("read", "read_rest", "readline", "readlines", "iter"))
+def test_ssh_sftp_read_send_fails(tmp_path: Path, op: str):
+    """
+    Test that the SFTP file object read methods raise 'ErrorConnect' instead of returning short
+    data when sends fail, but paramiko still considers the SSH connection active, as right after
+    the connection is lost. The 'read_rest' case reads the rest of the file after a part of it is
+    already read.
+    """
+
+    with _FakeSSHServer.FakeSSHServer() as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.openb("/hello", "rb") as fobj:
+        if op == "read_rest":
+            fobj.read(1)
+
+        _FakeSSHServer.fail_sends(pman)
+
+        with pytest.raises(ErrorConnect):
+            if op in ("read", "read_rest"):
+                fobj.read()
+            elif op == "readline":
+                fobj.readline()
+            elif op == "readlines":
+                fobj.readlines()
+            else:
+                next(fobj)
+
+        transport = pman.ssh.get_transport()
+        assert transport is not None and transport.is_active(), \
+               "The SSH connection became inactive, the test did not check the intended case"
+
 def test_ssh_sftp_dropped_session(tmp_path: Path):
     """
     Test that an SFTP file object raises 'ErrorConnect' after a timeout of another file object of

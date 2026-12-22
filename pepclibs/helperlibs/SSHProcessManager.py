@@ -24,6 +24,8 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
     - The 'EOFError' that operations raise on a lost connection before 'Transport.is_active()'
       returns 'False', and its arguments, to detect a lost connection early and to tell it from the
       SFTP end of file status.
+    - The 'SFTPFile._read()' method, which the paramiko read methods call and whose 'EOFError'
+      they take for the end of file, to report a send failure on reading as a lost connection.
     - A pending channel request failing when the channel is closed, and paramiko waiting for the
       reply without a timeout, to add a timeout to channel requests.
     - Paramiko closing the channels of a lost connection before 'Transport.is_active()' returns
@@ -161,6 +163,29 @@ def _is_send_eof(err: BaseException) -> bool:
 
     return isinstance(err, EOFError) and not err.args
 
+class _SFTPSendFailed(Exception):
+    """A send failure on reading an SFTP file object, replacing the send 'EOFError' of paramiko."""
+
+class _SFTPFile(paramiko.SFTPFile): # pyright: ignore[reportGeneralTypeIssues]
+    """
+    A paramiko SFTP file object that raises '_SFTPSendFailed' when a send fails on reading.
+
+    Notes:
+        - The code relies on paramiko internals: the paramiko read methods call '_read()' and take
+          any 'EOFError' for the end of file, so they would return short data after a send failure.
+    """
+
+    def _read(self, size: int) -> bytes:
+        """Read up to 'size' bytes from the remote file."""
+
+        try:
+            # pylint: disable-next=no-member
+            return super()._read(size)  # type: ignore[misc]
+        except EOFError as err:
+            if _is_send_eof(err):
+                raise _SFTPSendFailed() from err
+            raise
+
 def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
     """
     Check whether an SFTP operation failed because the SSH connection or the SFTP session is lost.
@@ -176,7 +201,7 @@ def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
 
     if not isinstance(err, Exception):
         return False
-    if _is_send_eof(err):
+    if _is_send_eof(err) or isinstance(err, _SFTPSendFailed):
         return True
     if chan.closed:
         return True
@@ -2302,6 +2327,10 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 lostmsg = _get_sftp_lost_msg(err)
                 raise ErrorConnect(errmsg + lostmsg) from err
             raise self._get_open_error(err, errmsg) from err
+
+        # Paramiko creates the SFTP file object, so replace its class to override '_read()'. This
+        # relies on paramiko internals, see '_SFTPFile'.
+        fobj.__class__ = _SFTPFile
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
         return SSHFObj(fobj, path, mode, self.hostmsg, sftp, chan, self.get_default_timeout,
