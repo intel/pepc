@@ -409,7 +409,7 @@ def test_ssh_exec_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_ssh_fobj_lines(tmp_path: Path):
     """Test reading lines from a file over SFTP, in text and binary mode."""
 
-    blines =_TestFakeSSHServer.LINES_DATA.splitlines(keepends=True)
+    blines = _TestFakeSSHServer.LINES_DATA.splitlines(keepends=True)
     lines = [bline.decode() for bline in blines]
 
     with _TestFakeSSHServer.FakeSSHServer() as server, \
