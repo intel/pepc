@@ -8,6 +8,11 @@
 """
 Tests for the 'SSHProcessManager' internals. The tests use fake 'ssh' and 'scp' tools, fake
 paramiko objects, and the fake SSH server, and do not need a host.
+
+The module relies on the following paramiko internals, which are not public API and may change in
+a new paramiko version. Each use is marked with the words "relies on paramiko internals".
+    - The 'Channel._unlink()' method, which closes the channels of a lost connection, to delay
+      marking the transport inactive.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ import types
 import typing
 from pathlib import Path
 
+import paramiko
 import pytest
 
 from pepclibs.helperlibs import (
@@ -611,6 +617,61 @@ def test_ssh_sftp_eof_status(tmp_path: Path):
         assert not SSHProcessManager._is_sftp_lost(chan, EOFError("End of file"))
         assert not SSHProcessManager._is_sftp_lost(chan, EOFError(""))
         assert SSHProcessManager._is_sftp_lost(chan, EOFError())
+
+@pytest.mark.parametrize("intsh", (True, False))
+def test_ssh_wait_conn_lost(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, intsh: bool):
+    """
+    Test that 'wait()' raises 'ErrorConnect' when the SSH connection is lost, also when the channel
+    of the process is closed, but paramiko did not mark the transport inactive yet.
+    """
+
+    if intsh:
+        server_kwargs: dict[str, Any] = {"intsh": True}
+    else:
+        server_kwargs = {"hang_cmds": 10}
+
+    with _FakeSSHServer.FakeSSHServer(**server_kwargs) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        transport = pman.ssh.get_transport()
+        assert transport is not None
+
+        orig_unlink = getattr(paramiko.Channel, "_unlink")  # noqa: B009
+
+        def _slow_unlink(chan: paramiko.Channel):
+            """Close the channel, then delay the client transport thread."""
+
+            orig_unlink(chan)
+            # Delay less than 'SSHProcessManager' waits for the transport thread to exit.
+            if threading.current_thread() is transport:
+                time.sleep(0.2)
+
+        # This relies on paramiko internals: the transport thread closes the channels of a lost
+        # connection with the '_unlink()' method of 'paramiko.Channel', before it marks the
+        # transport inactive. Delay it to keep the transport active after the channels closed.
+        monkeypatch.setattr(paramiko.Channel, "_unlink", _slow_unlink)
+
+        with pman.run_async("sleep 100", intsh=intsh) as proc:
+            server.drop_connection()
+            with pytest.raises(ErrorConnect):
+                proc.wait(timeout=5)
+
+def test_ssh_intsh_closed(tmp_path: Path):
+    """
+    Test that 'wait()' raises a plain 'Error', not 'ErrorConnect', when the server closes the
+    channel of the interactive shell on a working SSH connection.
+    """
+
+    with _FakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _FakeSSHServer.get_ssh_pman(server, tmp_path) as pman, \
+         pman.run_async("sleep 100", intsh=True) as proc:
+        # The first command is the interactive shell.
+        server.exec_chans[0].close()
+
+        with pytest.raises(Error) as excinfo:
+            proc.wait(timeout=5)
+        assert not isinstance(excinfo.value, ErrorConnect), \
+               f"A closed interactive shell on a working connection raised 'ErrorConnect':\n" \
+               f"{excinfo.value}"
 
 def test_ssh_stdin(tmp_path: Path):
     """

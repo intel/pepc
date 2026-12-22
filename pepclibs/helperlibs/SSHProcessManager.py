@@ -26,6 +26,8 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
       SFTP end of file status.
     - A pending channel request failing when the channel is closed, and paramiko waiting for the
       reply without a timeout, to add a timeout to channel requests.
+    - Paramiko closing the channels of a lost connection before 'Transport.is_active()' returns
+      'False', to tell a lost connection from a channel that the server closed.
 
 Public classes overview.
 
@@ -94,6 +96,9 @@ _FAKE_EXIT_CODE: Final = 69696969
 
 # The number of the SSH channel request message, from RFC 4254.
 _MSG_CHANNEL_REQUEST: Final = 98
+
+# How long to wait for paramiko to finish closing a lost SSH connection, in seconds.
+_CONN_LOST_WAIT: Final = 1
 
 def _handle_chan_request(orig_handler: Callable[[paramiko.Channel, paramiko.Message], None],
                          chan: paramiko.Channel,
@@ -295,6 +300,27 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         return self._transport is not None and self._transport.is_active()
 
+    def _is_conn_lost_on_close(self) -> bool:
+        """
+        Check whether the SSH connection of the process is lost. Use it when the channel of the
+        process closed before the command finished.
+
+        Returns:
+            True if the SSH connection is lost, False otherwise.
+
+        Notes:
+            - The code relies on paramiko internals: on a lost connection, paramiko closes the
+              channels first, then marks the transport inactive. If the transport is still active,
+              wait up to '_CONN_LOST_WAIT' seconds for its thread to exit.
+        """
+
+        if self._transport is None:
+            return True
+
+        if self._transport.is_active():
+            self._transport.join(timeout=_CONN_LOST_WAIT)
+        return not self._transport.is_active()
+
     def _kill(self):
         """
         Refer to 'ProcessBase._kill()'.
@@ -402,10 +428,17 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
         self.exitcode = self._recv_exit_status_timeout(timeout)
 
-        # Exit status -1 does not come from the process, because exit codes are 0-255 and 'exit(-1)'
-        # gives 255. Paramiko returns -1 when the channel closed without an exit status, for
-        # example because the connection was lost.
-        if self.exitcode in (None, -1) and not self._is_connected():
+        if self.exitcode is None:
+            lost = not self._is_connected()
+        elif self.exitcode == -1:
+            # Exit status -1 does not come from the process, because exit codes are 0-255 and
+            # 'exit(-1)' gives 255. Paramiko returns -1 when the channel closed without an exit
+            # status, for example because the connection was lost.
+            lost = self._is_conn_lost_on_close()
+        else:
+            lost = False
+
+        if lost:
             raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the following "
                                f"command:\n{self.cmd}")
 
@@ -593,7 +626,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
             elif data is None:
                 # The stream was closed, meaning the interactive shell itself exited (e.g., crashed
                 # or was killed) before printing the markers.
-                if not self._is_connected():
+                if self._is_conn_lost_on_close():
                     raise ErrorConnect(f"Lost SSH connection{self.hostmsg} while running the "
                                        f"following command:\n{self.cmd}")
                 raise Error(f"The interactive shell process{self.hostmsg} closed stream {streamid} "
