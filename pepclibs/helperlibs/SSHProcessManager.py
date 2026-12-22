@@ -22,8 +22,7 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
     - The 'Channel.exit_status' and 'Channel.status_event' attributes, to set and to wait for the
       exit status of a process.
     - The 'EOFError' that operations raise on a lost connection before 'Transport.is_active()'
-      returns 'False', and its arguments, to detect a lost connection early and to tell it from the
-      SFTP end of file status.
+      returns 'False', to detect a lost connection early.
     - The 'SFTPFile._read()' method, which the paramiko read methods call and whose 'EOFError'
       they take for the end of file, to report a send failure on reading as a lost connection.
     - A pending channel request failing when the channel is closed, and paramiko waiting for the
@@ -68,6 +67,7 @@ from pepclibs.helperlibs import (
     Trivial,
     _ProcessManagerBase,
     _ProcessManagerFObjBase,
+    _SSHCommon,
 )
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -93,8 +93,6 @@ _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
 
 # Paramiko is a bit too noisy, lower its log level.
 logging.getLogger("paramiko").setLevel(logging.WARNING)
-
-_FAKE_EXIT_CODE: Final = 69696969
 
 # The number of the SSH channel request message, from RFC 4254.
 _MSG_CHANNEL_REQUEST: Final = 98
@@ -144,25 +142,6 @@ def _handle_chan_request(orig_handler: Callable[[paramiko.Channel, paramiko.Mess
     msg.packet.seek(pos)
     orig_handler(chan, msg)
 
-def _is_send_eof(err: BaseException) -> bool:
-    """
-    Check whether an exception is the 'EOFError' that paramiko raises when a send fails on a lost
-    SSH connection.
-
-    Args:
-        err: The exception to check.
-
-    Returns:
-        True if 'err' is that 'EOFError', False otherwise.
-
-    Notes:
-        - The code relies on paramiko internals: paramiko raises 'EOFError' without arguments when
-          a send fails on a lost connection, and 'EOFError' with the status text for the SFTP end
-          of file status. The transport may stay active for a while after the send failed.
-    """
-
-    return isinstance(err, EOFError) and not err.args
-
 class _SFTPSendFailed(Exception):
     """A send failure on reading an SFTP file object, replacing the send 'EOFError' of paramiko."""
 
@@ -182,7 +161,7 @@ class _SFTPFile(paramiko.SFTPFile): # pyright: ignore[reportGeneralTypeIssues]
             # pylint: disable-next=no-member
             return super()._read(size)  # type: ignore[misc]
         except EOFError as err:
-            if _is_send_eof(err):
+            if _SSHCommon.is_send_eof(err):
                 raise _SFTPSendFailed() from err
             raise
 
@@ -201,7 +180,7 @@ def _is_sftp_lost(chan: paramiko.Channel, err: BaseException) -> bool:
 
     if not isinstance(err, Exception):
         return False
-    if _is_send_eof(err) or isinstance(err, _SFTPSendFailed):
+    if _SSHCommon.is_send_eof(err) or isinstance(err, _SFTPSendFailed):
         return True
     if chan.closed:
         return True
@@ -404,7 +383,9 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         connection is lost.
         """
 
-        if not _is_send_eof(err) and not (self.pobj.closed and self._is_conn_lost_on_close()):
+        conn_lost = _SSHCommon.is_send_eof(err) or \
+                    (self.pobj.closed and self._is_conn_lost_on_close())
+        if not conn_lost:
             return super()._get_stdin_error(action, err)
 
         errmsg = f"Lost SSH connection{self.hostmsg}, cannot {action} the standard input of the " \
@@ -628,7 +609,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
         #   stdout: 'out1\nout2\n'
         #   stderr: 'err1\nerr2\n'
         #   stdout: '--- <hash>, 0 ---'          <- stdout marker carrying the real exit code
-        #   stderr: '--- <hash>, <FAKE> ---'     <- stderr marker carrying _FAKE_EXIT_CODE
+        #   stderr: '--- <hash>, <FAKE> ---'     <- stderr marker carrying _SSHCommon.FAKE_EXIT_CODE
         #
         # Example iteration trace (stderr chunk arrived first):
         #   Iter 1: (1, 'err1\nerr2\n')           -> 'cdata'='err1\nerr2\n', 'exitcode[1]'=None
@@ -661,7 +642,7 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
             if exitcode[0] is not None and exitcode[1] is not None:
                 # Both markers seen. The real exit code is in 'exitcode[0]' (stdout marker).
-                # 'exitcode[1]' is always '_FAKE_EXIT_CODE' and is discarded.
+                # 'exitcode[1]' is always '_SSHCommon.FAKE_EXIT_CODE' and is discarded.
                 self.exitcode = exitcode[0]
                 if self._queue.empty():
                     self._dbg("SSHProcess._wait_intsh(): Process exited with status %d",
@@ -1815,7 +1796,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         # Print the marker as soon as the command is finished.
         cmd += f'; printf "%s, %d ---" "{proc._marker}" "$?"'
-        cmd += f'; printf "%s, {_FAKE_EXIT_CODE} ---" "{proc._marker}" 1>&2\n'
+        cmd += f'; printf "%s, {_SSHCommon.FAKE_EXIT_CODE} ---" "{proc._marker}" 1>&2\n'
 
         # Run the command. Use 'sendall()' instead of 'send()' to ensure the full command is
         # delivered. 'send()' may return without sending all bytes when the SSH send window is
