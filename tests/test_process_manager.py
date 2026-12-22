@@ -288,7 +288,9 @@ def test_wait_partial_line_stream_closed(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    with pman.run_async("printf out; exec >&-; sleep 1", intsh=False) as proc:
+    # Close stderr first, so that closing stdout closes the last stream. Over SSH, the closed
+    # stdout shows only when stderr is closed too.
+    with pman.run_async("exec 2>&-; sleep 0.1; printf out; exec >&-; sleep 1", intsh=False) as proc:
         res = proc.wait(timeout=_TIMEOUT, lines=(1, 0))
         assert (res.stdout, res.exitcode) == ("out", None), f"Bad result {res}"
 

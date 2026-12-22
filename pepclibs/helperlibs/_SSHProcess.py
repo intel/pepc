@@ -587,9 +587,10 @@ class SSHProcess(_ProcessManagerBase.ProcessBase):
 
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("SSHProcess._wait_nointsh(): Both streams closed")
-                    wait_time = self._get_wait_time(timeout, start_time)
-                    self._wait_exitcode(wait_time)
-                    break
+
+                    # Wait for the exit status at the start of the loop, but only if the lines are
+                    # not collected yet.
+                    continue
 
             if not timeout:
                 self._dbg(f"SSHProcess._wait_nointsh(): Timeout is {timeout}, exit immediately")

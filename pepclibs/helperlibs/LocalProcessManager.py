@@ -250,9 +250,10 @@ class LocalProcess(_ProcessManagerBase.ProcessBase):
 
                 if not self._threads[0] and not self._threads[1]:
                     self._dbg("LocalProcess._wait(): Both streams closed")
-                    wait_time = self._get_wait_time(timeout, start_time)
-                    self.exitcode = self._wait_timeout(wait_time)
-                    break
+
+                    # Wait for the exit code at the start of the loop, but only if the lines are
+                    # not collected yet.
+                    continue
 
             if not timeout:
                 self._dbg(f"LocalProcess._wait(): Timeout is {timeout}, exit immediately")
