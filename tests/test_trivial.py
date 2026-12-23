@@ -28,6 +28,12 @@ if typing.TYPE_CHECKING:
         keep_empty: bool
         result: list[str]
 
+    class _SplitCSVLineIntTestDataType(TypedDict, total=False):
+        """Type for the '_SPLIT_CSV_LINE_INT_TEST_DATA' list."""
+        line: str
+        dedup: bool
+        result: list[int]
+
 _SPLIT_CSV_LINE_TEST_DATA: Final[tuple[_SplitCSVLineTestDataType, ...]] = (
     {"line": "", "result": []},
     {"line": " ", "result": []},
@@ -58,6 +64,34 @@ def test_split_csv_line():
         assert result == expected, \
                f"Bad result of split_csv_line({line!r}, sep={sep!r}, dedup={dedup}, " \
                f"keep_empty={keep_empty}):\nexpected {expected}, got {result}"
+
+_SPLIT_CSV_LINE_INT_TEST_DATA: Final[tuple[_SplitCSVLineIntTestDataType, ...]] = (
+    {"line": "0,1-3,7", "result": [0, 1, 2, 3, 7]},
+    {"line": "4,3-4", "result": [4, 3, 4]},
+    {"line": "4,4", "dedup": True, "result": [4]},
+    {"line": "4,3-4", "dedup": True, "result": [4, 3]},
+    {"line": "3-4,4", "dedup": True, "result": [3, 4]},
+    {"line": "1-3,2-5", "dedup": True, "result": [1, 2, 3, 4, 5]},
+    {"line": "5,2-3,1-4", "dedup": True, "result": [5, 2, 3, 1, 4]},
+)
+
+def test_split_csv_line_int():
+    """Test the 'split_csv_line_int()' and 'parse_int_list()' functions."""
+
+    for entry in _SPLIT_CSV_LINE_INT_TEST_DATA:
+        line = entry["line"]
+        dedup = entry.get("dedup", False)
+        expected = entry["result"]
+
+        result = Trivial.split_csv_line_int(line, dedup=dedup)
+        assert result == expected, \
+               f"Bad result of split_csv_line_int({line!r}, dedup={dedup}):\n" \
+               f"expected {expected}, got {result}"
+
+        result = Trivial.parse_int_list(line, dedup=dedup)
+        assert result == expected, \
+               f"Bad result of parse_int_list({line!r}, dedup={dedup}):\n" \
+               f"expected {expected}, got {result}"
 
 def test_str_to_int_in_range():
     """Test the 'str_to_int_in_range()' function."""

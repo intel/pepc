@@ -540,7 +540,7 @@ def split_csv_line_int(csv_line: str,
         Output: [0, 1, 2, 3, 7].
     """
 
-    vals = split_csv_line(csv_line, sep=sep, dedup=dedup)
+    vals = split_csv_line(csv_line, sep=sep)
     if not what:
         what = "value"
 
@@ -562,6 +562,8 @@ def split_csv_line_int(csv_line: str,
 
         result += range(rvals[0], rvals[1] + 1)
 
+    if dedup:
+        return list_dedup(result)
     return result
 
 def parse_int_list(nums: str | int | Iterable[str | int],
