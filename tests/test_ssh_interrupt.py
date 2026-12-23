@@ -238,10 +238,15 @@ def test_ssh_interrupt_request_timeout(tmp_path: Path, monkeypatch: pytest.Monke
         with pytest.raises(KeyboardInterrupt):
             pman.run_async("sleep 100", intsh=False)
 
-def test_ssh_interrupt_sftp_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def _record_sessions(mpatch: pytest.MonkeyPatch) -> list[paramiko.Channel]:
     """
-    Test that a Ctrl-C while establishing an SFTP session is not turned into an error, and that
-    the channel of the session is closed.
+    Remember the session channels that paramiko opens.
+
+    Args:
+        mpatch: The pytest monkeypatch object to replace 'paramiko.Transport.open_session()' with.
+
+    Returns:
+        The list of the opened session channels, filled in when the channels are opened.
     """
 
     chans: list[paramiko.Channel] = []
@@ -254,10 +259,19 @@ def test_ssh_interrupt_sftp_session(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         chans.append(chan)
         return chan
 
+    mpatch.setattr(paramiko.Transport, "open_session", _open_session)
+    return chans
+
+def test_ssh_interrupt_sftp_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while establishing an SFTP session is not turned into an error, and that
+    the channel of the session is closed.
+    """
+
     with _TestFakeSSHServer.FakeSSHServer() as server, \
          _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
         with monkeypatch.context() as mpatch:
-            mpatch.setattr(paramiko.Transport, "open_session", _open_session)
+            chans = _record_sessions(mpatch)
             _interrupt(mpatch, paramiko.Channel, "invoke_subsystem")
             with pytest.raises(KeyboardInterrupt):
                 pman.read_file("/hello")
@@ -302,30 +316,6 @@ def test_ssh_interrupt_intsh(tmp_path: Path,
         cmds = server.exec_cmds[ncmds:]
         assert any(cmd.endswith("'sh -s'") for cmd in cmds), \
                "No new interactive shell, the commands were:\n" + "\n".join(cmds)
-
-def _record_sessions(mpatch: pytest.MonkeyPatch) -> list[paramiko.Channel]:
-    """
-    Remember the session channels that paramiko opens.
-
-    Args:
-        mpatch: The pytest monkeypatch object to replace 'paramiko.Transport.open_session()' with.
-
-    Returns:
-        The list of the opened session channels, filled in when the channels are opened.
-    """
-
-    chans: list[paramiko.Channel] = []
-    orig_open_session = paramiko.Transport.open_session
-
-    def _open_session(*args: Any, **kwargs: Any) -> paramiko.Channel:
-        """Open a session channel and remember it."""
-
-        chan = orig_open_session(*args, **kwargs)
-        chans.append(chan)
-        return chan
-
-    mpatch.setattr(paramiko.Transport, "open_session", _open_session)
-    return chans
 
 def test_ssh_interrupt_close_sftp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """
