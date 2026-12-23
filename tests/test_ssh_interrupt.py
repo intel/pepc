@@ -172,6 +172,29 @@ def test_ssh_interrupt_operation(tmp_path: Path,
             with pytest.raises(KeyboardInterrupt):
                 operation(pman)
 
+@pytest.mark.parametrize("after", (False, True), ids=("before", "after"))
+def test_ssh_interrupt_exec_chan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, after: bool):
+    """
+    Test that a Ctrl-C while running a command in a new SSH session closes the channel of the
+    session.
+
+    Args:
+        tmp_path: The pytest temporary directory.
+        monkeypatch: The pytest monkeypatch fixture.
+        after: Whether to interrupt after the command execution request succeeded, as opposed to
+               before sending it.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            chans = _interrupt(mpatch, paramiko.Channel, "exec_command", after=after)
+            with pytest.raises(KeyboardInterrupt):
+                _run_new_session(pman)
+
+        assert chans, "The command execution request was not interrupted"
+        assert chans[0].closed, "The channel of the interrupted SSH session is open"
+
 def test_ssh_interrupt_request_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """
     Test that a Ctrl-C while sending a channel request is not turned into a timeout error, even

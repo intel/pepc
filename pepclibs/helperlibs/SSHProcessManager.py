@@ -873,32 +873,40 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                         f"command{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
 
         try:
-            self._send_chan_request(chan, lambda: chan.exec_command(cmd))
-        except Exception as err:
-            msg = Error(str(err)).indent(2)
-            if isinstance(err, ErrorTimeOut):
-                raise ErrorTimeOut(f"Cannot execute the following command in a new SSH session"
-                                   f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
-            if self._is_conn_lost(err):
-                raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot run the following "
-                                   f"command:\n  {cmd}\nThe error is:\n{msg}") from err
-            raise Error(f"Cannot execute the following command in a new SSH session"
-                        f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
-
-        try:
-            stdin = chan.makefile_stdin("wb")
-        except Exception as err:
-            msg = Error(str(err)).indent(2)
-            raise Error(f"Failed to create the stdin file object for the following "
-                        f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
-
-        if mix_output:
             try:
-                chan.set_combine_stderr(True)
+                self._send_chan_request(chan, lambda: chan.exec_command(cmd))
             except Exception as err:
                 msg = Error(str(err)).indent(2)
-                raise Error(f"Failed to combine stdout and stderr for the following "
+                if isinstance(err, ErrorTimeOut):
+                    raise ErrorTimeOut(f"Cannot execute the following command in a new SSH session"
+                                       f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
+                if self._is_conn_lost(err):
+                    raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot run the "
+                                       f"following command:\n  {cmd}\n"
+                                       f"The error is:\n{msg}") from err
+                raise Error(f"Cannot execute the following command in a new SSH session"
+                            f"{self.hostmsg}:\n  {cmd}\nThe error is:\n{msg}") from err
+
+            try:
+                stdin = chan.makefile_stdin("wb")
+            except Exception as err:
+                msg = Error(str(err)).indent(2)
+                raise Error(f"Failed to create the stdin file object for the following "
                             f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
+
+            if mix_output:
+                try:
+                    chan.set_combine_stderr(True)
+                except Exception as err:
+                    msg = Error(str(err)).indent(2)
+                    raise Error(f"Failed to combine stdout and stderr for the following "
+                                f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
+        except BaseException:
+            # Close the channel on every failure, Ctrl-C included, so that the session does not
+            # stay open on the client and on the server.
+            with contextlib.suppress(Exception):
+                chan.close()
+            raise
 
         streams = (stdin, chan.recv, chan.recv_stderr)
         return _SSHProcess.SSHProcess(self, chan, command, cmd, streams)
