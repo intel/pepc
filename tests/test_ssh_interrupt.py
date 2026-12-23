@@ -12,6 +12,7 @@ into an error. The tests use an SSH server that runs in the test process and do 
 
 from __future__ import annotations
 
+import inspect
 import logging
 import threading
 import time
@@ -50,6 +51,9 @@ def _interrupt(mpatch: pytest.MonkeyPatch,
         - The fake SSH server runs in other threads of the test process and uses the same paramiko
           classes, so the method works as usual there.
         - A Ctrl-C is one event, so the later calls of the method work as usual too.
+        - Calls from finalizers work as usual. The garbage collector may run a finalizer, such as
+          'Channel.__del__()', for an object of an earlier test, and the finalizer ignores the
+          exception.
     """
 
     orig = getattr(cls, method)
@@ -61,6 +65,10 @@ def _interrupt(mpatch: pytest.MonkeyPatch,
         if objs or threading.current_thread() is not threading.main_thread():
             return orig(obj, *args, **kwargs)
 
+        frame = inspect.currentframe()
+        if frame and frame.f_back and frame.f_back.f_code.co_name == "__del__":
+            return orig(obj, *args, **kwargs)
+
         objs.append(obj)
         if after:
             orig(obj, *args, **kwargs)
@@ -68,6 +76,18 @@ def _interrupt(mpatch: pytest.MonkeyPatch,
 
     mpatch.setattr(cls, method, _method)
     return objs
+
+def test_ssh_interrupt_finalizer(monkeypatch: pytest.MonkeyPatch):
+    """Test that '_interrupt()' does not interrupt a call from a finalizer."""
+
+    _interrupt(monkeypatch, paramiko.Channel, "close")
+
+    # Run the 'Channel.__del__()' finalizer, which calls 'close()'.
+    chan = paramiko.Channel(0)
+    del chan
+
+    with pytest.raises(KeyboardInterrupt):
+        paramiko.Channel(1).close()
 
 def test_ssh_interrupt_connect(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """
