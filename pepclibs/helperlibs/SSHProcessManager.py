@@ -1469,6 +1469,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 lostmsg = _SSHFObj.get_sftp_lost_msg(err)
                 raise ErrorConnect(errmsg + lostmsg) from err
             raise self._get_open_error(err, errmsg) from err
+        except BaseException:
+            # A Ctrl-C may stop the request in the middle of an SFTP packet, which breaks the SFTP
+            # session.
+            self._drop_sftp(chan)
+            raise
 
         drop_sftp = functools.partial(self._drop_sftp, chan)
         return _SSHFObj.SSHFObj(fobj, path, mode, self.hostmsg, sftp, chan,

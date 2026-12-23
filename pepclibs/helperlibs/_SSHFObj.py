@@ -225,6 +225,12 @@ class SSHFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
             # The SFTP session does not work anymore.
             self._drop_sftp()
             raise
+        except BaseException as err:
+            if not isinstance(err, Exception):
+                # A Ctrl-C may stop the request in the middle of an SFTP packet, which breaks the
+                # SFTP session.
+                self._drop_sftp()
+            raise
 
     def read(self, size: int = -1) -> AnyStr:
         """Read and return up to 'size' bytes, or until the end of the file."""

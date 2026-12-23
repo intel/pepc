@@ -22,6 +22,7 @@ from pathlib import Path
 import paramiko
 import pytest
 
+from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 from tests import _TestFakeSSHServer
 
 if typing.TYPE_CHECKING:
@@ -347,6 +348,77 @@ def test_ssh_interrupt_close_sftp(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
         # The interrupt came before the SSH connection was closed, so the connection still works,
         # and reading a file establishes a new SFTP session.
+        assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
+
+def _open_file(pman: SSHProcessManager.SSHProcessManager):
+    """
+    Open a file of the test SFTP server.
+
+    Args:
+        pman: The SSH process manager to open the file with.
+    """
+
+    with pman.openb("/hello", "rb"):
+        pass
+
+def _read_fobj(pman: SSHProcessManager.SSHProcessManager):
+    """
+    Read from a file object of the test SFTP server.
+
+    Args:
+        pman: The SSH process manager to open the file with.
+    """
+
+    with pman.openb("/hello", "rb") as fobj:
+        fobj.read()
+
+@pytest.mark.parametrize(("cls", "method", "operation"),
+                         ((paramiko.SFTPClient, "file", _open_file),
+                          (paramiko.SFTPFile, "read", _read_fobj)),
+                         ids=("open", "read"))
+def test_ssh_interrupt_sftp_request(tmp_path: Path,
+                                    monkeypatch: pytest.MonkeyPatch,
+                                    cls: type,
+                                    method: str,
+                                    operation: Callable[[SSHProcessManager.SSHProcessManager],
+                                                        None]):
+    """
+    Test that a Ctrl-C in the middle of an SFTP request closes the SFTP session, and that the next
+    SFTP operation establishes a new one.
+
+    Args:
+        tmp_path: The pytest temporary directory.
+        monkeypatch: The pytest monkeypatch fixture.
+        cls: The paramiko class with the method to interrupt.
+        method: The name of the method to interrupt.
+        operation: The process manager operation that calls the method.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            sessions = _record_sessions(mpatch)
+            pman.read_file("/hello")
+
+        assert len(sessions) == 1, f"Expected one SFTP session channel, got {len(sessions)}"
+
+        # Errors and the end of the iteration over a file object keep the SFTP session.
+        with pytest.raises(ErrorNotFound):
+            pman.read_file("/missing")
+        with pytest.raises(Error):
+            pman.read_file("/failing")
+        with pman.openb("/hello", "rb") as fobj:
+            for _ in fobj:
+                pass
+        assert not sessions[0].closed, "An SFTP operation without a Ctrl-C closed the SFTP session"
+
+        with monkeypatch.context() as mpatch:
+            objs = _interrupt(mpatch, cls, method)
+            with pytest.raises(KeyboardInterrupt):
+                operation(pman)
+
+        assert objs, f"'{cls.__name__}.{method}()' was not interrupted"
+        assert sessions[0].closed, "The interrupted SFTP session is open"
         assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
 
 @pytest.mark.parametrize(("cls", "method", "after"), ((paramiko.Transport, "open_session", False),
