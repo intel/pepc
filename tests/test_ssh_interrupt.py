@@ -28,22 +28,28 @@ if typing.TYPE_CHECKING:
 
     from pepclibs.helperlibs import SSHProcessManager
 
-def _interrupt(mpatch: pytest.MonkeyPatch, cls: type, method: str) -> list[Any]:
+def _interrupt(mpatch: pytest.MonkeyPatch,
+               cls: type,
+               method: str,
+               after: bool = False) -> list[Any]:
     """
-    Make a paramiko method raise 'KeyboardInterrupt' in the main thread, like a Ctrl-C in the
-    middle of the call.
+    Make the first call of a paramiko method in the main thread raise 'KeyboardInterrupt', like a
+    Ctrl-C in the middle of the call.
 
     Args:
         mpatch: The pytest monkeypatch object to replace the method with.
         cls: The paramiko class with the method.
         method: The name of the method.
+        after: If True, raise 'KeyboardInterrupt' after the original method returns, like a Ctrl-C
+               right at the end of the call.
 
     Returns:
-        The list of the objects whose method was interrupted, filled in when the interrupts happen.
+        The list of the object whose method was interrupted, filled in when the interrupt happens.
 
     Notes:
         - The fake SSH server runs in other threads of the test process and uses the same paramiko
           classes, so the method works as usual there.
+        - A Ctrl-C is one event, so the later calls of the method work as usual too.
     """
 
     orig = getattr(cls, method)
@@ -52,10 +58,13 @@ def _interrupt(mpatch: pytest.MonkeyPatch, cls: type, method: str) -> list[Any]:
     def _method(obj: Any, *args: Any, **kwargs: Any) -> Any:
         """Raise 'KeyboardInterrupt' in the main thread, call the original method otherwise."""
 
-        if threading.current_thread() is threading.main_thread():
-            objs.append(obj)
-            raise KeyboardInterrupt
-        return orig(obj, *args, **kwargs)
+        if objs or threading.current_thread() is not threading.main_thread():
+            return orig(obj, *args, **kwargs)
+
+        objs.append(obj)
+        if after:
+            orig(obj, *args, **kwargs)
+        raise KeyboardInterrupt
 
     mpatch.setattr(cls, method, _method)
     return objs
@@ -247,3 +256,171 @@ def test_ssh_interrupt_intsh(tmp_path: Path,
         cmds = server.exec_cmds[ncmds:]
         assert any(cmd.endswith("'sh -s'") for cmd in cmds), \
                "No new interactive shell, the commands were:\n" + "\n".join(cmds)
+
+def _record_sessions(mpatch: pytest.MonkeyPatch) -> list[paramiko.Channel]:
+    """
+    Remember the session channels that paramiko opens.
+
+    Args:
+        mpatch: The pytest monkeypatch object to replace 'paramiko.Transport.open_session()' with.
+
+    Returns:
+        The list of the opened session channels, filled in when the channels are opened.
+    """
+
+    chans: list[paramiko.Channel] = []
+    orig_open_session = paramiko.Transport.open_session
+
+    def _open_session(*args: Any, **kwargs: Any) -> paramiko.Channel:
+        """Open a session channel and remember it."""
+
+        chan = orig_open_session(*args, **kwargs)
+        chans.append(chan)
+        return chan
+
+    mpatch.setattr(paramiko.Transport, "open_session", _open_session)
+    return chans
+
+def test_ssh_interrupt_close_sftp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while closing the SFTP session in 'close()' is not suppressed, and that the
+    process manager does not keep the interrupted session.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            sessions = _record_sessions(mpatch)
+            pman.read_file("/hello")
+
+        assert len(sessions) == 1, f"Expected one SFTP session channel, got {len(sessions)}"
+
+        with monkeypatch.context() as mpatch:
+            chans = _interrupt(mpatch, paramiko.Channel, "close", after=True)
+            with pytest.raises(KeyboardInterrupt):
+                pman.close()
+
+        assert chans == sessions, "Closing the SFTP session channel was not interrupted"
+
+        # The interrupt came before the SSH connection was closed, so the connection still works,
+        # and reading a file establishes a new SFTP session.
+        assert pman.read_file("/hello") == _TestFakeSSHServer.HELLO_DATA.decode()
+
+@pytest.mark.parametrize(("cls", "method", "after"), ((paramiko.Transport, "open_session", False),
+                                                      (paramiko.Channel, "close", True)),
+                         ids=("kill", "close"))
+def test_ssh_interrupt_drop_busy_intsh(tmp_path: Path,
+                                       monkeypatch: pytest.MonkeyPatch,
+                                       caplog: pytest.LogCaptureFixture,
+                                       cls: type,
+                                       method: str,
+                                       after: bool):
+    """
+    Test that a Ctrl-C while dropping the interactive shell with a running command is not
+    suppressed, that the shell channel is closed, and that the next interactive shell command
+    starts a new shell.
+
+    Args:
+        tmp_path: The pytest temporary directory.
+        monkeypatch: The pytest monkeypatch fixture.
+        caplog: The pytest log capture fixture.
+        cls: The paramiko class with the method to interrupt: opening the session of the kill
+             command, or closing a channel.
+        method: The name of the method to interrupt.
+        after: Same as in '_interrupt()'.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            sessions = _record_sessions(mpatch)
+            proc = pman.run_async("sleep 100", intsh=True)
+
+        assert len(sessions) == 1, f"Expected one interactive shell channel, got {len(sessions)}"
+
+        # The command did not finish, so 'close()' of the process kills it and drops the shell.
+        with monkeypatch.context() as mpatch:
+            objs = _interrupt(mpatch, cls, method, after=after)
+            with pytest.raises(KeyboardInterrupt):
+                proc.close()
+
+        assert objs, "Dropping the interactive shell was not interrupted"
+        assert sessions[0].closed, "The interactive shell channel is open"
+
+        ncmds = len(server.exec_cmds)
+        with caplog.at_level(logging.WARNING), pman.run_async("sleep 100", intsh=True):
+            pass
+
+        assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
+
+        cmds = server.exec_cmds[ncmds:]
+        assert any(cmd.endswith("'sh -s'") for cmd in cmds), \
+               "No new interactive shell, the commands were:\n" + "\n".join(cmds)
+
+def test_ssh_interrupt_reconnect(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while closing the old SSH connection in 'reconnect()' is not suppressed, and
+    that the SFTP session of the old connection is closed anyway.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            sessions = _record_sessions(mpatch)
+            pman.read_file("/hello")
+
+        assert len(sessions) == 1, f"Expected one SFTP session channel, got {len(sessions)}"
+
+        old_client = pman.ssh
+        with monkeypatch.context() as mpatch:
+            clients = _interrupt(mpatch, paramiko.SSHClient, "close")
+            with pytest.raises(KeyboardInterrupt):
+                pman.reconnect()
+
+        assert clients == [old_client], \
+               f"Expected the old SSH connection close to be interrupted once, got {clients}"
+        assert sessions[0].closed, "The SFTP session channel of the old connection is open"
+
+def _fail(*args: Any, **kwargs: Any):
+    """
+    Raise a paramiko error, like a failed paramiko call.
+
+    Args:
+        args: The positional arguments of the replaced paramiko method.
+        kwargs: The keyword arguments of the replaced paramiko method.
+    """
+
+    raise paramiko.SSHException("Fake failure")
+
+def test_ssh_interrupt_connect_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while closing the connection after a failed connect is not turned into an
+    error.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server:
+        # Fail the authentication, after the SSH handshake. The fake SSH server waits for a
+        # connection when it closes.
+        monkeypatch.setattr(paramiko.Transport, "auth_publickey", _fail)
+        monkeypatch.setattr(paramiko.Transport, "auth_password", _fail)
+        clients = _interrupt(monkeypatch, paramiko.SSHClient, "close")
+        with pytest.raises(KeyboardInterrupt):
+            _TestFakeSSHServer.get_ssh_pman(server, tmp_path)
+
+        assert clients, "Closing the failed SSH connection was not interrupted"
+
+def test_ssh_interrupt_sftp_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while closing the channel of a failed SFTP session is not turned into an
+    error.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(paramiko.Channel, "invoke_subsystem", _fail)
+            chans = _interrupt(mpatch, paramiko.Channel, "close")
+            with pytest.raises(KeyboardInterrupt):
+                pman.read_file("/hello")
+
+        assert chans, "Closing the channel of the failed SFTP session was not interrupted"

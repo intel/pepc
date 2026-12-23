@@ -358,10 +358,12 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _close_jump_chan(self):
         """Close the jump host channel, if any. The jump host process manager stays open."""
 
-        if self._jump_chan:
-            with contextlib.suppress(BaseException):
-                self._jump_chan.close()
+        jump_chan = self._jump_chan
+        if jump_chan:
+            # Drop the reference first, so that an interrupted close does not leave a stale channel.
             self._jump_chan = None
+            with contextlib.suppress(Exception):
+                jump_chan.close()
 
     def _connect(self, connhost: str):
         """
@@ -413,9 +415,11 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                              sock=self._jump_chan)
         except BaseException as err:
             # Paramiko keeps the connection open after a failed authentication, close it.
-            with contextlib.suppress(BaseException):
-                self.ssh.close()
-            self._close_jump_chan()
+            try:
+                with contextlib.suppress(Exception):
+                    self.ssh.close()
+            finally:
+                self._close_jump_chan()
 
             if not isinstance(err, Exception):
                 raise
@@ -452,29 +456,30 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         intsh = self._intsh
-        if not intsh:
-            # '_intsh_busy' may be set even without a shell, for example when the shell failed to
-            # start. Clear it, so that the next interactive shell command starts a new shell.
-            self._mark_intsh_idle()
-            return
-
         self._intsh = None
 
-        # pylint: disable=protected-access
-        if intsh.exitcode is None and intsh.pid != -1:
-            intsh._kill()
-
-        # Closing the channel also makes the stream fetcher threads exit.
-        with contextlib.suppress(BaseException):
-            intsh.pobj.close()
-
-        # Close the stdin file object of the shell and drop the reference to it, so that it is not
-        # left to the garbage collector when the process object outlives the shell.
-        with contextlib.suppress(Exception):
-            intsh._stdin.close()
-        ClassHelpers.close(intsh, unref_attrs=("_stdin",))
-
+        # Clear '_intsh_busy' first, so that the next interactive shell command starts a new shell
+        # even if closing this one is interrupted. It may be set even without a shell, for example
+        # when the shell failed to start.
         self._mark_intsh_idle()
+
+        if not intsh:
+            return
+
+        # pylint: disable=protected-access
+        try:
+            if intsh.exitcode is None and intsh.pid != -1:
+                intsh._kill()
+        finally:
+            # Closing the channel also makes the stream fetcher threads exit.
+            with contextlib.suppress(Exception):
+                intsh.pobj.close()
+
+            # Close the stdin file object of the shell and drop the reference to it, so that it is
+            # not left to the garbage collector when the process object outlives the shell.
+            with contextlib.suppress(Exception):
+                intsh._stdin.close()
+            ClassHelpers.close(intsh, unref_attrs=("_stdin",))
 
     def close(self):
         """Close the SSH connection."""
@@ -528,13 +533,14 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         """
 
         # Close the connection first, so that closing the rest sends nothing over it.
-        with contextlib.suppress(BaseException):
-            self.ssh.close()
-
-        self._drop_intsh()
-        if self._sftp_chan:
-            self._drop_sftp(self._sftp_chan)
-        self._close_jump_chan()
+        try:
+            with contextlib.suppress(Exception):
+                self.ssh.close()
+        finally:
+            self._drop_intsh()
+            if self._sftp_chan:
+                self._drop_sftp(self._sftp_chan)
+            self._close_jump_chan()
 
     def reconnect(self,
                   hostname: str = "",
@@ -1401,7 +1407,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             sftp = paramiko.SFTPClient(sftp_chan)
         except BaseException as err:
             if chan:
-                with contextlib.suppress(BaseException):
+                with contextlib.suppress(Exception):
                     chan.close()
 
             if not isinstance(err, Exception):
@@ -1428,12 +1434,13 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             chan: The channel of the SFTP session to close.
         """
 
-        with contextlib.suppress(BaseException):
-            chan.close()
-
+        # Drop the references first, so that an interrupted close does not leave a stale session.
         if chan is self._sftp_chan:
             self._sftp = None
             self._sftp_chan = None
+
+        with contextlib.suppress(Exception):
+            chan.close()
 
     def _open(self, path: str | Path, mode: str) -> IO:
         """Refer to 'ProcessManagerBase._open()'."""
