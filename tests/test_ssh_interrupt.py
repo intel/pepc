@@ -225,7 +225,9 @@ def test_ssh_interrupt_request_timeout(tmp_path: Path, monkeypatch: pytest.Monke
     def _exec_command(chan: paramiko.Channel, _command: str | bytes):
         """Wait until the request timeout closes the channel, then raise 'KeyboardInterrupt'."""
 
+        deadline = time.monotonic() + 10
         while not chan.closed:
+            assert time.monotonic() < deadline, "The request timeout did not close the channel"
             time.sleep(0.01)
         raise KeyboardInterrupt
 

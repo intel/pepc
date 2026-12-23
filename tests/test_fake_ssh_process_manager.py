@@ -831,7 +831,7 @@ def test_fake_server_client_disconnects():
     """
 
     with _TestFakeSSHServer.FakeSSHServer() as server, \
-         socket.create_connection(("127.0.0.1", server.port)) as sock:
+         socket.create_connection(("127.0.0.1", server.port), timeout=10) as sock:
         # Wait for the SSH banner of the server, so that the server is in the handshake when the
         # socket closes.
         sock.recv(256)
