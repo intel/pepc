@@ -44,7 +44,7 @@ def _interrupt(mpatch: pytest.MonkeyPatch,
                right at the end of the call.
 
     Returns:
-        The list of the object whose method was interrupted, filled in when the interrupt happens.
+        The list with the object whose method was interrupted, empty until the interrupt happens.
 
     Notes:
         - The fake SSH server runs in other threads of the test process and uses the same paramiko
@@ -408,6 +408,40 @@ def test_ssh_interrupt_connect_cleanup(tmp_path: Path, monkeypatch: pytest.Monke
             _TestFakeSSHServer.get_ssh_pman(server, tmp_path)
 
         assert clients, "Closing the failed SSH connection was not interrupted"
+
+def test_ssh_interrupt_connect_jump_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that a Ctrl-C while closing the connection after a failed connect through a jump host is
+    not turned into an error, and that the jump host tunnel is closed anyway.
+    """
+
+    (tmp_path / "jump").mkdir()
+    (tmp_path / "peer").mkdir()
+
+    tunnels: list[paramiko.Channel] = []
+    orig_open_channel = paramiko.Transport.open_channel
+
+    def _open_channel(*args: Any, **kwargs: Any) -> paramiko.Channel:
+        """Open a channel and remember it."""
+
+        chan = orig_open_channel(*args, **kwargs)
+        tunnels.append(chan)
+        return chan
+
+    with _TestFakeSSHServer.FakeSSHServer() as jump_server, \
+         _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(jump_server, tmp_path / "jump") as jump_pman:
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(paramiko.Transport, "open_channel", _open_channel)
+            mpatch.setattr(paramiko.Transport, "auth_publickey", _fail)
+            mpatch.setattr(paramiko.Transport, "auth_password", _fail)
+            clients = _interrupt(mpatch, paramiko.SSHClient, "close")
+            with pytest.raises(KeyboardInterrupt):
+                _TestFakeSSHServer.get_ssh_pman(server, tmp_path / "peer", jump_pman=jump_pman)
+
+        assert clients, "Closing the failed SSH connection was not interrupted"
+        assert len(tunnels) == 1, f"Expected one jump host tunnel, got {len(tunnels)}"
+        assert tunnels[0].closed, "The jump host tunnel is open"
 
 def test_ssh_interrupt_sftp_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """
