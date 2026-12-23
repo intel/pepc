@@ -16,7 +16,7 @@ import typing
 
 import pytest
 
-from pepclibs.helperlibs import Trivial, _DetachedProcess, _ProcessManagerBase
+from pepclibs.helperlibs import Trivial, _DetachedProcess, _ProcessBase
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorTimeOut
 from tests import _TestCommon
 
@@ -363,7 +363,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
     tmpdir = pman.mkdtemp()
 
     real_parse_proc_stat = _DetachedProcess.parse_proc_stat
-    real_wait = _ProcessManagerBase.ProcessBase.wait
+    real_wait = _ProcessBase.ProcessBase.wait
     stats: list[tuple[int, str, int, int]] = []
     interrupted: list[bool] = []
 
@@ -374,7 +374,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
         stats.append(result)
         return result
 
-    def _wait_and_interrupt(self: _ProcessManagerBase.ProcessBase, *args, **kwargs):
+    def _wait_and_interrupt(self: _ProcessBase.ProcessBase, *args, **kwargs):
         """Emulate Ctrl-C in the first 'wait()' after the detached process PID is parsed."""
 
         if stats and not interrupted:
@@ -383,7 +383,7 @@ def test_run_detached_interrupt_after_go(params: CommonTestParamsTypedDict,
         return real_wait(self, *args, **kwargs)
 
     monkeypatch.setattr(_DetachedProcess, "parse_proc_stat", _parse_and_record)
-    monkeypatch.setattr(_ProcessManagerBase.ProcessBase, "wait", _wait_and_interrupt)
+    monkeypatch.setattr(_ProcessBase.ProcessBase, "wait", _wait_and_interrupt)
 
     try:
         for exitcode_path in ("", tmpdir / "exitcode"):

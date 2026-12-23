@@ -32,7 +32,13 @@ import typing
 from pathlib import Path
 from typing import AnyStr
 
-from pepclibs.helperlibs import Logging, Trivial, _ProcessManagerBase, _ProcessManagerFObjBase
+from pepclibs.helperlibs import (
+    Logging,
+    Trivial,
+    _ProcessBase,
+    _ProcessManagerBase,
+    _ProcessManagerFObjBase,
+)
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorExists,
@@ -88,11 +94,11 @@ class LocalFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
         """Return the underlying file descriptor."""
         return self._call("fileno", self._fobj.fileno)
 
-class LocalProcess(_ProcessManagerBase.ProcessBase):
+class LocalProcess(_ProcessBase.ProcessBase):
     """
     A local process created and managed by 'LocalProcessManager'.
 
-    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
+    Refer to '_ProcessBase.ProcessBase' docstring for public methods overview.
     """
 
     def __init__(self,

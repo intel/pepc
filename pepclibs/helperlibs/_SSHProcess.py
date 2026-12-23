@@ -26,7 +26,7 @@ import re
 import time
 import typing
 
-from pepclibs.helperlibs import Trivial, _ProcessManagerBase, _SSHCommon
+from pepclibs.helperlibs import Trivial, _ProcessBase, _SSHCommon
 from pepclibs.helperlibs.Exceptions import Error, ErrorConnect, ErrorNotSupported
 
 if typing.TYPE_CHECKING:
@@ -40,11 +40,11 @@ if typing.TYPE_CHECKING:
 # How long to wait for paramiko to finish closing a lost SSH connection, in seconds.
 _CONN_LOST_WAIT: Final = 1
 
-class SSHProcess(_ProcessManagerBase.ProcessBase):
+class SSHProcess(_ProcessBase.ProcessBase):
     """
     A remote process created and managed by 'SSHProcessManager'.
 
-    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
+    Refer to '_ProcessBase.ProcessBase' docstring for public methods overview.
 
     Notes about 'intsh' argument in the "run" methods.
         * There are two ways run commands remotely over SSH: in a new paramiko SSH session, and in

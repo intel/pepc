@@ -93,7 +93,7 @@ class ProcessProtocol(Protocol):
     """
     Protocol describing the public interface of a process object.
 
-    Refer to '_ProcessManagerBase.ProcessBase' docstring for public methods overview.
+    Refer to '_ProcessBase.ProcessBase' docstring for public methods overview.
     """
 
     pid: int
