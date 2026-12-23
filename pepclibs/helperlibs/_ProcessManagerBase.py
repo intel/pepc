@@ -666,7 +666,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                                                   name='stream-fetcher',
                                                   args=(streamid,), daemon=True)
                         thread.start()
-                    except BaseException as err:
+                    except Exception as err:
                         errmsg = Error(str(err)).indent(2)
                         raise Error(f"Failed to start the stream fetcher thread:\n{errmsg}\n"
                                     f"PID: {self.pid}\nCommand: {self.cmd}") from err
@@ -1825,7 +1825,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("ProcessManagerBase._open()")
 
     @staticmethod
-    def _get_open_error(err: BaseException, errmsg: str) -> Error:
+    def _get_open_error(err: Exception, errmsg: str) -> Error:
         """
         Create an exception object for a failure to open a file in '_open()'.
 

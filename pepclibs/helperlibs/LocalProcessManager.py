@@ -473,7 +473,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 fobj = open(path, mode)
             else:
                 fobj = open(path, mode, encoding="utf-8")
-        except BaseException as err:
+        except Exception as err:
             raise self._get_open_error(err, errmsg) from err
 
         return LocalFObj(fobj, str(path), mode, self.hostmsg)
