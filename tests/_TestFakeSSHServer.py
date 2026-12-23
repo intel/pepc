@@ -486,10 +486,15 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
             # Ctrl-C.
             return
 
+        # Keep the accepted channels, because paramiko references channels weakly, and the garbage
+        # collector would close a channel that nothing else references.
+        chans: list[paramiko.Channel] = []
         while transport.is_active():
             chan = transport.accept(timeout=0.5)
             if not chan:
                 continue
+
+            chans.append(chan)
 
             chanid = chan.get_id()
             if chanid in server.tunnel_socks:

@@ -836,6 +836,19 @@ def test_fake_server_client_disconnects():
         # socket closes.
         sock.recv(256)
 
+def test_fake_server_keeps_channels(tmp_path: Path):
+    """Test that the fake SSH server does not close an idle session channel."""
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        transport = pman.ssh.get_transport()
+        assert transport, "The SSH connection has no transport"
+
+        with transport.open_session(timeout=1) as chan:
+            # Wait longer than the 0.5 seconds of the accept loop of the fake SSH server.
+            time.sleep(1)
+            assert not chan.closed, "The fake SSH server closed an idle session channel"
+
 def test_ssh_intsh_start_fails(tmp_path: Path,
                                monkeypatch: pytest.MonkeyPatch,
                                caplog: pytest.LogCaptureFixture):
