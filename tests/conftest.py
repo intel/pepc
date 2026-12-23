@@ -51,8 +51,8 @@ The command line options map to execution targets as follows.
   choice when you do not need to force a specific real host or dataset selection.
 
 Parallel test runs with pytest-xdist ('-n') are supported only on emulation. Tests on a real host
-change the host state, for example take CPUs offline, so they must run serially. Parallel runs use
-the pytest-xdist 'worksteal' distribution mode unless '--dist' is given.
+change the host state, for example take CPUs offline, so they run serially and '-n' is ignored.
+Parallel runs use the pytest-xdist 'worksteal' distribution mode unless '--dist' is given.
 
 The "no option" behavior and '-D all' differ as follows.
 
@@ -256,7 +256,8 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
 def pytest_cmdline_main(config: pytest.Config) -> \
                             Generator[None, int | pytest.ExitCode, int | pytest.ExitCode]:
     """
-    Make 'worksteal' the default pytest-xdist distribution mode for parallel test runs.
+    Set up the pytest-xdist options: run the tests serially on a real host, and make 'worksteal'
+    the default distribution mode for parallel test runs.
 
     Args:
         config: The pytest configuration object.
@@ -268,12 +269,17 @@ def pytest_cmdline_main(config: pytest.Config) -> \
         - The tests take very different times, from milliseconds to about a minute. With the
           pytest-xdist default 'load' mode, idle workers wait for the workers that got the slow
           tests. In the 'worksteal' mode, idle workers take tests queued for the busy workers.
-        - When '-n' is given, the pytest-xdist 'pytest_cmdline_main()' hook changes the 'no'
-          distribution mode to 'load'. A hook wrapper runs before all regular hook
-          implementations, so set the default before that, and an explicit '--dist' still wins.
+        - The pytest-xdist 'pytest_cmdline_main()' hook resolves '-n' and '--dist' into workers.
+          A hook wrapper runs before all regular hook implementations, so the options set here
+          take effect, and an explicit '--dist' still wins on emulation.
     """
 
-    if getattr(config.option, "numprocesses", None) and config.option.dist == "no":
+    if config.getoption("hostname") != "emulation":
+        # Tests change the real host state, for example take CPUs offline, so tests running in
+        # parallel on the same real host break each other. With 0 processes, pytest-xdist starts
+        # no workers, also for '-n auto', '--dist', and '--tx'.
+        config.option.numprocesses = 0
+    elif getattr(config.option, "numprocesses", None) and config.option.dist == "no":
         config.option.dist = "worksteal"
 
     return (yield)
@@ -287,8 +293,7 @@ def pytest_configure(config: pytest.Config):
 
     Raises:
         pytest.exit: The specified dataset does not exist.
-        pytest.UsageError: Parallel test run on a real host was requested, or '--sudo-user' was
-                           requested without a remote host.
+        pytest.UsageError: '--sudo-user' was requested without a remote host.
     """
 
     # Configure the pepc logger. Read the log level from the pytest config so that
@@ -306,13 +311,6 @@ def pytest_configure(config: pytest.Config):
 
     assert isinstance(hostname, str)
     assert isinstance(dataset, str)
-
-    # Tests change the real host state, for example take CPUs offline, so tests running in
-    # parallel on the same real host break each other.
-    numprocesses = getattr(config.option, "numprocesses", None)
-    if hostname != "emulation" and numprocesses:
-        raise pytest.UsageError(f"Parallel test runs are not supported on a real host: "
-                                f"'-H {hostname}' cannot be used with '-n {numprocesses}'")
 
     if config.getoption("sudo_user") and hostname in ("emulation", "localhost"):
         raise pytest.UsageError("'--sudo-user' requires '--host' with a remote host")
