@@ -19,6 +19,7 @@ Public classes overview.
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import os
 import shlex
@@ -27,6 +28,7 @@ import signal
 import socket
 import subprocess
 import tempfile
+import threading
 import time
 import typing
 from pathlib import Path
@@ -49,7 +51,7 @@ from pepclibs.helperlibs.Exceptions import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
-    from typing import IO
+    from typing import IO, Final
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
         LsdirSortbyType,
@@ -58,6 +60,10 @@ if typing.TYPE_CHECKING:
     )
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc.{__name__}")
+
+# How long 'LocalProcess.close()' waits for a killed process to exit, and for the stream fetcher
+# threads to exit after that, in seconds.
+_CLOSE_TIMEOUT: Final = 1
 
 # pylint: disable-next=inherit-non-class
 class LocalFObj(_ProcessManagerFObjBase.ProcessManagerFObjBase[AnyStr]):
@@ -121,6 +127,60 @@ class LocalProcess(_ProcessBase.ProcessBase):
 
         # Whether the process was started with a 'sudo' prefix.
         self.sudo = False
+
+    def close(self):
+        """
+        Refer to 'ProcessBase.close()'. In addition, reap the process and close its output pipes,
+        unless the process keeps running.
+        """
+
+        pobj = self.pobj
+
+        # A second 'close()' call finds 'self._threads' already unreferenced.
+        threads = [thread for thread in self._threads or () if thread]
+
+        super().close()
+
+        if pobj:
+            self._close_pobj(pobj, threads, self.kill_on_close)
+
+    @staticmethod
+    def _close_pobj(pobj: subprocess.Popen,
+                    threads: list[threading.Thread],
+                    kill_on_close: bool):
+        """
+        Reap a process and close its output pipes, unless the process keeps running.
+
+        Args:
+            pobj: The 'Popen' object of the process.
+            threads: The stream fetcher threads that read the output pipes.
+            kill_on_close: Whether 'close()' killed the process if it was running, so that it exits
+                           soon.
+        """
+
+        try:
+            # Reaping also prevents the 'ResourceWarning' of 'Popen' about a running process.
+            pobj.wait(timeout=_CLOSE_TIMEOUT if kill_on_close else 0)
+        except subprocess.TimeoutExpired:
+            return
+
+        # A child of the process may inherit the output pipes and keep them open after the process
+        # exits. A stream fetcher thread then stays blocked reading a pipe. Closing the pipe under
+        # the blocked thread is unsafe, because the read does not wake up, and the file descriptor
+        # number may be reused for another file, which the thread would then read.
+        #
+        # So give the threads time to exit, and do not close the pipes if a thread still reads.
+        # The pipes close when the thread drops its last reference to them.
+        deadline = time.monotonic() + _CLOSE_TIMEOUT
+        for thread in threads:
+            thread.join(timeout=max(deadline - time.monotonic(), 0))
+            if thread.is_alive():
+                return
+
+        for stream in (pobj.stdout, pobj.stderr):
+            if stream:
+                with contextlib.suppress(Exception):
+                    stream.close()
 
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """Refer to 'ProcessBase._fetch_stream_data()'."""
