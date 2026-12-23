@@ -450,6 +450,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         intsh = self._intsh
         if not intsh:
+            # '_intsh_busy' may be set even without a shell, for example when the shell failed to
+            # start. Clear it, so that the next interactive shell command starts a new shell.
+            self._mark_intsh_idle()
             return
 
         self._intsh = None

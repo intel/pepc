@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import shlex
 import signal
@@ -820,6 +821,41 @@ def test_ssh_close_stdin_send_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         assert not unraisables, \
                f"Closing the standard input file object failed in the garbage collector:\n" \
                f"{unraisables[0].exc_value!r}"
+
+def test_ssh_intsh_start_fails(tmp_path: Path,
+                               monkeypatch: pytest.MonkeyPatch,
+                               caplog: pytest.LogCaptureFixture):
+    """
+    Test that a failure to start the interactive shell does not disable it: the command runs in a
+    new SSH session, and the next interactive shell command starts a new shell.
+    """
+
+    orig_exec_command = paramiko.Channel.exec_command
+
+    def _exec_command(chan: paramiko.Channel, command: str | bytes):
+        """Fail to start the interactive shell, run other commands as usual."""
+
+        if str(command).endswith("'sh -s'"):
+            raise paramiko.SSHException("Fake failure to start the interactive shell")
+        orig_exec_command(chan, command)
+
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(paramiko.Channel, "exec_command", _exec_command)
+            with pman.run_async("sleep 100", intsh=True):
+                pass
+
+        caplog.clear()
+        ncmds = len(server.exec_cmds)
+        with caplog.at_level(logging.WARNING), pman.run_async("sleep 100", intsh=True):
+            pass
+
+        assert not caplog.records, f"Unexpected warnings:\n{caplog.text}"
+
+        cmds = server.exec_cmds[ncmds:]
+        assert any(cmd.endswith("'sh -s'") for cmd in cmds), \
+               "No new interactive shell, the commands were:\n" + "\n".join(cmds)
 
 def test_ssh_intsh_drop_stdin(tmp_path: Path):
     """
