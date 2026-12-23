@@ -21,6 +21,7 @@ from pepclibs.helperlibs import Dmesg, KernelModule, LocalProcessManager
 from pepclibs.helperlibs.Exceptions import ErrorPermissionDenied
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
     from typing import IO, Final
 
@@ -45,7 +46,7 @@ class _FakeCmdProcessManager(LocalProcessManager.LocalProcessManager):
                    stdin: IO | int = subprocess.PIPE,
                    stdout: IO | int = subprocess.PIPE,
                    stderr: IO | int = subprocess.PIPE,
-                   env: dict[str, str] | None = None,
+                   env: Mapping[str, str] | None = None,
                    newgrp: bool = False,
                    su: bool = False) -> LocalProcessManager.LocalProcess:
         """Record 'command' and 'su', and run 'echo line' instead of 'command'."""

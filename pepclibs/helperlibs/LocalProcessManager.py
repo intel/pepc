@@ -50,7 +50,7 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterable, Sequence
+    from collections.abc import Generator, Iterable, Mapping, Sequence
     from typing import IO, Final
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
@@ -350,7 +350,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                    stdin: IO | int = subprocess.PIPE,
                    stdout: IO | int = subprocess.PIPE,
                    stderr: IO | int = subprocess.PIPE,
-                   env: dict[str, str] | None = None,
+                   env: Mapping[str, str] | None = None,
                    newgrp: bool = False,
                    su: bool = False) -> LocalProcess:
         """
@@ -422,7 +422,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
                   stdin: IO | None = None,
                   stdout: IO | None = None,
                   stderr: IO | None = None,
-                  env: dict[str, str] | None = None,
+                  env: Mapping[str, str] | None = None,
                   newgrp: bool = False,
                   su: bool = False) -> LocalProcess:
         """Refer to 'ProcessManagerBase.run_async()'."""
@@ -453,7 +453,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
              output_fobjs: Sequence[IO[str] | None] = (None, None),
              cwd: str | Path | None = None,
              intsh: bool = True,
-             env: dict[str, str] | None = None,
+             env: Mapping[str, str] | None = None,
              newgrp: bool = False,
              su: bool = False) -> ProcWaitResultType:
         """Refer to 'ProcessManagerBase._run()'."""

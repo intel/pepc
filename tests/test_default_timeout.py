@@ -24,6 +24,7 @@ from pepclibs.helperlibs.Exceptions import ErrorBadFormat, ErrorTimeOut
 from tests import _TestFakeSSHServer
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Mapping
     from typing import IO
 
 def test_default_timeout_init():
@@ -45,7 +46,7 @@ class _SlowLocalProcessManager(LocalProcessManager.LocalProcessManager):
                    stdin: IO | int = subprocess.PIPE,
                    stdout: IO | int = subprocess.PIPE,
                    stderr: IO | int = subprocess.PIPE,
-                   env: dict[str, str] | None = None,
+                   env: Mapping[str, str] | None = None,
                    newgrp: bool = False,
                    su: bool = False) -> LocalProcessManager.LocalProcess:
         """Run 'sleep 10' instead of 'command'."""

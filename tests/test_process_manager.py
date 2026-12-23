@@ -18,6 +18,7 @@ import stat
 import time
 import typing
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
@@ -356,6 +357,12 @@ def test_run_verify_env(params: CommonTestParamsTypedDict):
         stdout, _ = pman.run_verify("sh -c 'echo $TEST_ENV_VAR; pwd'",
                                     timeout=_TIMEOUT, cwd=cwd, env=env, intsh=intsh)
         assert stdout == f"test_value\n{cwd}\n"
+
+        # Verify that 'env' accepts a read-only mapping.
+        ro_env = MappingProxyType(env)
+        stdout, _ = pman.run_verify("echo $TEST_ENV_VAR", timeout=_TIMEOUT, env=ro_env,
+                                    intsh=intsh)
+        assert stdout == "test_value\n"
 
 def test_run_bad_env(params: CommonTestParamsTypedDict):
     """Test that the run methods reject 'env' variable names that are not valid shell names."""

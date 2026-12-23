@@ -71,7 +71,7 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
     from typing import IO, Final, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import (
@@ -762,7 +762,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     @staticmethod
     def _format_cmd(cmd: str,
                     cwd: str | Path | None = None,
-                    env: dict[str, str] | None = None) -> str:
+                    env: Mapping[str, str] | None = None) -> str:
         """
         Modify the command so that it prints own PID.
 
@@ -837,7 +837,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _run_in_new_session(self,
                             command: str,
                             cwd: str | Path | None = None,
-                            env: dict[str, str] | None = None,
+                            env: Mapping[str, str] | None = None,
                             mix_output: bool = False) -> _SSHProcess.SSHProcess:
         """
         Run a command in a new SSH session.
@@ -914,7 +914,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def _run_in_intsh(self,
                       command: str,
                       cwd: str | Path | None = None,
-                      env: dict[str, str] | None = None,
+                      env: Mapping[str, str] | None = None,
                       mix_output: bool = False) -> _SSHProcess.SSHProcess:
         """
         Execute a command in an interactive shell session.
@@ -1008,7 +1008,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                       command: str | Path,
                       cwd: str | Path | None = None,
                       intsh: bool = False,
-                      env: dict[str, str] | None = None,
+                      env: Mapping[str, str] | None = None,
                       mix_output: bool = False) -> _SSHProcess.SSHProcess:
         """
         Run a command asynchronously. Implement 'run_async()' without the 'su' argument.
@@ -1096,7 +1096,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                    command: str | Path,
                    cwd: str | Path | None = None,
                    intsh: bool = False,
-                   env: dict[str, str] | None = None,
+                   env: Mapping[str, str] | None = None,
                    mix_output: bool = False,
                    su: bool = False) -> _SSHProcess.SSHProcess:
         """
@@ -1142,7 +1142,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                   stdin: IO | None = None,
                   stdout: IO | None = None,
                   stderr: IO | None = None,
-                  env: dict[str, str] | None = None,
+                  env: Mapping[str, str] | None = None,
                   newgrp: bool = False,
                   su: bool = False) -> _SSHProcess.SSHProcess:
         """Refer to 'ProcessManagerBase.run_async()'."""
@@ -1164,7 +1164,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
              output_fobjs: Sequence[IO[str] | None] = (None, None),
              cwd: str | Path | None = None,
              intsh: bool = True,
-             env: dict[str, str] | None = None,
+             env: Mapping[str, str] | None = None,
              newgrp: bool = False,
              su: bool = False) -> ProcWaitResultType:
         """Refer to 'ProcessManagerBase._run()'."""

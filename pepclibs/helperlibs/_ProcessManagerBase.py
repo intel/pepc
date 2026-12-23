@@ -53,7 +53,7 @@ from pepclibs.helperlibs.Exceptions import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterable, Sequence
+    from collections.abc import Generator, Iterable, Mapping, Sequence
     from typing import IO, Final, Literal
 
     from pepclibs.helperlibs._ProcessBase import ProcessBase
@@ -311,7 +311,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         return self.is_superuser() or self.has_passwdless_sudo()
 
     @staticmethod
-    def _check_env(env: dict[str, str] | None) -> None:
+    def _check_env(env: Mapping[str, str] | None) -> None:
         """
         Check that the environment variable names are valid shell variable names.
 
@@ -331,7 +331,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                                      f"digits, and underscores, and do not start with a digit")
 
     @staticmethod
-    def _format_env_exports(env: dict[str, str] | None) -> str:
+    def _format_env_exports(env: Mapping[str, str] | None) -> str:
         """
         Format shell commands that export environment variables.
 
@@ -367,7 +367,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     @staticmethod
     def _format_sudo_cmd(cmd: str | Path,
                          cwd: str | Path | None = None,
-                         env: dict[str, str] | None = None) -> str:
+                         env: Mapping[str, str] | None = None) -> str:
         """
         Modify the command so that it runs with superuser privileges.
 
@@ -398,7 +398,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                   stdin: IO | None = None,
                   stdout: IO | None = None,
                   stderr: IO | None = None,
-                  env: dict[str, str] | None = None,
+                  env: Mapping[str, str] | None = None,
                   newgrp: bool = False,
                   su: bool = False) -> ProcessBase:
         """
@@ -441,7 +441,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
              output_fobjs: Sequence[IO[str] | None] = (None, None),
              cwd: str | Path | None = None,
              intsh: bool = True,
-             env: dict[str, str] | None = None,
+             env: Mapping[str, str] | None = None,
              newgrp: bool = False,
              su: bool = False) -> ProcWaitResultType:
         """
@@ -460,7 +460,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultJoinType:
         ...
@@ -476,7 +476,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultNoJoinType:
         ...
@@ -491,7 +491,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultType:
         ...
@@ -505,7 +505,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             output_fobjs: Sequence[IO[str] | None] = (None, None),
             cwd: str | Path | None = None,
             intsh: bool = True,
-            env: dict[str, str] | None = None,
+            env: Mapping[str, str] | None = None,
             newgrp: bool = False,
             su: bool = False) -> ProcWaitResultType:
         """
@@ -572,7 +572,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str]:
         ...
@@ -588,7 +588,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[list[str], list[str]]:
         ...
@@ -603,7 +603,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
         ...
@@ -617,7 +617,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                    output_fobjs: Sequence[IO[str] | None] = (None, None),
                    cwd: str | Path | None = None,
                    intsh: bool = True,
-                   env: dict[str, str] | None = None,
+                   env: Mapping[str, str] | None = None,
                    newgrp: bool = False,
                    su: bool = False) -> tuple[str, str] | tuple[list[str], list[str]]:
         """
@@ -673,7 +673,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                      stderr_path: str | Path = "",
                      exitcode_path: str | Path = "",
                      cwd: str | Path = "",
-                     env: dict[str, str] | None = None,
+                     env: Mapping[str, str] | None = None,
                      su: bool = False) -> _DetachedProcess.DetachedProcess:
         """
         Run a command detached from the process manager.

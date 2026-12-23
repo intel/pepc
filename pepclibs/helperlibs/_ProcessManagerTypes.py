@@ -31,7 +31,7 @@ from typing import NamedTuple, Protocol, Union
 
 if typing.TYPE_CHECKING:
     import signal
-    from collections.abc import Generator, Iterable, Sequence
+    from collections.abc import Generator, Iterable, Mapping, Sequence
     from contextlib import AbstractContextManager
     from typing import IO, Literal, TypedDict
 
@@ -234,7 +234,7 @@ class ProcessManagerProtocol(Protocol):
                   stdin: IO | None = ...,
                   stdout: IO | None = ...,
                   stderr: IO | None = ...,
-                  env: dict[str, str] | None = ...,
+                  env: Mapping[str, str] | None = ...,
                   newgrp: bool = ...,
                   su: bool = ...) -> ProcessProtocol:
         """Refer to 'ProcessManagerBase.run_async()'."""
@@ -250,7 +250,7 @@ class ProcessManagerProtocol(Protocol):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultJoinType:
         ...
@@ -266,7 +266,7 @@ class ProcessManagerProtocol(Protocol):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultNoJoinType:
         ...
@@ -281,7 +281,7 @@ class ProcessManagerProtocol(Protocol):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultType:
         ...
@@ -295,7 +295,7 @@ class ProcessManagerProtocol(Protocol):
             output_fobjs: Sequence[IO[str] | None] = ...,
             cwd: str | Path | None = ...,
             intsh: bool = ...,
-            env: dict[str, str] | None = ...,
+            env: Mapping[str, str] | None = ...,
             newgrp: bool = ...,
             su: bool = ...) -> ProcWaitResultType:
         """Refer to 'ProcessManagerBase.run()'."""
@@ -311,7 +311,7 @@ class ProcessManagerProtocol(Protocol):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str]:
         ...
@@ -327,7 +327,7 @@ class ProcessManagerProtocol(Protocol):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[list[str], list[str]]:
         ...
@@ -342,7 +342,7 @@ class ProcessManagerProtocol(Protocol):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
         ...
@@ -356,7 +356,7 @@ class ProcessManagerProtocol(Protocol):
                    output_fobjs: Sequence[IO[str] | None] = ...,
                    cwd: str | Path | None = ...,
                    intsh: bool = ...,
-                   env: dict[str, str] | None = ...,
+                   env: Mapping[str, str] | None = ...,
                    newgrp: bool = ...,
                    su: bool = ...) -> tuple[str, str] | tuple[list[str], list[str]]:
         """Refer to 'ProcessManagerBase.run_verify()'."""
@@ -368,7 +368,7 @@ class ProcessManagerProtocol(Protocol):
                      stderr_path: str | Path = ...,
                      exitcode_path: str | Path = ...,
                      cwd: str | Path = ...,
-                     env: dict[str, str] | None = ...,
+                     env: Mapping[str, str] | None = ...,
                      su: bool = ...) -> DetachedProcessProtocol:
         """Refer to 'ProcessManagerBase.run_detached()'."""
         ...
