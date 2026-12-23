@@ -12,14 +12,14 @@ Provide API for printing properties.
 
 Public classes overview.
 
-    - 'PStatesPrinter' - print P-state properties.
-    - 'UncorePrinter' - print uncore properties.
-    - 'PMQoSPrinter' - print PM QoS properties.
-    - 'CStatesPrinter' - print C-state properties and requestable C-states.
+    - 'PStatesPrinter': Print P-state properties.
+    - 'UncorePrinter': Print uncore properties.
+    - 'PMQoSPrinter': Print PM QoS properties.
+    - 'CStatesPrinter': Print C-state properties and requestable C-states.
 
 Public types overview.
 
-    - 'PrintFormatType' - an output format name, "human" or "yaml".
+    - 'PrintFormatType': An output format name, "human" or "yaml".
 """
 
 from __future__ import annotations
@@ -161,9 +161,9 @@ class _PropsPrinter(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'print_props()' - print properties.
-    - 'print_props_info()' - print properties for an 'info' command.
-    - 'close()' - uninitialize the class instance.
+    - 'print_props()': Print properties.
+    - 'print_props_info()': Print properties for an 'info' command.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,
@@ -1160,7 +1160,7 @@ class CStatesPrinter(_PropsPrinter):
     Refer to '_PropsPrinter' docstring for public methods overview. In addition to the base class
     methods, provide the following public methods.
 
-    - 'print_cstates()' - print information about requestable C-states.
+    - 'print_cstates()': Print information about requestable C-states.
     """
 
     def __init__(self,

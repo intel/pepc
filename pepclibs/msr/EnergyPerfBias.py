@@ -11,12 +11,12 @@ platforms.
 
 Public classes overview.
 
-    - 'EnergyPerfBias' - read and write the MSR_ENERGY_PERF_BIAS features.
+    - 'EnergyPerfBias': Read and write the MSR_ENERGY_PERF_BIAS features.
 
 Public constants overview.
 
-    - 'MSR_ENERGY_PERF_BIAS' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_ENERGY_PERF_BIAS': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

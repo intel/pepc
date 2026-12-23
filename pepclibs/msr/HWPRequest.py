@@ -13,12 +13,12 @@ platforms.
 
 Public classes overview.
 
-    - 'HWPRequest' - read and write the MSR_HWP_REQUEST features.
+    - 'HWPRequest': Read and write the MSR_HWP_REQUEST features.
 
 Public constants overview.
 
-    - 'MSR_HWP_REQUEST' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_HWP_REQUEST': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations
@@ -135,12 +135,11 @@ class HWPRequest(_FeaturedMSR.FeaturedMSR):
     base class methods, provide the following public methods.
 
     1. Multi-CPU package control.
-        - 'is_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
-        - 'disable_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a feature.
+        - 'is_feature_pkg_controlled()': Check if MSR_HWP_REQUEST_PKG controls a feature.
+        - 'disable_feature_pkg_control()': Disable the MSR_HWP_REQUEST_PKG control of a feature.
     2. Single-CPU package control.
-        - 'is_cpu_feature_pkg_controlled()' - check if MSR_HWP_REQUEST_PKG controls a feature.
-        - 'disable_cpu_feature_pkg_control()' - disable the MSR_HWP_REQUEST_PKG control of a
-                                                feature.
+        - 'is_cpu_feature_pkg_controlled()': Check if MSR_HWP_REQUEST_PKG controls a feature.
+        - 'disable_cpu_feature_pkg_control()': Disable the MSR_HWP_REQUEST_PKG control of a feature.
     """
 
     regaddr = MSR_HWP_REQUEST

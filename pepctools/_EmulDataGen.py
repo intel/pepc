@@ -13,7 +13,7 @@ files which can be used for emulating that system.
 
 Public functions overview.
 
-    - 'main()' - run the 'emulation-data-generator' tool.
+    - 'main()': Run the 'emulation-data-generator' tool.
 """
 
 from __future__ import annotations

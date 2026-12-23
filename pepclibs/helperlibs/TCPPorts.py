@@ -10,13 +10,13 @@ Find the TCP ports in use on a host.
 
 Public functions overview.
 
-    - 'list_listening()' - return the listening TCP ports and the processes listening on them.
-    - 'list_established()' - return the local TCP ports of the established connections.
-    - 'find_free_port()' - return the first unused TCP port in a range.
+    - 'list_listening()': Return the listening TCP ports and the processes listening on them.
+    - 'list_established()': Return the local TCP ports of the established connections.
+    - 'find_free_port()': Return the first unused TCP port in a range.
 
 Public constants overview.
 
-    - 'MAX_PORT' - the largest TCP port number.
+    - 'MAX_PORT': The largest TCP port number.
 """
 
 from __future__ import annotations

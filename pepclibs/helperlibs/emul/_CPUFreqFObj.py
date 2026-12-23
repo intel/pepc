@@ -11,8 +11,8 @@ Provide classes to emulate cpufreq policy sysfs files that accept only some valu
 
 Public classes overview.
 
-    - 'ScalingGovernorFObj' - a file object of an emulated 'scaling_governor' sysfs file.
-    - 'EPPFObj' - a file object of an emulated 'energy_performance_preference' sysfs file.
+    - 'ScalingGovernorFObj': A file object of an emulated 'scaling_governor' sysfs file.
+    - 'EPPFObj': A file object of an emulated 'energy_performance_preference' sysfs file.
 """
 
 from __future__ import annotations

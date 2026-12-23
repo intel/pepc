@@ -10,7 +10,7 @@ Provide Damerau-Levenshtein distance calculation helpers.
 
 Public functions overview.
 
-    - 'closest_match()' - return the closest match to a string from a collection of strings.
+    - 'closest_match()': Return the closest match to a string from a collection of strings.
 """
 
 from __future__ import annotations

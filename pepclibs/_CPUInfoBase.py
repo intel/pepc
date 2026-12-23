@@ -11,7 +11,7 @@ Provide the base class for the 'CPUInfo.CPUInfo' class.
 
 Public classes overview.
 
-    - 'CPUInfoBase' - the base class for 'CPUInfo.CPUInfo'.
+    - 'CPUInfoBase': The base class for 'CPUInfo.CPUInfo'.
 """
 
 from __future__ import annotations

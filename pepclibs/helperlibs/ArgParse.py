@@ -10,27 +10,27 @@ Helpful classes extending 'argparse.ArgumentParser' class functionality.
 
 Public classes overview.
 
-    - 'ArgsParser' - an argument parser with standard options and improved error messages.
-    - 'OrderedArg' - an argparse action that preserves the order of command-line arguments.
+    - 'ArgsParser': An argument parser with standard options and improved error messages.
+    - 'OrderedArg': An argparse action that preserves the order of command-line arguments.
 
 Public functions overview.
 
-    - 'add_options()' - add options from option definition dictionaries to a parser.
-    - 'add_ssh_options()' - add the SSH options to a parser.
-    - 'format_common_args()' - verify and format the common command-line arguments.
-    - 'format_ssh_args()' - verify and format the SSH command-line arguments.
+    - 'add_options()': Add options from option definition dictionaries to a parser.
+    - 'add_ssh_options()': Add the SSH options to a parser.
+    - 'format_common_args()': Verify and format the common command-line arguments.
+    - 'format_ssh_args()': Verify and format the SSH command-line arguments.
 
 Public types overview.
 
-    - 'ArgTypedDict' - an option definition dictionary.
-    - 'ArgKwargsTypedDict' - the keyword arguments of an option definition dictionary.
-    - 'CommonArgsTypedDict' - the common command-line arguments.
-    - 'SSHArgsTypedDict' - the SSH command-line arguments.
-    - 'SubParsersType' - the type returned by 'add_subparsers()'.
+    - 'ArgTypedDict': An option definition dictionary.
+    - 'ArgKwargsTypedDict': The keyword arguments of an option definition dictionary.
+    - 'CommonArgsTypedDict': The common command-line arguments.
+    - 'SSHArgsTypedDict': The SSH command-line arguments.
+    - 'SubParsersType': The type returned by 'add_subparsers()'.
 
 Public constants overview.
 
-    - 'SSH_OPTIONS' - the definitions of the SSH options.
+    - 'SSH_OPTIONS': The definitions of the SSH options.
 """
 
 from __future__ import annotations
@@ -350,9 +350,9 @@ class ArgsParser(argparse.ArgumentParser):
 
     The class overrides the following 'argparse.ArgumentParser' methods.
 
-    - 'parse_args()' - parse command-line arguments and configure debug logging.
-    - 'add_subparsers()' - create subparsers with normalized description formatting.
-    - 'error()' - raise 'Error' with help and typo suggestions, instead of exiting.
+    - 'parse_args()': Parse command-line arguments and configure debug logging.
+    - 'add_subparsers()': Create subparsers with normalized description formatting.
+    - 'error()': Raise 'Error' with help and typo suggestions, instead of exiting.
     """
 
     def __init__(self, *args: Any, **kwargs: Any):

@@ -11,15 +11,15 @@ Implement the 'pepc topology' command.
 
 Public functions overview.
 
-    - 'topology_info_command()' - implement the 'pepc topology info' command.
+    - 'topology_info_command()': Implement the 'pepc topology info' command.
 
 Public constants overview.
 
-    - 'COLNAMES' - the topology table column names.
-    - 'HEADERS' - the topology table column headers, in the 'COLNAMES' order.
-    - 'COLNAMES_HEADERS' - the topology table column headers, indexed by column name.
-    - 'OFFLINE_MARKER' - the topology table value for offline CPUs.
-    - 'NA_MARKER' - the topology table value for not applicable elements.
+    - 'COLNAMES': The topology table column names.
+    - 'HEADERS': The topology table column headers, in the 'COLNAMES' order.
+    - 'COLNAMES_HEADERS': The topology table column headers, indexed by column name.
+    - 'OFFLINE_MARKER': The topology table value for offline CPUs.
+    - 'NA_MARKER': The topology table value for not applicable elements.
 """
 
 from __future__ import annotations

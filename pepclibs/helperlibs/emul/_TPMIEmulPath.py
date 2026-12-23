@@ -10,8 +10,8 @@ Provide 'TPMIEmulPath' class to emulate TPMI debugfs 'mem_write' files.
 
 Public classes overview.
 
-    - 'TPMIFObj' - a file object of an emulated TPMI debugfs 'mem_write' file.
-    - 'TPMIEmulPath' - an emulated TPMI debugfs 'mem_write' file.
+    - 'TPMIFObj': A file object of an emulated TPMI debugfs 'mem_write' file.
+    - 'TPMIEmulPath': An emulated TPMI debugfs 'mem_write' file.
 """
 
 from __future__ import annotations

@@ -11,15 +11,15 @@ Provide API for Linux PCI devices control and discovery.
 
 Public classes overview.
 
-    - 'LsPCI' - list PCI devices.
+    - 'LsPCI': List PCI devices.
 
 Public functions overview.
 
-    - 'get_basic_info()' - get basic information about a PCI device.
+    - 'get_basic_info()': Get basic information about a PCI device.
 
 Public types overview.
 
-    - 'PCIInfoTypedDict' - basic PCI device information.
+    - 'PCIInfoTypedDict': Basic PCI device information.
 """
 
 from __future__ import annotations
@@ -94,8 +94,8 @@ class LsPCI(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'lspci()' - yield basic information for every PCI device on the host.
-    - 'close()' - uninitialize the class instance.
+    - 'lspci()': Yield basic information for every PCI device on the host.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self, pman: ProcessManagerType | None = None):

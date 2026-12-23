@@ -10,9 +10,9 @@ Implement the 'pepc cpu-hotplug' command.
 
 Public functions overview.
 
-    - 'cpu_hotplug_info_command()' - implement the 'pepc cpu-hotplug info' command.
-    - 'cpu_hotplug_online_command()' - implement the 'pepc cpu-hotplug online' command.
-    - 'cpu_hotplug_offline_command()' - implement the 'pepc cpu-hotplug offline' command.
+    - 'cpu_hotplug_info_command()': Implement the 'pepc cpu-hotplug info' command.
+    - 'cpu_hotplug_online_command()': Implement the 'pepc cpu-hotplug online' command.
+    - 'cpu_hotplug_offline_command()': Implement the 'pepc cpu-hotplug offline' command.
 """
 
 from __future__ import annotations

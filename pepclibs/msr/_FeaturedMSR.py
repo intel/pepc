@@ -18,13 +18,13 @@ Terminology:
 
 Public classes overview.
 
-    - 'FeaturedMSR' - the base class for MSR classes that expose MSR features.
+    - 'FeaturedMSR': The base class for MSR classes that expose MSR features.
 
 Public types overview.
 
-    - 'FeatureTypedDict' - MSR feature information.
-    - 'PartialFeatureTypedDict' - partially initialized MSR feature information.
-    - 'FeatureValueType' - the type of MSR feature values.
+    - 'FeatureTypedDict': MSR feature information.
+    - 'PartialFeatureTypedDict': Partially initialized MSR feature information.
+    - 'FeatureValueType': The type of MSR feature values.
 """
 
 from __future__ import annotations
@@ -131,25 +131,25 @@ class FeaturedMSR(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Multi-CPU feature I/O.
-        - 'read_features()' - read multiple features from CPUs.
-        - 'read_feature()' - read a single feature from CPUs.
-        - 'read_feature_int()' - read an integer feature from CPUs.
-        - 'write_feature()' - write a feature value to CPUs.
-        - 'enable_feature()' - enable or disable a boolean feature on CPUs.
-        - 'is_feature_enabled()' - check if a boolean feature is enabled on CPUs.
+        - 'read_features()': Read multiple features from CPUs.
+        - 'read_feature()': Read a single feature from CPUs.
+        - 'read_feature_int()': Read an integer feature from CPUs.
+        - 'write_feature()': Write a feature value to CPUs.
+        - 'enable_feature()': Enable or disable a boolean feature on CPUs.
+        - 'is_feature_enabled()': Check if a boolean feature is enabled on CPUs.
     2. Single-CPU feature I/O.
-        - 'read_cpu_feature()' - read a feature from a single CPU.
-        - 'read_cpu_feature_int()' - read an integer feature from a single CPU.
-        - 'write_cpu_feature()' - write a feature value to a single CPU.
-        - 'enable_cpu_feature()' - enable or disable a boolean feature on a single CPU.
-        - 'is_cpu_feature_enabled()' - check if a boolean feature is enabled on a single CPU.
+        - 'read_cpu_feature()': Read a feature from a single CPU.
+        - 'read_cpu_feature_int()': Read an integer feature from a single CPU.
+        - 'write_cpu_feature()': Write a feature value to a single CPU.
+        - 'enable_cpu_feature()': Enable or disable a boolean feature on a single CPU.
+        - 'is_cpu_feature_enabled()': Check if a boolean feature is enabled on a single CPU.
     3. Feature support validation.
-        - 'validate_feature_supported()' - validate feature support, raise if not supported.
-        - 'is_feature_supported()' - check if a feature is supported on all CPUs.
-        - 'is_cpu_feature_supported()' - check if a feature is supported on a single CPU.
+        - 'validate_feature_supported()': Validate feature support, raise if not supported.
+        - 'is_feature_supported()': Check if a feature is supported on all CPUs.
+        - 'is_cpu_feature_supported()': Check if a feature is supported on a single CPU.
     4. Miscellaneous.
-        - 'msr_bits_str()' - return a string describing the MSR address and bit range.
-        - 'close()' - uninitialize the class object.
+        - 'msr_bits_str()': Return a string describing the MSR address and bit range.
+        - 'close()': Uninitialize the class object.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.

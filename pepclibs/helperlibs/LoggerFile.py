@@ -10,7 +10,7 @@ Provide 'LoggerFile', a write-only file object that routes written data to the l
 
 Public classes overview.
 
-    - 'LoggerFile' - a write-only file object that routes written data to the logger.
+    - 'LoggerFile': A write-only file object that routes written data to the logger.
 """
 
 from __future__ import annotations
@@ -36,10 +36,10 @@ class LoggerFile(IO[str]):
 
     Public methods overview.
 
-    - 'write()' - log the complete lines and buffer the incomplete last line.
-    - 'writelines()' - write a list of lines.
-    - 'flush()' - flush the logger handlers.
-    - 'close()' - log the buffered data and flush the logger handlers.
+    - 'write()': Log the complete lines and buffer the incomplete last line.
+    - 'writelines()': Write a list of lines.
+    - 'flush()': Flush the logger handlers.
+    - 'close()': Log the buffered data and flush the logger handlers.
 
     The other methods exist to satisfy the 'IO' interface. The read, seek, 'tell()', 'truncate()',
     and 'fileno()' methods raise 'io.UnsupportedOperation'.

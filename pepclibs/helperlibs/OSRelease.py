@@ -11,7 +11,7 @@ Provide a function for reading the OS identification data from the 'os-release' 
 
 Public functions overview.
 
-    - 'read_os_release()' - read and parse the 'os-release' file.
+    - 'read_os_release()': Read and parse the 'os-release' file.
 """
 
 from __future__ import annotations

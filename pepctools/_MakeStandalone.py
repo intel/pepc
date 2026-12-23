@@ -10,7 +10,7 @@ make-standalone - create a standalone 'pepc' zipapp that can be run without inst
 
 Public functions overview.
 
-    - 'main()' - run the 'make-standalone' tool.
+    - 'main()': Run the 'make-standalone' tool.
 """
 
 from __future__ import annotations

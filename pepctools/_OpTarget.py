@@ -12,10 +12,10 @@ cores, modules, dies, or packages are affected.
 Public classes overview.
 
     1. Operation target.
-        - 'OpTarget' - the target of a pepc operation.
+        - 'OpTarget': The target of a pepc operation.
     2. Exceptions.
-        - 'ErrorNoTarget' - no operation target was specified or found.
-        - 'ErrorNoCPUTarget' - the operation target does not include any CPUs.
+        - 'ErrorNoTarget': No operation target was specified or found.
+        - 'ErrorNoCPUTarget': The operation target does not include any CPUs.
 """
 
 from __future__ import annotations
@@ -75,12 +75,12 @@ class OpTarget(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'get_cpus()' - return the target CPU numbers.
-    - 'get_compute_dies()' - return the target compute die numbers.
-    - 'get_noncomp_dies()' - return the target non-compute die numbers.
-    - 'get_all_dies()' - return all target die numbers, compute and non-compute.
-    - 'get_packages()' - return the target package numbers.
-    - 'close()' - uninitialize the class instance.
+    - 'get_cpus()': Return the target CPU numbers.
+    - 'get_compute_dies()': Return the target compute die numbers.
+    - 'get_noncomp_dies()': Return the target non-compute die numbers.
+    - 'get_all_dies()': Return all target die numbers, compute and non-compute.
+    - 'get_packages()': Return the target package numbers.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

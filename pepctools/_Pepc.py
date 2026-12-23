@@ -11,13 +11,13 @@ pepc - Power, Energy, and Performance Configuration tool for Linux.
 
 Public functions overview.
 
-    - 'parse_arguments()' - parse the command-line arguments.
-    - 'do_main()' - implement the tool.
-    - 'main()' - run the 'pepc' tool.
+    - 'parse_arguments()': Parse the command-line arguments.
+    - 'do_main()': Implement the tool.
+    - 'main()': Run the 'pepc' tool.
 
 Public constants overview.
 
-    - 'TOOLNAME' - the tool name.
+    - 'TOOLNAME': The tool name.
 """
 
 from __future__ import annotations

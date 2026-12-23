@@ -11,8 +11,8 @@ from 'open()' and 'openb()'.
 
 Public classes overview.
 
-    - 'ProcessManagerFObjBase' - the base class for the file objects that process managers return
-                                 from 'open()' and 'openb()'.
+    - 'ProcessManagerFObjBase': The base class for the file objects that process managers return
+      from 'open()' and 'openb()'.
 
 Naming conventions:
     - 'fobj': A file object. Class names use 'FObj' for the same term, for example
@@ -65,8 +65,8 @@ class ProcessManagerFObjBase(ClassHelpers.SimpleCloseContext, IO[AnyStr]):
     Public methods overview.
 
     - The 'IO' interface methods - call the same methods of the underlying file object.
-    - 'isatty()' - return 'False'.
-    - 'fileno()' - raise 'io.UnsupportedOperation'.
+    - 'isatty()': Return 'False'.
+    - 'fileno()': Raise 'io.UnsupportedOperation'.
     """
 
     def __init__(self, fobj: Any, path: str, mode: str, hostmsg: str):

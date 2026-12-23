@@ -24,7 +24,7 @@ Terminology:
 
 Public classes overview.
 
-    - 'EmulProcessManager' - the process manager that emulates a SUT.
+    - 'EmulProcessManager': The process manager that emulates a SUT.
 """
 
 from __future__ import annotations
@@ -145,7 +145,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview. In
     addition to the base class methods, provide the following public methods.
 
-    - 'init_emul_data()' - load an emulation dataset and initialize the emulation data.
+    - 'init_emul_data()': Load an emulation dataset and initialize the emulation data.
 
     Notes:
         - After creating an instance, call 'init_emul_data()' with a dataset path to load the

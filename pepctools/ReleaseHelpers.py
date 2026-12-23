@@ -16,23 +16,23 @@ Terminology used throughout this module:
 Public functions overview.
 
     1. Versions.
-        - 'get_current_version()' - return the current release version.
-        - 'get_upcoming_version()' - compute the upcoming release version.
+        - 'get_current_version()': Return the current release version.
+        - 'get_upcoming_version()': Compute the upcoming release version.
     2. Checking the repository.
-        - 'check_everything_committed()' - check that there are no uncommitted changes.
-        - 'get_current_branch()' - return the current git branch name.
-        - 'check_remote_branches()' - check that pushes to the standard remotes are fast-forwards.
+        - 'check_everything_committed()': Check that there are no uncommitted changes.
+        - 'get_current_branch()': Return the current git branch name.
+        - 'check_remote_branches()': Check that pushes to the standard remotes are fast-forwards.
     3. Preparing release files.
-        - 'prepare_changelog()' - validate and update 'CHANGELOG.md' for the upcoming release.
-        - 'prepare_pyproject_toml()' - update the project version in 'pyproject.toml'.
-        - 'update_tool_version()' - update the version in a tool source file.
-        - 'restore_files()' - restore files to their last committed state.
+        - 'prepare_changelog()': Validate and update 'CHANGELOG.md' for the upcoming release.
+        - 'prepare_pyproject_toml()': Update the project version in 'pyproject.toml'.
+        - 'update_tool_version()': Update the version in a tool source file.
+        - 'restore_files()': Restore files to their last committed state.
     4. Committing and tagging.
-        - 'commit_release()' - commit the release files.
-        - 'uncommit_release()' - undo the release commit.
-        - 'tag_release()' - create a signed release tag.
-        - 'untag_release()' - delete the release tag.
-        - 'print_push_instructions()' - print the git push commands to publish the release.
+        - 'commit_release()': Commit the release files.
+        - 'uncommit_release()': Undo the release commit.
+        - 'tag_release()': Create a signed release tag.
+        - 'untag_release()': Delete the release tag.
+        - 'print_push_instructions()': Print the git push commands to publish the release.
 """
 
 from __future__ import annotations

@@ -12,12 +12,12 @@ platforms.
 
 Public classes overview.
 
-    - 'PMLogicalId' - read the MSR_PM_LOGICAL_ID features.
+    - 'PMLogicalId': Read the MSR_PM_LOGICAL_ID features.
 
 Public constants overview.
 
-    - 'MSR_PM_LOGICAL_ID' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_PM_LOGICAL_ID': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

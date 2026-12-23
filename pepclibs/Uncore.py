@@ -11,11 +11,11 @@ Provide a capability of retrieving and setting uncore-related properties.
 
 Public classes overview.
 
-    - 'Uncore' - get and set uncore properties.
+    - 'Uncore': Get and set uncore properties.
 
 Public constants overview.
 
-    - 'PROPS' - the uncore property descriptions.
+    - 'PROPS': The uncore property descriptions.
 """
 
 from __future__ import annotations
@@ -53,8 +53,8 @@ class Uncore(_PropsClassBase.PropsClassBase):
     Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview. In addition to
     the base class methods, provide the following public methods.
 
-    - 'get_uncfreq_sysfs_obj()' - return the uncore frequency sysfs object.
-    - 'get_uncfreq_tpmi_obj()' - return the uncore frequency TPMI object.
+    - 'get_uncfreq_sysfs_obj()': Return the uncore frequency sysfs object.
+    - 'get_uncfreq_tpmi_obj()': Return the uncore frequency TPMI object.
     """
 
     def __init__(self,

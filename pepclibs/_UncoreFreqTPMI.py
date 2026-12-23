@@ -11,13 +11,13 @@ via TPMI.
 
 Public classes overview.
 
-    - 'UncoreFreqTPMI' - read and change uncore frequency and ELC properties via TPMI.
+    - 'UncoreFreqTPMI': Read and change uncore frequency and ELC properties via TPMI.
 
 Public constants overview.
 
-    - 'RATIO_MULTIPLIER' - the uncore frequency ratio to Hz multiplier.
-    - 'MIN_FREQ_LIMIT' - the hard-coded minimum uncore frequency limit, in Hz.
-    - 'MAX_FREQ_LIMIT' - the hard-coded maximum uncore frequency limit, in Hz.
+    - 'RATIO_MULTIPLIER': The uncore frequency ratio to Hz multiplier.
+    - 'MIN_FREQ_LIMIT': The hard-coded minimum uncore frequency limit, in Hz.
+    - 'MAX_FREQ_LIMIT': The hard-coded maximum uncore frequency limit, in Hz.
 """
 
 from __future__ import annotations

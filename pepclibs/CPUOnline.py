@@ -10,7 +10,7 @@ Provide API for onlining and offlining CPUs.
 
 Public classes overview.
 
-    - 'CPUOnline' - online and offline CPUs.
+    - 'CPUOnline': Online and offline CPUs.
 """
 
 from __future__ import annotations
@@ -36,10 +36,10 @@ class CPUOnline(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'online()' - bring CPUs online.
-    - 'offline()' - take CPUs offline.
-    - 'is_online()' - check if a CPU is online.
-    - 'close()' - uninitialize the class instance.
+    - 'online()': Bring CPUs online.
+    - 'offline()': Take CPUs offline.
+    - 'is_online()': Check if a CPU is online.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

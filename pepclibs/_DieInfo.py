@@ -28,16 +28,16 @@ Scaling), and each UFS cluster without a "core" agent is considered a non-comput
 
 Public classes overview.
 
-    - 'DieInfo' - provide information about compute and non-compute dies.
+    - 'DieInfo': Provide information about compute and non-compute dies.
 
 Public types overview.
 
-    - 'AgentType' - a TPMI agent type, such as "core" or "memory".
-    - 'DieInfoTypedDict' - information about a die.
+    - 'AgentType': A TPMI agent type, such as "core" or "memory".
+    - 'DieInfoTypedDict': Information about a die.
 
 Public constants overview.
 
-    - 'AGENT_TYPES' - all TPMI agent types.
+    - 'AGENT_TYPES': All TPMI agent types.
 """
 
 from __future__ import annotations
@@ -92,19 +92,19 @@ class DieInfo(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Compute dies.
-        - 'get_compute_dies_cpus()' - return compute dies with their CPU lists.
-        - 'get_compute_dies()' - return compute dies indexed by package number.
-        - 'get_compute_dies_info()' - return detailed information about compute dies.
+        - 'get_compute_dies_cpus()': Return compute dies with their CPU lists.
+        - 'get_compute_dies()': Return compute dies indexed by package number.
+        - 'get_compute_dies_info()': Return detailed information about compute dies.
     2. Non-compute dies.
-        - 'get_noncomp_dies()' - return non-compute dies indexed by package number.
-        - 'get_noncomp_dies_info()' - return detailed information about non-compute dies.
+        - 'get_noncomp_dies()': Return non-compute dies indexed by package number.
+        - 'get_noncomp_dies_info()': Return detailed information about non-compute dies.
     3. All dies.
-        - 'get_all_dies()' - return all dies, compute and non-compute.
-        - 'get_all_dies_info()' - return detailed information about all dies.
+        - 'get_all_dies()': Return all dies, compute and non-compute.
+        - 'get_all_dies_info()': Return detailed information about all dies.
     4. Miscellaneous.
-        - 'get_tpmi()' - return or create an instance of the TPMI object.
-        - 'cpus_hotplugged()' - handle CPU hotplug events.
-        - 'close()' - uninitialize the class instance.
+        - 'get_tpmi()': Return or create an instance of the TPMI object.
+        - 'cpus_hotplugged()': Handle CPU hotplug events.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

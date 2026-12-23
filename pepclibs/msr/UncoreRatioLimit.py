@@ -12,12 +12,12 @@ instead.
 
 Public classes overview.
 
-    - 'UncoreRatioLimit' - read and write the MSR_UNCORE_RATIO_LIMIT features.
+    - 'UncoreRatioLimit': Read and write the MSR_UNCORE_RATIO_LIMIT features.
 
 Public constants overview.
 
-    - 'MSR_UNCORE_RATIO_LIMIT' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_UNCORE_RATIO_LIMIT': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

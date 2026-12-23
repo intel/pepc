@@ -13,16 +13,16 @@ users. They should use 'PropsTypes', which re-exports all types of this module.
 Public types overview.
 
     1. Mechanisms.
-        - 'MechanismTypedDict' - a mechanism description.
-        - 'MechanismNameType' - a mechanism name, such as "sysfs" or "msr".
+        - 'MechanismTypedDict': A mechanism description.
+        - 'MechanismNameType': A mechanism name, such as "sysfs" or "msr".
     2. Properties.
-        - 'PropertyTypedDict' - a property description.
-        - 'PropertyTypeType' - a property value type name, such as "int" or "bool".
-        - 'PropertyValueType' - a property value.
+        - 'PropertyTypedDict': A property description.
+        - 'PropertyTypeType': A property value type name, such as "int" or "bool".
+        - 'PropertyValueType': A property value.
     3. Property values.
-        - 'PVInfoTypedDict' - a property value dictionary (pvinfo).
-        - 'PVInfoTypedDictInt' - a pvinfo with an integer value.
-        - 'PVInfoTypedDictFloat' - a pvinfo with a float value.
+        - 'PVInfoTypedDict': A property value dictionary (pvinfo).
+        - 'PVInfoTypedDictInt': A pvinfo with an integer value.
+        - 'PVInfoTypedDictFloat': A pvinfo with a float value.
 """
 
 from __future__ import annotations

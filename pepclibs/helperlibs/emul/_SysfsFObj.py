@@ -14,7 +14,7 @@ from the current file offset.
 
 Public classes overview.
 
-    - 'SysfsFObj' - a file object of an emulated sysfs file.
+    - 'SysfsFObj': A file object of an emulated sysfs file.
 """
 
 from __future__ import annotations

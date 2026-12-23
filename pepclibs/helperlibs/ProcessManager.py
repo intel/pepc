@@ -13,21 +13,21 @@ local and remote hosts.
 
 Public functions overview.
 
-    - 'get_pman()' - create a process manager object for a local or remote host.
-    - 'pman_or_local()' - return the given process manager or a new local process manager.
+    - 'get_pman()': Create a process manager object for a local or remote host.
+    - 'pman_or_local()': Return the given process manager or a new local process manager.
 
 Public types overview.
 
-    - 'ProcessManagerType' - the type of process manager objects.
-    - 'ProcessType' - the type of process objects.
-    - 'DetachedProcessType' - the type of detached process objects.
-    - 'ProcWaitResultType' - the type of the 'run()' and 'wait()' method results.
-    - 'LsdirTypedDict' - the type of directory entries yielded by 'lsdir()'.
-    - 'LsdirSortbyType' - the type of the 'sort_by' argument of 'lsdir()'.
+    - 'ProcessManagerType': The type of process manager objects.
+    - 'ProcessType': The type of process objects.
+    - 'DetachedProcessType': The type of detached process objects.
+    - 'ProcWaitResultType': The type of the 'run()' and 'wait()' method results.
+    - 'LsdirTypedDict': The type of directory entries yielded by 'lsdir()'.
+    - 'LsdirSortbyType': The type of the 'sort_by' argument of 'lsdir()'.
 
 Public constants overview.
 
-    - 'DEFAULT_RSYNC_OPTS' - the default options for the 'rsync' command.
+    - 'DEFAULT_RSYNC_OPTS': The default options for the 'rsync' command.
 """
 
 from __future__ import annotations

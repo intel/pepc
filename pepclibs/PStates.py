@@ -12,11 +12,11 @@ Provide a capability of retrieving and setting P-state related properties.
 
 Public classes overview.
 
-    - 'PStates' - get and set P-state properties.
+    - 'PStates': Get and set P-state properties.
 
 Public constants overview.
 
-    - 'PROPS' - the P-state property descriptions.
+    - 'PROPS': The P-state property descriptions.
 """
 
 from __future__ import annotations

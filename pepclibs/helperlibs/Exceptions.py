@@ -34,8 +34,8 @@ any keys and values. Unlike 'attrs', 'extra' is not type-checked.
 
 Public types overview.
 
-    - 'ErrorAttrsTypedDict' - data attached to an error, such as a path or a CPU number.
-    - 'ExceptionTypeType' - the type of exception classes derived from 'Error'.
+    - 'ErrorAttrsTypedDict': Data attached to an error, such as a path or a CPU number.
+    - 'ExceptionTypeType': The type of exception classes derived from 'Error'.
 """
 
 from __future__ import annotations
@@ -75,11 +75,11 @@ class Error(Exception):
 
     Public methods overview.
 
-    - 'indent()' - return the error message with each line indented or prefixed.
-    - 'copy_as()' - return a copy of the error as an error of another class.
-    - 'copy()' - return a copy of the error, optionally with a new message and attributes.
-    - 'wrap_as()' - like 'wrap()', but return an error of another class.
-    - 'wrap()' - return a copy of the error with context added before the message.
+    - 'indent()': Return the error message with each line indented or prefixed.
+    - 'copy_as()': Return a copy of the error as an error of another class.
+    - 'copy()': Return a copy of the error, optionally with a new message and attributes.
+    - 'wrap_as()': Like 'wrap()', but return an error of another class.
+    - 'wrap()': Return a copy of the error with context added before the message.
     """
 
     def __init__(self,

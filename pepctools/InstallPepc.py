@@ -13,14 +13,14 @@ The 'install_pepc()' function can be imported by other projects that depend on '
 
 Public functions overview.
 
-    - 'install_pepc()' - install pepc on the target host into a Python virtual environment.
-    - 'main()' - run the 'install-pepc' tool.
+    - 'install_pepc()': Install pepc on the target host into a Python virtual environment.
+    - 'main()': Run the 'install-pepc' tool.
 
 Public constants overview.
 
-    - 'PEPC_GIT_INSTALL_SRC' - the upstream pepc Git URL and branch.
-    - 'PEPC_DEPENDENCIES' - the tools pepc needs to be installed and to operate.
-    - 'PEPC_COPY_EXCLUDE' - paths to exclude when copying pepc sources to a remote host.
+    - 'PEPC_GIT_INSTALL_SRC': The upstream pepc Git URL and branch.
+    - 'PEPC_DEPENDENCIES': The tools pepc needs to be installed and to operate.
+    - 'PEPC_COPY_EXCLUDE': Paths to exclude when copying pepc sources to a remote host.
 """
 
 from __future__ import annotations

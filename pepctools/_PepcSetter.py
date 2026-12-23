@@ -11,14 +11,14 @@ Provide API for changing properties.
 
 Public classes overview.
 
-    - 'PStatesSetter' - change P-state properties.
-    - 'UncoreSetter' - change uncore properties.
-    - 'PMQoSSetter' - change PM QoS properties.
-    - 'CStatesSetter' - change C-state properties and enable or disable C-states.
+    - 'PStatesSetter': Change P-state properties.
+    - 'UncoreSetter': Change uncore properties.
+    - 'PMQoSSetter': Change PM QoS properties.
+    - 'CStatesSetter': Change C-state properties and enable or disable C-states.
 
 Public types overview.
 
-    - 'PropSetInfoTypedDict' - a property to set and the value to set it to.
+    - 'PropSetInfoTypedDict': A property to set and the value to set it to.
 """
 
 from __future__ import annotations
@@ -64,8 +64,8 @@ class _PropsSetter(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'set_props()' - set properties.
-    - 'close()' - uninitialize the class instance.
+    - 'set_props()': Set properties.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,
@@ -453,7 +453,7 @@ class CStatesSetter(_PropsSetter):
     Refer to '_PropsSetter' docstring for public methods overview. In addition to the base class
     methods, provide the following public methods.
 
-    - 'set_cstates()' - enable or disable C-states.
+    - 'set_cstates()': Enable or disable C-states.
     """
 
     def __init__(self,

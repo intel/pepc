@@ -34,7 +34,7 @@ backing file is the storage behind the inode.
 
 Public classes overview.
 
-    - 'EmulPath' - an emulated file, open or not.
+    - 'EmulPath': An emulated file, open or not.
 
 Terminology:
     - Emulated file: A file of the emulated host, such as a sysfs file, open or not. 'EmulPath'
@@ -69,7 +69,7 @@ class EmulPath:
 
     Public methods overview.
 
-    - 'open()' - open the emulated file and return a new file object.
+    - 'open()': Open the emulated file and return a new file object.
     """
 
     def __init__(self,

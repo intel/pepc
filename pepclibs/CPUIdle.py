@@ -12,14 +12,14 @@ Provide API for Linux "cpuidle" subsystem sysfs knobs.
 
 Public classes overview.
 
-    - 'CPUIdle' - read and change C-states, the idle driver, and the idle governor.
+    - 'CPUIdle': Read and change C-states, the idle driver, and the idle governor.
 
 Public types overview.
 
-    - 'ReqCStateInfoTypedDict' - information about a requestable C-state.
-    - 'ReqCStateInfoValuesType' - the type of values in the requestable C-state information.
-    - 'ReqCStateInfoKeysType' - the keys of the requestable C-state information.
-    - 'ReqCStateToggleResultType' - the result of enabling or disabling C-states.
+    - 'ReqCStateInfoTypedDict': Information about a requestable C-state.
+    - 'ReqCStateInfoValuesType': The type of values in the requestable C-state information.
+    - 'ReqCStateInfoKeysType': The keys of the requestable C-state information.
+    - 'ReqCStateToggleResultType': The result of enabling or disabling C-states.
 """
 
 from __future__ import annotations
@@ -99,18 +99,18 @@ class CPUIdle(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. C-states control.
-        - 'enable_cstates()' - enable C-states.
-        - 'disable_cstates()' - disable C-states.
+        - 'enable_cstates()': Enable C-states.
+        - 'disable_cstates()': Disable C-states.
     2. C-states information.
-        - 'get_cstates_info()' - get C-states information for multiple CPUs.
-        - 'get_cpu_cstates_info()' - get C-states information for a single CPU.
+        - 'get_cstates_info()': Get C-states information for multiple CPUs.
+        - 'get_cpu_cstates_info()': Get C-states information for a single CPU.
     3. Idle driver and governor.
-        - 'get_idle_driver()' - get the current idle driver name.
-        - 'get_current_governor()' - get the current idle governor name.
-        - 'get_available_governors()' - get the available idle governors.
-        - 'set_current_governor()' - set the idle governor.
+        - 'get_idle_driver()': Get the current idle driver name.
+        - 'get_current_governor()': Get the current idle governor name.
+        - 'get_available_governors()': Get the available idle governors.
+        - 'set_current_governor()': Set the idle governor.
     4. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.

@@ -10,8 +10,8 @@ Implement the 'pepc pstates' command.
 
 Public functions overview.
 
-    - 'pstates_info_command()' - implement the 'pepc pstates info' command.
-    - 'pstates_config_command()' - implement the 'pepc pstates config' command.
+    - 'pstates_info_command()': Implement the 'pepc pstates info' command.
+    - 'pstates_config_command()': Implement the 'pepc pstates config' command.
 """
 
 from __future__ import annotations

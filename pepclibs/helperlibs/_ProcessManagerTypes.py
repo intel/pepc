@@ -10,17 +10,17 @@ Provide types and protocol classes defining the interfaces of process manager an
 
 Public classes overview.
 
-    - 'ProcessProtocol' - the interface of process objects.
-    - 'DetachedProcessProtocol' - the interface of detached process objects.
-    - 'ProcessManagerProtocol' - the interface of process manager objects.
+    - 'ProcessProtocol': The interface of process objects.
+    - 'DetachedProcessProtocol': The interface of detached process objects.
+    - 'ProcessManagerProtocol': The interface of process manager objects.
 
 Public types overview.
 
-    - 'ProcWaitResultJoinType' - the result of 'run()' and 'wait()' with joined output.
-    - 'ProcWaitResultNoJoinType' - the result of 'run()' and 'wait()' with output lines.
-    - 'ProcWaitResultType' - the result of 'run()' and 'wait()' with either output form.
-    - 'LsdirTypedDict' - a directory entry yielded by 'lsdir()'.
-    - 'LsdirSortbyType' - the 'sort_by' argument of 'lsdir()'.
+    - 'ProcWaitResultJoinType': The result of 'run()' and 'wait()' with joined output.
+    - 'ProcWaitResultNoJoinType': The result of 'run()' and 'wait()' with output lines.
+    - 'ProcWaitResultType': The result of 'run()' and 'wait()' with either output form.
+    - 'LsdirTypedDict': A directory entry yielded by 'lsdir()'.
+    - 'LsdirSortbyType': The 'sort_by' argument of 'lsdir()'.
 """
 
 from __future__ import annotations

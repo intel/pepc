@@ -11,12 +11,12 @@ many Intel platforms.
 
 Public classes overview.
 
-    - 'HWPCapabilities' - read the MSR_HWP_CAPABILITIES features.
+    - 'HWPCapabilities': Read the MSR_HWP_CAPABILITIES features.
 
 Public constants overview.
 
-    - 'MSR_HWP_CAPABILITIES' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_HWP_CAPABILITIES': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

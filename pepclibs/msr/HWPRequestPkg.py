@@ -12,12 +12,12 @@ platforms.
 
 Public classes overview.
 
-    - 'HWPRequestPkg' - read and write the MSR_HWP_REQUEST_PKG features.
+    - 'HWPRequestPkg': Read and write the MSR_HWP_REQUEST_PKG features.
 
 Public constants overview.
 
-    - 'MSR_HWP_REQUEST_PKG' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_HWP_REQUEST_PKG': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

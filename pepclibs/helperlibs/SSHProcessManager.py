@@ -28,7 +28,7 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
 
 Public classes overview.
 
-    - 'SSHProcessManager' - the process manager for a remote host, using SSH.
+    - 'SSHProcessManager': The process manager for a remote host, using SSH.
 """
 
 from __future__ import annotations
@@ -139,9 +139,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
     Refer to '_ProcessManagerBase.ProcessManagerBase' docstring for public methods overview. In
     addition to the base class methods, provide the following public methods.
 
-    - 'is_connected()' - check whether the SSH connection is active.
-    - 'reconnect()' - drop the SSH connection and connect to the same host over a new route.
-    - 'get_ssh_opts()' - return the options for the 'ssh' tool, quoted for use in a shell command.
+    - 'is_connected()': Check whether the SSH connection is active.
+    - 'reconnect()': Drop the SSH connection and connect to the same host over a new route.
+    - 'get_ssh_opts()': Return the options for the 'ssh' tool, quoted for use in a shell command.
 
     Attributes:
         hostmsg: The text appended to messages to name the host, starting with a space, for

@@ -11,12 +11,12 @@ platforms.
 
 Public classes overview.
 
-    - 'PlatformInfo' - read the MSR_PLATFORM_INFO features.
+    - 'PlatformInfo': Read the MSR_PLATFORM_INFO features.
 
 Public constants overview.
 
-    - 'MSR_PLATFORM_INFO' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_PLATFORM_INFO': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

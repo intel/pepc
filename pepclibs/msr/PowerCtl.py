@@ -12,13 +12,13 @@ platforms.
 
 Public classes overview.
 
-    - 'PowerCtl' - read and write the MSR_POWER_CTL features.
+    - 'PowerCtl': Read and write the MSR_POWER_CTL features.
 
 Public constants overview.
 
-    - 'MSR_POWER_CTL' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
-    - 'LTR_VFMS' - the VFMs of CPUs that support the LTR feature.
+    - 'MSR_POWER_CTL': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
+    - 'LTR_VFMS': The VFMs of CPUs that support the LTR feature.
 
 Notes:
     - The C-state pre-wake feature is available on "big core" server CPUs. Artem Bityutskiy verified

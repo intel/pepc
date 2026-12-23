@@ -16,7 +16,7 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
 
 Public classes overview.
 
-    - 'SSHProcess' - a process created by 'SSHProcessManager'.
+    - 'SSHProcess': A process created by 'SSHProcessManager'.
 """
 
 from __future__ import annotations

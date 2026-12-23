@@ -16,12 +16,12 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
 
 Public functions overview.
 
-    - 'is_send_eof()' - check whether an exception is the paramiko send 'EOFError'.
+    - 'is_send_eof()': Check whether an exception is the paramiko send 'EOFError'.
 
 Public constants overview.
 
-    - 'FAKE_EXIT_CODE' - the placeholder exit code in the stderr marker of an interactive shell
-                         command.
+    - 'FAKE_EXIT_CODE': The placeholder exit code in the stderr marker of an interactive shell
+      command.
 """
 
 from __future__ import annotations

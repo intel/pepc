@@ -12,7 +12,7 @@ and transactions support.
 
 Public classes overview.
 
-    - 'MSR' - read and write MSRs, with write-through caching and transactions.
+    - 'MSR': Read and write MSRs, with write-through caching and transactions.
 """
 
 from __future__ import annotations
@@ -76,23 +76,23 @@ class MSR(_SimpleMSR.SimpleMSR):
     Public methods overview.
 
     1. Multi-CPU I/O.
-        - 'read()' - read an MSR.
-        - 'read_bits()' - read an MSR bits range.
-        - 'write()' - write to an MSR.
-        - 'write_bits()' - write MSR bits range.
+        - 'read()': Read an MSR.
+        - 'read_bits()': Read an MSR bits range.
+        - 'write()': Write to an MSR.
+        - 'write_bits()': Write MSR bits range.
     2. Single-CPU I/O.
-        - 'read_cpu()' - read an MSR.
-        - 'read_cpu_bits()' - read an MSR bits range.
-        - 'write_cpu()' - write to an MSR.
-        - 'write_cpu_bits()' - write MSR bits range.
+        - 'read_cpu()': Read an MSR.
+        - 'read_cpu_bits()': Read an MSR bits range.
+        - 'write_cpu()': Write to an MSR.
+        - 'write_cpu_bits()': Write MSR bits range.
     3. Transactions support.
-        - 'start_transaction()' - start a transaction.
-        - 'flush_transaction()' - flush the transaction buffer.
-        - 'commit_transaction()' - commit the transaction.
+        - 'start_transaction()': Start a transaction.
+        - 'flush_transaction()': Flush the transaction buffer.
+        - 'commit_transaction()': Commit the transaction.
     4. Miscellaneous.
-        - 'get_bits()' - get bits range from a user-provided MSR value.
-        - 'set_bits()' - set bits range from a user-provided MSR value.
-        - 'close()' - uninitialize the class object.
+        - 'get_bits()': Get bits range from a user-provided MSR value.
+        - 'set_bits()': Set bits range from a user-provided MSR value.
+        - 'close()': Uninitialize the class object.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.

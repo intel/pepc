@@ -10,7 +10,7 @@ Provide a capability for reading ACPI CPPC properties via Linux sysfs.
 
 Public classes overview.
 
-    - 'CPPCSysfs' - read ACPI CPPC performance levels and frequencies.
+    - 'CPPCSysfs': Read ACPI CPPC performance levels and frequencies.
 """
 
 from __future__ import annotations
@@ -48,15 +48,15 @@ class CPPCSysfs(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Performance levels.
-        - 'get_lowest_perf()' - get the lowest performance level.
-        - 'get_lowest_nonlinear_perf()' - get the lowest nonlinear performance level.
-        - 'get_guaranteed_perf()' - get the guaranteed performance level.
-        - 'get_nominal_perf()' - get the nominal performance level.
-        - 'get_highest_perf()' - get the highest performance level.
+        - 'get_lowest_perf()': Get the lowest performance level.
+        - 'get_lowest_nonlinear_perf()': Get the lowest nonlinear performance level.
+        - 'get_guaranteed_perf()': Get the guaranteed performance level.
+        - 'get_nominal_perf()': Get the nominal performance level.
+        - 'get_highest_perf()': Get the highest performance level.
     2. Frequencies.
-        - 'get_nominal_freq()' - get the nominal frequency.
+        - 'get_nominal_freq()': Get the nominal frequency.
     3. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. The caller must validate CPU numbers.

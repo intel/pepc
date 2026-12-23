@@ -16,7 +16,7 @@ per-operation process creation cost.
 
 Public classes overview.
 
-    - 'SudoFObj' - a file object implementing file I/O via sudo shell commands.
+    - 'SudoFObj': A file object implementing file I/O via sudo shell commands.
 """
 
 from __future__ import annotations

@@ -12,14 +12,14 @@ it as 'MSR_TURBO_GROUP_CORECNT' (for Atom CPUs) or 'MSR_TURBO_RATIO_LIMIT_CORES'
 
 Public classes overview.
 
-    - 'TurboRatioLimit1' - read the MSR_TURBO_RATIO_LIMIT1 features.
+    - 'TurboRatioLimit1': Read the MSR_TURBO_RATIO_LIMIT1 features.
 
 Public constants overview.
 
-    - 'MSR_TURBO_RATIO_LIMIT1' - the MSR address.
+    - 'MSR_TURBO_RATIO_LIMIT1': The MSR address.
     - 'MSR_TURBO_GROUP_CORECNT', 'MSR_TURBO_RATIO_LIMIT_CORES' - the same MSR address, under the
       alternative MSR names.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

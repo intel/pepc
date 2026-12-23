@@ -10,7 +10,7 @@ Types for users of property modules (e.g., 'PStates').
 
 Public types overview.
 
-    - 'PropsClassType' - a property class, such as 'PStates.PStates'.
+    - 'PropsClassType': A property class, such as 'PStates.PStates'.
 
     All types of the '_PropsTypes' module are re-exported as well.
 """

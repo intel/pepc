@@ -12,13 +12,13 @@ the command is executed on the local or remote system.
 
 Public classes overview.
 
-    - 'ProcessBase' - the base class for processes created by a process manager.
-    - 'ProcessManagerBase' - the base class for process managers.
+    - 'ProcessBase': The base class for processes created by a process manager.
+    - 'ProcessManagerBase': The base class for process managers.
 
 Public constants overview.
 
-    - 'TIMEOUT' - the default process timeout in seconds.
-    - 'DEFAULT_RSYNC_OPTS' - the default options for the 'rsync' command.
+    - 'TIMEOUT': The default process timeout in seconds.
+    - 'DEFAULT_RSYNC_OPTS': The default options for the 'rsync' command.
 """
 
 from __future__ import annotations
@@ -88,14 +88,14 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Waiting for the process.
-        - 'poll()' - check if the process is still running.
-        - 'wait()' - wait for the process to exit or produce output.
+        - 'poll()': Check if the process is still running.
+        - 'wait()': Wait for the process to exit or produce output.
     2. Writing to the standard input of the process.
-        - 'write_stdin()' - write data to the standard input of the process and flush it.
-        - 'close_stdin()' - close the standard input of the process.
+        - 'write_stdin()': Write data to the standard input of the process and flush it.
+        - 'close_stdin()': Close the standard input of the process.
     3. Miscellaneous.
-        - 'get_cmd_failure_msg()' - format a message describing that the command exited or failed.
-        - 'close()' - uninitialize the class instance.
+        - 'get_cmd_failure_msg()': Format a message describing that the command exited or failed.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,
@@ -876,49 +876,49 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Running commands.
-        - 'run_async()' - run a command without waiting for it to finish.
-        - 'run()' - run a command and wait for it to finish.
-        - 'run_verify()' - run a command, wait for it to finish, and verify its success.
-        - 'run_detached()' - run a command detached from the process manager.
-        - 'get_cmd_failure_msg()' - format a message describing that the command exited or failed.
+        - 'run_async()': Run a command without waiting for it to finish.
+        - 'run()': Run a command and wait for it to finish.
+        - 'run_verify()': Run a command, wait for it to finish, and verify its success.
+        - 'run_detached()': Run a command detached from the process manager.
+        - 'get_cmd_failure_msg()': Format a message describing that the command exited or failed.
     2. Copying files.
-        - 'rsync()' - copy files with the 'rsync' tool.
-        - 'get()' - copy a file or directory from the host.
-        - 'put()' - copy a file or directory to the host.
+        - 'rsync()': Copy files with the 'rsync' tool.
+        - 'get()': Copy a file or directory from the host.
+        - 'put()': Copy a file or directory to the host.
     3. Reading and opening files.
-        - 'open()' - open a file in text mode.
-        - 'openb()' - open a file in binary mode.
-        - 'read_file()' - read a file.
+        - 'open()': Open a file in text mode.
+        - 'openb()': Open a file in binary mode.
+        - 'read_file()': Read a file.
     4. Creating and removing files.
-        - 'mkdir()' - create a directory.
-        - 'mksocket()' - create a Unix socket file.
-        - 'mkfifo()' - create a named pipe.
-        - 'mkdtemp()' - create a temporary directory.
-        - 'mkdtemp_ctx()' - create a temporary directory and remove it on context exit.
-        - 'unlink()' - remove a file.
-        - 'rmtree()' - recursively remove a file or directory.
+        - 'mkdir()': Create a directory.
+        - 'mksocket()': Create a Unix socket file.
+        - 'mkfifo()': Create a named pipe.
+        - 'mkdtemp()': Create a temporary directory.
+        - 'mkdtemp_ctx()': Create a temporary directory and remove it on context exit.
+        - 'unlink()': Remove a file.
+        - 'rmtree()': Recursively remove a file or directory.
     5. Querying paths.
-        - 'lsdir()' - yield directory entries.
-        - 'exists()' - check if a path exists.
-        - 'is_file()' - check if a path is a regular file.
-        - 'is_dir()' - check if a path is a directory.
-        - 'is_exe()' - check if a path is an executable file.
-        - 'is_socket()' - check if a path is a Unix socket file.
-        - 'is_fifo()' - check if a path is a named pipe.
-        - 'get_mtime()' - get the modification time of a file or directory.
-        - 'abspath()' - resolve a path to an absolute real path.
-        - 'which()' - find the full path of a program in 'PATH'.
-        - 'which_or_none()' - same as 'which()', but return None if the program is not found.
+        - 'lsdir()': Yield directory entries.
+        - 'exists()': Check if a path exists.
+        - 'is_file()': Check if a path is a regular file.
+        - 'is_dir()': Check if a path is a directory.
+        - 'is_exe()': Check if a path is an executable file.
+        - 'is_socket()': Check if a path is a Unix socket file.
+        - 'is_fifo()': Check if a path is a named pipe.
+        - 'get_mtime()': Get the modification time of a file or directory.
+        - 'abspath()': Resolve a path to an absolute real path.
+        - 'which()': Find the full path of a program in 'PATH'.
+        - 'which_or_none()': Same as 'which()', but return None if the program is not found.
     6. Miscellaneous.
-        - 'get_default_timeout()' - return the default timeout.
-        - 'set_default_timeout()' - set the default timeout.
-        - 'has_passwdless_sudo()' - check if 'sudo' works without a password.
-        - 'is_superuser()' - check if operations run as a superuser.
-        - 'has_su()' - check if operations with 'su=True' can run with superuser privileges.
-        - 'get_python_path()' - return the path to the Python interpreter.
-        - 'time_time()' - return the current time in seconds since the epoch.
-        - 'get_envar()' - return the value of an environment variable.
-        - 'close()' - uninitialize the class instance.
+        - 'get_default_timeout()': Return the default timeout.
+        - 'set_default_timeout()': Set the default timeout.
+        - 'has_passwdless_sudo()': Check if 'sudo' works without a password.
+        - 'is_superuser()': Check if operations run as a superuser.
+        - 'has_su()': Check if operations with 'su=True' can run with superuser privileges.
+        - 'get_python_path()': Return the path to the Python interpreter.
+        - 'time_time()': Return the current time in seconds since the epoch.
+        - 'get_envar()': Return the value of an environment variable.
+        - 'close()': Uninitialize the class instance.
 
     Attributes:
         hostmsg: The text appended to messages to name the host, starting with a space, for

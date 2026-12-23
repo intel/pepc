@@ -12,29 +12,29 @@ Provide information about CPU models and their identification.
 Public functions overview.
 
     1. CPU vendors.
-        - 'vendor_name_to_id()' - convert a CPU vendor name to its ID.
-        - 'vendor_id_to_name()' - convert a CPU vendor ID to its name.
-        - 'is_intel()' - check if a CPU vendor ID or name corresponds to Intel.
+        - 'vendor_name_to_id()': Convert a CPU vendor name to its ID.
+        - 'vendor_id_to_name()': Convert a CPU vendor ID to its name.
+        - 'is_intel()': Check if a CPU vendor ID or name corresponds to Intel.
     2. VFM codes.
-        - 'make_vfm()' - create a VFM code for an x86 CPU.
-        - 'make_intel_vfm()' - create a VFM code for an Intel CPU.
-        - 'split_vfm()' - split a VFM code into vendor, family, and model.
+        - 'make_vfm()': Create a VFM code for an x86 CPU.
+        - 'make_intel_vfm()': Create a VFM code for an Intel CPU.
+        - 'split_vfm()': Split a VFM code into vendor, family, and model.
     3. CPU model lookup.
-        - 'get_model_dict_by_vfm()' - return the CPU model dictionary for a VFM code.
-        - 'parse_user_vfm()' - parse a user-provided CPU model specification.
+        - 'get_model_dict_by_vfm()': Return the CPU model dictionary for a VFM code.
+        - 'parse_user_vfm()': Parse a user-provided CPU model specification.
 
 Public types overview.
 
-    - 'CPUModelTypedDict' - CPU model information.
+    - 'CPUModelTypedDict': CPU model information.
 
 Public constants overview.
 
-    - 'VENDOR_INTEL' - the Intel CPU vendor ID.
-    - 'VENDOR_AMD' - the AMD CPU vendor ID.
-    - 'MODELS' - CPU model dictionaries, indexed by CPU model name.
-    - 'CPU_GROUPS' - VFM code tuples for groups of related CPU models.
-    - 'MODELS_WITH_HIDDEN_DIES' - VFM codes of CPUs with dies not enumerated via CPUID.
-    - 'MODELS_WITH_NONCOMP_DIES' - VFM codes of CPUs with non-compute dies.
+    - 'VENDOR_INTEL': The Intel CPU vendor ID.
+    - 'VENDOR_AMD': The AMD CPU vendor ID.
+    - 'MODELS': CPU model dictionaries, indexed by CPU model name.
+    - 'CPU_GROUPS': VFM code tuples for groups of related CPU models.
+    - 'MODELS_WITH_HIDDEN_DIES': VFM codes of CPUs with dies not enumerated via CPUID.
+    - 'MODELS_WITH_NONCOMP_DIES': VFM codes of CPUs with non-compute dies.
 """
 
 from __future__ import annotations

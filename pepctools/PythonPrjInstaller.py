@@ -11,15 +11,15 @@ creating a standalone zipapp executable that bundles all required packages into 
 
 Public classes overview.
 
-    - 'PythonPrjInstaller' - install a Python project into a virtual environment.
+    - 'PythonPrjInstaller': Install a Python project into a virtual environment.
 
 Public types overview.
 
-    - 'SudoAliasStyleType' - the style of 'sudo' aliases for the project tools.
+    - 'SudoAliasStyleType': The style of 'sudo' aliases for the project tools.
 
 Public constants overview.
 
-    - 'DEFAULT_INSTALL_PATH' - the default installation path.
+    - 'DEFAULT_INSTALL_PATH': The default installation path.
 """
 
 from __future__ import annotations
@@ -73,16 +73,16 @@ class PythonPrjInstaller(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Installation.
-        - 'install_dependencies()' - install OS packages required by the project.
-        - 'install()' - create the virtual environment and install the project.
+        - 'install_dependencies()': Install OS packages required by the project.
+        - 'install()': Create the virtual environment and install the project.
     2. Shell environment.
-        - 'create_rc_file()' - create the shell RC file for the project.
-        - 'add_sudo_aliases()' - append 'sudo' aliases for the project tools to the RC file.
-        - 'hookup_rc_file()' - source the project RC file from the user shell RC file.
+        - 'create_rc_file()': Create the shell RC file for the project.
+        - 'add_sudo_aliases()': Append 'sudo' aliases for the project tools to the RC file.
+        - 'hookup_rc_file()': Source the project RC file from the user shell RC file.
     3. Standalone executables.
-        - 'create_standalone()' - create a standalone zipapp executable of a project tool.
+        - 'create_standalone()': Create a standalone zipapp executable of a project tool.
     4. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

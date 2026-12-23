@@ -12,7 +12,7 @@ Provide a capability of reading and changing EPP (Energy Performance Preference)
 
 Public classes overview.
 
-    - 'EPP' - read and change EPP.
+    - 'EPP': Read and change EPP.
 """
 
 from __future__ import annotations

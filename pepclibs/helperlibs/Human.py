@@ -12,24 +12,24 @@ formats.
 Public functions overview.
 
 1. Formatting values.
-    - 'bytesize()' - convert a size in bytes into a human-readable string.
-    - 'num2si()' - convert a number into a human-readable string with an SI prefix.
-    - 'duration()' - convert a duration in seconds into a human-readable string.
+    - 'bytesize()': Convert a size in bytes into a human-readable string.
+    - 'num2si()': Convert a number into a human-readable string with an SI prefix.
+    - 'duration()': Convert a duration in seconds into a human-readable string.
 2. SI prefixes.
-    - 'separate_si_prefix()' - split an SI prefix from the base unit.
-    - 'scale_si_val()' - scale a value by the SI prefix of a unit.
+    - 'separate_si_prefix()': Split an SI prefix from the base unit.
+    - 'scale_si_val()': Scale a value by the SI prefix of a unit.
 3. Parsing user input.
-    - 'parse_human()' - parse a user-provided value with a unit.
-    - 'parse_human_int()' - same as 'parse_human()', but reject non-integer values.
-    - 'parse_human_range()' - parse a user-provided range of values with a unit.
-    - 'parse_human_range_int()' - same as 'parse_human_range()', but reject non-integer values.
+    - 'parse_human()': Parse a user-provided value with a unit.
+    - 'parse_human_int()': Same as 'parse_human()', but reject non-integer values.
+    - 'parse_human_range()': Parse a user-provided range of values with a unit.
+    - 'parse_human_range_int()': Same as 'parse_human_range()', but reject non-integer values.
 4. Text.
-    - 'capitalize()' - capitalize the first letter of a sentence.
-    - 'uncapitalize()' - uncapitalize the first letter of a sentence, with heuristics.
+    - 'capitalize()': Capitalize the first letter of a sentence.
+    - 'uncapitalize()': Uncapitalize the first letter of a sentence, with heuristics.
 
 Public constants overview.
 
-    - 'SUPPORTED_UNITS' - the units this module supports.
+    - 'SUPPORTED_UNITS': The units this module supports.
 """
 
 from __future__ import annotations

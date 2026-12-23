@@ -22,18 +22,18 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
 
 Public classes overview.
 
-    - 'FakeSSHServer' - a fake SSH server with the test SFTP server.
+    - 'FakeSSHServer': A fake SSH server with the test SFTP server.
 
 Public functions overview.
 
-    - 'get_ssh_pman()' - connect to the fake SSH server.
-    - 'fail_sends()' - make the sends of an SSH connection fail like on a reset connection.
+    - 'get_ssh_pman()': Connect to the fake SSH server.
+    - 'fail_sends()': Make the sends of an SSH connection fail like on a reset connection.
 
 Public constants overview.
 
-    - 'HELLO_DATA' - the contents of the '/hello' file of the test SFTP server.
-    - 'LINES_DATA' - the contents of the '/lines' file of the test SFTP server.
-    - 'SERVER_LOG_CHANNEL' - the paramiko log channel of the fake SSH server.
+    - 'HELLO_DATA': The contents of the '/hello' file of the test SFTP server.
+    - 'LINES_DATA': The contents of the '/lines' file of the test SFTP server.
+    - 'SERVER_LOG_CHANNEL': The paramiko log channel of the fake SSH server.
 """
 
 from __future__ import annotations

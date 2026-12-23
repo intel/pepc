@@ -34,7 +34,7 @@ Direct writes and batch I/O.
 
 Public classes overview.
 
-    - 'SysfsIO' - read and write sysfs files with transactions, caching, and batch I/O.
+    - 'SysfsIO': Read and write sysfs files with transactions, caching, and batch I/O.
 """
 
 from __future__ import annotations
@@ -95,30 +95,30 @@ class SysfsIO(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Read and write a single file.
-        - 'read()' - read a string.
-        - 'read_int()' - read an integer.
-        - 'write()' - write a string.
-        - 'write_int()' - write an integer.
-        - 'write_verify()' - write a string and verify.
-        - 'write_verify_int()' - write an integer and verify.
+        - 'read()': Read a string.
+        - 'read_int()': Read an integer.
+        - 'write()': Write a string.
+        - 'write_int()': Write an integer.
+        - 'write_verify()': Write a string and verify.
+        - 'write_verify_int()': Write an integer and verify.
     2. Read multiple files.
-        - 'read_paths()' - read multiple files, return strings.
-        - 'read_paths_int()' - read multiple files, return integers.
+        - 'read_paths()': Read multiple files, return strings.
+        - 'read_paths_int()': Read multiple files, return integers.
     3. Write multiple files.
-        - 'write_paths()' - write a string to multiple files.
-        - 'write_paths_int()' - write an integer to multiple files.
-        - 'write_paths_verify()' - write a string to multiple files and verify.
-        - 'write_paths_verify_int()' - write an integer to multiple files and verify.
+        - 'write_paths()': Write a string to multiple files.
+        - 'write_paths_int()': Write an integer to multiple files.
+        - 'write_paths_verify()': Write a string to multiple files and verify.
+        - 'write_paths_verify_int()': Write an integer to multiple files and verify.
     4. Cache operations.
-        - 'cache_add()' - add data to the cache.
-        - 'cache_remove()' - remove data from the cache.
-        - 'cache_flush()' - flush the cache.
+        - 'cache_add()': Add data to the cache.
+        - 'cache_remove()': Remove data from the cache.
+        - 'cache_flush()': Flush the cache.
     5. Transactions support.
-        - 'start_transaction()' - start a transaction.
-        - 'flush_transaction()' - flush the transaction buffer.
-        - 'commit_transaction()' - commit the transaction.
+        - 'start_transaction()': Start a transaction.
+        - 'flush_transaction()': Flush the transaction buffer.
+        - 'commit_transaction()': Commit the transaction.
     6. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
 
     Notes:
         - Methods do not normalize input paths. The caller should normalize paths for efficient

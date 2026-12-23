@@ -11,8 +11,8 @@ without loading the entire module, improving import efficiency.
 
 Public constants overview.
 
-    - 'SCOPE_NAMES' - CPU topology scope names, from the smallest to the largest scope.
-    - 'HYBRID_TYPE_INFO' - hybrid CPU types information.
+    - 'SCOPE_NAMES': CPU topology scope names, from the smallest to the largest scope.
+    - 'HYBRID_TYPE_INFO': Hybrid CPU types information.
 """
 
 from __future__ import annotations

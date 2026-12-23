@@ -12,7 +12,7 @@ Provide 'ASPMPolicyFObj' class to emulate the global PCI ASPM policy file
 
 Public classes overview.
 
-    - 'ASPMPolicyFObj' - a file object of the emulated global PCI ASPM policy file.
+    - 'ASPMPolicyFObj': A file object of the emulated global PCI ASPM policy file.
 """
 
 from __future__ import annotations

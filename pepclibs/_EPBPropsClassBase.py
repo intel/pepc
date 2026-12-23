@@ -10,7 +10,7 @@ Provide the base class for property classes that have the 'epb' property.
 
 Public classes overview.
 
-    - 'EPBPropsClassBase' - the base class for property classes with the 'epb' property.
+    - 'EPBPropsClassBase': The base class for property classes with the 'epb' property.
 """
 
 from __future__ import annotations

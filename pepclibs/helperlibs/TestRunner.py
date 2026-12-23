@@ -11,7 +11,7 @@ Helper functions for running tools in tests.
 
 Public functions overview.
 
-    - 'run_tool()' - run a tool and check that it raises the expected exception, if any.
+    - 'run_tool()': Run a tool and check that it raises the expected exception, if any.
 """
 
 from __future__ import annotations

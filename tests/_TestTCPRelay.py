@@ -12,7 +12,7 @@ went away without closing its TCP connections.
 
 Public classes overview.
 
-    - 'TCPRelay' - a TCP relay to a port on the loopback interface.
+    - 'TCPRelay': A TCP relay to a port on the loopback interface.
 """
 
 from __future__ import annotations

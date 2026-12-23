@@ -14,7 +14,7 @@ Provide a capability of reading and changing EPB (Energy Performance Bias) on In
 
 Public classes overview.
 
-    - 'EPB' - read and change EPB.
+    - 'EPB': Read and change EPB.
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@ Provide 'EPBFObj' class to emulate EPB sysfs files, for example
 
 Public classes overview.
 
-    - 'EPBFObj' - a file object of an emulated EPB sysfs file.
+    - 'EPBFObj': A file object of an emulated EPB sysfs file.
 """
 
 from __future__ import annotations

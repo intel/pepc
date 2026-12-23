@@ -10,13 +10,13 @@ Provide types related to the 'CPUInfo' module.
 
 Public types overview.
 
-    - 'AbsNumsType' - absolute topology numbers, such as CPU or package numbers.
-    - 'RelNumsType' - package-relative topology numbers, such as core or die numbers.
-    - 'ScopeNameType' - a CPU topology scope name.
-    - 'HybridCPUKeyType' - a hybrid CPU type key.
-    - 'HybridCPUKeyInfoTypedDict' - hybrid CPU type information.
-    - 'AgentType' - a TPMI agent type, re-exported from '_DieInfo'.
-    - 'DieInfoTypedDict' - information about a die, re-exported from '_DieInfo'.
+    - 'AbsNumsType': Absolute topology numbers, such as CPU or package numbers.
+    - 'RelNumsType': Package-relative topology numbers, such as core or die numbers.
+    - 'ScopeNameType': A CPU topology scope name.
+    - 'HybridCPUKeyType': A hybrid CPU type key.
+    - 'HybridCPUKeyInfoTypedDict': Hybrid CPU type information.
+    - 'AgentType': A TPMI agent type, re-exported from '_DieInfo'.
+    - 'DieInfoTypedDict': Information about a die, re-exported from '_DieInfo'.
 """
 
 from __future__ import annotations

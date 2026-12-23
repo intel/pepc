@@ -10,11 +10,11 @@ Miscellaneous common helpers for class objects.
 
 Public classes overview.
 
-    - 'SimpleCloseContext' - a context manager base class that calls 'close()' on exit.
+    - 'SimpleCloseContext': A context manager base class that calls 'close()' on exit.
 
 Public functions overview.
 
-    - 'close()' - uninitialize a class object by closing and unreferencing its attributes.
+    - 'close()': Uninitialize a class object by closing and unreferencing its attributes.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ class SimpleCloseContext:
 
     Public methods overview.
 
-    - 'close()' - uninitialize the class object, implemented by the subclass.
+    - 'close()': Uninitialize the class object, implemented by the subclass.
     """
 
     def close(self):

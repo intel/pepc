@@ -11,16 +11,16 @@ platforms.
 
 Public classes overview.
 
-    - 'PMEnable' - read the MSR_PM_ENABLE features.
+    - 'PMEnable': Read the MSR_PM_ENABLE features.
 
 Public functions overview.
 
-    - 'get_hwp_disabled_cpus()' - return CPUs that do not support HWP or have HWP disabled.
+    - 'get_hwp_disabled_cpus()': Return CPUs that do not support HWP or have HWP disabled.
 
 Public constants overview.
 
-    - 'MSR_PM_ENABLE' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_PM_ENABLE': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

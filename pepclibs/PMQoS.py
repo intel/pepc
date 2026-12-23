@@ -10,11 +10,11 @@ Provide a capability of retrieving and setting Linux PM QoS properties.
 
 Public classes overview.
 
-    - 'PMQoS' - get and set Linux PM QoS properties.
+    - 'PMQoS': Get and set Linux PM QoS properties.
 
 Public constants overview.
 
-    - 'PROPS' - the PM QoS property descriptions.
+    - 'PROPS': The PM QoS property descriptions.
 """
 
 from __future__ import annotations

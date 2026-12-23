@@ -10,7 +10,7 @@ Provide 'EmulFObj', the file object of an emulated file.
 
 Public classes overview.
 
-    - 'EmulFObj' - a file object of an emulated file without special behavior.
+    - 'EmulFObj': A file object of an emulated file without special behavior.
 """
 
 from __future__ import annotations

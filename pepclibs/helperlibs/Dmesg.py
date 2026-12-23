@@ -10,12 +10,12 @@ Provide API to the Linux 'dmesg' tool.
 
 Public classes overview.
 
-    - 'Dmesg' - run 'dmesg' and get new kernel log messages.
+    - 'Dmesg': Run 'dmesg' and get new kernel log messages.
 
 Public constants overview.
 
-    - 'ERROR_LEVELS' - the kernel log levels of errors.
-    - 'WARNING_LEVELS' - the kernel log levels of warnings and errors.
+    - 'ERROR_LEVELS': The kernel log levels of errors.
+    - 'WARNING_LEVELS': The kernel log levels of warnings and errors.
 """
 
 from __future__ import annotations
@@ -48,9 +48,9 @@ class Dmesg(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'run()' - run 'dmesg' and return its output, optionally capturing it.
-    - 'get_new_messages()' - return kernel log messages added since the last capture.
-    - 'close()' - uninitialize the class instance.
+    - 'run()': Run 'dmesg' and return its output, optionally capturing it.
+    - 'get_new_messages()': Return kernel log messages added since the last capture.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

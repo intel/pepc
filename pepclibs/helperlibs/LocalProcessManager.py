@@ -12,9 +12,9 @@ and remotely.
 
 Public classes overview.
 
-    - 'LocalFObj' - a file object of a local file, opened by 'LocalProcessManager'.
-    - 'LocalProcess' - a process created by 'LocalProcessManager'.
-    - 'LocalProcessManager' - the process manager for the local host.
+    - 'LocalFObj': A file object of a local file, opened by 'LocalProcessManager'.
+    - 'LocalProcess': A process created by 'LocalProcessManager'.
+    - 'LocalProcessManager': The process manager for the local host.
 """
 
 from __future__ import annotations

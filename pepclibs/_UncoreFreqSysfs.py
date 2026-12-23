@@ -35,7 +35,7 @@ implementation).
 
 Public classes overview.
 
-    - 'UncoreFreqSysfs' - read and change uncore frequency via sysfs.
+    - 'UncoreFreqSysfs': Read and change uncore frequency via sysfs.
 """
 
 from __future__ import annotations

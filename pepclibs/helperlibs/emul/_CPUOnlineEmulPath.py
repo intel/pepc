@@ -12,7 +12,7 @@ Provide 'CPUOnlineEmulPath' class to emulate files whose contents depend on the 
 
 Public classes overview.
 
-    - 'CPUOnlineEmulPath' - an emulated file with contents that depend on the CPU online state.
+    - 'CPUOnlineEmulPath': An emulated file with contents that depend on the CPU online state.
 """
 
 from __future__ import annotations

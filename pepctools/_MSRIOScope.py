@@ -14,7 +14,7 @@ MSR I/O scope.
 
 Public functions overview.
 
-    - 'main()' - run the 'msr-ioscope' tool.
+    - 'main()': Run the 'msr-ioscope' tool.
 """
 
 from __future__ import annotations

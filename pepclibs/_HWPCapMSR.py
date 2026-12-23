@@ -10,7 +10,7 @@ Provide a capability for reading HWP performance levels from 'MSR_HWP_CAPABILITI
 
 Public classes overview.
 
-    - 'HWPCapMSR' - read HWP performance levels and the HWP enabled status.
+    - 'HWPCapMSR': Read HWP performance levels and the HWP enabled status.
 """
 
 from __future__ import annotations
@@ -45,14 +45,14 @@ class HWPCapMSR(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Performance levels.
-        - 'get_lowest_perf()' - get the lowest performance level.
-        - 'get_efficient_perf()' - get the most efficient performance level.
-        - 'get_guaranteed_perf()' - get the guaranteed performance level.
-        - 'get_highest_perf()' - get the highest performance level.
+        - 'get_lowest_perf()': Get the lowest performance level.
+        - 'get_efficient_perf()': Get the most efficient performance level.
+        - 'get_guaranteed_perf()': Get the guaranteed performance level.
+        - 'get_highest_perf()': Get the highest performance level.
     2. HWP status.
-        - 'get_hwp()' - get the HWP enabled status.
+        - 'get_hwp()': Get the HWP enabled status.
     3. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
 
     Notes:
         Methods do not validate the 'cpus' argument. Ensure that provided CPU numbers are valid and

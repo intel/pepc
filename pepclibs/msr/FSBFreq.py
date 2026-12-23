@@ -12,12 +12,12 @@ on certain Intel platforms.
 
 Public classes overview.
 
-    - 'FSBFreq' - read the MSR_FSB_FREQ features.
+    - 'FSBFreq': Read the MSR_FSB_FREQ features.
 
 Public constants overview.
 
-    - 'MSR_FSB_FREQ' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_FSB_FREQ': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

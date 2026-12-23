@@ -11,12 +11,12 @@ platforms.
 
 Public classes overview.
 
-    - 'TurboRatioLimit' - read the MSR_TURBO_RATIO_LIMIT features.
+    - 'TurboRatioLimit': Read the MSR_TURBO_RATIO_LIMIT features.
 
 Public constants overview.
 
-    - 'MSR_TURBO_RATIO_LIMIT' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_TURBO_RATIO_LIMIT': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

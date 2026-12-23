@@ -10,7 +10,7 @@ Provide API for loading and unloading Linux kernel modules (drivers).
 
 Public classes overview.
 
-    - 'KernelModule' - a Linux kernel module that can be loaded and unloaded.
+    - 'KernelModule': A Linux kernel module that can be loaded and unloaded.
 """
 
 from __future__ import annotations
@@ -35,10 +35,10 @@ class KernelModule(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'is_loaded()' - check if the module is loaded.
-    - 'load()' - load the module with 'modprobe', optionally unloading it first.
-    - 'unload()' - unload the module if it is loaded.
-    - 'close()' - uninitialize the class instance.
+    - 'is_loaded()': Check if the module is loaded.
+    - 'load()': Load the module with 'modprobe', optionally unloading it first.
+    - 'unload()': Unload the module if it is loaded.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

@@ -12,12 +12,12 @@ present on many Intel platforms.
 
 Public classes overview.
 
-    - 'PCStateConfigCtl' - read and write the MSR_PKG_CST_CONFIG_CONTROL features.
+    - 'PCStateConfigCtl': Read and write the MSR_PKG_CST_CONFIG_CONTROL features.
 
 Public constants overview.
 
-    - 'MSR_PKG_CST_CONFIG_CONTROL' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_PKG_CST_CONFIG_CONTROL': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

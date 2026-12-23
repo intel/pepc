@@ -17,7 +17,7 @@ Public classes overview.
     Each class is a dummy version of the 'paramiko' class with the same name.
 
     - 'SSHClient', 'SSHConfig', 'SFTPClient' - the SSH client, configuration, and SFTP client.
-    - 'SFTPFile' - the SFTP file object.
+    - 'SFTPFile': The SFTP file object.
     - 'MissingHostKeyPolicy', 'AutoAddPolicy' - the host key policies.
     - 'AuthenticationException', 'ChannelException', 'ConfigParseError' - the exceptions.
 """

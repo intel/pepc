@@ -11,7 +11,7 @@ Provide a capability of reading and changing HWP min/max performance levels in
 
 Public classes overview.
 
-    - 'HWPPerf' - read and change HWP min/max performance levels.
+    - 'HWPPerf': Read and change HWP min/max performance levels.
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ class HWPPerf(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Performance levels.
-        - 'get_min_perf()' - get the minimum performance level.
-        - 'get_max_perf()' - get the maximum performance level.
-        - 'set_min_perf()' - set the minimum performance level.
-        - 'set_max_perf()' - set the maximum performance level.
+        - 'get_min_perf()': Get the minimum performance level.
+        - 'get_max_perf()': Get the maximum performance level.
+        - 'set_min_perf()': Set the minimum performance level.
+        - 'set_max_perf()': Set the maximum performance level.
     2. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
 
     Notes:
         - Methods do not validate the 'cpus' argument. Ensure that provided CPU numbers are valid

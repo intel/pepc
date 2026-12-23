@@ -10,13 +10,13 @@ Read CPU information from '/proc/cpuinfo'.
 
 Public functions overview.
 
-    - 'get_proc_cpuinfo()' - return the general CPU information, the same for all CPUs.
-    - 'get_proc_percpuinfo()' - return the per-CPU topology information and flags.
+    - 'get_proc_cpuinfo()': Return the general CPU information, the same for all CPUs.
+    - 'get_proc_percpuinfo()': Return the per-CPU topology information and flags.
 
 Public types overview.
 
-    - 'ProcCpuinfoTypedDict' - the general CPU information.
-    - 'ProcCpuinfoPerCPUTypedDict' - the per-CPU topology information and flags.
+    - 'ProcCpuinfoTypedDict': The general CPU information.
+    - 'ProcCpuinfoPerCPUTypedDict': The per-CPU topology information and flags.
 """
 
 from __future__ import annotations

@@ -10,16 +10,16 @@ Detached processes, which keep running after the process manager that started th
 
 Public classes overview.
 
-    - 'DetachedProcess' - a detached process started by 'run_detached()'.
+    - 'DetachedProcess': A detached process started by 'run_detached()'.
 
 Public functions overview.
 
-    - 'parse_proc_stat()' - parse the contents of a '/proc/<pid>/stat' file.
-    - 'format_start_cmd()' - format the command that starts a detached process.
+    - 'parse_proc_stat()': Parse the contents of a '/proc/<pid>/stat' file.
+    - 'format_start_cmd()': Format the command that starts a detached process.
 
 Public constants overview.
 
-    - 'DETACH_GO' - the line that tells a detached process to run the command.
+    - 'DETACH_GO': The line that tells a detached process to run the command.
 """
 
 from __future__ import annotations
@@ -91,13 +91,13 @@ class DetachedProcess:
     Public methods overview.
 
     1. Process state.
-        - 'is_running()' - check whether the process is running.
-        - 'signal()' - send a signal to the process and its process group.
-        - 'get_exitcode()' - return the exit code of the process.
-        - 'wait_exitcode()' - wait for the process to finish and return its exit code.
+        - 'is_running()': Check whether the process is running.
+        - 'signal()': Send a signal to the process and its process group.
+        - 'get_exitcode()': Return the exit code of the process.
+        - 'wait_exitcode()': Wait for the process to finish and return its exit code.
     2. Process output.
-        - 'read_stdout()' - return the standard output of the process.
-        - 'read_stderr()' - return the standard error of the process.
+        - 'read_stdout()': Return the standard output of the process.
+        - 'read_stderr()': Return the standard error of the process.
 
     Notes:
         - The 'pman' attribute is the process manager used for operations on the process. After

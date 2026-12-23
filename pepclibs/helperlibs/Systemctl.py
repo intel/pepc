@@ -10,7 +10,7 @@ Provide Python API to the systemctl tool.
 
 Public classes overview.
 
-    - 'Systemctl' - start, stop, and query systemd units.
+    - 'Systemctl': Start, stop, and query systemd units.
 """
 
 from __future__ import annotations
@@ -39,20 +39,20 @@ class Systemctl(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Controlling units.
-        - 'start()' - start systemd units.
-        - 'stop()' - stop systemd units.
-        - 'restart()' - restart systemd units.
-        - 'restore()' - restore the units started or stopped with 'save=True'.
+        - 'start()': Start systemd units.
+        - 'stop()': Stop systemd units.
+        - 'restart()': Restart systemd units.
+        - 'restore()': Restore the units started or stopped with 'save=True'.
     2. Querying units.
-        - 'is_active()' - check if a systemd unit is active.
-        - 'is_failed()' - check if a systemd unit is in the failed state.
+        - 'is_active()': Check if a systemd unit is active.
+        - 'is_failed()': Check if a systemd unit is in the failed state.
     3. NTP services and timers.
-        - 'stop_ntp()' - stop NTP services.
-        - 'restore_ntp()' - restart the NTP services stopped by 'stop_ntp()'.
-        - 'stop_timers()' - stop all systemd timers.
-        - 'restore_timers()' - restart the timers stopped by 'stop_timers()'.
+        - 'stop_ntp()': Stop NTP services.
+        - 'restore_ntp()': Restart the NTP services stopped by 'stop_ntp()'.
+        - 'stop_timers()': Stop all systemd timers.
+        - 'restore_timers()': Restart the timers stopped by 'stop_timers()'.
     4. Miscellaneous.
-        - 'close()' - uninitialize the class instance.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self, pman: ProcessManagerType | None = None):

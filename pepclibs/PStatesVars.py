@@ -11,7 +11,7 @@ without loading the entire module, improving import efficiency.
 
 Public constants overview.
 
-    - 'PROPS' - the P-state property descriptions.
+    - 'PROPS': The P-state property descriptions.
 """
 
 from __future__ import annotations

@@ -10,8 +10,8 @@ Implement the 'pepc uncore' command.
 
 Public functions overview.
 
-    - 'uncore_info_command()' - implement the 'pepc uncore info' command.
-    - 'uncore_config_command()' - implement the 'pepc uncore config' command.
+    - 'uncore_info_command()': Implement the 'pepc uncore info' command.
+    - 'uncore_config_command()': Implement the 'pepc uncore config' command.
 """
 
 from __future__ import annotations

@@ -10,14 +10,14 @@ Provide the base class for uncore frequency management classes.
 
 Public classes overview.
 
-    - 'UncoreFreqBase' - the base class for uncore frequency management classes.
+    - 'UncoreFreqBase': The base class for uncore frequency management classes.
 
 Public types overview.
 
-    - 'FreqValueType' - an uncore frequency type, such as "min" or "max".
-    - 'ELCThresholdType' - an ELC threshold type, "low" or "high".
-    - 'ELCZoneType' - an ELC zone type, "low" or "mid".
-    - 'UncoreDieInfoTypedDict' - information about a die.
+    - 'FreqValueType': An uncore frequency type, such as "min" or "max".
+    - 'ELCThresholdType': An ELC threshold type, "low" or "high".
+    - 'ELCZoneType': An ELC zone type, "low" or "mid".
+    - 'UncoreDieInfoTypedDict': Information about a die.
 """
 
 from __future__ import annotations
@@ -79,48 +79,48 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Per-die uncore frequency.
-        - 'get_min_freq_dies()' - get the minimum uncore frequency.
-        - 'get_max_freq_dies()' - get the maximum uncore frequency.
-        - 'get_cur_freq_dies()' - get the current uncore frequency.
-        - 'get_min_freq_limit_dies()' - get the minimum uncore frequency limit.
-        - 'get_max_freq_limit_dies()' - get the maximum uncore frequency limit.
-        - 'set_min_freq_dies()' - set the minimum uncore frequency.
-        - 'set_max_freq_dies()' - set the maximum uncore frequency.
+        - 'get_min_freq_dies()': Get the minimum uncore frequency.
+        - 'get_max_freq_dies()': Get the maximum uncore frequency.
+        - 'get_cur_freq_dies()': Get the current uncore frequency.
+        - 'get_min_freq_limit_dies()': Get the minimum uncore frequency limit.
+        - 'get_max_freq_limit_dies()': Get the maximum uncore frequency limit.
+        - 'set_min_freq_dies()': Set the minimum uncore frequency.
+        - 'set_max_freq_dies()': Set the maximum uncore frequency.
     2. Per-die ELC zone uncore frequency.
-        - 'get_elc_low_zone_min_freq_dies()' - get the ELC low zone minimum uncore frequency.
-        - 'get_elc_mid_zone_min_freq_dies()' - get the ELC middle zone minimum uncore frequency.
-        - 'set_elc_low_zone_min_freq_dies()' - set the ELC low zone minimum uncore frequency.
-        - 'set_elc_mid_zone_min_freq_dies()' - set the ELC middle zone minimum uncore frequency.
+        - 'get_elc_low_zone_min_freq_dies()': Get the ELC low zone minimum uncore frequency.
+        - 'get_elc_mid_zone_min_freq_dies()': Get the ELC middle zone minimum uncore frequency.
+        - 'set_elc_low_zone_min_freq_dies()': Set the ELC low zone minimum uncore frequency.
+        - 'set_elc_mid_zone_min_freq_dies()': Set the ELC middle zone minimum uncore frequency.
     3. Per-CPU uncore frequency.
-        - 'get_min_freq_cpus()' - get the minimum uncore frequency.
-        - 'get_max_freq_cpus()' - get the maximum uncore frequency.
-        - 'get_cur_freq_cpus()' - get the current uncore frequency.
-        - 'get_min_freq_limit_cpus()' - get the minimum uncore frequency limit.
-        - 'get_max_freq_limit_cpus()' - get the maximum uncore frequency limit.
-        - 'set_min_freq_cpus()' - set the minimum uncore frequency.
-        - 'set_max_freq_cpus()' - set the maximum uncore frequency.
+        - 'get_min_freq_cpus()': Get the minimum uncore frequency.
+        - 'get_max_freq_cpus()': Get the maximum uncore frequency.
+        - 'get_cur_freq_cpus()': Get the current uncore frequency.
+        - 'get_min_freq_limit_cpus()': Get the minimum uncore frequency limit.
+        - 'get_max_freq_limit_cpus()': Get the maximum uncore frequency limit.
+        - 'set_min_freq_cpus()': Set the minimum uncore frequency.
+        - 'set_max_freq_cpus()': Set the maximum uncore frequency.
     4. Per-CPU ELC zone uncore frequency.
-        - 'get_elc_low_zone_min_freq_cpus()' - get the ELC low zone minimum uncore frequency.
-        - 'get_elc_mid_zone_min_freq_cpus()' - get the ELC middle zone minimum uncore frequency.
-        - 'set_elc_low_zone_min_freq_cpus()' - set the ELC low zone minimum uncore frequency.
-        - 'set_elc_mid_zone_min_freq_cpus()' - set the ELC middle zone minimum uncore frequency.
+        - 'get_elc_low_zone_min_freq_cpus()': Get the ELC low zone minimum uncore frequency.
+        - 'get_elc_mid_zone_min_freq_cpus()': Get the ELC middle zone minimum uncore frequency.
+        - 'set_elc_low_zone_min_freq_cpus()': Set the ELC low zone minimum uncore frequency.
+        - 'set_elc_mid_zone_min_freq_cpus()': Set the ELC middle zone minimum uncore frequency.
     5. Per-die ELC thresholds.
-        - 'get_elc_low_threshold_dies()' - get the ELC low threshold.
-        - 'get_elc_high_threshold_dies()' - get the ELC high threshold.
-        - 'get_elc_high_threshold_status_dies()' - get the ELC high threshold enabled status.
-        - 'set_elc_low_threshold_dies()' - set the ELC low threshold.
-        - 'set_elc_high_threshold_dies()' - set the ELC high threshold.
-        - 'set_elc_high_threshold_status_dies()' - enable or disable the ELC high threshold.
+        - 'get_elc_low_threshold_dies()': Get the ELC low threshold.
+        - 'get_elc_high_threshold_dies()': Get the ELC high threshold.
+        - 'get_elc_high_threshold_status_dies()': Get the ELC high threshold enabled status.
+        - 'set_elc_low_threshold_dies()': Set the ELC low threshold.
+        - 'set_elc_high_threshold_dies()': Set the ELC high threshold.
+        - 'set_elc_high_threshold_status_dies()': Enable or disable the ELC high threshold.
     6. Per-CPU ELC thresholds.
-        - 'get_elc_low_threshold_cpus()' - get the ELC low threshold.
-        - 'get_elc_high_threshold_cpus()' - get the ELC high threshold.
-        - 'get_elc_high_threshold_status_cpus()' - get the ELC high threshold enabled status.
-        - 'set_elc_low_threshold_cpus()' - set the ELC low threshold.
-        - 'set_elc_high_threshold_cpus()' - set the ELC high threshold.
-        - 'set_elc_high_threshold_status_cpus()' - enable or disable the ELC high threshold.
+        - 'get_elc_low_threshold_cpus()': Get the ELC low threshold.
+        - 'get_elc_high_threshold_cpus()': Get the ELC high threshold.
+        - 'get_elc_high_threshold_status_cpus()': Get the ELC high threshold enabled status.
+        - 'set_elc_low_threshold_cpus()': Set the ELC low threshold.
+        - 'set_elc_high_threshold_cpus()': Set the ELC high threshold.
+        - 'set_elc_high_threshold_status_cpus()': Enable or disable the ELC high threshold.
     7. Miscellaneous.
-        - 'get_dies_info()' - return information about the dies.
-        - 'close()' - uninitialize the class instance.
+        - 'get_dies_info()': Return information about the dies.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

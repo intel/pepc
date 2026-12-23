@@ -11,7 +11,7 @@ separated to allow importing it without loading the property classes.
 
 Public constants overview.
 
-    - 'EPB_PROP' - the 'epb' property description.
+    - 'EPB_PROP': The 'epb' property description.
 """
 
 from __future__ import annotations

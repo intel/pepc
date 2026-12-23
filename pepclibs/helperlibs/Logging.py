@@ -10,16 +10,16 @@ Logging support.
 
 Public classes overview.
 
-    - 'Logger' - a logger with colors, per-level prefixes, and extra log levels and methods.
+    - 'Logger': A logger with colors, per-level prefixes, and extra log levels and methods.
 
 Public functions overview.
 
-    - 'getLogger()' - get a logger by name, similar to 'logging.getLogger()'.
+    - 'getLogger()': Get a logger by name, similar to 'logging.getLogger()'.
 
 Public constants overview.
 
     - 'DEBUG', 'INFO', 'NOTICE', 'WARNING', 'ERROR', 'ERRINFO', 'CRITICAL' - the log levels.
-    - 'MAIN_LOGGER_NAME' - the name of the main logger.
+    - 'MAIN_LOGGER_NAME': The name of the main logger.
 """
 
 from __future__ import annotations
@@ -264,21 +264,21 @@ class Logger(logging.Logger):
     Public methods overview.
 
     1. Configuration.
-        - 'configure()' - configure the logger.
-        - 'configure_log_file()' - mirror all stdout and stderr messages to a log file.
-        - 'set_prefix()' - set the prefix for log messages.
+        - 'configure()': Configure the logger.
+        - 'configure_log_file()': Mirror all stdout and stderr messages to a log file.
+        - 'set_prefix()': Set the prefix for log messages.
     2. Logging messages.
-        - 'notice()' - log a message with the 'NOTICE' level.
-        - 'notice_once()' - log a notice message only once.
-        - 'warn_once()' - log a warning message only once.
+        - 'notice()': Log a message with the 'NOTICE' level.
+        - 'notice_once()': Log a notice message only once.
+        - 'warn_once()': Log a warning message only once.
     3. Stack traces.
-        - 'print_stacktrace()' - print an exception or stack traceback.
-        - 'debug_print_stacktrace()' - print the stack trace if debugging is enabled.
+        - 'print_stacktrace()': Print an exception or stack traceback.
+        - 'debug_print_stacktrace()': Print the stack trace if debugging is enabled.
     4. Additional output streams.
-        - 'add_info_stream()' - add a stream for 'INFO' messages.
-        - 'add_error_stream()' - add a stream for all messages except 'INFO'.
-        - 'remove_info_stream()' - remove a previously added 'INFO' stream.
-        - 'remove_error_stream()' - remove a previously added error stream.
+        - 'add_info_stream()': Add a stream for 'INFO' messages.
+        - 'add_error_stream()': Add a stream for all messages except 'INFO'.
+        - 'remove_info_stream()': Remove a previously added 'INFO' stream.
+        - 'remove_error_stream()': Remove a previously added error stream.
     """
 
     def __init__(self, name: str = ""):

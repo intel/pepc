@@ -12,11 +12,11 @@ Provide a capability of retrieving and setting C-state related properties.
 
 Public classes overview.
 
-    - 'CStates' - get and set C-state properties, and enable or disable C-states.
+    - 'CStates': Get and set C-state properties, and enable or disable C-states.
 
 Public constants overview.
 
-    - 'PROPS' - the C-state property descriptions.
+    - 'PROPS': The C-state property descriptions.
 """
 
 from __future__ import annotations
@@ -56,10 +56,10 @@ class CStates(_EPBPropsClassBase.EPBPropsClassBase):
     Refer to '_PropsClassBase.PropsClassBase' docstring for public methods overview. In addition to
     the base class methods, provide the following public methods.
 
-    - 'enable_cstates()' - enable Linux C-states on multiple CPUs.
-    - 'disable_cstates()' - disable Linux C-states on multiple CPUs.
-    - 'get_cstates_info()' - yield Linux C-state information for multiple CPUs.
-    - 'get_cpu_cstates_info()' - return Linux C-state information for a single CPU.
+    - 'enable_cstates()': Enable Linux C-states on multiple CPUs.
+    - 'disable_cstates()': Disable Linux C-states on multiple CPUs.
+    - 'get_cstates_info()': Yield Linux C-state information for multiple CPUs.
+    - 'get_cpu_cstates_info()': Return Linux C-state information for a single CPU.
     """
 
     def __init__(self,

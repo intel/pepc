@@ -11,7 +11,7 @@ loading the entire module, improving import efficiency.
 
 Public constants overview.
 
-    - 'PROPS' - the PM QoS property descriptions.
+    - 'PROPS': The PM QoS property descriptions.
 """
 
 from __future__ import annotations

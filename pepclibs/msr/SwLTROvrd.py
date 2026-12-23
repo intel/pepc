@@ -12,12 +12,12 @@ PCIe LTR, from the operating system to the CPU power management unit.
 
 Public classes overview.
 
-    - 'SwLTROvrd' - read and write the MSR_SW_LTR_OVRD features.
+    - 'SwLTROvrd': Read and write the MSR_SW_LTR_OVRD features.
 
 Public constants overview.
 
-    - 'MSR_SW_LTR_OVRD' - the MSR address.
-    - 'FEATURES' - the MSR feature descriptions.
+    - 'MSR_SW_LTR_OVRD': The MSR address.
+    - 'FEATURES': The MSR feature descriptions.
 """
 
 from __future__ import annotations

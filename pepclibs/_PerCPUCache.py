@@ -13,7 +13,7 @@ CPU scope (e.g., global, package, core) and uses a write-through policy to ensur
 
 Public classes overview.
 
-    - 'PerCPUCache' - cache per-CPU data, taking CPU scope into account.
+    - 'PerCPUCache': Cache per-CPU data, taking CPU scope into account.
 """
 
 from __future__ import annotations
@@ -38,11 +38,11 @@ class PerCPUCache:
 
     Public methods overview.
 
-    - 'get()' - return the cached value for a key and CPU.
-    - 'is_cached()' - check if a key and CPU are cached.
-    - 'add()' - add a value for a key and CPU, and for all CPUs in the same scope.
-    - 'remove()' - remove a key and CPU, and all CPUs in the same scope.
-    - 'close()' - uninitialize the class instance.
+    - 'get()': Return the cached value for a key and CPU.
+    - 'is_cached()': Check if a key and CPU are cached.
+    - 'add()': Add a value for a key and CPU, and for all CPUs in the same scope.
+    - 'remove()': Remove a key and CPU, and all CPUs in the same scope.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,

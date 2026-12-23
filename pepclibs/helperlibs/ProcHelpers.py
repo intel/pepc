@@ -10,19 +10,19 @@ Provide helper functions for managing processes.
 
 Public functions overview.
 
-    - 'bind_pid()' - bind a process to CPUs.
-    - 'signal_pids()' - send a signal to processes with the specified PIDs.
-    - 'grep_processes()' - find processes matching a regular expression.
-    - 'signal_processes()' - send a signal to processes matching a regular expression.
-    - 'get_argv()' - return the command line arguments of a process.
-    - 'get_io_counters()' - return the I/O counters of a process.
-    - 'get_wait_state()' - return what a process waits for.
-    - 'get_start_time()' - return the start time of a process.
+    - 'bind_pid()': Bind a process to CPUs.
+    - 'signal_pids()': Send a signal to processes with the specified PIDs.
+    - 'grep_processes()': Find processes matching a regular expression.
+    - 'signal_processes()': Send a signal to processes matching a regular expression.
+    - 'get_argv()': Return the command line arguments of a process.
+    - 'get_io_counters()': Return the I/O counters of a process.
+    - 'get_wait_state()': Return what a process waits for.
+    - 'get_start_time()': Return the start time of a process.
 
 Public types overview.
 
-    - 'ProcIOTypedDict' - the I/O counters of a process returned by 'get_io_counters()'.
-    - 'ProcWaitStateTypedDict' - what a process waits for, returned by 'get_wait_state()'.
+    - 'ProcIOTypedDict': The I/O counters of a process returned by 'get_io_counters()'.
+    - 'ProcWaitStateTypedDict': What a process waits for, returned by 'get_wait_state()'.
 """
 
 from __future__ import annotations

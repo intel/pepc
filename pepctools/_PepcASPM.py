@@ -10,8 +10,8 @@ Implement the 'pepc aspm' command.
 
 Public functions overview.
 
-    - 'aspm_info_command()' - implement the 'pepc aspm info' command.
-    - 'aspm_config_command()' - implement the 'pepc aspm config' command.
+    - 'aspm_info_command()': Implement the 'pepc aspm info' command.
+    - 'aspm_config_command()': Implement the 'pepc aspm config' command.
 """
 
 from __future__ import annotations

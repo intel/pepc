@@ -13,8 +13,8 @@ and writing CPU Model Specific Registers (MSRs).
 
 Public classes overview.
 
-    - 'DevMSRFObj' - a file object of an emulated '/dev/cpu/*/msr' character device file.
-    - 'DevMSREmulPath' - an emulated '/dev/cpu/*/msr' character device file.
+    - 'DevMSRFObj': A file object of an emulated '/dev/cpu/*/msr' character device file.
+    - 'DevMSREmulPath': An emulated '/dev/cpu/*/msr' character device file.
 """
 
 from __future__ import annotations

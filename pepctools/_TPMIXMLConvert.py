@@ -11,7 +11,7 @@ Parse Intel proprietary TPMI XML files, generate pepc TPMI spec files.
 
 Public classes overview.
 
-    - 'TPMIXMLConvert' - convert TPMI XML files to pepc TPMI spec files.
+    - 'TPMIXMLConvert': Convert TPMI XML files to pepc TPMI spec files.
 """
 
 from __future__ import annotations
@@ -240,9 +240,9 @@ class TPMIXMLConvert(ClassHelpers.SimpleCloseContext):
 
     Public methods overview.
 
-    - 'convert()' - convert TPMI register descriptions from XML to pepc TPMI spec file format.
-    - 'generate_spec_files()' - generate pepc TPMI spec files for all processed TPMI features.
-    - 'close()' - uninitialize the class instance.
+    - 'convert()': Convert TPMI register descriptions from XML to pepc TPMI spec file format.
+    - 'generate_spec_files()': Generate pepc TPMI spec files for all processed TPMI features.
+    - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self, indir: Path):

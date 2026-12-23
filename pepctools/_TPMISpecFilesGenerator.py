@@ -10,7 +10,7 @@ tpmi-spec-files-generator - generate pepc TPMI spec files from Intel proprietary
 
 Public functions overview.
 
-    - 'main()' - run the 'tpmi-spec-files-generator' tool.
+    - 'main()': Run the 'tpmi-spec-files-generator' tool.
 """
 
 from __future__ import annotations

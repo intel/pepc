@@ -16,13 +16,13 @@ a new paramiko version. Each use is marked with the words "relies on paramiko in
 
 Public classes overview.
 
-    - 'SSHFObj' - a file object of a remote file, opened via SFTP by 'SSHProcessManager'.
+    - 'SSHFObj': A file object of a remote file, opened via SFTP by 'SSHProcessManager'.
 
 Public functions overview.
 
-    - 'is_sftp_lost()' - check whether an SFTP operation failed because the SSH connection or the
-                         SFTP session is lost.
-    - 'get_sftp_lost_msg()' - return the message about a lost SSH connection or SFTP session.
+    - 'is_sftp_lost()': Check whether an SFTP operation failed because the SSH connection or the
+      SFTP session is lost.
+    - 'get_sftp_lost_msg()': Return the message about a lost SSH connection or SFTP session.
 """
 
 from __future__ import annotations

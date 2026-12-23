@@ -13,14 +13,14 @@ This module contains shared definitions used by both the emulation data generato
 
 Public types overview.
 
-    - 'EDConfTypedDict' - the emulation data configuration file.
-    - 'EDConfMSRTypedDict' - the 'msr' section of the configuration file.
-    - 'EDConfSysfsTypedDict' - the 'sysfs' section of the configuration file.
-    - 'EDConfProcfsTypedDict' - the 'procfs' section of the configuration file.
+    - 'EDConfTypedDict': The emulation data configuration file.
+    - 'EDConfMSRTypedDict': The 'msr' section of the configuration file.
+    - 'EDConfSysfsTypedDict': The 'sysfs' section of the configuration file.
+    - 'EDConfProcfsTypedDict': The 'procfs' section of the configuration file.
 
 Public constants overview.
 
-    - 'EMUL_CONFIG_FNAME' - the name of the configuration file in an emulation dataset.
+    - 'EMUL_CONFIG_FNAME': The name of the configuration file in an emulation dataset.
 """
 
 from __future__ import annotations

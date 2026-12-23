@@ -10,7 +10,7 @@ make-a-release - make a new 'pepc' project release.
 
 Public functions overview.
 
-    - 'main()' - run the 'make-a-release' tool.
+    - 'main()': Run the 'make-a-release' tool.
 """
 
 from __future__ import annotations

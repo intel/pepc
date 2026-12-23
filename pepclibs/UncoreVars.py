@@ -11,7 +11,7 @@ without loading the entire module, improving import efficiency.
 
 Public constants overview.
 
-    - 'PROPS' - the uncore property descriptions.
+    - 'PROPS': The uncore property descriptions.
 """
 
 from __future__ import annotations

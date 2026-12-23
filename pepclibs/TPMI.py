@@ -12,22 +12,22 @@ Interface" - a memory-mapped interface for accessing power management features o
 
 Public classes overview.
 
-    - 'TPMI' - read and write TPMI registers and query available TPMI features.
+    - 'TPMI': Read and write TPMI registers and query available TPMI features.
 
 Public types overview.
 
-    - 'BFDictTypedDict' - a bit field dictionary (bfdict).
-    - 'RegDictTypedDict' - a register dictionary (regdict).
-    - 'SDictTypedDict' - a spec file dictionary (sdict).
-    - 'IdxDictVFMEntryTypedDict' - a VFM entry in the index dictionary (idxdict).
-    - 'IdxDictTypedDict' - an index dictionary (idxdict).
-    - 'SDDTypedDict' - a spec directory dictionary (sdd).
+    - 'BFDictTypedDict': A bit field dictionary (bfdict).
+    - 'RegDictTypedDict': A register dictionary (regdict).
+    - 'SDictTypedDict': A spec file dictionary (sdict).
+    - 'IdxDictVFMEntryTypedDict': A VFM entry in the index dictionary (idxdict).
+    - 'IdxDictTypedDict': An index dictionary (idxdict).
+    - 'SDDTypedDict': A spec directory dictionary (sdd).
 
 Public constants overview.
 
-    - 'DEFAULT_VFM' - the default VFM, used when the user does not provide one.
-    - 'DEFAULT_PLATFORM_NAME' - the platform name of 'DEFAULT_VFM'.
-    - 'UFS_HEADER_REGNAMES' - the per-instance UFS header register names.
+    - 'DEFAULT_VFM': The default VFM, used when the user does not provide one.
+    - 'DEFAULT_PLATFORM_NAME': The platform name of 'DEFAULT_VFM'.
+    - 'UFS_HEADER_REGNAMES': The per-instance UFS header register names.
 
     The constants are re-exported from 'TPMIVars'.
 
@@ -662,30 +662,30 @@ class TPMI(ClassHelpers.SimpleCloseContext):
     Public methods overview.
 
     1. Querying features and metadata.
-        - 'get_known_features()' - return information about all known TPMI features.
-        - 'get_unknown_features()' - return a list of TPMI feature IDs that lack a spec file.
-        - 'get_version()' - get the TPMI interface version for a feature, address, and instance.
-        - 'get_sdict()' - return the spec file dictionary for a specified TPMI feature.
-        - 'get_fdict()' - return the feature dictionary for a specified TPMI feature.
+        - 'get_known_features()': Return information about all known TPMI features.
+        - 'get_unknown_features()': Return a list of TPMI feature IDs that lack a spec file.
+        - 'get_version()': Get the TPMI interface version for a feature, address, and instance.
+        - 'get_sdict()': Return the spec file dictionary for a specified TPMI feature.
+        - 'get_fdict()': Return the feature dictionary for a specified TPMI feature.
     2. Iterating over features.
-        - 'iter_feature()' - iterate over TPMI devices and instances for a given feature.
-        - 'iter_ufs_feature()' - iterate over TPMI devices, instances, and clusters for the UFS
-                                 feature.
-        - 'iter_feature_cluster()' - iterate over TPMI devices, instances, and clusters for a given
-                                     feature.
+        - 'iter_feature()': Iterate over TPMI devices and instances for a given feature.
+        - 'iter_ufs_feature()': Iterate over TPMI devices, instances, and clusters for the UFS
+          feature.
+        - 'iter_feature_cluster()': Iterate over TPMI devices, instances, and clusters for a given
+          feature.
     3. Reading registers.
-        - 'read_register()' - read a TPMI register or a specific bit field.
-        - 'read_ufs_register()' - read a UFS TPMI register or a specific bit field.
-        - 'read_register_cluster()' - read a TPMI register or a specific bit field, specifying the
-                                      cluster.
+        - 'read_register()': Read a TPMI register or a specific bit field.
+        - 'read_ufs_register()': Read a UFS TPMI register or a specific bit field.
+        - 'read_register_cluster()': Read a TPMI register or a specific bit field, specifying the
+          cluster.
     4. Writing registers.
-        - 'write_register()' - write a value to a TPMI register or a specific bit field.
-        - 'write_ufs_register()' - write a value to a UFS TPMI register or a specific bit field.
-        - 'write_register_cluster()' - write a value to a TPMI register or a specific bit field,
-                                       specifying the cluster.
+        - 'write_register()': Write a value to a TPMI register or a specific bit field.
+        - 'write_ufs_register()': Write a value to a UFS TPMI register or a specific bit field.
+        - 'write_register_cluster()': Write a value to a TPMI register or a specific bit field,
+          specifying the cluster.
     5. Miscellaneous.
-        - 'get_bitfield()' - extract the value of a bit field from a register value.
-        - 'close()' - uninitialize the class instance.
+        - 'get_bitfield()': Extract the value of a bit field from a register value.
+        - 'close()': Uninitialize the class instance.
     """
 
     def __init__(self,
