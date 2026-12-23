@@ -136,6 +136,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         # The queue for passing process output from stream fetcher threads.
         self._queue: queue.Queue | None = None
+        # Whether all the stream fetcher threads were started.
+        self._threads_started = False
 
     def _reinit(self, cmd: str, real_cmd: str):
         """
@@ -621,11 +623,14 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             return _ProcessManagerTypes.ProcWaitResultNoJoinType(stdout=[], stderr=[],
                                                                  exitcode=self.exitcode)
 
-        if not self._queue:
-            self._queue = queue.Queue()
+        if not self._threads_started:
+            if not self._queue:
+                self._queue = queue.Queue()
+
+            # Start only the missing threads, because starting a thread may fail or be interrupted,
+            # and then the next call starts the rest.
             for streamid in (0, 1):
-                if self._streams[streamid]:
-                    assert self._threads[streamid] is None
+                if self._streams[streamid] and not self._threads[streamid]:
                     try:
                         thread = threading.Thread(target=self._stream_fetcher,
                                                   name='stream-fetcher',
@@ -636,7 +641,10 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                         raise Error(f"Failed to start the stream fetcher thread:\n{errmsg}\n"
                                     f"PID: {self.pid}\nCommand: {self.cmd}") from err
                     self._threads[streamid] = thread
+
+            self._threads_started = True
         else:
+            assert self._queue is not None
             self._dbg("ProcessBase.wait(): Queue is empty: %s", self._queue.empty())
 
         for streamid in (0, 1):
