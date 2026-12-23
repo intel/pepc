@@ -479,7 +479,12 @@ class FakeSSHServer(ClassHelpers.SimpleCloseContext):
                                   exit_signal=self._exit_signal, hang_cmds=self._hang_cmds,
                                   intsh=self._intsh, exec_output=self._exec_output,
                                   intsh_output=self._intsh_output)
-        transport.start_server(server=server)
+        try:
+            transport.start_server(server=server)
+        except (paramiko.SSHException, EOFError, OSError):
+            # The client disconnected during the SSH handshake, like a client interrupted by a
+            # Ctrl-C.
+            return
 
         while transport.is_active():
             chan = transport.accept(timeout=0.5)

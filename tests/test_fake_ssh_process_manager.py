@@ -23,6 +23,7 @@ import logging
 import os
 import shlex
 import signal
+import socket
 import sys
 import threading
 import time
@@ -821,6 +822,19 @@ def test_ssh_close_stdin_send_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         assert not unraisables, \
                f"Closing the standard input file object failed in the garbage collector:\n" \
                f"{unraisables[0].exc_value!r}"
+
+@pytest.mark.filterwarnings("error::pytest.PytestUnhandledThreadExceptionWarning")
+def test_fake_server_client_disconnects():
+    """
+    Test that the fake SSH server does not fail when a client disconnects during the SSH
+    handshake.
+    """
+
+    with _TestFakeSSHServer.FakeSSHServer() as server, \
+         socket.create_connection(("127.0.0.1", server.port)) as sock:
+        # Wait for the SSH banner of the server, so that the server is in the handshake when the
+        # socket closes.
+        sock.recv(256)
 
 def test_ssh_intsh_start_fails(tmp_path: Path,
                                monkeypatch: pytest.MonkeyPatch,
