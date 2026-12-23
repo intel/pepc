@@ -349,7 +349,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         except paramiko.ChannelException as err:
             raise ErrorConnect(f"Cannot open a tunnel to the SSH server{self.hostmsg}"
                                f"{self._connhostmsg}: The jump host reported: {err.text}") from err
-        except BaseException as err:
+        except Exception as err:
             msg = Error(str(err)).indent(2)
             raise ErrorConnect(f"Cannot open a tunnel to the SSH server{self.hostmsg}"
                                f"{self._connhostmsg} with {self.connection_timeout:g} secs "
@@ -416,6 +416,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             with contextlib.suppress(BaseException):
                 self.ssh.close()
             self._close_jump_chan()
+
+            if not isinstance(err, Exception):
+                raise
 
             msg = Error(str(err)).indent(2)
             if isinstance(err, paramiko.AuthenticationException):
@@ -503,7 +506,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         try:
             transport = self.ssh.get_transport()
             return transport is not None and transport.is_active()
-        except BaseException: # pylint: disable=broad-except
+        except Exception: # pylint: disable=broad-except
             return False
 
     def _check_connected(self):
@@ -816,7 +819,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 timer.cancel()
                 # Wait for '_expire()' if it already started, so that 'expired' is final.
                 timer.join()
-        except BaseException as err:
+        except Exception as err:
             if expired.is_set():
                 raise ErrorTimeOut(msg) from err
             raise
@@ -855,7 +858,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             if not transport:
                 raise Error(f"SSH transport is not available{self.hostmsg}")
             chan = transport.open_session(timeout=self.connection_timeout)
-        except BaseException as err:
+        except Exception as err:
             msg = Error(str(err)).indent(2)
             if self._is_conn_lost(err):
                 raise ErrorConnect(f"Lost SSH connection{self.hostmsg}, cannot run the following "
@@ -865,7 +868,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         try:
             self._send_chan_request(chan, lambda: chan.exec_command(cmd))
-        except BaseException as err:
+        except Exception as err:
             msg = Error(str(err)).indent(2)
             if isinstance(err, ErrorTimeOut):
                 raise ErrorTimeOut(f"Cannot execute the following command in a new SSH session"
@@ -878,7 +881,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         try:
             stdin = chan.makefile_stdin("wb")
-        except BaseException as err:
+        except Exception as err:
             msg = Error(str(err)).indent(2)
             raise Error(f"Failed to create the stdin file object for the following "
                         f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
@@ -886,7 +889,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
         if mix_output:
             try:
                 chan.set_combine_stderr(True)
-            except BaseException as err:
+            except Exception as err:
                 msg = Error(str(err)).indent(2)
                 raise Error(f"Failed to combine stdout and stderr for the following "
                             f"command{self.hostmsg}:\n  {cmd}\nThe Error is:\n{msg}") from err
@@ -1043,13 +1046,18 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         try:
             return self._run_in_intsh(command, cwd=cwd, env=env, mix_output=mix_output)
-        except BaseException as err: # pylint: disable=broad-except
+        except Exception as err: # pylint: disable=broad-except
             msg = Error(str(err)).indent(2)
             _LOG.warning("Failed to run the following command in an interactive shell: %s\n"
                          "The error was:\n%s", command, msg)
 
             self._drop_intsh()
             return self._run_in_new_session(command, cwd=cwd, env=env, mix_output=mix_output)
+        except BaseException:
+            # The interactive shell may be half started or have a partially sent command, so it
+            # cannot be reused.
+            self._drop_intsh()
+            raise
 
     def _check_is_root(self) -> bool:
         """Refer to 'ProcessManagerBase._check_is_root()'."""
@@ -1396,6 +1404,9 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
                 with contextlib.suppress(BaseException):
                     chan.close()
 
+            if not isinstance(err, Exception):
+                raise
+
             msg = Error(str(err)).indent(2)
             if isinstance(err, (ErrorTimeOut, socket.timeout)):
                 raise ErrorTimeOut(f"Failed to establish SFTP session{self.hostmsg}:\n"
@@ -1437,7 +1448,7 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             self._drop_sftp(chan)
             raise ErrorTimeOut(f"{errmsg}No reply within {self._default_timeout:g} seconds") \
                   from err
-        except BaseException as err:
+        except Exception as err:
             if _SSHFObj.is_sftp_lost(chan, err):
                 self._drop_sftp(chan)
                 lostmsg = _SSHFObj.get_sftp_lost_msg(err)
