@@ -18,6 +18,7 @@ Public classes overview.
 from __future__ import annotations
 
 import typing
+from abc import abstractmethod
 
 from pepclibs import CPUInfo
 from pepclibs.helperlibs import ClassHelpers, LocalProcessManager, Trivial
@@ -220,6 +221,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
             raise ErrorNotSupported(errmsg) from errors[0]
         raise ErrorNotSupported(errmsg)
 
+    @abstractmethod
     def _validate_value(self, val: str | int, policy_ok: bool = False):
         """
         Validate EPP/EPB value.
@@ -232,6 +234,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: '_validate_value()' method is not implemented in the child "
                                   "class")
 
+    @abstractmethod
     def _fetch_from_msr(self, cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
         """
         Fetch EPB or EPP for CPUs in 'cpus' from MSR.
@@ -249,6 +252,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: '_fetch_from_msr()' method is not implemented in the child "
                                   "class")
 
+    @abstractmethod
     def _write_to_msr(self, val: str | int, cpus: Sequence[int]):
         """
         Write EPB or EPP for CPUs in 'cpus' to MSR.
@@ -261,6 +265,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
         raise NotImplementedError("BUG: '_write_to_msr()' method is not implemented in the child "
                                   "class")
 
+    @abstractmethod
     def _get_sysfs_dir(self, cpu: int) -> Path:
         """
         Return the sysfs directory with the EPB or EPP files of a CPU.
@@ -297,6 +302,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
                 return cpu
         return -1
 
+    @abstractmethod
     def _do_fetch_from_sysfs(self,
                              cpus: Sequence[int]) -> Generator[tuple[int, str | int], None, None]:
         """
@@ -333,6 +339,7 @@ class EPBase(ClassHelpers.SimpleCloseContext):
                 raise
             raise err.copy(cpu=cpu) from err
 
+    @abstractmethod
     def _do_write_to_sysfs(self, val: str | int, cpus: Sequence[int]):
         """
         Write EPB or EPP for CPUs in 'cpus' to sysfs. Arguments are the same as in

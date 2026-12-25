@@ -23,6 +23,7 @@ Public types overview.
 from __future__ import annotations
 
 import typing
+from abc import abstractmethod
 
 from pepclibs import CPUInfo, CPUModels
 from pepclibs.helperlibs import ClassHelpers, Human, LocalProcessManager
@@ -161,6 +162,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         unref_attrs = ("_cpuinfo",)
         ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=unref_attrs)
 
+    @abstractmethod
     def _get_freq_dies(self,
                        ftype: FreqValueType,
                        dies: RelNumsType,
@@ -281,6 +283,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_freq_dies("max", dies, limit=True)
 
+    @abstractmethod
     def _get_elc_zone_freq_dies(self,
                                 ztype: ELCZoneType,
                                 ftype: FreqValueType,
@@ -344,6 +347,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_elc_zone_freq_dies("mid", "min", dies)
 
+    @abstractmethod
     def _set_freq_dies(self, freq: int, ftype: FreqValueType, dies: RelNumsType):
         """
         Set the minimum or maximum uncore frequency for each die in the specified packages->dies
@@ -387,6 +391,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         self._set_freq_dies(freq, "max", dies)
 
+    @abstractmethod
     def _set_elc_zone_freq_dies(self,
                                 freq: int,
                                 ztype: ELCZoneType,
@@ -815,6 +820,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         self._set_elc_zone_freq_cpus(freq, "mid", "min", cpus)
 
+    @abstractmethod
     def _get_elc_threshold_dies(self,
                                 thrtype: ELCThresholdType,
                                 dies: RelNumsType) -> Generator[tuple[int, int, int], None, None]:
@@ -875,6 +881,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         yield from self._get_elc_threshold_dies("high", dies)
 
+    @abstractmethod
     def _get_elc_threshold_status_dies(self,
                                        thrtype: ELCThresholdType,
                                        dies: RelNumsType) -> \
@@ -959,6 +966,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
         else:
             raise Error(f"BUG: Bad ELC threshold type '{thrtype}'")
 
+    @abstractmethod
     def _set_elc_threshold_dies(self, threshold: int, thrtype: ELCThresholdType, dies: RelNumsType):
         """
         Set the ELC threshold for each die in the provided packages->dies mapping.
@@ -1004,6 +1012,7 @@ class UncoreFreqBase(ClassHelpers.SimpleCloseContext):
 
         self._set_elc_threshold_dies(threshold, "high", dies)
 
+    @abstractmethod
     def _set_elc_threshold_status_dies(self,
                                        status: bool,
                                        thrtype: ELCThresholdType,

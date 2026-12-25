@@ -31,6 +31,7 @@ import re
 import shlex
 import signal
 import typing
+from abc import abstractmethod
 from pathlib import Path
 
 from pepclibs.helperlibs import (
@@ -272,6 +273,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
                                     f"'--default-signal' option, which needs GNU coreutils 8.31 "
                                     f"or newer")
 
+    @abstractmethod
     def _check_is_root(self) -> bool:
         """
         Check if the process manager has root access to the host.
@@ -393,6 +395,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         cmd = prefix + str(cmd)
         return "sudo -n sh -c " + shlex.quote(str(cmd))
 
+    @abstractmethod
     def run_async(self,
                   cmd: str | Path,
                   cwd: str | Path | None = None,
@@ -434,6 +437,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.run_async()")
 
+    @abstractmethod
     def _run(self,
              cmd: str | Path,
              timeout: float | None = None,
@@ -835,6 +839,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
             stdout = "".join(stdout)
         _LOG.debug("The 'rsync' output:\n%s", stdout)
 
+    @abstractmethod
     def rsync(self,
               src: str | Path,
               dst: str | Path,
@@ -892,6 +897,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.rsync()")
 
+    @abstractmethod
     def get(self, src: str | Path, dst: str | Path):
         """
         Copy a file or directory from the source path to the destination path. If the destination
@@ -905,6 +911,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.get()")
 
+    @abstractmethod
     def put(self, src: str | Path, dst: str | Path):
         """
         Copy a file or directory from the source path to the destination path. If the destination
@@ -1022,6 +1029,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         return result
 
+    @abstractmethod
     def _open(self, path: str | Path, mode: str) -> IO:
         """
         Open a file at the specified path and return its file object.
@@ -1218,6 +1226,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         raise ErrorNotFound(f"Failed to find python interpreter{self.hostmsg}.\n"
                             f"Checked the following paths:{paths_descr}")
 
+    @abstractmethod
     def time_time(self) -> float:
         """
         Get the current time in seconds since the epoch as a floating-point number (similar to the
@@ -1319,6 +1328,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         cmd += f" -- {shlex.quote(str(dirpath))}"
         self.run_verify(cmd, su=su)
 
+    @abstractmethod
     def mkdir(self,
               dirpath: str | Path,
               parents: bool = False,
@@ -1344,6 +1354,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.mkdir()")
 
+    @abstractmethod
     def mksocket(self, path: str | Path, exist_ok: bool = False):
         """
         Create a Unix socket file.
@@ -1358,6 +1369,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessManagerBase.mksocket()")
 
+    @abstractmethod
     def mkfifo(self, path: str | Path, exist_ok: bool = False):
         """
         Create a named pipe.
@@ -1455,6 +1467,7 @@ print(json.dumps(result))"""
 
         yield from self._sort_lsdir_result(info, sort_by, reverse)
 
+    @abstractmethod
     def _lsdir(self,
                path: Path,
                sort_by: LsdirSortbyType,
@@ -1516,6 +1529,7 @@ print(json.dumps(result))"""
         else:
             yield from self._lsdir(path, sort_by, reverse)
 
+    @abstractmethod
     def exists(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the specified path exists.
@@ -1534,6 +1548,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.exists()")
 
+    @abstractmethod
     def is_file(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a regular file.
@@ -1552,6 +1567,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.is_file()")
 
+    @abstractmethod
     def is_dir(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a directory.
@@ -1570,6 +1586,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.is_dir()")
 
+    @abstractmethod
     def is_exe(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is an executable file.
@@ -1588,6 +1605,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.is_exe()")
 
+    @abstractmethod
     def is_socket(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a Unix socket file.
@@ -1606,6 +1624,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.is_socket()")
 
+    @abstractmethod
     def is_fifo(self, path: str | Path, su: bool = False) -> bool:
         """
         Check if the given path exists and is a named pipe.
@@ -1624,6 +1643,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.is_fifo()")
 
+    @abstractmethod
     def get_mtime(self, path: str | Path) -> float:
         """
         Get the modification time of a file or directory.
@@ -1662,6 +1682,7 @@ print(json.dumps(result))"""
 
         self.run_verify(f"rm -rf -- {shlex.quote(str(path))}", su=su)
 
+    @abstractmethod
     def unlink(self, path: str | Path, su: bool = False):
         """
         Remove a file.
@@ -1677,6 +1698,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.unlink()")
 
+    @abstractmethod
     def rmtree(self, path: str | Path, su: bool = False):
         """
         Recursively remove a file or directory at the specified path. If the path is a symlink,
@@ -1694,6 +1716,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.rmtree()")
 
+    @abstractmethod
     def abspath(self, path: str | Path) -> Path:
         """
         Resolve the given path to an absolute real path.
@@ -1710,6 +1733,7 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.abspath()")
 
+    @abstractmethod
     def mkdtemp(self, prefix: str = "", basedir: str | Path | None = None) -> Path:
         """
         Create a temporary directory and return its path.
@@ -1746,6 +1770,7 @@ print(json.dumps(result))"""
         finally:
             self.rmtree(tmpdir)
 
+    @abstractmethod
     def get_envar(self, envar: str) -> str | None:
         """
         Get the value of an environment variable.
@@ -1799,6 +1824,7 @@ print(json.dumps(result))"""
 
         return descendants
 
+    @abstractmethod
     def which(self, program: str | Path) -> Path:
         """
         Locate the full path of a program by searching in PATH. If the program name contains a

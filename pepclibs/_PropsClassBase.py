@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import copy
 import typing
+from abc import abstractmethod
 
 from pepclibs import CPUInfo, CPUModels
 from pepclibs.helperlibs import ClassHelpers, Human, Logging, Trivial
@@ -836,6 +837,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         self._do_prop_not_supported(pname, packages_str, mnames, action, exceptions=exceptions)
 
+    @abstractmethod
     def _get_prop_cpus(self,
                        pname: str,
                        cpus: AbsNumsType,
@@ -1790,6 +1792,7 @@ class PropsClassBase(ClassHelpers.SimpleCloseContext):
 
         return val
 
+    @abstractmethod
     def _set_prop_cpus(self,
                        pname: str,
                        val: PropertyValueType,

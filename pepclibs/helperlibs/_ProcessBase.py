@@ -21,6 +21,7 @@ import queue
 import threading
 import time
 import typing
+from abc import abstractmethod
 
 from pepclibs.helperlibs import (
     ClassHelpers,
@@ -188,6 +189,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         unref_attrs = ("pman", "pobj", "_streams", "_stdin", "_threads")
         ClassHelpers.close(self, unref_attrs=unref_attrs)
 
+    @abstractmethod
     def _kill(self):
         """
         Kill the process.
@@ -221,6 +223,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
             self._dbg("ProcessBase._run_kill_cmd(): The kill command for PID %d did not finish",
                       self.pid)
 
+    @abstractmethod
     def _fetch_stream_data(self, streamid: int, size: int) -> bytes:
         """
         Fetch up to the specified number of bytes from the given stream.
@@ -482,6 +485,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                not self._output[1] and \
                (not self._queue or self._queue.empty())
 
+    @abstractmethod
     def poll(self) -> int | None:
         """
         Check if the process is still running.
@@ -492,6 +496,7 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         raise NotImplementedError("ProcessBase.poll()")
 
+    @abstractmethod
     def _wait(self,
               timeout: float = 0,
               capture_output: bool = True,
