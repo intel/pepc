@@ -89,8 +89,13 @@ def test_local_close_running():
             assert pobj.poll() is None, "The process does not run"
             assert pobj.stdout and not pobj.stdout.closed, "The pipe of a running process is closed"
         finally:
+            # Do not use 'communicate()': 'close()' closed the standard input, and 'communicate()'
+            # fails on a closed standard input before Python 3.13.
             pobj.kill()
-            pobj.communicate()
+            pobj.wait()
+            for stream in (pobj.stdout, pobj.stderr):
+                if stream:
+                    stream.close()
 
 def test_local_close_child_holds_pipes():
     """
