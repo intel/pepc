@@ -27,7 +27,8 @@ jobs:
           # A mirror may briefly list packages it no longer serves - retry with a fresh index.
           for attempt in 1 2 3; do
             sudo -E apt-get -o Acquire::Retries=30 -qq update &&
-              sudo -E apt-get -o Acquire::Retries=30 -qq -y install build-essential file rsync &&
+              sudo -E apt-get -o Acquire::Retries=30 -qq -y install build-essential file rsync \
+                                                                    openssh-server &&
               break
             [ "$attempt" -lt 3 ] || exit 1
             sleep 60
@@ -72,6 +73,36 @@ jobs:
             coverage run --module pytest -v
         env:
           SHELL: /bin/sh
+
+      # The fake SSH server of the tests does not run a shell. Test the SSH process manager
+      # against a real 'sshd' on this runner. pepc runs remote commands with 'sh -c', and
+      # '/bin/sh' is 'dash' on Ubuntu. Start 'sshd' directly, because the runner may be a
+      # container without systemd.
+      #
+      # Starting 'sshd' fails if an 'sshd' already listens on port 22, for example through
+      # systemd socket activation. Ignore the failure. The login check catches a missing 'sshd'.
+      #
+      # pepc does not check host keys, but the login check does, so add the host key with
+      # 'ssh-keyscan'.
+      - name: "Set up SSH login to 127.0.0.1"
+        if: ${{ !cancelled() }}
+        run: |
+            sudo mkdir -p /run/sshd
+            sudo ssh-keygen -A
+            sudo /usr/sbin/sshd -o ListenAddress=127.0.0.1 || true
+            mkdir -p ~/.ssh
+            chmod 700 ~/.ssh
+            [ -e ~/.ssh/id_ed25519 ] || ssh-keygen -q -t ed25519 -N "" -f ~/.ssh/id_ed25519
+            cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
+            chmod 600 ~/.ssh/authorized_keys
+            ssh-keyscan -H 127.0.0.1 >> ~/.ssh/known_hosts
+            ssh -o BatchMode=yes -o ConnectTimeout=10 127.0.0.1 true
+
+      - name: "Run the process manager tests over SSH"
+        if: ${{ !cancelled() }}
+        run: |
+            coverage run --append --module pytest -v -H 127.0.0.1 tests/test_process_manager.py \
+                tests/test_detached_process.py tests/test_proc_helpers.py
 
       - name: "Display the test coverage report"
         run: |
