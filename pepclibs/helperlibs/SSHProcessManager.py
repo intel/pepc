@@ -1254,7 +1254,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             result = self.run(cmd, output_fobjs=output_fobjs, su=su)
             is_local = False
         else:
-            from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
+            # pylint: disable-next=import-outside-toplevel
+            from pepclibs.helperlibs import LocalProcessManager
 
             # The local 'rsync' opens its own SSH connection. Do not let it use a route that this
             # object is not connected over.
@@ -1319,7 +1320,8 @@ class SSHProcessManager(_ProcessManagerBase.ProcessManagerBase):
             quote the remote path for the remote shell.
         """
 
-        from pepclibs.helperlibs import LocalProcessManager  # pylint: disable=import-outside-toplevel
+        # pylint: disable-next=import-outside-toplevel
+        from pepclibs.helperlibs import LocalProcessManager
 
         # The local 'scp' opens its own SSH connection. Do not let it use a route that this object
         # is not connected over.
