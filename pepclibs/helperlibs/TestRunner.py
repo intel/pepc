@@ -38,12 +38,7 @@ def _run_tool(tool: ModuleType,
               exp_exc: type[Exception] | None,
               ignore: dict[type[Exception], str],
               re_raise: bool) -> None:
-    """
-    Run the tool and handle exceptions.
-
-    Args:
-        Arguments are the same as in 'run_tool()'.
-    """
+    """Run the tool and handle exceptions. Arguments are the same as in 'run_tool()'."""
 
     try:
         tool.do_main(pman=pman)

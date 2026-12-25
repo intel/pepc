@@ -357,10 +357,8 @@ class ArgsParser(argparse.ArgumentParser):
 
     def __init__(self, *args: Any, **kwargs: Any):
         """
-        Initialize the parser with standard options.
-
-        Args:
-            Same as in 'ArgumentParser.__init__()'.
+        Initialize the parser with standard options. Arguments are the same as in
+        'ArgumentParser.__init__()'.
         """
 
         if "ver" in kwargs:
@@ -395,10 +393,8 @@ class ArgsParser(argparse.ArgumentParser):
 
     def parse_args(self, *args: Any, **kwargs: Any) -> argparse.Namespace: # type: ignore[override]
         """
-        Parse command-line arguments and configure debug logging.
-
-        Args:
-            Same as in 'ArgumentParser.parse_args()'.
+        Parse command-line arguments and configure debug logging. Arguments are the same as in
+        'ArgumentParser.parse_args()'.
         """
 
         _args = super().parse_args(*args, **kwargs)
@@ -407,10 +403,8 @@ class ArgsParser(argparse.ArgumentParser):
 
     def add_subparsers(self, *args: Any, **kwargs: Any) -> SubParsersType:
         """
-        Create subparsers with normalized description formatting.
-
-        Args:
-            Same as in 'ArgumentParser.add_subparsers()'.
+        Create subparsers with normalized description formatting. Arguments are the same as in
+        'ArgumentParser.add_subparsers()'.
 
         Returns:
             Subparsers action object.
