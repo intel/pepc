@@ -820,8 +820,8 @@ for path, (val, verify, retries, sleep) in winfo.items():
                                  val_if_not_found: str | None = None,
                                  su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Read the specified list of paths in a single batch I/O operation. The arguments are
-        the same as for 'read_paths()'.
+        Read the specified list of paths in a single batch I/O operation. Arguments are the same
+        as in 'read_paths()'.
 
         Yields:
             Tuples of (path, value) for each successfully read path.
@@ -917,8 +917,7 @@ for path in paths:
                           val_if_not_found: str | None = None,
                           su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Implement 'read_paths()' with batch I/O. The arguments are the same as for
-        'read_paths()'.
+        Implement 'read_paths()' with batch I/O. Arguments are the same as in 'read_paths()'.
 
         Instead of opening each sysfs file individually, read multiple files in a single operation
         by running a Python script that reads all the specified files and prints their contents.
@@ -963,8 +962,7 @@ for path in paths:
                     val_if_not_found: str | None = None,
                     su: bool = False) -> Generator[tuple[Path, str], None, None]:
         """
-        Implement 'read_paths()' without batch I/O. The arguments are the same as for
-        'read_paths()'.
+        Implement 'read_paths()' without batch I/O. Arguments are the same as in 'read_paths()'.
 
         Yields:
             Tuples of (path, value) for each successfully read path.
@@ -1311,8 +1309,7 @@ for path in paths:
                            what: str = "",
                            su: bool = False):
         """
-        Implement 'write_paths()' with batch I/O. The arguments are the same as for
-        'write_paths()'.
+        Implement 'write_paths()' with batch I/O. Arguments are the same as in 'write_paths()'.
 
         Instead of opening each sysfs file individually, write to multiple files in a single
         operation by running a Python script.

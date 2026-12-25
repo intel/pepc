@@ -328,7 +328,7 @@ class _PStatesUncoreSetter(_PropsSetter):
         """
         Set the property and handle frequency property ordering.
 
-        The arguments are the same as in '_PropsSetter._set_prop_sname()'.
+        Arguments are the same as in '_PropsSetter._set_prop_sname()'.
         """
 
         try:
