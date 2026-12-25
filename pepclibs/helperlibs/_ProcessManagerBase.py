@@ -1786,9 +1786,12 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.get_envar()")
 
-    def _get_children(self) -> dict[int, list[int]]:
+    def _get_children(self, su: bool = False) -> dict[int, list[int]]:
         """
         Return the direct children of all processes.
+
+        Args:
+            su: Same as in 'get_descendants()'.
 
         Returns:
             A dictionary mapping PIDs to the PIDs of their direct children, for example:
@@ -1798,7 +1801,7 @@ print(json.dumps(result))"""
         # Do not use the interactive shell, so that the method does not start one, and does not warn
         # when it is busy.
         cmd = "ps -e -o pid=,ppid="
-        lines, _ = self.run_verify(cmd, join=False, intsh=False, env={"LC_ALL": "C"})
+        lines, _ = self.run_verify(cmd, join=False, intsh=False, env={"LC_ALL": "C"}, su=su)
 
         children: dict[int, list[int]] = {}
         for line in lines:
@@ -1810,12 +1813,15 @@ print(json.dumps(result))"""
 
         return children
 
-    def get_descendants(self, pids: Iterable[int]) -> list[int]:
+    def get_descendants(self, pids: Iterable[int], su: bool = False) -> list[int]:
         """
         Return the PIDs of all descendants of processes: children, grandchildren, and so on.
 
         Args:
             pids: The PIDs of the processes to get the descendants of.
+            su: If 'True', look up the processes with superuser privileges, so that the processes
+                the user cannot see are included, for example when '/proc' is mounted with
+                'hidepid'.
 
         Returns:
             The PIDs of the descendants, parents before their children. The PIDs in 'pids' are not
@@ -1823,7 +1829,7 @@ print(json.dumps(result))"""
             descendants.
         """
 
-        children = self._get_children()
+        children = self._get_children(su=su)
 
         seen: set[int] = set(pids)
         queue = collections.deque(seen)

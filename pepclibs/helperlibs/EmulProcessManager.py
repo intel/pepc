@@ -603,7 +603,7 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
         """Refer to 'ProcessManagerBase.get_envar()'."""
         raise NotImplementedError("EmulProcessManager.get_envar()")
 
-    def get_descendants(self, pids: Iterable[int]) -> list[int]:
+    def get_descendants(self, pids: Iterable[int], su: bool = False) -> list[int]:
         """Refer to 'ProcessManagerBase.get_descendants()'."""
         raise NotImplementedError("EmulProcessManager.get_descendants()")
 

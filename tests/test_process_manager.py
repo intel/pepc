@@ -95,12 +95,13 @@ def test_get_envar(params: CommonTestParamsTypedDict, monkeypatch: pytest.Monkey
         value = pman.get_envar(name)
         assert value is None, f"Got {value!r} for empty variable '{name}'"
 
-def _check_get_descendants(pman: ProcessManagerType) -> int:
+def _check_get_descendants(pman: ProcessManagerType, su: bool = False) -> int:
     """
     Check 'get_descendants()' on a process tree and on a non-existing process.
 
     Args:
         pman: The process manager to check.
+        su: The 'su' argument for 'get_descendants()'.
 
     Returns:
         A PID of a non-existing process.
@@ -123,7 +124,7 @@ def _check_get_descendants(pman: ProcessManagerType) -> int:
             name, pid = line.split()
             pids[name] = int(pid)
 
-        descendants = pman.get_descendants([proc.pid])
+        descendants = pman.get_descendants([proc.pid], su=su)
 
         assert set(pids.values()) <= set(descendants), \
                f"Not all descendants of PID {proc.pid} found: {pids}, got {descendants}"
@@ -131,12 +132,12 @@ def _check_get_descendants(pman: ProcessManagerType) -> int:
         assert descendants.index(pids["sub"]) < descendants.index(pids["grandchild"]), \
                "A grandchild comes before its parent"
 
-        descendants = pman.get_descendants([proc.pid, pids["sub"]])
+        descendants = pman.get_descendants([proc.pid, pids["sub"]], su=su)
         assert pids["sub"] not in descendants, "A PID from the argument is its own descendant"
         assert pids["grandchild"] in descendants, f"Grandchild PID {pids['grandchild']} not found"
 
     pid_max = Trivial.str_to_int(pman.read_file("/proc/sys/kernel/pid_max").strip())
-    assert pman.get_descendants([pid_max]) == [], "A non-existing process has descendants"
+    assert pman.get_descendants([pid_max], su=su) == [], "A non-existing process has descendants"
 
     return pid_max
 
@@ -157,6 +158,39 @@ def test_get_descendants(params: CommonTestParamsTypedDict, monkeypatch: pytest.
     monkeypatch.setattr(pman, "run_verify", lambda *_args, **_kwargs: (["garbage"], ""))
     with pytest.raises(Error):
         pman.get_descendants([pid_max])
+
+def test_get_descendants_su(params: CommonTestParamsTypedDict):
+    """Test the 'get_descendants()' method with superuser privileges."""
+
+    pman = params["pman"]
+    if not pman.has_su():
+        pytest.skip("No root access or passwordless sudo available")
+
+    _check_get_descendants(pman, su=True)
+
+def test_get_descendants_su_hidden(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that the local 'get_descendants()' with superuser privileges finds the processes that
+    '/proc' hides from the user.
+    """
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        if pman.is_superuser() or not pman.has_passwdless_sudo():
+            pytest.skip("A non-root user with passwordless 'sudo' is required")
+
+        cmd = "sleep 100 & echo $!; wait"
+        with pman.run_async(cmd, newgrp=True) as proc:
+            stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+            child_pid = int(stdout[0])
+
+            # Hide all processes from the user, like the 'hidepid' option of '/proc' hides the
+            # processes of other users.
+            monkeypatch.setattr(os, "listdir", lambda *_args, **_kwargs: [])
+            assert not pman.get_descendants([proc.pid]), "Found hidden descendants"
+
+            descendants = pman.get_descendants([proc.pid], su=True)
+            assert child_pid in descendants, \
+                   f"Child PID {child_pid} not found with 'su=True', got {descendants}"
 
 def test_get_descendants_proc_comm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """

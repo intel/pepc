@@ -831,11 +831,15 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         return os.environ.get(envar) or None
 
-    def _get_children(self) -> dict[int, list[int]]:
+    def _get_children(self, su: bool = False) -> dict[int, list[int]]:
         """
         Refer to 'ProcessManagerBase._get_children()'. Read '/proc' instead of running 'ps', so
-        that the method does not start processes.
+        that the method does not start processes, unless 'su' requires superuser privileges that
+        the process does not have.
         """
+
+        if su and not self.is_superuser():
+            return super()._get_children(su=True)
 
         try:
             names = os.listdir("/proc")
