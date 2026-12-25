@@ -75,10 +75,13 @@ def test_get_envar(params: CommonTestParamsTypedDict):
 
     pman = params["pman"]
 
-    # Let's assume the 'SHELL' environment variable is set.
-    shell = pman.get_envar("SHELL")
-    assert shell is not None
-    assert isinstance(shell, str)
+    # Use 'PATH', because some environments, such as containers, do not set 'SHELL'.
+    path = pman.get_envar("PATH")
+    assert isinstance(path, str) and path, f"Bad 'PATH' value {path!r}{pman.hostmsg}"
+
+    name = "PEPC_TEST_UNSET_ENVAR"
+    value = pman.get_envar(name)
+    assert value is None, f"Variable '{name}' is set to {value!r}{pman.hostmsg}"
 
 def _check_get_descendants(pman: ProcessManagerType) -> int:
     """
