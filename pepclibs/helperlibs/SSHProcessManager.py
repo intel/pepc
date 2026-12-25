@@ -10,6 +10,11 @@ Provide API for executing commands and managing files and processes on a remote 
 Implement the 'ProcessManagerBase' API, with the idea of having a unified API for executing commands
 locally and remotely.
 
+Commands run on the remote host through a wrapper that prints the PID of the shell and then runs
+"exec sh -c '<cmd>'". The wrapper runs in the shell of the remote user, or in a 'sh -c' child of the
+interactive shell 'sh -s'. Refer to the '_ProcessManagerBase' module docstring for the 'dash'
+pitfalls.
+
 SECURITY NOTICE: this module and any part of it should only be used for debugging and development
 purposes. No security audit had been done. Not for production use.
 

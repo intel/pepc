@@ -10,6 +10,9 @@ Provide API for executing commands and managing files and processes on the local
 the 'ProcessManagerBase' API, with the idea of having a unified API for executing commands locally
 and remotely.
 
+Commands run through the "exec sh -c '<cmd>'" wrapper. Refer to the '_ProcessManagerBase' module
+docstring for the 'dash' pitfalls.
+
 Public classes overview.
 
     - 'LocalFObj': A file object of a local file, opened by 'LocalProcessManager'.

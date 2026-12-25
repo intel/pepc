@@ -8,6 +8,10 @@
 """
 Detached processes, which keep running after the process manager that started them is closed.
 
+The start command nests three 'sh -c' shells and relies on when a shell forks and when it replaces
+itself with a command, so test changes to it with both 'bash' and 'dash' as '/bin/sh'. Refer to the
+'_ProcessManagerBase' module docstring for the 'dash' pitfalls.
+
 Public classes overview.
 
     - 'DetachedProcess': A detached process started by 'run_detached()'.

@@ -10,6 +10,15 @@ The base class for process managers. Process managers provide an interface for e
 and managing files and processes. The idea is to have the same API for doing these regardless of
 whether the command is executed on the local or remote system.
 
+Process managers run commands through '/bin/sh' wrappers, such as "sh -c '<cmd>'". Watch out for
+'dash', which is '/bin/sh' on Debian and Ubuntu: it can run '<cmd>' as a child instead of replacing
+itself with '<cmd>', which 'bash' does for a simple command. So the PID of a process may be a shell,
+and the command runs as its descendant. Test changes to the wrappers, and to the code that signals
+or waits for processes, with 'dash' as '/bin/sh'.
+
+Commands with superuser privileges run through the "sudo -n sh -c '<cmd>'" wrapper, and 'sudo'
+normally stays as the parent of the shell.
+
 Public classes overview.
 
     - 'ProcessManagerBase': The base class for process managers.
