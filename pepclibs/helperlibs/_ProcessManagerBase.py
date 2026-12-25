@@ -1272,15 +1272,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         qpath = shlex.quote(str(path))
         test_cmd = " || ".join(f"test {test_opt} {qpath}" for test_opt in opts)
         cmd = f"sh -c {shlex.quote(test_cmd)}"
-        try:
-            stdout, stderr, exitcode = self.run(cmd, su=su)
-        except ErrorNotFound:
-            # For some reason the 'test' command was not recognized as a built-in shell command and
-            # the external 'test' program was not found in '$PATH'. Let's try running 'sh' with
-            # '-l', which will make it read '/etc/profile' and possibly ensure that 'test' is in
-            # '$PATH'.
-            cmd = f"sh -c -l {shlex.quote(test_cmd)}"
-            stdout, stderr, exitcode = self.run(cmd, su=su)
+        stdout, stderr, exitcode = self.run(cmd, su=su)
 
         if stdout or stderr or exitcode not in (0, 1):
             raise Error(self.get_cmd_failure_msg(cmd, stdout, stderr, exitcode))
