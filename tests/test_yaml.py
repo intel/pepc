@@ -120,7 +120,6 @@ def test_yaml_load(tmp_path: Path):
         Args:
             path: The path to the YAML file to render.
             fobj: The file object to read the contents from.
-            *_: Additional arguments (unused).
 
         Returns:
             A tuple containing the path to the rendered version of the YAML file and a file object

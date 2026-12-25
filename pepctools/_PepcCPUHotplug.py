@@ -107,7 +107,6 @@ def cpu_hotplug_info_command(_: argparse.Namespace, pman: ProcessManagerType):
     Implement the 'pepc cpu-hotplug info' command.
 
     Args:
-        _: Parsed command-line arguments (unused).
         pman: Process manager object for the target host.
     """
 

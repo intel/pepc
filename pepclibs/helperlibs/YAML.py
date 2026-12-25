@@ -86,7 +86,6 @@ def _represent_none(dumper: yaml.Dumper, _) -> yaml.ScalarNode:
 
     Args:
         dumper: The YAML dumper instance used for serialization.
-        _: The value to be represented (ignored in this case).
 
     Returns:
         A YAML scalar node representing an empty string.
@@ -276,7 +275,6 @@ def _path_constructor(_, node: yaml.ScalarNode) -> Path:
     Convert a YAML scalar node with the '!path' tag to a pathlib.Path object.
 
     Args:
-        _: The YAML loader or dumper instance (unused).
         node: The YAML scalar node containing the string to convert.
 
     Returns:
