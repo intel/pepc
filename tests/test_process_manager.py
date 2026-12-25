@@ -34,6 +34,7 @@ from pepclibs.helperlibs import (
     SSHProcessManager,
     Trivial,
     _ProcessManagerBase,
+    _SSHProcess,
 )
 from pepclibs.helperlibs.Exceptions import (
     Error,
@@ -669,6 +670,103 @@ def test_close_intsh_after_interrupt(params: CommonTestParamsTypedDict,
             _wait_dead(pman, pid)
     except BaseException:
         pman.run(f"kill -9 {' '.join(str(pid) for pid in pids)}", intsh=False)
+        raise
+
+def _get_intsh_proc(pman: ProcessManagerType, cmd: str) -> _SSHProcess.SSHProcess:
+    """
+    Run a command in the interactive shell of an SSH process manager.
+
+    Args:
+        pman: The process manager to run the command with.
+        cmd: The command to run.
+
+    Returns:
+        The process object of the command.
+    """
+
+    if not isinstance(pman, SSHProcessManager.SSHProcessManager):
+        pytest.skip("Only SSH process managers have an interactive shell")
+
+    proc = pman.run_async(cmd, intsh=True)
+    # pylint: disable-next=protected-access
+    if proc is not pman._intsh:
+        proc.close()
+        raise AssertionError("The command does not run in the interactive shell")
+
+    assert isinstance(proc, _SSHProcess.SSHProcess)
+    return proc
+
+def test_close_intsh_kill_once(params: CommonTestParamsTypedDict,
+                               monkeypatch: pytest.MonkeyPatch):
+    """Test that closing an interactive shell command twice runs the kill command once."""
+
+    pman = params["pman"]
+    proc = _get_intsh_proc(pman, "exec sleep 100")
+    pid = proc.pid
+
+    cmds: list[str] = []
+    # pylint: disable-next=protected-access
+    run_kill_cmd = proc._run_kill_cmd
+
+    def _run_kill_cmd(cmd: str, su: bool = False) -> None:
+        """
+        Record the kill command and run it.
+
+        Args:
+            cmd: The kill command.
+            su: Whether to run the kill command with superuser privileges.
+        """
+
+        cmds.append(cmd)
+        run_kill_cmd(cmd, su=su)
+
+    try:
+        monkeypatch.setattr(proc, "_run_kill_cmd", _run_kill_cmd)
+        proc.close()
+        proc.close()
+
+        assert len(cmds) == 1, f"Expected one kill command, got: {cmds}"
+        _wait_dead(pman, pid)
+    except BaseException:
+        pman.run(f"kill -9 {pid}", intsh=False)
+        raise
+
+def test_close_intsh_interrupted_descendants(params: CommonTestParamsTypedDict,
+                                             monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that closing an interactive shell command kills it when getting its descendants is
+    interrupted, and that closing it again does not run the kill command again.
+    """
+
+    def _get_descendants() -> NoReturn:
+        """
+        Interrupt getting the descendants.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+
+        raise KeyboardInterrupt()
+
+    pman = params["pman"]
+    proc = _get_intsh_proc(pman, "exec sleep 100")
+    pid = proc.pid
+
+    cmds: list[str] = []
+
+    try:
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(proc, "_get_descendants", _get_descendants)
+            with pytest.raises(KeyboardInterrupt):
+                proc.close()
+
+        _wait_dead(pman, pid)
+
+        monkeypatch.setattr(proc, "_run_kill_cmd", lambda cmd, **_kwargs: cmds.append(cmd))
+        proc.close()
+        assert not cmds, f"Closing the process again ran kill commands: {cmds}"
+    except BaseException:
+        pman.run(f"kill -9 {pid}", intsh=False)
         raise
 
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
