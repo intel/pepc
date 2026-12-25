@@ -202,9 +202,18 @@ class SSHProcess(_ProcessBase.ProcessBase):
             # shell, which may run the command as a child instead of replacing itself with the
             # command. For example, 'dash' does this. So kill the descendants of the command PID
             # too.
-            #
-            # Get them before the kill, because the children get a new parent once the shell
-            # exits, and kill the command PID also when getting them is interrupted.
+            if self.sudo:
+                # Find the descendants with superuser privileges, because the user may not see the
+                # processes of 'sudo'.
+                cmd = self._format_kill_tree_cmd()
+
+                self._dbg("SSHProcess._kill(): %s", cmd)
+                self._run_kill_cmd(cmd, su=True)
+                self._intsh_killed = True
+                return
+
+            # Get the descendants before the kill, because the children get a new parent once the
+            # shell exits, and kill the command PID also when getting them is interrupted.
             descendants: list[int] = []
             try:
                 descendants = self._get_descendants()
@@ -213,7 +222,7 @@ class SSHProcess(_ProcessBase.ProcessBase):
                 cmd = f"kill -9 {pids}"
 
                 self._dbg("SSHProcess._kill(): %s", cmd)
-                self._run_kill_cmd(cmd, su=self.sudo)
+                self._run_kill_cmd(cmd)
                 self._intsh_killed = True
         else:
             # Non-intsh process: kill the entire process group.

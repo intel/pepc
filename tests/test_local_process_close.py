@@ -167,44 +167,6 @@ def test_local_close_kill_sudo():
 
         assert pobj.stdout and pobj.stdout.closed, "The stdout pipe is open"
 
-def test_local_close_kill_sudo_no_descendants(monkeypatch: pytest.MonkeyPatch):
-    """
-    Test that closing a running process that runs through 'sudo' kills the process when getting its
-    descendants is interrupted.
-    """
-
-    def _get_descendants() -> NoReturn:
-        """
-        Fail like 'LocalProcess._get_descendants()' interrupted by Ctrl-C.
-
-        Raises:
-            KeyboardInterrupt: Always.
-        """
-
-        raise KeyboardInterrupt()
-
-    cmds: list[str] = []
-
-    with LocalProcessManager.LocalProcessManager() as pman:
-        proc = pman.run_async("exec sleep 100")
-
-        # Pretend that the process runs through 'sudo', and record the kill commands instead of
-        # running them with superuser privileges.
-        proc.sudo = True
-        monkeypatch.setattr(proc, "_get_descendants", _get_descendants)
-        monkeypatch.setattr(proc, "_run_kill_cmd", lambda cmd, **_kwargs: cmds.append(cmd))
-
-        try:
-            with pytest.raises(KeyboardInterrupt):
-                proc.close()
-
-            assert cmds == [f"kill -9 {proc.pid}"], f"Unexpected kill commands: {cmds}"
-        finally:
-            monkeypatch.undo()
-            proc.sudo = False
-            # Finish the interrupted 'close()'.
-            proc.close()
-
 @pytest.mark.parametrize("exc", (Error("Failed to get descendants"), KeyboardInterrupt()))
 def test_local_close_kill_no_descendants(monkeypatch: pytest.MonkeyPatch, exc: BaseException):
     """

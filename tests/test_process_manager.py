@@ -769,6 +769,33 @@ def test_close_intsh_interrupted_descendants(params: CommonTestParamsTypedDict,
         pman.run(f"kill -9 {pid}", intsh=False)
         raise
 
+def test_close_kill_sudo_hidden(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that closing a running process that runs through 'sudo' kills the command when the user
+    cannot see the processes of 'sudo', for example when '/proc' hides the processes of other users
+    ('hidepid').
+    """
+
+    pman = params["pman"]
+    if pman.is_superuser() or not pman.has_passwdless_sudo():
+        pytest.skip("A non-root user with passwordless 'sudo' is required")
+
+    # Pretend that the user sees no descendants, like with 'hidepid'.
+    monkeypatch.setattr(pman, "get_descendants", lambda *_args, **_kwargs: [])
+
+    for intsh in (True, False):
+        # '$$' is the PID of the shell that 'sudo' starts, and 'exec' replaces the shell with the
+        # command, so the command runs as a child of 'sudo'.
+        with pman.run_async("echo $$; exec sleep 100", su=True, intsh=intsh) as proc:
+            stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+            cmd_pid = int(stdout[0])
+
+        try:
+            _wait_dead(pman, cmd_pid)
+        except BaseException:
+            pman.run(f"kill -9 {cmd_pid}", su=True, intsh=False)
+            raise
+
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     """Test the 'newgrp' argument of the 'run_verify()' method."""
 

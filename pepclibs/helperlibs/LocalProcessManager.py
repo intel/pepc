@@ -260,16 +260,12 @@ class LocalProcess(_ProcessBase.ProcessBase):
             else:
                 # Signalling the process group would be a suicide. The process is a shell that
                 # runs 'sudo', and 'sudo' runs the command as its child, so kill the descendants
-                # of the process too, same as without 'sudo'.
-                descendants = []
-                try:
-                    descendants = self._get_descendants()
-                finally:
-                    pids = " ".join(str(pid) for pid in (self.pid, *descendants))
-                    cmd = f"kill -9 {pids}"
+                # of the process too, same as without 'sudo'. Find them with superuser
+                # privileges, because the user may not see the processes of 'sudo'.
+                cmd = self._format_kill_tree_cmd()
 
-                    self._dbg("LocalProcess._kill(): sudo: %s", cmd)
-                    self._run_kill_cmd(cmd, su=True)
+                self._dbg("LocalProcess._kill(): sudo: %s", cmd)
+                self._run_kill_cmd(cmd, su=True)
 
     def _wait_timeout(self, timeout: float) -> int | None:
         """

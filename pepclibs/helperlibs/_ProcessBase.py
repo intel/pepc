@@ -213,6 +213,25 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
                       self.pid, err.indent(2))
             return []
 
+    def _format_kill_tree_cmd(self) -> str:
+        """
+        Format a shell command that kills the process and all its descendants.
+
+        Returns:
+            The kill command.
+
+        Notes:
+            - The command finds the descendants itself, so run it with the privileges needed to see
+              them. For example, the user may not see the processes of other users when '/proc' is
+              mounted with 'hidepid'.
+        """
+
+        # Collect the PIDs one tree level at a time, for example "1234,1240,1250", then kill them
+        # all at once, because the children get a new parent once their parent exits.
+        return f"all={self.pid}; pids={self.pid}; " \
+               f"while pids=$(pgrep -d, -P \"$pids\"); do all=\"$all,$pids\"; done; " \
+               f"IFS=,; kill -9 $all"
+
     @abstractmethod
     def _kill(self):
         """
