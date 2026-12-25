@@ -1,4 +1,5 @@
 # vim: ts=4 sw=4 tw=100 et ai si
+# PYTHON_ARGCOMPLETE_OK
 #
 # Copyright (C) 2020-2026 Intel Corporation
 # SPDX-License-Identifier: BSD-3-Clause
