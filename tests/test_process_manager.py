@@ -625,6 +625,52 @@ def test_close_after_interrupt(params: CommonTestParamsTypedDict, monkeypatch: p
         pman.run(f"kill -9 {pid}", intsh=False)
         raise
 
+def test_close_intsh_after_interrupt(params: CommonTestParamsTypedDict,
+                                     monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that closing an interactive shell command again after an interrupted 'close()' kills the
+    command and its children.
+    """
+
+    def _run_kill_cmd(*_: Any, **__: Any) -> NoReturn:
+        """
+        Interrupt the kill command.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+
+        raise KeyboardInterrupt()
+
+    pman = params["pman"]
+    if not isinstance(pman, SSHProcessManager.SSHProcessManager):
+        pytest.skip("Only SSH process managers have an interactive shell")
+
+    proc = pman.run_async("sleep 100 & echo $!; wait", intsh=True)
+    pids = [proc.pid]
+
+    try:
+        # pylint: disable-next=protected-access
+        assert proc is pman._intsh, "The command does not run in the interactive shell"
+
+        stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+        pids.append(int(stdout[0]))
+
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(proc, "_run_kill_cmd", _run_kill_cmd)
+            with pytest.raises(KeyboardInterrupt):
+                proc.close()
+
+        # pylint: disable-next=protected-access
+        assert not pman._intsh, "Closing the process did not close the interactive shell"
+
+        proc.close()
+        for pid in pids:
+            _wait_dead(pman, pid)
+    except BaseException:
+        pman.run(f"kill -9 {' '.join(str(pid) for pid in pids)}", intsh=False)
+        raise
+
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     """Test the 'newgrp' argument of the 'run_verify()' method."""
 

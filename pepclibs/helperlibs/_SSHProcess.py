@@ -104,6 +104,9 @@ class SSHProcess(_ProcessBase.ProcessBase):
         # Whether the process was started with a 'sudo' prefix.
         self.sudo = False
 
+        # Whether '_kill()' finished killing the interactive shell command.
+        self._intsh_killed = False
+
         self._read_pid()
 
     def _reinit_marker(self):
@@ -124,6 +127,7 @@ class SSHProcess(_ProcessBase.ProcessBase):
 
         self._ll = ["", ""]
         self._lines_cnt = [0, 0]
+        self._intsh_killed = False
 
         self._read_pid()
 
@@ -137,7 +141,10 @@ class SSHProcess(_ProcessBase.ProcessBase):
             # shell.
             # pylint: disable=protected-access
             if self is not self.pman._intsh:
-                # The interactive shell is closed already.
+                # The interactive shell is closed already, but the command keeps running if it was
+                # not killed, because closing the shell does not kill it.
+                if self.exitcode is None and self.pid != -1 and not self._intsh_killed:
+                    self._kill()
                 return
 
             if self.exitcode is None:
@@ -206,6 +213,7 @@ class SSHProcess(_ProcessBase.ProcessBase):
 
                 self._dbg("SSHProcess._kill(): %s", cmd)
                 self._run_kill_cmd(cmd, su=self.sudo)
+                self._intsh_killed = True
         else:
             # Non-intsh process: kill the entire process group.
             cmd = f"pkill -9 -g $(ps -o pgid= -p {self.pid})"
