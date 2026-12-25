@@ -5,7 +5,12 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Tests for the 'ProcHelpers' module."""
+"""
+Tests for the 'ProcHelpers' module.
+
+The test commands run through '/bin/sh', which may be 'dash', not 'bash'. Refer to the
+'_ProcessManagerBase' module docstring for the pitfalls.
+"""
 
 from __future__ import annotations
 

@@ -5,7 +5,12 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Tests for detached processes started by the process manager 'run_detached()' method."""
+"""
+Tests for detached processes started by the process manager 'run_detached()' method.
+
+The test commands run through '/bin/sh', which may be 'dash', not 'bash'. Refer to the
+'_ProcessManagerBase' module docstring for the pitfalls.
+"""
 
 from __future__ import annotations
 

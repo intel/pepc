@@ -5,7 +5,12 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Tests for the 'LocalProcessManager' and 'SSHProcessManager' modules."""
+"""
+Tests for the 'LocalProcessManager' and 'SSHProcessManager' modules.
+
+The test commands run through '/bin/sh', which may be 'dash', not 'bash'. Refer to the
+'_ProcessManagerBase' module docstring for the pitfalls.
+"""
 
 from __future__ import annotations
 

@@ -8,6 +8,9 @@
 """
 Test that closing a 'LocalProcessManager' process reaps the process and closes its output pipes,
 unless the process keeps running.
+
+The test commands run through '/bin/sh', which may be 'dash', not 'bash'. Refer to the
+'_ProcessManagerBase' module docstring for the pitfalls.
 """
 
 from __future__ import annotations
