@@ -10,15 +10,19 @@
 
 from __future__ import annotations
 
+import io
 import re
 import typing
 
-from pepclibs.helperlibs import TestRunner
+import pytest
+
+from pepclibs.helperlibs import Logging, TestRunner
 from pepclibs.helperlibs.Exceptions import Error
 from pepctools import _Pepc
 from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Sequence
     from typing import Final
 
 # Path to the TPMI debugfs dump test data directory.
@@ -153,3 +157,40 @@ def test_no_color_after_force_color():
 
     assert not _ANSI_COLOR_REGEX.search(stdout + stderr), \
            "Expected no ANSI color codes in non-TTY output after a '--force-color' run"
+
+# The 'argv' of a program that runs another program with the arguments after '--', and the
+# expected log level, debug module names, and colors.
+_DOUBLE_DASH_CASES: Final[tuple[tuple[tuple[str, ...], int, set[str], bool], ...]] = (
+    (("tool", "--", "-q"), Logging.INFO, set(), False),
+    (("tool", "--", "-d"), Logging.INFO, set(), False),
+    (("tool", "--", "foo", "-q"), Logging.INFO, set(), False),
+    (("tool", "--", "--debug-modules", "foo"), Logging.INFO, set(), False),
+    (("tool", "--", "--debug-modules=foo"), Logging.INFO, set(), False),
+    (("tool", "--", "--force-color"), Logging.INFO, set(), False),
+    (("tool", "-q", "--", "-d"), Logging.WARNING, set(), False),
+    (("tool", "-d", "--debug-modules", "foo", "--", "-q"), Logging.DEBUG, {"foo"}, False),
+    (("tool", "--force-color", "--", "-d"), Logging.INFO, set(), True),
+)
+
+@pytest.mark.parametrize(("argv", "level", "modnames", "colored"), _DOUBLE_DASH_CASES)
+def test_double_dash(argv: Sequence[str], level: int, modnames: set[str], colored: bool):
+    """
+    Test that the logger ignores the options after '--'.
+
+    Args:
+        argv: The command-line arguments to configure the logger with.
+        level: The expected log level.
+        modnames: The expected debug module names.
+        colored: The expected colored output setting.
+    """
+
+    if colored:
+        pytest.importorskip("colorama", reason="'--force-color' requires 'colorama'")
+
+    log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.test_double_dash")
+    stream = io.StringIO()
+    log.configure(argv=argv, info_stream=stream, error_stream=stream)
+
+    assert log.level == level
+    assert log.debug_module_names == modnames
+    assert log.colored == colored

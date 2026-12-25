@@ -67,6 +67,23 @@ MAIN_LOGGER_NAME: Final = "main"
 # The default prefix for debug messages.
 _DEFAULT_DBG_PREFIX: Final = "[%(created)f] [%(asctime)s] [%(module)s,%(lineno)d]"
 
+def _get_own_args(argv: Sequence[str]) -> Sequence[str]:
+    """
+    Return the command-line arguments before the first '--'.
+
+    Args:
+        argv: The command-line arguments.
+
+    Returns:
+        The arguments before the first '--', or all arguments if there is no '--'.
+    """
+
+    # The arguments after '--' are not options of this program, for example they may be the
+    # arguments of a program that it runs.
+    if "--" in argv:
+        return argv[:argv.index("--")]
+    return argv
+
 def _parse_debug_modules(argv: Sequence[str]) -> set[str]:
     """
     Parse the '--debug-modules' option from 'argv' and return the module names as a set.
@@ -338,7 +355,7 @@ class Logger(logging.Logger):
             error_stream: The stream for messages of all levels except 'INFO'. Default is
                           'sys.stderr'.
             argv: Command-line arguments to check for flags like '-d', '-q', '--force-color'.
-                  Defaults to 'sys.argv' if not provided.
+                  Defaults to 'sys.argv' if not provided. The arguments after '--' are ignored.
 
         Returns:
             Logger: The configured logger instance.
@@ -347,6 +364,7 @@ class Logger(logging.Logger):
         if argv is None:
             argv = sys.argv
 
+        argv = _get_own_args(argv)
         self.debug_module_names = _parse_debug_modules(argv)
 
         if not prefix:
