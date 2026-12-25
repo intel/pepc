@@ -493,8 +493,8 @@ def _fail(*args: Any, **kwargs: Any):
     Raise a paramiko error, like a failed paramiko call.
 
     Args:
-        args: The positional arguments of the replaced paramiko method.
-        kwargs: The keyword arguments of the replaced paramiko method.
+        *args: The positional arguments of the replaced paramiko method.
+        **kwargs: The keyword arguments of the replaced paramiko method.
     """
 
     raise paramiko.SSHException("Fake failure")
