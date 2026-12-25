@@ -235,8 +235,13 @@ alias pepc="sudo PATH=$PATH VIRTUAL_ENV=$VENV $VENV_BIN/pepc"
 
 ### Tab Completions
 
-`pepc` supports tab completions. Add one of the following lines to `~/.bashrc`, depending on how
-`pepc` was installed.
+`pepc` supports tab completions through the `argcomplete` Python module. With the global
+`argcomplete` completion hook, tab completions work without configuration. The `python3-argcomplete`
+package of Fedora, Debian, and Ubuntu provides the hook. In an interactive `bash`, `complete -p -D`
+prints `-F _python_argcomplete_global` when the hook is active.
+
+Without the global hook, add one of the following lines to `~/.bashrc`, depending on how `pepc` was
+installed.
 
 ```shell
 # For pip installation (adjust path if you used a different location):
@@ -278,7 +283,7 @@ export PATH="$PATH:$VENV_BIN"
 # Sudo alias: pre-authorizes sudo credentials before invoking pepc.
 alias pepc='sudo -v && pepc'
 
-# Enable tab completion for pepc.
+# Enable tab completion for pepc. Not needed with the global 'argcomplete' hook.
 eval "$($VENV_BIN/register-python-argcomplete pepc)"
 
 # Enable man pages.
