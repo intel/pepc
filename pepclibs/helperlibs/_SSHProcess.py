@@ -104,7 +104,8 @@ class SSHProcess(_ProcessBase.ProcessBase):
         # Whether the process was started with a 'sudo' prefix.
         self.sudo = False
 
-        # Whether '_kill()' finished killing the interactive shell command.
+        # Whether '_kill()' tried to kill the interactive shell command, meaning that
+        # '_run_kill_cmd()' returned, even if the kill failed or did not finish.
         self._intsh_killed = False
 
         self._read_pid()
@@ -141,8 +142,8 @@ class SSHProcess(_ProcessBase.ProcessBase):
             # shell.
             # pylint: disable=protected-access
             if self is not self.pman._intsh:
-                # The interactive shell is closed already, but the command keeps running if it was
-                # not killed, because closing the shell does not kill it.
+                # The interactive shell is closed already, but closing the shell does not kill the
+                # command. Kill it unless '_kill()' already ran the kill command.
                 if self.exitcode is None and self.pid != -1 and not self._intsh_killed:
                     self._kill()
                 return
