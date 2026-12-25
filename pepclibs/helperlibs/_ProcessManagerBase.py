@@ -1788,7 +1788,7 @@ print(json.dumps(result))"""
             envar: The name of the environment variable to retrieve.
 
         Returns:
-            The value of the environment variable as a string, or None if the variable is not set.
+            The value of the environment variable, or None if the variable is not set or empty.
         """
 
         raise NotImplementedError("ProcessManagerBase.get_envar()")

@@ -833,7 +833,7 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
     def get_envar(self, envar: str) -> str | None:
         """Refer to 'ProcessManagerBase.get_envar()'."""
 
-        return os.environ.get(envar)
+        return os.environ.get(envar) or None
 
     def _get_children(self) -> dict[int, list[int]]:
         """

@@ -70,7 +70,7 @@ def get_params(hostspec: str, username: str) -> Generator[CommonTestParamsTypedD
         params = _TestCommon.build_params(pman)
         yield params
 
-def test_get_envar(params: CommonTestParamsTypedDict):
+def test_get_envar(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
     """Test the 'get_envar()' method."""
 
     pman = params["pman"]
@@ -82,6 +82,12 @@ def test_get_envar(params: CommonTestParamsTypedDict):
     name = "PEPC_TEST_UNSET_ENVAR"
     value = pman.get_envar(name)
     assert value is None, f"Variable '{name}' is set to {value!r}{pman.hostmsg}"
+
+    if not pman.is_remote:
+        # An empty variable is the same as an unset one.
+        monkeypatch.setenv(name, "")
+        value = pman.get_envar(name)
+        assert value is None, f"Got {value!r} for empty variable '{name}'"
 
 def _check_get_descendants(pman: ProcessManagerType) -> int:
     """
