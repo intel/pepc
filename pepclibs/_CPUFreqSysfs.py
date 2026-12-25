@@ -340,7 +340,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                          ftype: _SysfsFileType,
                          cpus: Sequence[int],
                          limit: bool = False) -> Generator[tuple[int, int], None, None]:
-        """Implement '_get_freq_sysfs()'. Arguments are the same."""
+        """Implement '_get_freq_sysfs()'. Arguments are the same as in '_get_freq_sysfs()'."""
 
         self._warn_no_ecores_bug()
 
@@ -539,7 +539,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                                         f"currently configured minimum frequency of {min_freq_str}")
 
     def __set_freq_sysfs(self, freq: int, ftype: _SysfsFileType, cpus: Sequence[int]):
-        """Implement '_set_freq_sysfs()'. Arguments are the same."""
+        """Implement '_set_freq_sysfs()'. Arguments are the same as in '_set_freq_sysfs()'."""
 
         self._warn_no_ecores_bug()
 
@@ -639,7 +639,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
     def __get_available_frequencies(self,
                                     cpus: Sequence[int]) -> \
                                                     Generator[tuple[int, list[int]], None, None]:
-        """Implement 'get_available_frequencies()'. Arguments are the same."""
+        """
+        Implement 'get_available_frequencies()'. Arguments are the same as in
+        'get_available_frequencies()'.
+        """
 
         fname = "scaling_available_frequencies"
         paths_iter = (self._get_policy_sysfs_path(cpu, fname) for cpu in cpus)
@@ -687,7 +690,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
     def __get_base_freq_intel_pstate(self,
                                      cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
-        """Implement '_get_base_freq_intel_pstate()'. Arguments are the same."""
+        """
+        Implement '_get_base_freq_intel_pstate()'. Arguments are the same as in
+        '_get_base_freq_intel_pstate()'.
+        """
 
         paths_iter = (self._get_policy_sysfs_path(cpu, "base_frequency") for cpu in cpus)
 
@@ -722,7 +728,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
     def __get_base_freq_bios_limit(self,
                                    cpus: Sequence[int]) -> Generator[tuple[int, int], None, None]:
-        """Implement '_get_base_freq_bios_limit()'. Arguments are the same."""
+        """
+        Implement '_get_base_freq_bios_limit()'. Arguments are the same as in
+        '_get_base_freq_bios_limit()'.
+        """
 
         paths_iter = (self._get_cpu_cpufreq_sysfs_dir(cpu) / "bios_limit" for cpu in cpus)
 
@@ -1063,7 +1072,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
                     self._sysfs_io.cache_remove(path)
 
     def __get_governor(self, cpus: Sequence[int]) -> Generator[tuple[int, str], None, None]:
-        """Implement 'get_governor()'. Arguments are the same."""
+        """Implement 'get_governor()'. Arguments are the same as in 'get_governor()'."""
 
         what = "CPU frequency governor"
 
@@ -1100,7 +1109,10 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
 
     def __get_available_governors(self, cpus: Sequence[int]) -> \
                                                     Generator[tuple[int, list[str]], None, None]:
-        """Implement 'get_available_governors()'. Arguments are the same."""
+        """
+        Implement 'get_available_governors()'. Arguments are the same as in
+        'get_available_governors()'.
+        """
 
         what = "available CPU frequency governors"
 
@@ -1138,7 +1150,7 @@ class CPUFreqSysfs(ClassHelpers.SimpleCloseContext):
             raise err.copy(cpu=cpu) from err
 
     def __set_governor(self, governor: str, cpus: Sequence[int]):
-        """Implement 'set_governor()'. Arguments are the same."""
+        """Implement 'set_governor()'. Arguments are the same as in 'set_governor()'."""
 
         what = "CPU frequency governor"
         paths_to_write = []
