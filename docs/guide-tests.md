@@ -255,7 +255,9 @@ branches.
   (`intel-innersource/applications.validation.server-powerlab.pepc`).
 
 The CI test run uses emulation datasets for the emulation-capable tests. It does not have access to
-real hardware. The no-emulation tests run on the CI machine as the local host.
+real hardware. The no-emulation tests run on the CI machine as the local host. Then the
+`test_process_manager.py`, `test_detached_process.py`, and `test_proc_helpers.py` tests run again
+with `-H 127.0.0.1`, over SSH to an `sshd` on the CI machine.
 
 ## No-Emulation Tests
 
