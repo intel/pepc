@@ -26,7 +26,7 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import subprocess
-    from typing import Any
+    from typing import Any, NoReturn
 
 # A 'Popen' object or a pipe that nobody closed causes a 'ResourceWarning' when it is freed.
 pytestmark = pytest.mark.filterwarnings("error::ResourceWarning",
@@ -101,7 +101,7 @@ def test_local_close_running():
                 if stream:
                     stream.close()
 
-def _wait_dead(pid: int):
+def _wait_dead(pid: int) -> None:
     """
     Wait for a process that is not a child of the test to exit or to become a zombie.
 
@@ -170,7 +170,7 @@ def test_local_close_kill_sudo_no_descendants(monkeypatch: pytest.MonkeyPatch):
     descendants is interrupted.
     """
 
-    def _get_descendants() -> list[int]:
+    def _get_descendants() -> NoReturn:
         """
         Fail like 'LocalProcess._get_descendants()' interrupted by Ctrl-C.
 
@@ -209,7 +209,7 @@ def test_local_close_kill_no_descendants(monkeypatch: pytest.MonkeyPatch, exc: B
     interrupted.
     """
 
-    def _get_descendants(*_args: Any, **_kwargs: Any) -> list[int]:
+    def _get_descendants(*_: Any, **__: Any) -> NoReturn:
         """
         Fail like 'get_descendants()' with 'exc'.
 

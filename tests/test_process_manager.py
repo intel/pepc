@@ -45,7 +45,7 @@ from tests import _TestCommon
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
-    from typing import Any, Final
+    from typing import Any, Final, NoReturn
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
     from tests._TestCommon import CommonTestParamsTypedDict
@@ -179,7 +179,7 @@ def test_get_descendants_proc_stat_errors(monkeypatch: pytest.MonkeyPatch, errno
     fails on other errors reading '/proc/<pid>/stat'.
     """
 
-    def _read_bytes(_self: Path) -> bytes:
+    def _read_bytes(_: Path) -> NoReturn:
         """
         Fail like reading '/proc/<pid>/stat' with 'errno_val'.
 
@@ -510,7 +510,7 @@ def test_run_bad_env(params: CommonTestParamsTypedDict):
     finally:
         pman.rmtree(tmpdir)
 
-def _wait_dead(pman: ProcessManagerType, pid: int):
+def _wait_dead(pman: ProcessManagerType, pid: int) -> None:
     """
     Wait for a process to exit or to become a zombie.
 
