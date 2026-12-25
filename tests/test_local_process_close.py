@@ -12,17 +12,21 @@ unless the process keeps running.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import time
 import typing
+from pathlib import Path
 
 import pytest
 
 from pepclibs.helperlibs import LocalProcessManager
+from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import subprocess
+    from typing import Any
 
 # A 'Popen' object or a pipe that nobody closed causes a 'ResourceWarning' when it is freed.
 pytestmark = pytest.mark.filterwarnings("error::ResourceWarning",
@@ -97,14 +101,93 @@ def test_local_close_running():
                 if stream:
                     stream.close()
 
+def _wait_dead(pid: int):
+    """
+    Wait for a process that is not a child of the test to exit or to become a zombie.
+
+    Args:
+        pid: The PID of the process.
+    """
+
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_bytes()
+        except (FileNotFoundError, ProcessLookupError):
+            return
+
+        # The process state follows the command name, for example 'Z' in '1250 (sleep) Z 1 ...'.
+        if stat.rsplit(b")", 1)[-1].split()[0] == b"Z":
+            return
+
+        assert time.monotonic() < deadline, f"PID {pid} did not exit"
+        time.sleep(0.01)
+
+def test_local_close_kill_descendants():
+    """Test that closing a running process kills its descendants, and closes its pipes."""
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        with pman.run_async("sh -c 'sleep 100 & echo $!; wait' & wait") as proc:
+            pobj = proc.pobj
+
+            stdout, _, _ = proc.wait(timeout=10, lines=(1, 0), join=False)
+            grandchild_pid = int(stdout[0])
+
+        try:
+            assert pobj.returncode == -signal.SIGKILL, "The killed process was not reaped"
+            _wait_dead(grandchild_pid)
+            assert pobj.stdout and pobj.stdout.closed, "The stdout pipe is open"
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(grandchild_pid, signal.SIGKILL)
+
+@pytest.mark.parametrize("exc", (Error("Failed to get descendants"), KeyboardInterrupt()))
+def test_local_close_kill_no_descendants(monkeypatch: pytest.MonkeyPatch, exc: BaseException):
+    """
+    Test that closing a running process kills it when getting its descendants fails or is
+    interrupted.
+    """
+
+    def _get_descendants(*_args: Any, **_kwargs: Any) -> list[int]:
+        """
+        Fail like 'get_descendants()' with 'exc'.
+
+        Raises:
+            BaseException: Always.
+        """
+
+        raise exc
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        proc = pman.run_async("exec sleep 100")
+        pobj = proc.pobj
+        monkeypatch.setattr(pman, "get_descendants", _get_descendants)
+
+        try:
+            if isinstance(exc, KeyboardInterrupt):
+                ctx: contextlib.AbstractContextManager = pytest.raises(KeyboardInterrupt)
+            else:
+                ctx = contextlib.nullcontext()
+            with ctx:
+                proc.close()
+
+            assert pobj.wait(timeout=10) == -signal.SIGKILL, "The process was not killed"
+        finally:
+            monkeypatch.undo()
+            if isinstance(exc, KeyboardInterrupt):
+                # Finish the interrupted 'close()'.
+                proc.close()
+
 def test_local_close_child_holds_pipes():
     """
-    Test that closing a process does not close its output pipes while a child of the process keeps
-    them open and a stream fetcher thread reads them.
+    Test that closing a process does not close its output pipes while a detached child of the
+    process keeps them open and a stream fetcher thread reads them.
     """
 
     with LocalProcessManager.LocalProcessManager() as pman:
-        proc = pman.run_async("sleep 100 & echo $!; exec sleep 100")
+        # The subshell exits right away, so the child gets a new parent and is no longer a
+        # descendant of the process.
+        proc = pman.run_async("(sleep 100 & echo $!); exec sleep 100")
         pobj = proc.pobj
 
         stdout, _, _ = proc.wait(timeout=10, lines=(1, 0), join=False)

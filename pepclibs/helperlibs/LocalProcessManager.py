@@ -220,12 +220,34 @@ class LocalProcess(_ProcessBase.ProcessBase):
                     self._dbg("LocalProcess._kill(): Failed to kill process group of PID %d: %s",
                               self.pid, err)
             else:
-                self._dbg("LocalProcess._kill(): Killing PID %d", self.pid)
-
+                # The process is a shell, which may run the command as a child instead of
+                # replacing itself with the command. For example, 'dash' does this. So kill the
+                # descendants of the process too. Get them before killing the process, because
+                # its children get a new parent once it exits.
+                #
+                # Kill the process before the descendants, so that the shell does not start the
+                # next command of a command list when a descendant exits. Kill the process also
+                # when getting the descendants fails or is interrupted, for example by Ctrl-C.
+                descendants: list[int] = []
                 try:
-                    self.pobj.kill()
-                except OSError as err:
-                    self._dbg("LocalProcess._kill(): Failed to kill PID %d: %s", self.pid, err)
+                    descendants = self.pman.get_descendants([self.pid])
+                except Error as err:
+                    self._dbg("LocalProcess._kill(): Failed to get descendants of PID %d:\n%s",
+                              self.pid, err.indent(2))
+                finally:
+                    self._dbg("LocalProcess._kill(): Killing PID %d and its descendants %s",
+                              self.pid, descendants)
+
+                    try:
+                        self.pobj.kill()
+                    except OSError as err:
+                        self._dbg("LocalProcess._kill(): Failed to kill PID %d: %s", self.pid, err)
+
+                    for pid in descendants:
+                        try:
+                            os.kill(pid, signal.SIGKILL)
+                        except OSError as err:
+                            self._dbg("LocalProcess._kill(): Failed to kill PID %d: %s", pid, err)
         else:
             # The process runs as root and no permission to signal it directly. Run an external
             # command with superuser privileges to kill the process.
