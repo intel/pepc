@@ -113,38 +113,32 @@ def bind_pid(pid: int, cpus: Iterable[int], pman: ProcessManagerType | None = No
         except Error as err:
             raise err.wrap(f"Failed to bind PID {pid} to CPUs {cpus_str}") from err
 
-def _get_procs_info(pman: ProcessManagerType) -> tuple[dict[int, str], dict[int, list[int]]]:
+def _get_procs_states(pman: ProcessManagerType) -> dict[int, str]:
     """
-    Get the states and the children of all processes.
+    Get the states of all processes.
 
     Args:
         pman: The process manager to use for running 'ps'.
 
     Returns:
-        A tuple of 2 dictionaries.
-          - Process states: maps PIDs to the single letter indicating the process state (e.g.,
-            'R', 'S', 'Z').
-          - Process children: maps PIDs to the list of PIDs of the direct children.
+        A dictionary mapping PIDs to the single letter indicating the process state (e.g., 'R',
+        'S', 'Z').
     """
 
-    cmd = "ps -e -o pid=,ppid=,stat="
+    cmd = "ps -e -o pid=,stat="
     lines, _ = pman.run_verify(cmd, join=False)
 
     states: dict[int, str] = {}
-    children: dict[int, list[int]] = {}
 
     for line in lines:
         split = line.split()
-        if len(split) != 3 or not Trivial.is_int(split[0]) or not Trivial.is_int(split[1]) or \
-           not split[2][0].isalpha():
+        if len(split) != 2 or not Trivial.is_int(split[0]) or not split[1][0].isalpha():
             raise Error(f"Unexpected output of the '{cmd}' command{pman.hostmsg}: "
                         f"'{line.strip()}'")
 
-        pid, ppid = int(split[0]), int(split[1])
-        states[pid] = split[2][0]
-        children.setdefault(ppid, []).append(pid)
+        states[int(split[0])] = split[1][0]
 
-    return states, children
+    return states
 
 def _filter_pids(pids: Iterable[int],
                  pman: ProcessManagerType,
@@ -166,21 +160,11 @@ def _filter_pids(pids: Iterable[int],
     if not pids_list:
         return []
 
-    states, children = _get_procs_info(pman)
-
     if include_children:
-        # Walk the process tree and append all descendants of every PID.
-        seen: set[int] = set(pids_list)
-        queue: list[int] = list(pids_list)
+        # Get the descendants before the states, so that the states include them.
+        pids_list += pman.get_descendants(pids_list)
 
-        while queue:
-            pid = queue.pop()
-            for child in children.get(pid, ()):
-                if child in seen:
-                    continue
-                seen.add(child)
-                queue.append(child)
-                pids_list.append(child)
+    states = _get_procs_states(pman)
 
     # Drop exited and zombie processes.
     return [pid for pid in pids_list if states.get(pid, "Z") != "Z"]
