@@ -1656,11 +1656,7 @@ except OSError as err:
     def get_envar(self, envar: str) -> str | None:
         """Refer to 'ProcessManagerBase.get_envar()'."""
 
-        try:
-            stdout, _ = self.run_verify(f"echo ${envar}")
-        except ErrorNotFound:
-            # See commentaries in '_shell_test_cmdl()', this is a similar case.
-            stdout, _ = self.run_verify(f"sh -c -l \"echo ${envar}\"")
+        stdout, _ = self.run_verify(f"echo ${envar}")
 
         result = stdout.strip()
         if result:
