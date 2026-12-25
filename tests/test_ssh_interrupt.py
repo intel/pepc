@@ -26,7 +26,7 @@ from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 from tests import _TestFakeSSHServer
 
 if typing.TYPE_CHECKING:
-    from typing import Any, Callable
+    from typing import Any, Callable, NoReturn
 
     from pepclibs.helperlibs import SSHProcessManager
 
@@ -565,3 +565,35 @@ def test_ssh_interrupt_sftp_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPa
                 pman.read_file("/hello")
 
         assert chans, "Closing the channel of the failed SFTP session was not interrupted"
+
+def test_ssh_interrupt_intsh_kill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that closing an interactive shell command again after a Ctrl-C in the kill command of
+    'close()' runs the kill command again.
+    """
+
+    def _run_kill_cmd(*_: Any, **__: Any) -> NoReturn:
+        """
+        Interrupt the kill command.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+
+        raise KeyboardInterrupt()
+
+    with _TestFakeSSHServer.FakeSSHServer(intsh=True) as server, \
+         _TestFakeSSHServer.get_ssh_pman(server, tmp_path) as pman:
+        proc = pman.run_async("sleep 100", intsh=True)
+
+        with monkeypatch.context() as mpatch:
+            mpatch.setattr(proc, "_run_kill_cmd", _run_kill_cmd)
+            with pytest.raises(KeyboardInterrupt):
+                proc.close()
+
+        ncmds = len(server.exec_cmds)
+        proc.close()
+
+        cmds = server.exec_cmds[ncmds:]
+        assert any(f"kill -9 {proc.pid}" in cmd for cmd in cmds), \
+               "No kill command, the commands were:\n" + "\n".join(cmds)
