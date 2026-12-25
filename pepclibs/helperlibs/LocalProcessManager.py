@@ -803,6 +803,45 @@ class LocalProcessManager(_ProcessManagerBase.ProcessManagerBase):
 
         return os.environ.get(envar)
 
+    def _get_children(self) -> dict[int, list[int]]:
+        """
+        Refer to 'ProcessManagerBase._get_children()'. Read '/proc' instead of running 'ps', so
+        that the method does not start processes.
+        """
+
+        try:
+            names = os.listdir("/proc")
+        except OSError as err:
+            msg = Error(str(err)).indent(2)
+            raise Error(f"Failed to list the processes in '/proc':\n{msg}") from err
+
+        children: dict[int, list[int]] = {}
+        for name in names:
+            if not name.isdigit():
+                continue
+
+            path = Path("/proc") / name / "stat"
+            try:
+                stat = path.read_bytes()
+            except (FileNotFoundError, ProcessLookupError):
+                # The process exited.
+                continue
+            except PermissionError:
+                # The process is hidden, for example by the 'hidepid' option of '/proc'.
+                continue
+            except OSError as err:
+                msg = Error(str(err)).indent(2)
+                raise Error(f"Failed to read '{path}':\n{msg}") from err
+
+            # The command name may contain spaces and parentheses, so find the fields after the last
+            # ')'. For example, the parent PID of '1240 (sleep) S 1234 ...' is 1234.
+            fields = stat.rsplit(b")", 1)[-1].split()
+            if len(fields) < 2 or not fields[1].isdigit():
+                raise Error(f"Unexpected contents of '{path}': {stat[:200]!r}")
+            children.setdefault(int(fields[1]), []).append(int(name))
+
+        return children
+
     def which(self, program: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.which()'."""
 

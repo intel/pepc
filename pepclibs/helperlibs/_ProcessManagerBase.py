@@ -1784,6 +1784,28 @@ print(json.dumps(result))"""
 
         raise NotImplementedError("ProcessManagerBase.get_envar()")
 
+    def _get_children(self) -> dict[int, list[int]]:
+        """
+        Return the direct children of all processes.
+
+        Returns:
+            A dictionary mapping PIDs to the PIDs of their direct children, for example:
+              1234: [1240, 1241]
+        """
+
+        cmd = "ps -e -o pid=,ppid="
+        lines, _ = self.run_verify(cmd, join=False, env={"LC_ALL": "C"})
+
+        children: dict[int, list[int]] = {}
+        for line in lines:
+            split = line.split()
+            if len(split) != 2 or not Trivial.is_int(split[0]) or not Trivial.is_int(split[1]):
+                raise Error(f"Unexpected output of the '{cmd}' command{self.hostmsg}: "
+                            f"'{line.strip()}'")
+            children.setdefault(int(split[1]), []).append(int(split[0]))
+
+        return children
+
     def get_descendants(self, pids: Iterable[int]) -> list[int]:
         """
         Return the PIDs of all descendants of processes: children, grandchildren, and so on.
@@ -1797,18 +1819,7 @@ print(json.dumps(result))"""
             descendants.
         """
 
-        cmd = "ps -e -o pid=,ppid="
-        lines, _ = self.run_verify(cmd, join=False, env={"LC_ALL": "C"})
-
-        # Map PIDs to the PIDs of their direct children, for example:
-        #   1234: [1240, 1241]
-        children: dict[int, list[int]] = {}
-        for line in lines:
-            split = line.split()
-            if len(split) != 2 or not Trivial.is_int(split[0]) or not Trivial.is_int(split[1]):
-                raise Error(f"Unexpected output of the '{cmd}' command{self.hostmsg}: "
-                            f"'{line.strip()}'")
-            children.setdefault(int(split[1]), []).append(int(split[0]))
+        children = self._get_children()
 
         seen: set[int] = set(pids)
         queue = collections.deque(seen)

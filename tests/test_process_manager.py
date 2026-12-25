@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import errno
+import functools
 import io
 import logging
 import os
@@ -22,7 +24,12 @@ from types import MappingProxyType
 
 import pytest
 
-from pepclibs.helperlibs import LocalProcessManager, SSHProcessManager, Trivial
+from pepclibs.helperlibs import (
+    LocalProcessManager,
+    SSHProcessManager,
+    Trivial,
+    _ProcessManagerBase,
+)
 from pepclibs.helperlibs.Exceptions import (
     Error,
     ErrorBadFormat,
@@ -73,10 +80,16 @@ def test_get_envar(params: CommonTestParamsTypedDict):
     assert shell is not None
     assert isinstance(shell, str)
 
-def test_get_descendants(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
-    """Test the 'get_descendants()' method."""
+def _check_get_descendants(pman: ProcessManagerType) -> int:
+    """
+    Check 'get_descendants()' on a process tree and on a non-existing process.
 
-    pman = params["pman"]
+    Args:
+        pman: The process manager to check.
+
+    Returns:
+        A PID of a non-existing process.
+    """
 
     # Start a child, and a shell child that starts a grandchild. Print their PIDs, for example:
     #   child 1240
@@ -110,9 +123,81 @@ def test_get_descendants(params: CommonTestParamsTypedDict, monkeypatch: pytest.
     pid_max = Trivial.str_to_int(pman.read_file("/proc/sys/kernel/pid_max").strip())
     assert pman.get_descendants([pid_max]) == [], "A non-existing process has descendants"
 
+    return pid_max
+
+def test_get_descendants(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
+    """Test the 'get_descendants()' method."""
+
+    pman = params["pman"]
+    _check_get_descendants(pman)
+
+    # The local process manager reads the process tree from '/proc'. Check the 'ps' based reader of
+    # the base class too.
+    assert isinstance(pman, _ProcessManagerBase.ProcessManagerBase)
+    # pylint: disable-next=protected-access
+    get_children = functools.partial(_ProcessManagerBase.ProcessManagerBase._get_children, pman)
+    monkeypatch.setattr(pman, "_get_children", get_children)
+    pid_max = _check_get_descendants(pman)
+
     monkeypatch.setattr(pman, "run_verify", lambda *_args, **_kwargs: (["garbage"], ""))
     with pytest.raises(Error):
         pman.get_descendants([pid_max])
+
+def test_get_descendants_proc_comm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that the local 'get_descendants()' does not start processes, and finds a child, whose
+    command name looks like the fields of '/proc/<pid>/stat'.
+    """
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        sleep_path = tmp_path / "x) S 1 (y"
+        sleep_path.symlink_to(pman.which("sleep"))
+
+        cmd = f"{shlex.quote(str(sleep_path))} 100 & echo $!; wait"
+        with pman.run_async(cmd, newgrp=True) as proc:
+            stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+            child_pid = int(stdout[0])
+
+            monkeypatch.setattr(pman, "_run_async", lambda *_args, **_kwargs: pytest.fail())
+            descendants = pman.get_descendants([proc.pid])
+            assert child_pid in descendants, \
+                   f"Child PID {child_pid} not found, got {descendants}"
+
+@pytest.mark.parametrize("contents", (b"garbage", b"1240 (sleep) S abc 0"))
+def test_get_descendants_bad_proc_stat(monkeypatch: pytest.MonkeyPatch, contents: bytes):
+    """Test that the local 'get_descendants()' rejects bad '/proc/<pid>/stat' contents."""
+
+    monkeypatch.setattr(Path, "read_bytes", lambda _self: contents)
+
+    with LocalProcessManager.LocalProcessManager() as pman, pytest.raises(Error):
+        pman.get_descendants([1])
+
+@pytest.mark.parametrize("errno_val", (errno.ENOENT, errno.ESRCH, errno.EACCES, errno.EIO))
+def test_get_descendants_proc_stat_errors(monkeypatch: pytest.MonkeyPatch, errno_val: int):
+    """
+    Test that the local 'get_descendants()' skips the processes that exited or are hidden, and
+    fails on other errors reading '/proc/<pid>/stat'.
+    """
+
+    def _read_bytes(_self: Path) -> bytes:
+        """
+        Fail like reading '/proc/<pid>/stat' with 'errno_val'.
+
+        Raises:
+            OSError: Always.
+        """
+
+        raise OSError(errno_val, os.strerror(errno_val))
+
+    monkeypatch.setattr(Path, "read_bytes", _read_bytes)
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        if errno_val == errno.EIO:
+            with pytest.raises(Error):
+                pman.get_descendants([1])
+        else:
+            descendants = pman.get_descendants([1])
+            assert not descendants, f"Unreadable processes have descendants: {descendants}"
 
 def test_which(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
     """Test the 'which()' method."""
