@@ -22,6 +22,7 @@ from pepctools import (
     _MakeARelease,
     _MakeStandalone,
     _MSRIOScope,
+    _TestInContainer,
     _TPMISpecFilesGenerator,
 )
 
@@ -31,7 +32,7 @@ if typing.TYPE_CHECKING:
 
 # The tool modules that use the shared "main.pepc" logger.
 _TOOL_MODULES: Final = (_EmulDataGen, _MakeARelease, _MakeStandalone, _MSRIOScope,
-                        _TPMISpecFilesGenerator)
+                        _TestInContainer, _TPMISpecFilesGenerator)
 
 @pytest.mark.parametrize("module", _TOOL_MODULES, ids=lambda module: module.__name__)
 def test_import_keeps_logger(module: ModuleType, monkeypatch: pytest.MonkeyPatch):

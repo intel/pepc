@@ -25,6 +25,7 @@ Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
     - [All Emulation Datasets](#all-emulation-datasets)
     - [Specific Emulation Dataset](#specific-emulation-dataset)
     - [Against a Local Host](#against-a-local-host)
+    - [In a Container](#in-a-container)
     - [Against a Remote Host](#against-a-remote-host)
     - [Testing the Sudo Code Paths](#testing-the-sudo-code-paths)
     - [Combining a Real Host and Emulation](#combining-a-real-host-and-emulation)
@@ -145,6 +146,27 @@ permissions.
 
 Do not use `-n` for parallel execution against a real host, as tests will interfere with each
 other by modifying shared system state.
+
+### In a Container
+
+`pepc` runs commands through `/bin/sh`, which is `dash` on some Linux distributions, such as
+Ubuntu, and `bash` on others. The two shells differ in ways that matter for `pepc`. The
+`tools/test-in-container` tool runs the tests with `dash` on any host, in a `podman` container with
+Ubuntu 24.04. Inside the container, the tests run as a non-root user with passwordless sudo, and an
+`sshd` serves SSH tests on `127.0.0.1`, so the sudo and SSH code paths also run with `dash`. The
+container is removed after the run.
+
+```shell
+# The default tests, then the process tests over SSH to 127.0.0.1.
+tools/test-in-container
+
+# Only the given pytest arguments.
+tools/test-in-container -- -H 127.0.0.1 tests/test_proc_helpers.py
+```
+
+The tool copies its source tree into the container, including uncommitted changes. It installs the
+packages with `apt-get` on every run, so it needs network access. The `--image` option selects
+another Debian-based image.
 
 ### Against a Remote Host
 

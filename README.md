@@ -84,6 +84,8 @@ must be run from the repository.
 - `tools/make-standalone`: Packages `pepc` and its dependencies into a single standalone executable.
 - `tools/tpmi-spec-files-generator`: Generates `pepc` TPMI spec files from Intel TPMI XML files.
 - `tools/make-a-release`: Prepares a new `pepc` release (changelog, version bump, commit, tag).
+- `tools/test-in-container`: Runs the `pepc` tests with `dash` as `/bin/sh` in a `podman`
+  container. See [Tests Guide](docs/guide-tests.md#in-a-container).
 
 ## Contributing
 

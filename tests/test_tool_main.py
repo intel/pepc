@@ -23,6 +23,7 @@ from pepctools import (
     _MakeStandalone,
     _MSRIOScope,
     _Pepc,
+    _TestInContainer,
     _TPMISpecFilesGenerator,
 )
 
@@ -32,7 +33,7 @@ if typing.TYPE_CHECKING:
 
 # The tool modules with a 'main()' function.
 _TOOL_MODULES: Final = (_EmulDataGen, _MakeARelease, _MakeStandalone, _MSRIOScope, _Pepc,
-                        _TPMISpecFilesGenerator, InstallPepc)
+                        _TestInContainer, _TPMISpecFilesGenerator, InstallPepc)
 
 @pytest.mark.parametrize("module", _TOOL_MODULES, ids=lambda module: module.__name__)
 def test_logger_configure_error(module: ModuleType,
