@@ -358,7 +358,11 @@ class ArgsParser(argparse.ArgumentParser):
     def __init__(self, *args: Any, **kwargs: Any):
         """
         Initialize the parser with standard options. Arguments are the same as in
-        'ArgumentParser.__init__()'.
+        'ArgumentParser.__init__()', plus the 'ver' keyword argument.
+
+        The 'ver' argument is the version to print for the '--version' option. Without 'ver', or
+        with an empty 'ver', there is no '--version' option. The 'add_help' argument is ignored,
+        because the parser always adds its own '-h' option.
         """
 
         if "ver" in kwargs:
