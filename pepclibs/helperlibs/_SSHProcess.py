@@ -190,14 +190,28 @@ class SSHProcess(_ProcessBase.ProcessBase):
             return
 
         if self._marker:
-            # Intsh process: kill only the command PID, not the interactive shell.
-            cmd = f"kill -9 {self.pid}"
+            # Intsh process: kill the command PID, not the interactive shell. The command PID is a
+            # shell, which may run the command as a child instead of replacing itself with the
+            # command. For example, 'dash' does this. So kill the descendants of the command PID
+            # too.
+            #
+            # Get them before the kill, because the children get a new parent once the shell
+            # exits, and kill the command PID also when getting them is interrupted.
+            descendants: list[int] = []
+            try:
+                descendants = self._get_descendants()
+            finally:
+                pids = " ".join(str(pid) for pid in (self.pid, *descendants))
+                cmd = f"kill -9 {pids}"
+
+                self._dbg("SSHProcess._kill(): %s", cmd)
+                self._run_kill_cmd(cmd, su=self.sudo)
         else:
             # Non-intsh process: kill the entire process group.
             cmd = f"pkill -9 -g $(ps -o pgid= -p {self.pid})"
 
-        self._dbg("SSHProcess._kill(): %s", cmd)
-        self._run_kill_cmd(cmd, su=self.sudo)
+            self._dbg("SSHProcess._kill(): %s", cmd)
+            self._run_kill_cmd(cmd, su=self.sudo)
 
     def _check_stdin_supported(self):
         """

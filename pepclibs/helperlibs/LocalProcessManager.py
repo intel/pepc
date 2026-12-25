@@ -205,22 +205,6 @@ class LocalProcess(_ProcessBase.ProcessBase):
 
         raise Error(f"Received 'EAGAIN' error {retries} times")
 
-    def _get_descendants(self) -> list[int]:
-        """
-        Return the PIDs of the descendants of the process.
-
-        Returns:
-            The PIDs of the descendants, parents before their children, or an empty list if getting
-            them fails.
-        """
-
-        try:
-            return self.pman.get_descendants([self.pid])
-        except Error as err:
-            self._dbg("LocalProcess._get_descendants(): Failed to get descendants of PID %d:\n%s",
-                      self.pid, err.indent(2))
-            return []
-
     def _kill(self):
         """Refer to 'ProcessBase._kill()'."""
 

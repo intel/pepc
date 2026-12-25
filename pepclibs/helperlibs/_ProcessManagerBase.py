@@ -1793,8 +1793,10 @@ print(json.dumps(result))"""
               1234: [1240, 1241]
         """
 
+        # Do not use the interactive shell, so that the method does not start one, and does not warn
+        # when it is busy.
         cmd = "ps -e -o pid=,ppid="
-        lines, _ = self.run_verify(cmd, join=False, env={"LC_ALL": "C"})
+        lines, _ = self.run_verify(cmd, join=False, intsh=False, env={"LC_ALL": "C"})
 
         children: dict[int, list[int]] = {}
         for line in lines:

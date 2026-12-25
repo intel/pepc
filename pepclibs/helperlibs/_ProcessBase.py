@@ -189,6 +189,22 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         unref_attrs = ("pman", "pobj", "_streams", "_stdin", "_threads")
         ClassHelpers.close(self, unref_attrs=unref_attrs)
 
+    def _get_descendants(self) -> list[int]:
+        """
+        Return the PIDs of the descendants of the process.
+
+        Returns:
+            The PIDs of the descendants, parents before their children, or an empty list if getting
+            them fails.
+        """
+
+        try:
+            return self.pman.get_descendants([self.pid])
+        except Error as err:
+            self._dbg("ProcessBase._get_descendants(): Failed to get descendants of PID %d:\n%s",
+                      self.pid, err.indent(2))
+            return []
+
     @abstractmethod
     def _kill(self):
         """

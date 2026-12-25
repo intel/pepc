@@ -510,6 +510,59 @@ def test_run_bad_env(params: CommonTestParamsTypedDict):
     finally:
         pman.rmtree(tmpdir)
 
+def _wait_dead(pman: ProcessManagerType, pid: int):
+    """
+    Wait for a process to exit or to become a zombie.
+
+    Args:
+        pman: The process manager of the host the process runs on.
+        pid: The PID of the process.
+    """
+
+    deadline = time.monotonic() + _TIMEOUT
+    while True:
+        stdout, _, exitcode = pman.run(f"cat /proc/{pid}/stat", timeout=_TIMEOUT, intsh=False)
+        if exitcode != 0:
+            return
+
+        # The process state follows the command name, for example 'Z' in '1250 (sleep) Z 1 ...'.
+        assert isinstance(stdout, str)
+        if stdout.rsplit(")", 1)[-1].split()[0] == "Z":
+            return
+
+        assert time.monotonic() < deadline, f"PID {pid} did not exit{pman.hostmsg}"
+        time.sleep(0.1)
+
+def test_close_kill_descendants(params: CommonTestParamsTypedDict):
+    """
+    Test that closing a running process kills its children, also in the interactive shell, and
+    starts no interactive shell.
+    """
+
+    pman = params["pman"]
+
+    for intsh in (True, False):
+        proc = pman.run_async("sleep 100 & echo $!; wait", intsh=intsh)
+        try:
+            stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(1, 0), join=False)
+            child_pid = int(stdout[0])
+        except BaseException:
+            proc.close()
+            raise
+
+        proc.close()
+
+        if intsh and isinstance(pman, SSHProcessManager.SSHProcessManager):
+            # Closing a running interactive shell command closes the interactive shell.
+            # pylint: disable-next=protected-access
+            assert not pman._intsh, "Closing the process started an interactive shell"
+
+        try:
+            _wait_dead(pman, child_pid)
+        except BaseException:
+            pman.run(f"kill -9 {child_pid}", intsh=False)
+            raise
+
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     """Test the 'newgrp' argument of the 'run_verify()' method."""
 
