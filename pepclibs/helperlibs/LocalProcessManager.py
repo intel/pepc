@@ -147,7 +147,7 @@ class LocalProcess(_ProcessBase.ProcessBase):
     @staticmethod
     def _close_pobj(pobj: subprocess.Popen,
                     threads: list[threading.Thread],
-                    kill_on_close: bool):
+                    kill_on_close: bool) -> None:
         """
         Reap a process and close its output pipes, unless the process keeps running.
 
