@@ -140,6 +140,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
         # Whether all the stream fetcher threads were started.
         self._threads_started = False
 
+        # Whether 'close()' finished.
+        self._closed = False
+
     def _reinit(self, cmd: str, real_cmd: str):
         """
         Reinitialize the process object for a new command execution.
@@ -173,6 +176,9 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         self._dbg("ProcessBase.close()")
 
+        if self._closed:
+            return
+
         if hasattr(self, "_threads_exit"):
             # Make sure the threads exit before killing the process.
             self._threads_exit = True
@@ -188,6 +194,8 @@ class ProcessBase(ClassHelpers.SimpleCloseContext):
 
         unref_attrs = ("pman", "pobj", "_streams", "_stdin", "_threads")
         ClassHelpers.close(self, unref_attrs=unref_attrs)
+
+        self._closed = True
 
     def _get_descendants(self) -> list[int]:
         """

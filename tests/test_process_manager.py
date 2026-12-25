@@ -563,6 +563,54 @@ def test_close_kill_descendants(params: CommonTestParamsTypedDict):
             pman.run(f"kill -9 {child_pid}", intsh=False)
             raise
 
+def test_close_twice(params: CommonTestParamsTypedDict):
+    """Test that closing a running process twice kills it and does not fail."""
+
+    pman = params["pman"]
+
+    for intsh in (True, False):
+        proc = pman.run_async("exec sleep 100", intsh=intsh)
+        pid = proc.pid
+
+        proc.close()
+        proc.close()
+
+        try:
+            _wait_dead(pman, pid)
+        except BaseException:
+            pman.run(f"kill -9 {pid}", intsh=False)
+            raise
+
+def test_close_after_interrupt(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
+    """Test that closing a process again after an interrupted 'close()' kills the process."""
+
+    def _kill() -> NoReturn:
+        """
+        Interrupt the kill.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+
+        raise KeyboardInterrupt()
+
+    pman = params["pman"]
+
+    proc = pman.run_async("exec sleep 100", intsh=False)
+    pid = proc.pid
+
+    try:
+        monkeypatch.setattr(proc, "_kill", _kill)
+        with pytest.raises(KeyboardInterrupt):
+            proc.close()
+        monkeypatch.undo()
+
+        proc.close()
+        _wait_dead(pman, pid)
+    except BaseException:
+        pman.run(f"kill -9 {pid}", intsh=False)
+        raise
+
 def test_run_verify_newgrp(params: CommonTestParamsTypedDict):
     """Test the 'newgrp' argument of the 'run_verify()' method."""
 
