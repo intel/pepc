@@ -113,12 +113,13 @@ def bind_pid(pid: int, cpus: Iterable[int], pman: ProcessManagerType | None = No
         except Error as err:
             raise err.wrap(f"Failed to bind PID {pid} to CPUs {cpus_str}") from err
 
-def _get_procs_states(pman: ProcessManagerType) -> dict[int, str]:
+def _get_procs_states(pman: ProcessManagerType, su: bool = False) -> dict[int, str]:
     """
     Get the states of all processes.
 
     Args:
         pman: The process manager to use for running 'ps'.
+        su: If 'True', run 'ps' with superuser privileges.
 
     Returns:
         A dictionary mapping PIDs to the single letter indicating the process state (e.g., 'R',
@@ -126,7 +127,7 @@ def _get_procs_states(pman: ProcessManagerType) -> dict[int, str]:
     """
 
     cmd = "ps -e -o pid=,stat="
-    lines, _ = pman.run_verify(cmd, join=False)
+    lines, _ = pman.run_verify(cmd, join=False, su=su)
 
     states: dict[int, str] = {}
 
@@ -142,7 +143,8 @@ def _get_procs_states(pman: ProcessManagerType) -> dict[int, str]:
 
 def _filter_pids(pids: Iterable[int],
                  pman: ProcessManagerType,
-                 include_children: bool) -> list[int]:
+                 include_children: bool,
+                 su: bool = False) -> list[int]:
     """
     Filter PIDs to only those that are alive and not zombies.
 
@@ -151,6 +153,7 @@ def _filter_pids(pids: Iterable[int],
         pman: The process manager to use for running 'ps'.
         include_children: If 'True', also include all descendants of each PID (children,
                           grandchildren, etc.).
+        su: If 'True', look up the processes with superuser privileges.
 
     Returns:
         The PIDs of the processes that are alive and not zombies.
@@ -162,9 +165,9 @@ def _filter_pids(pids: Iterable[int],
 
     if include_children:
         # Get the descendants before the states, so that the states include them.
-        pids_list += pman.get_descendants(pids_list)
+        pids_list += pman.get_descendants(pids_list, su=su)
 
-    states = _get_procs_states(pman)
+    states = _get_procs_states(pman, su=su)
 
     # Drop exited and zombie processes.
     return [pid for pid in pids_list if states.get(pid, "Z") != "Z"]
@@ -187,7 +190,8 @@ def _wait_for_pids_to_die(pids: Iterable[int],
                           signal 'sig' to the child processes that appear while waiting.
         timeout: Maximum number of seconds to wait before giving up.
         interval: Number of seconds to sleep between polls.
-        su: If 'True', run the 'kill' command with superuser privileges.
+        su: If 'True', look up and signal the processes with superuser privileges, so that the
+            processes the user cannot see are included.
 
     Returns:
         The list of PIDs that did not exit within 'timeout' seconds, empty if all processes exited.
@@ -204,7 +208,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
     while True:
         # Refresh the PIDs list to exclude already exited processes and zombies, and to include
         # new children.
-        pids_list = _filter_pids(pids_list, pman, include_children)
+        pids_list = _filter_pids(pids_list, pman, include_children, su=su)
         if not pids_list:
             return []
 
@@ -250,7 +254,8 @@ def signal_pids(pids: Iterable[int],
                           'SIGKILL'.
         must_die: Wait for the processes to exit. Only valid with 'SIGTERM' and 'SIGKILL'.
         interval: Number of seconds to sleep between polls when waiting for processes to exit.
-        su: If 'True', run the 'kill' command with superuser privileges.
+        su: If 'True', look up and signal the processes with superuser privileges, so that the
+            processes the user cannot see are included.
 
     Notes:
         - When 'must_die' is 'False', send the signal and return without checking whether the
@@ -270,7 +275,7 @@ def signal_pids(pids: Iterable[int],
                     f"'{sig.name}' signal")
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        pids_list = _filter_pids(pids_list, wpman, include_children)
+        pids_list = _filter_pids(pids_list, wpman, include_children, su=su)
         if not pids_list:
             return
 
@@ -324,7 +329,7 @@ def signal_pids(pids: Iterable[int],
 
         # Something refused to die, find out what.
         pids_comma = ",".join(str(p) for p in pids_list)
-        msg, _ = wpman.run_verify(f"ps -ww -fp {pids_comma} --no-headers")
+        msg, _ = wpman.run_verify(f"ps -ww -fp {pids_comma} --no-headers", su=su)
         if not msg:
             msg = "PIDs " + ", ".join(str(p) for p in pids_list)
 
@@ -333,7 +338,8 @@ def signal_pids(pids: Iterable[int],
                     f"{msg}")
 
 def grep_processes(regex: str | re.Pattern[str],
-                   pman: ProcessManagerType | None = None) -> list[tuple[int, str]]:
+                   pman: ProcessManagerType | None = None,
+                   su: bool = False) -> list[tuple[int, str]]:
     """
     Find all processes matching 'regex'.
 
@@ -342,6 +348,8 @@ def grep_processes(regex: str | re.Pattern[str],
                executable name and command line arguments.
         pman: The process manager object that defines the system to search for processes on
               (local host by default).
+        su: If 'True', look up the processes with superuser privileges, so that the processes
+            the user cannot see are included.
 
     Returns:
         A list of '(pid, command_line)' tuples for each matching process.
@@ -351,7 +359,7 @@ def grep_processes(regex: str | re.Pattern[str],
     cmd = "ps -ww axo pid,args"
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        stdout, stderr = wpman.run_verify(cmd, join=False)
+        stdout, stderr = wpman.run_verify(cmd, join=False, su=su)
 
         if len(stdout) < 2:
             stdout_str = "".join(stdout)
@@ -398,7 +406,8 @@ def signal_processes(regex: str | re.Pattern[str],
               Defaults to "the following process(es)" when empty.
         pman: The process manager object that defines the system to search for processes on
               (local host by default).
-        su: If 'True', run the 'kill' command with superuser privileges.
+        su: If 'True', look up and signal the processes with superuser privileges, so that the
+            processes the user cannot see are included.
 
     Returns:
         A list of '(pid, command_line)' tuples for each signalled process, or an empty list if
@@ -406,7 +415,7 @@ def signal_processes(regex: str | re.Pattern[str],
     """
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        procs = grep_processes(regex, pman=wpman)
+        procs = grep_processes(regex, pman=wpman, su=su)
         if not procs:
             return []
 

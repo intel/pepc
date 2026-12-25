@@ -15,6 +15,7 @@ The test commands run through '/bin/sh', which may be 'dash', not 'bash'. Refer 
 from __future__ import annotations
 
 import io
+import os
 import re
 import signal
 import time
@@ -357,7 +358,7 @@ def test_signal_pids_sigkill_locale(monkeypatch: pytest.MonkeyPatch):
             raise Error("kill: (1234) - No such process")
         return "", ""
 
-    monkeypatch.setattr(ProcHelpers, "_filter_pids", lambda pids, *_: list(pids))
+    monkeypatch.setattr(ProcHelpers, "_filter_pids", lambda pids, *_args, **_kwargs: list(pids))
     monkeypatch.setattr(ProcHelpers, "_wait_for_pids_to_die", _wait_for_pids_to_die)
 
     with LocalProcessManager.LocalProcessManager() as pman:
@@ -463,6 +464,64 @@ class _FakeProcProcessManager(LocalProcessManager.LocalProcessManager):
             if fpath == path or fpath.startswith(f"{path}/"):
                 return True
         return False
+
+def test_signal_su_hidden(monkeypatch: pytest.MonkeyPatch):
+    """
+    Test that finding and signalling processes with 'su' includes the processes that the user cannot
+    see, for example when '/proc' is mounted with 'hidepid'.
+    """
+
+    with LocalProcessManager.LocalProcessManager() as pman:
+        if pman.is_superuser() or not pman.has_passwdless_sudo():
+            pytest.skip("A non-root user with passwordless 'sudo' is required")
+
+        # A unique command line, so that 'grep_processes()' finds only this process, and not the
+        # shells that run it.
+        cmd = "sleep 1000.25"
+        regex = r"^sleep 1000\.25$"
+        with pman.run_async(f"echo $$; exec {cmd}", su=True) as proc:
+            stdout, _, _ = proc.wait(timeout=10, lines=(1, 0), join=False)
+            root_pid = int(stdout[0])
+
+            # Make the 'ps' commands without superuser privileges list only the processes of the
+            # user, like with 'hidepid'.
+            uid = os.getuid()
+            run_verify = pman.run_verify
+
+            def _run_verify(command: str, *args: Any, su: bool = False, **kwargs: Any) -> Any:
+                """
+                Run the command, but hide the processes of other users from 'ps' without 'su'.
+
+                Args:
+                    command: The command to run.
+                    *args: The positional arguments of 'run_verify()'.
+                    su: Same as in 'run_verify()'.
+                    **kwargs: The keyword arguments of 'run_verify()'.
+
+                Returns:
+                    The result of 'run_verify()'.
+                """
+
+                if not su:
+                    command = command.replace("ps -e ", f"ps -u {uid} ")
+                    command = command.replace("ps -ww axo ", f"ps -ww -u {uid} -o ")
+                return run_verify(command, *args, su=su, **kwargs)
+
+            monkeypatch.setattr(pman, "run_verify", _run_verify)
+
+            assert not ProcHelpers.grep_processes(regex, pman=pman), "Found a hidden process"
+            procs = ProcHelpers.grep_processes(regex, pman=pman, su=True)
+            assert [pid for pid, _ in procs] == [root_pid], f"Bad processes found: {procs}"
+
+            try:
+                ProcHelpers.signal_pids([root_pid], pman=pman, sig=signal.SIGKILL,
+                                        must_die=True, su=True)
+                # A zombie has no command line, so it does not match.
+                procs = ProcHelpers.grep_processes(regex, pman=pman, su=True)
+                assert not procs, f"The process was not killed: {procs}"
+            except BaseException:
+                pman.run(f"kill -9 {root_pid}", su=True)
+                raise
 
 def test_get_argv():
     """Test that 'get_argv()' splits '/proc/<pid>/cmdline' into arguments."""
