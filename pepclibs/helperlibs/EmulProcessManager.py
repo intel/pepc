@@ -51,7 +51,7 @@ from pepclibs.helperlibs.emul import (
 from pepclibs.helperlibs.Exceptions import Error, ErrorNotFound
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Iterable
     from typing import IO, Any, Final, TypedDict, cast
 
     from pepclibs.helperlibs._ProcessManagerTypes import LsdirSortbyType, LsdirTypedDict
@@ -602,6 +602,10 @@ class EmulProcessManager(LocalProcessManager.LocalProcessManager):
     def get_envar(self, envar: str) -> str | None:
         """Refer to 'ProcessManagerBase.get_envar()'."""
         raise NotImplementedError("EmulProcessManager.get_envar()")
+
+    def get_descendants(self, pids: Iterable[int]) -> list[int]:
+        """Refer to 'ProcessManagerBase.get_descendants()'."""
+        raise NotImplementedError("EmulProcessManager.get_descendants()")
 
     def which(self, program: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.which()'."""

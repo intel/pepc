@@ -522,6 +522,10 @@ class ProcessManagerProtocol(Protocol):
         """Refer to 'ProcessManagerBase.get_envar()'."""
         ...
 
+    def get_descendants(self, pids: Iterable[int]) -> list[int]:
+        """Refer to 'ProcessManagerBase.get_descendants()'."""
+        ...
+
     def which(self, program: str | Path) -> Path:
         """Refer to 'ProcessManagerBase.which()'."""
         ...

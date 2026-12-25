@@ -73,6 +73,47 @@ def test_get_envar(params: CommonTestParamsTypedDict):
     assert shell is not None
     assert isinstance(shell, str)
 
+def test_get_descendants(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
+    """Test the 'get_descendants()' method."""
+
+    pman = params["pman"]
+
+    # Start a child, and a shell child that starts a grandchild. Print their PIDs, for example:
+    #   child 1240
+    #   sub 1241
+    #   grandchild 1250
+    cmd = "sleep 100 & echo child $!; " \
+          "sh -c 'sleep 100 & echo grandchild $!; wait' & echo sub $!; " \
+          "wait"
+
+    # Use a new process group, so that closing the process kills the descendants too.
+    with pman.run_async(cmd, newgrp=True) as proc:
+        stdout, _, _ = proc.wait(timeout=_TIMEOUT, lines=(3, 0), join=False)
+
+        pids: dict[str, int] = {}
+        for line in stdout:
+            name, pid = line.split()
+            pids[name] = int(pid)
+
+        descendants = pman.get_descendants([proc.pid])
+
+        assert set(pids.values()) <= set(descendants), \
+               f"Not all descendants of PID {proc.pid} found: {pids}, got {descendants}"
+        assert proc.pid not in descendants, "The process is its own descendant"
+        assert descendants.index(pids["sub"]) < descendants.index(pids["grandchild"]), \
+               "A grandchild comes before its parent"
+
+        descendants = pman.get_descendants([proc.pid, pids["sub"]])
+        assert pids["sub"] not in descendants, "A PID from the argument is its own descendant"
+        assert pids["grandchild"] in descendants, f"Grandchild PID {pids['grandchild']} not found"
+
+    pid_max = Trivial.str_to_int(pman.read_file("/proc/sys/kernel/pid_max").strip())
+    assert pman.get_descendants([pid_max]) == [], "A non-existing process has descendants"
+
+    monkeypatch.setattr(pman, "run_verify", lambda *_args, **_kwargs: (["garbage"], ""))
+    with pytest.raises(Error):
+        pman.get_descendants([pid_max])
+
 def test_which(params: CommonTestParamsTypedDict, monkeypatch: pytest.MonkeyPatch):
     """Test the 'which()' method."""
 

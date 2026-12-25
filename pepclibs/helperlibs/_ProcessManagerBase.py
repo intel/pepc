@@ -22,6 +22,7 @@ Public constants overview.
 
 from __future__ import annotations
 
+import collections
 import contextlib
 import errno
 import json
@@ -130,6 +131,7 @@ class ProcessManagerBase(ClassHelpers.SimpleCloseContext):
         - 'get_python_path()': Return the path to the Python interpreter.
         - 'time_time()': Return the current time in seconds since the epoch.
         - 'get_envar()': Return the value of an environment variable.
+        - 'get_descendants()': Return the PIDs of all descendants of processes.
         - 'close()': Uninitialize the class instance.
 
     Attributes:
@@ -1756,6 +1758,46 @@ print(json.dumps(result))"""
         """
 
         raise NotImplementedError("ProcessManagerBase.get_envar()")
+
+    def get_descendants(self, pids: Iterable[int]) -> list[int]:
+        """
+        Return the PIDs of all descendants of processes: children, grandchildren, and so on.
+
+        Args:
+            pids: The PIDs of the processes to get the descendants of.
+
+        Returns:
+            The PIDs of the descendants, parents before their children. The PIDs in 'pids' are not
+            included, even if one is a descendant of another. A process that does not exist has no
+            descendants.
+        """
+
+        cmd = "ps -e -o pid=,ppid="
+        lines, _ = self.run_verify(cmd, join=False, env={"LC_ALL": "C"})
+
+        # Map PIDs to the PIDs of their direct children, for example:
+        #   1234: [1240, 1241]
+        children: dict[int, list[int]] = {}
+        for line in lines:
+            split = line.split()
+            if len(split) != 2 or not Trivial.is_int(split[0]) or not Trivial.is_int(split[1]):
+                raise Error(f"Unexpected output of the '{cmd}' command{self.hostmsg}: "
+                            f"'{line.strip()}'")
+            children.setdefault(int(split[1]), []).append(int(split[0]))
+
+        seen: set[int] = set(pids)
+        queue = collections.deque(seen)
+        descendants: list[int] = []
+
+        while queue:
+            for child in children.get(queue.popleft(), ()):
+                if child in seen:
+                    continue
+                seen.add(child)
+                queue.append(child)
+                descendants.append(child)
+
+        return descendants
 
     def which(self, program: str | Path) -> Path:
         """
