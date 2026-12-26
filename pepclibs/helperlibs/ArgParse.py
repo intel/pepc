@@ -190,7 +190,7 @@ def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[
 
         arg = parser.add_argument(*args, **opt["kwargs"])
         if opt["argcomplete"] and argcomplete is not None:
-            completer = getattr(argcomplete.completers, opt["argcomplete"])
+            completer = getattr(argcomplete.completers, opt["argcomplete"])()
             setattr(arg, "completer", completer)  # noqa: B010
 
 def add_ssh_options(parser: argparse.ArgumentParser | ArgsParser):
