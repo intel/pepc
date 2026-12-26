@@ -61,6 +61,27 @@ _TOOLNAME: Final = "tpmi-spec-files-generator"
 # Note, logger name is the project name, not the tool name.
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.pepc")
 
+_DIR_OPTIONS: Final[tuple[ArgParse.ArgTypedDict, ...]] = (
+    {
+        "short": "-i",
+        "long": "--input-dir",
+        "argcomplete": "DirectoriesCompleter",
+        "kwargs": {
+            "type": Path,
+            "help": "Path to the input directory with TPMI XML files.",
+        },
+    },
+    {
+        "short": "-o",
+        "long": "--output-dir",
+        "argcomplete": "DirectoriesCompleter",
+        "kwargs": {
+            "type": Path,
+            "help": "Path to the output directory for the generated pepc TPMI spec files.",
+        },
+    },
+)
+
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """
     Build and return the command-line arguments parser.
@@ -72,15 +93,7 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = f"{_TOOLNAME} - Generate pepc TPMI spec files from Intel proprietary TPMI XML files"
     parser = ArgParse.ArgsParser(description=text, prog=_TOOLNAME, ver=_VERSION)
 
-    text = "Path to the input directory with TPMI XML files."
-    arg = parser.add_argument("-i", "--input-dir", type=Path, help=text)
-    if argcomplete is not None:
-        setattr(arg, "completer", argcomplete.completers.DirectoriesCompleter)  # noqa: B010
-
-    text = "Path to the output directory for the generated pepc TPMI spec files."
-    arg = parser.add_argument("-o", "--output-dir", type=Path, help=text)
-    if argcomplete is not None:
-        setattr(arg, "completer", argcomplete.completers.DirectoriesCompleter)  # noqa: B010
+    ArgParse.add_options(parser, _DIR_OPTIONS)
 
     text = "Comma-separated list of TPMI features to include (all features by default)."
     parser.add_argument("--include-features", type=str, help=text, default="")

@@ -51,7 +51,7 @@ from pepclibs.helperlibs import DamerauLevenshtein, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
     from typing import Any, Final, TypedDict
 
     # The class type returned by the 'add_subparsers()' method of the arguments classes. Even though
@@ -71,6 +71,7 @@ if typing.TYPE_CHECKING:
             metavar: The name of the argument in the help text.
             action: The 'argparse' action to use for the argument. For example, 'store_true' or
                     'store_const'.
+            type: The function to convert the argument string with, for example 'Path'.
             help: A brief description of the argument.
         """
 
@@ -79,6 +80,7 @@ if typing.TYPE_CHECKING:
         nargs: str | int
         metavar: str
         action: str | type[argparse.Action]
+        type: Callable[[str], Any]
         help: str
 
     class ArgTypedDict(TypedDict, total=False):
