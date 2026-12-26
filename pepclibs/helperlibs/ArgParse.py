@@ -11,10 +11,12 @@ Helpful classes extending 'argparse.ArgumentParser' class functionality.
 Public classes overview.
 
     - 'ArgsParser': An argument parser with standard options and improved error messages.
+    - 'ListCompleter': A tab completer of a comma-separated list of names.
     - 'OrderedArg': An argparse action that preserves the order of command-line arguments.
 
 Public functions overview.
 
+    - 'complete_list()': Yield the tab completions of a comma-separated list of names.
     - 'add_options()': Add options from option definition dictionaries to a parser.
     - 'add_ssh_options()': Add the SSH options to a parser.
     - 'format_common_args()': Verify and format the common command-line arguments.
@@ -51,7 +53,7 @@ from pepclibs.helperlibs import DamerauLevenshtein, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
     from typing import Any, Final, TypedDict
 
     # The class type returned by the 'add_subparsers()' method of the arguments classes. Even though
@@ -90,13 +92,15 @@ if typing.TYPE_CHECKING:
         Attributes:
             short: The short option name.
             long: The long option name.
-            argcomplete: The 'argcomplete' class name to use for tab completion of the option.
+            argcomplete: The tab completer of the option: an 'argcomplete.completers' class
+                         name, such as 'FilesCompleter', or a completer object, such as a
+                         'ListCompleter' object.
             kwargs: Additional keyword arguments for 'argparse.add_argument()'.
         """
 
         short: str | None
         long: str
-        argcomplete: str | None
+        argcomplete: str | Callable[..., Iterable[str]] | None
         kwargs: ArgKwargsTypedDict
 
     class CommonArgsTypedDict(TypedDict, total=False):
@@ -173,6 +177,76 @@ SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     },
 )
 
+def complete_list(prefix: str, names: Iterable[str]) -> Generator[str, None, None]:
+    """
+    Yield the tab completions of a comma-separated list of names.
+
+    Args:
+        prefix: The list typed so far, for example 'sw0,s'.
+        names: The names to complete.
+
+    Yields:
+        The typed list with the last, partly typed name replaced by a matching name, for example
+        'sw0,sw1'. Names that the list already has are skipped. Whitespace around the names is
+        ignored in the matching and kept in the completions. A single match is yielded twice, as
+        is and with a trailing comma, for example 'sw0,sw1' and 'sw0,sw1,'.
+    """
+
+    head, sep, last = prefix.rpartition(",")
+    head += sep
+    typed = {name.strip() for name in head.split(",")}
+
+    # A completion must start with the typed list, so keep the whitespace before the last name.
+    stripped = last.lstrip()
+    space = last[:len(last) - len(stripped)]
+
+    completions: list[str] = []
+    for name in names:
+        if name.startswith(stripped) and name not in typed:
+            completions.append(f"{head}{space}{name}")
+
+    # Argcomplete appends a space to a single completion, which ends the list. Two completions
+    # make the shell insert only their common part, the name, so the user can type a comma to
+    # continue the list or a space to end it.
+    if len(completions) == 1:
+        completions.append(f"{completions[0]},")
+
+    yield from completions
+
+class ListCompleter:
+    """
+    A tab completer of a comma-separated list of names, for the 'argcomplete' key of an option
+    definition dictionary.
+
+    Public methods overview.
+
+    - '__call__()': Yield the tab completions of the typed list.
+    """
+
+    def __init__(self, names: Iterable[str]):
+        """
+        Initialize a class instance.
+
+        Args:
+            names: The names to complete.
+        """
+
+        self._names = tuple(names)
+
+    def __call__(self, prefix: str, **_kwargs: Any) -> Generator[str, None, None]:
+        """
+        Yield the tab completions of the typed list.
+
+        Args:
+            prefix: The list typed so far, for example 'sw0,s'.
+            **_kwargs: The other arguments that 'argcomplete' passes to completers, unused.
+
+        Yields:
+            The same completions as 'complete_list()' yields for the names.
+        """
+
+        yield from complete_list(prefix, self._names)
+
 def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[ArgTypedDict]):
     """
     Add command-line options to the argument parser.
@@ -191,9 +265,14 @@ def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[
             args = (opt["short"], opt["long"])
 
         arg = parser.add_argument(*args, **opt["kwargs"])
-        if opt["argcomplete"] and argcomplete is not None:
+        if not opt["argcomplete"] or argcomplete is None:
+            continue
+
+        if isinstance(opt["argcomplete"], str):
             completer = getattr(argcomplete.completers, opt["argcomplete"])()
-            setattr(arg, "completer", completer)  # noqa: B010
+        else:
+            completer = opt["argcomplete"]
+        setattr(arg, "completer", completer)  # noqa: B010
 
 def add_ssh_options(parser: argparse.ArgumentParser | ArgsParser):
     """
