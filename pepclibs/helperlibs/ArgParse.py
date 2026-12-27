@@ -177,19 +177,30 @@ SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     },
 )
 
-def complete_list(prefix: str, names: Iterable[str]) -> Generator[str, None, None]:
+# Argcomplete does not append a space to a single completion that ends with one of these
+# characters.
+_CONTINUATION_CHARS: Final = ("=", "/", ":")
+
+def complete_list(prefix: str,
+                  names: Iterable[str],
+                  completer: Callable[[str], Iterable[str]] | None = None) -> \
+                                                                        Generator[str, None, None]:
     """
     Yield the tab completions of a comma-separated list of names.
 
     Args:
         prefix: The list typed so far, for example 'sw0,s'.
         names: The names to complete.
+        completer: An optional function that takes the last, partly typed list element and
+                   returns its completions, for example file paths.
 
     Yields:
-        The typed list with the last, partly typed name replaced by a matching name, for example
-        'sw0,sw1'. Names that the list already has are skipped. Whitespace around the names is
-        ignored in the matching and kept in the completions. A single match is yielded twice, as
-        is and with a trailing comma, for example 'sw0,sw1' and 'sw0,sw1,'.
+        The typed list with the last, partly typed element replaced by a matching name or a
+        'completer' result, for example 'sw0,sw1'. Names that the list already has are skipped,
+        'completer' results are not. Each completion is yielded once. Whitespace around the
+        elements is ignored in the matching and kept in the completions. A single match is
+        yielded twice, as is and with a trailing comma, for example 'sw0,sw1' and 'sw0,sw1,',
+        unless it ends with '/', '=' or ':', after which argcomplete does not append a space.
     """
 
     head, sep, last = prefix.rpartition(",")
@@ -205,10 +216,18 @@ def complete_list(prefix: str, names: Iterable[str]) -> Generator[str, None, Non
         if name.startswith(stripped) and name not in typed:
             completions.append(f"{head}{space}{name}")
 
+    if completer is not None:
+        for result in completer(stripped):
+            # Argcomplete drops duplicate completions, so a 'completer' result equal to a name
+            # must not count as a second match.
+            completion = f"{head}{space}{result}"
+            if completion not in completions:
+                completions.append(completion)
+
     # Argcomplete appends a space to a single completion, which ends the list. Two completions
     # make the shell insert only their common part, the name, so the user can type a comma to
     # continue the list or a space to end it.
-    if len(completions) == 1:
+    if len(completions) == 1 and not completions[0].endswith(_CONTINUATION_CHARS):
         completions.append(f"{completions[0]},")
 
     yield from completions
@@ -223,29 +242,44 @@ class ListCompleter:
     - '__call__()': Yield the tab completions of the typed list.
     """
 
-    def __init__(self, names: Iterable[str]):
+    def __init__(self, names: Iterable[str], completer: Callable[..., Iterable[str]] | None = None):
         """
         Initialize a class instance.
 
         Args:
             names: The names to complete.
+            completer: An optional 'argcomplete' completer of the last list element, for example
+                       an 'argcomplete.completers.FilesCompleter' object.
         """
 
         self._names = tuple(names)
+        self._completer = completer
 
-    def __call__(self, prefix: str, **_kwargs: Any) -> Generator[str, None, None]:
+    def __call__(self, prefix: str, **kwargs: Any) -> Generator[str, None, None]:
         """
         Yield the tab completions of the typed list.
 
         Args:
             prefix: The list typed so far, for example 'sw0,s'.
-            **_kwargs: The other arguments that 'argcomplete' passes to completers, unused.
+            **kwargs: The other arguments that 'argcomplete' passes to completers, passed on to
+                      'completer'.
 
         Yields:
-            The same completions as 'complete_list()' yields for the names.
+            The same completions as 'complete_list()' yields for the names and the completer.
         """
 
-        yield from complete_list(prefix, self._names)
+        if self._completer is None:
+            yield from complete_list(prefix, self._names)
+            return
+
+        completer = self._completer
+
+        def complete_last(last: str) -> Iterable[str]:
+            """Return the 'completer' completions of the last list element."""
+
+            return completer(prefix=last, **kwargs)
+
+        yield from complete_list(prefix, self._names, completer=complete_last)
 
 def add_options(parser: argparse.ArgumentParser | ArgsParser, options: Iterable[ArgTypedDict]):
     """
