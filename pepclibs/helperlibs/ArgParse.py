@@ -11,7 +11,8 @@ Helpful classes extending 'argparse.ArgumentParser' class functionality.
 Public classes overview.
 
     - 'ArgsParser': An argument parser with standard options and improved error messages.
-    - 'ListCompleter': A tab completer of a comma-separated list of names.
+    - 'ListCompleter': A tab completer of a comma-separated list of names and optional completer
+      results.
     - 'OrderedArg': An argparse action that preserves the order of command-line arguments.
 
 Public functions overview.
@@ -197,17 +198,18 @@ def complete_list(prefix: str,
     Yields:
         The typed list with the last, partly typed element replaced by a matching name or a
         'completer' result, for example 'sw0,sw1'. Names that the list already has are skipped,
-        'completer' results are not. Each completion is yielded once. Whitespace around the
-        elements is ignored in the matching and kept in the completions. A single match is
-        yielded twice, as is and with a trailing comma, for example 'sw0,sw1' and 'sw0,sw1,',
-        unless it ends with '/', '=' or ':', after which argcomplete does not append a space.
+        'completer' results are not, but a 'completer' result equal to an earlier completion is
+        dropped. Whitespace around the elements is ignored in the matching and kept in the
+        completions. A single match is yielded twice, as is and with a trailing comma, for
+        example 'sw0,sw1' and 'sw0,sw1,', unless it ends with '/', '=' or ':', after which
+        argcomplete does not append a space.
     """
 
     head, sep, last = prefix.rpartition(",")
     head += sep
     typed = {name.strip() for name in head.split(",")}
 
-    # A completion must start with the typed list, so keep the whitespace before the last name.
+    # A completion must start with the typed list, so keep the whitespace before the last element.
     stripped = last.lstrip()
     space = last[:len(last) - len(stripped)]
 
@@ -225,7 +227,7 @@ def complete_list(prefix: str,
                 completions.append(completion)
 
     # Argcomplete appends a space to a single completion, which ends the list. Two completions
-    # make the shell insert only their common part, the name, so the user can type a comma to
+    # make the shell insert only their common part, the match, so the user can type a comma to
     # continue the list or a space to end it.
     if len(completions) == 1 and not completions[0].endswith(_CONTINUATION_CHARS):
         completions.append(f"{completions[0]},")
@@ -234,8 +236,8 @@ def complete_list(prefix: str,
 
 class ListCompleter:
     """
-    A tab completer of a comma-separated list of names, for the 'argcomplete' key of an option
-    definition dictionary.
+    A tab completer of a comma-separated list of names and optional completer results, for the
+    'argcomplete' key of an option definition dictionary.
 
     Public methods overview.
 
