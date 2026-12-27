@@ -98,7 +98,7 @@ def _complete_paths(last: str) -> tuple[str, ...]:
     return tuple(path for path in _PATHS if path.startswith(last))
 
 @pytest.mark.parametrize("prefix, expected", _COMPLETER_CASES)
-def test_complete_list_completer(prefix: str, expected: tuple[str, ...]):
+def test_complete_list_with_completer(prefix: str, expected: tuple[str, ...]):
     """
     Test that 'complete_list()' completes the last element of a list with both the names and the
     'completer' results, and doubles a single match with a trailing comma unless it ends with '/'.
@@ -111,7 +111,7 @@ def test_complete_list_completer(prefix: str, expected: tuple[str, ...]):
     completions = tuple(ArgParse.complete_list(prefix, _DEFCONFIGS, completer=_complete_paths))
     assert completions == expected, f"Bad completions of '{prefix}': {completions}"
 
-def test_list_completer_completer():
+def test_list_completer_with_completer():
     """
     Test that a 'ListCompleter' object passes the last list element and the other 'argcomplete'
     arguments to its completer.
