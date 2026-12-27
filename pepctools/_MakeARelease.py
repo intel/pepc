@@ -95,7 +95,8 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     steps = ", ".join(f"'{step}'" for step in _SKIPPABLE_STEPS)
     text = f"""Skip one or more steps. Accepts a comma-separated list of step names. Valid step
                names are: {steps}. For development and debugging only."""
-    parser.add_argument("--skip", help=text, default="")
+    arg = parser.add_argument("--skip", help=text, default="")
+    setattr(arg, "completer", ArgParse.ListCompleter(_SKIPPABLE_STEPS))  # noqa: B010
 
     text = """Restore all files modified by this tool upon exit. For development and debugging
               only."""
