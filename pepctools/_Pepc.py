@@ -298,6 +298,19 @@ def _get_prop_config_subcommand_help_text(prop: PropertyTypedDict) -> str:
 
     return text
 
+def _set_choices_completer(arg: argparse.Action, choices: Sequence[str]):
+    """
+    Set the Tab completer of a single value option to complete the values in 'choices'.
+
+    Args:
+        arg: The option to set the completer for.
+        choices: The values to complete.
+    """
+
+    if argcomplete is not None:
+        completer = argcomplete.completers.ChoicesCompleter(choices)
+        setattr(arg, "completer", completer)  # noqa: B010
+
 def _add_prop_config_subcommand_options(props: Mapping[str, PropertyTypedDict],
                                         subpars: ArgParse.ArgsParser):
     """
@@ -322,7 +335,9 @@ def _add_prop_config_subcommand_options(props: Mapping[str, PropertyTypedDict],
             kwargs["metavar"] = "on/off"
 
         option = f"--{name.replace('_', '-')}"
-        subpars.add_argument(option, **kwargs)
+        arg = subpars.add_argument(option, **kwargs)
+        if prop["type"] == "bool":
+            _set_choices_completer(arg, ("on", "off"))
 
 class _PrintManPathAction(argparse.Action):
     """Custom argparse action class to print the path to the manual pages directory and exit."""
@@ -595,10 +610,12 @@ def _add_topology_parsers(subparsers: SubParsersType):
 
     _add_target_cpus_arguments(subpars2, "List of %s to print topology information for.")
 
-    orders = ", ".join([lvl.lower() for lvl in CPUInfoVars.SCOPE_NAMES])
+    orders = tuple(sname.lower() for sname in CPUInfoVars.SCOPE_NAMES)
+    orders_str = ", ".join(orders)
     text = f"""Sort topology table by the specified order instead of CPU number. Supported values:
-               {orders}."""
-    subpars2.add_argument("--order", help=text, default="CPU")
+               {orders_str}."""
+    arg = subpars2.add_argument("--order", help=text, default="CPU")
+    _set_choices_completer(arg, orders)
 
     text = """Include only online CPUs. By default, both online and offline CPUs are included."""
     subpars2.add_argument("--online-only", action="store_true", help=text)
@@ -823,8 +840,9 @@ def _add_aspm_parsers(subparsers: SubParsersType):
     subpars2.add_argument("--device", metavar="ADDR", action="store", help=text)
 
     text = """Enable or disable L1 ASPM for the PCI device specified by '--device'."""
-    subpars2.add_argument("--l1-aspm", metavar="on/off", action=ArgParse.OrderedArg, nargs="?",
-                          help=text)
+    arg = subpars2.add_argument("--l1-aspm", metavar="on/off", action=ArgParse.OrderedArg,
+                                nargs="?", help=text)
+    _set_choices_completer(arg, ("on", "off"))
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """
