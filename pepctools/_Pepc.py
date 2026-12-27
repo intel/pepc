@@ -86,30 +86,6 @@ _OVERRIDE_CPU_OPTION: Final[ArgTypedDict] = {
     },
 }
 
-_MECHANISMS_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
-    {
-        "short": None,
-        "long": "--list-mechanisms",
-        "argcomplete": None,
-        "kwargs": {
-            "dest": "list_mechanisms",
-            "action": "store_true",
-            "help": """List available mechanisms and exit.""",
-        },
-    },
-    {
-        "short": "-m",
-        "long": "--mechanisms",
-        "argcomplete": None,
-        "kwargs": {
-            "dest": "mechanisms",
-            "help": """Comma-separated list of allowed mechanism names (e.g., 'sysfs', 'msr'). Use
-                       '--list-mechanisms' to see all available mechanisms. By default, the best
-                       available mechanism is used.""",
-        },
-    },
-)
-
 _COMMON_TPMI_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
     {
         "short": "-B",
@@ -138,8 +114,6 @@ _COMMON_TPMI_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
 )
 
 _SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*ArgParse.SSH_OPTIONS, _DATASET_OPTION)
-_SSH_AND_MECHANISMS_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*_SSH_OPTIONS,
-                                                                *_MECHANISMS_OPTIONS)
 
 def _iter_mnames(props: Mapping[str, PropertyTypedDict]) -> \
                                                         Generator[MechanismNameType, None, None]:
@@ -160,6 +134,42 @@ def _iter_mnames(props: Mapping[str, PropertyTypedDict]) -> \
     for mname in _PropsClassBase.MECHANISMS:
         if mname in mnames:
             yield mname
+
+def _add_mechanisms_options(subpars: ArgParse.ArgsParser, props: Mapping[str, PropertyTypedDict]):
+    """
+    Add the '--list-mechanisms' and '--mechanisms' options to an argument parser object.
+
+    Args:
+        subpars: The subcommand parser object to add the options to.
+        props: The properties description dictionary of the subcommand.
+    """
+
+    mnames = _iter_mnames(props)
+    options: tuple[ArgTypedDict, ...] = (
+        {
+            "short": None,
+            "long": "--list-mechanisms",
+            "argcomplete": None,
+            "kwargs": {
+                "dest": "list_mechanisms",
+                "action": "store_true",
+                "help": """List available mechanisms and exit.""",
+            },
+        },
+        {
+            "short": "-m",
+            "long": "--mechanisms",
+            "argcomplete": ArgParse.ListCompleter(mnames),
+            "kwargs": {
+                "dest": "mechanisms",
+                "help": """Comma-separated list of allowed mechanism names (e.g., 'sysfs', 'msr').
+                           Use '--list-mechanisms' to see all available mechanisms. By default,
+                           the best available mechanism is used.""",
+            },
+        },
+    )
+
+    ArgParse.add_options(subpars, options)
 
 def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: set | None = None):
     """
@@ -396,7 +406,8 @@ def _add_pstates_parsers(subparsers: SubParsersType):
                all CPUs. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _pstates_info_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, PStatesVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
@@ -411,7 +422,8 @@ def _add_pstates_parsers(subparsers: SubParsersType):
                in which case the currently configured value(s) will be printed. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _pstates_config_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, PStatesVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure P-states for.")
@@ -438,7 +450,8 @@ def _add_cstates_parsers(subparsers: SubParsersType):
     descr = "Get information about C-states on specified CPUs. " + man_msg
     subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _cstates_info_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, CStatesVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
@@ -459,7 +472,8 @@ def _add_cstates_parsers(subparsers: SubParsersType):
                in which case the currently configured value(s) will be printed. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _cstates_config_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, CStatesVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure.")
@@ -492,7 +506,8 @@ def _add_uncore_parsers(subparsers: SubParsersType):
                print all information for all uncore domains of the processors. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _uncore_info_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, UncoreVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
@@ -510,7 +525,8 @@ def _add_uncore_parsers(subparsers: SubParsersType):
                currently configured value(s) will be printed. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _uncore_config_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, UncoreVars.PROPS)
     ArgParse.add_options(subpars2, (_OVERRIDE_CPU_OPTION,))
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure uncore for.")
@@ -587,10 +603,12 @@ def _add_topology_parsers(subparsers: SubParsersType):
     text = """Include only online CPUs. By default, both online and offline CPUs are included."""
     subpars2.add_argument("--online-only", action="store_true", help=text)
 
-    columns = ", ".join(list(CPUInfoVars.SCOPE_NAMES) + ["hybrid", "dtype"])
+    colnames = (*CPUInfoVars.SCOPE_NAMES, "hybrid", "dtype")
+    columns = ", ".join(colnames)
     text = f"""Comma-separated list of topology columns to display. Available columns: {columns}.
                Example: --columns Package,Core,CPU."""
-    subpars2.add_argument("--columns", help=text)
+    arg = subpars2.add_argument("--columns", help=text)
+    setattr(arg, "completer", ArgParse.ListCompleter(colnames))  # noqa: B010
 
 def _add_pmqos_parsers(subparsers: SubParsersType):
     """
@@ -610,7 +628,8 @@ def _add_pmqos_parsers(subparsers: SubParsersType):
                all CPUs. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "info", text, descr, man_msg, _pmqos_info_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, PMQoSVars.PROPS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to get information about.")
 
@@ -624,7 +643,8 @@ def _add_pmqos_parsers(subparsers: SubParsersType):
                in which case the currently configured value(s) will be printed. """ + man_msg
     subpars2 = _add_subcommand(subparsers2, "config", text, descr, man_msg, _pmqos_config_command)
 
-    ArgParse.add_options(subpars2, _SSH_AND_MECHANISMS_OPTIONS)
+    ArgParse.add_options(subpars2, _SSH_OPTIONS)
+    _add_mechanisms_options(subpars2, PMQoSVars.PROPS)
 
     _add_target_cpus_arguments(subpars2, "List of %s to configure PM QoS for.")
 
