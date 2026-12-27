@@ -18,7 +18,7 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline, CStates
 from pepclibs.CStates import ErrorTryAnotherMechanism
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotSupported
 from tests import _TestCommon, _TestPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
@@ -108,6 +108,8 @@ def test_cstates_info(params: TestParamsTypedDict):
         _TestPropsCommonCmdl.run_pepc(f"cstates info --cpus 0 --cstates {cstate}", pman)
 
     _TestPropsCommonCmdl.run_pepc("cstates info --cpus 0 --cstates all", pman)
+    _TestPropsCommonCmdl.run_pepc("cstates info --cpus 0 --cstates ,", pman,
+                                  exp_exc=ErrorBadFormat)
 
     # Cover '--list-mechanisms'.
     _TestPropsCommonCmdl.run_pepc("cstates info --list-mechanisms", pman)
@@ -241,6 +243,9 @@ def test_cstates_config_bad(params: TestParamsTypedDict):
 
     for opt in _get_bad_config_opts():
         _TestPropsCommonCmdl.run_pepc(f"cstates config {opt}", pman, exp_exc=Error)
+
+    for opt in ("--enable ,", "--disable ,"):
+        _TestPropsCommonCmdl.run_pepc(f"cstates config {opt}", pman, exp_exc=ErrorBadFormat)
 
     for opt in _get_bad_config_opts():
         for cpu_opt in _TestPropsCommonCmdl.get_good_optarget_opts(params, sname="package"):

@@ -65,7 +65,7 @@ def _get_info_cmdline_args(args: argparse.Namespace) -> _InfoCmdlineArgsTypedDic
     elif args.csnames == "default":
         csnames = []
     else:
-        csnames = Trivial.split_csv_line(args.csnames)
+        csnames = Trivial.split_csv_line(args.csnames, allow_blank=False, what="C-state names")
 
     cmdl: _InfoCmdlineArgsTypedDict = {**_PepcCommon.get_props_cmdline_args(args)}
     cmdl["csnames"] = csnames
@@ -198,7 +198,8 @@ def cstates_config_command(args: argparse.Namespace, pman: ProcessManagerType):
                     if optval == "all":
                         csnames = "all"
                     else:
-                        csnames = Trivial.split_csv_line(optval)
+                        csnames = Trivial.split_csv_line(optval, allow_empty=False,
+                                                         what="C-state names")
                     enable = optname == "enable"
                     setter.set_cstates(csnames=csnames, cpus=cpus, enable=enable, mnames=mnames)
 
