@@ -14,6 +14,15 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Fix `pepc pstates info`, `pepc cstates info`, `pepc uncore info`, and
   `pepc pmqos info` with `--yaml` printing the "No properties supported"
   message to standard output, which made the output not valid YAML data.
+- Fix `pepc pstates`, `pepc cstates`, and `pepc uncore` `--mechanisms`,
+  `pepc cstates info --cstates`, `pepc topology info --columns`, and the
+  `pepc tpmi` list options, such as `--features` and `--packages`, accepting a
+  list without values, such as `,`. Depending on the option, pepc used all
+  values, the default ones, or none, instead of failing.
+- Fix `pepc cstates config --enable ,` and `--disable ,` failing with the
+  misleading "This system does not support C-states" error.
+- Fix `pepc pmqos info` and `pepc pmqos config` ignoring the `--mechanisms`
+  option.
 
 ### Added
 
