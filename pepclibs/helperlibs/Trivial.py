@@ -489,7 +489,9 @@ def list_dedup(elts: Iterable) -> list:
 def split_csv_line(csv_line: str,
                    sep: str = ",",
                    dedup: bool = False,
-                   keep_empty: bool = False) -> list[str]:
+                   keep_empty: bool = False,
+                   allow_empty: bool = True,
+                   what: str = "") -> list[str]:
     """
     Split a comma-separated values line and return the list of whitespace-stripped values.
 
@@ -498,9 +500,14 @@ def split_csv_line(csv_line: str,
         sep: The separator character. Defaults to comma.
         dedup: If True, remove duplicated elements from the returned list.
         keep_empty: If True, keep empty and whitespace-only values as empty strings.
+        allow_empty: If False, refuse a line without values, such as an empty line or ','.
+        what: A string describing the values in 'csv_line', for the possible error message.
 
     Returns:
         A list of values.
+
+    Raises:
+        ErrorBadFormat: 'allow_empty' is False and 'csv_line' has no values.
     """
 
     result = []
@@ -510,6 +517,11 @@ def split_csv_line(csv_line: str,
             continue
         result.append(val)
 
+    if not result and not allow_empty:
+        if not what:
+            what = "value"
+        raise ErrorBadFormat(f"Bad {what} '{csv_line}': No values")
+
     if dedup:
         return list_dedup(result)
     return result
@@ -518,6 +530,7 @@ def split_csv_line_int(csv_line: str,
                        sep: str = ",",
                        dedup: bool = False,
                        base: int = 0,
+                       allow_empty: bool = True,
                        what: str = "") -> list[int]:
     """
     Split a comma-separated values line consisting of integers return the list of integer values.
@@ -527,20 +540,22 @@ def split_csv_line_int(csv_line: str,
         sep: The separator character. Defaults to comma.
         dedup: If True, remove duplicated elements from the returned list.
         base: Base of the values in 'csv_line'. Defaults to auto-detect based on the prefix.
+        allow_empty: If False, refuse a line without values, such as an empty line or ','.
         what: A string describing the values in 'csv_line', for the possible error message.
 
     Returns:
         A list of integer values.
 
     Raises:
-        ErrorBadFormat: 'csv_line' cannot be converted to a list of integers.
+        ErrorBadFormat: 'csv_line' cannot be converted to a list of integers, or 'allow_empty' is
+                        False and 'csv_line' has no values.
 
     Examples:
         Input: csv_line = "0,1-3,7"
         Output: [0, 1, 2, 3, 7].
     """
 
-    vals = split_csv_line(csv_line, sep=sep)
+    vals = split_csv_line(csv_line, sep=sep, allow_empty=allow_empty, what=what)
     if not what:
         what = "value"
 
@@ -570,6 +585,7 @@ def parse_int_list(nums: str | int | Iterable[str | int],
                    sep: str = ",",
                    dedup: bool = False,
                    base: int = 0,
+                   allow_empty: bool = True,
                    what: str = "") -> list[int]:
     """
     Same as 'split_csv_line_int()', but also accepts non-strings on input.
@@ -579,10 +595,15 @@ def parse_int_list(nums: str | int | Iterable[str | int],
         sep: The possible separator character. Defaults to comma.
         dedup: If True, remove duplicated elements from the returned list.
         base: Base of the values in 'nums'. Defaults to auto-detect based on the prefix.
+        allow_empty: If False, refuse 'nums' without values, such as an empty list or ','.
         what: A string describing the values in 'nums', for the possible error message.
 
     Returns:
         A list of integer values.
+
+    Raises:
+        ErrorBadFormat: 'nums' cannot be converted to a list of integers, or 'allow_empty' is
+                        False and 'nums' has no values.
 
     Examples:
         Input: nums = "0,1-3,7"
@@ -596,7 +617,8 @@ def parse_int_list(nums: str | int | Iterable[str | int],
 
     nums = sep.join([str(num) for num in nums])
 
-    return split_csv_line_int(nums, sep=sep, dedup=dedup, base=base, what=what)
+    return split_csv_line_int(nums, sep=sep, dedup=dedup, base=base, allow_empty=allow_empty,
+                              what=what)
 
 def rangify(numbers: Iterable[int | str]) -> str:
     """

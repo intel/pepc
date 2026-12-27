@@ -93,6 +93,33 @@ def test_split_csv_line_int():
                f"Bad result of parse_int_list({line!r}, dedup={dedup}):\n" \
                f"expected {expected}, got {result}"
 
+def test_split_csv_line_no_values():
+    """Test the 'allow_empty' argument of the functions that split comma-separated lines."""
+
+    for line in ("", " ", ",", " , ,"):
+        assert not Trivial.split_csv_line(line, what="names")
+        assert not Trivial.split_csv_line_int(line, what="numbers")
+        assert not Trivial.parse_int_list(line, what="numbers")
+
+        with pytest.raises(ErrorBadFormat, match=f"^Bad names '{line}': No values$"):
+            Trivial.split_csv_line(line, allow_empty=False, what="names")
+        with pytest.raises(ErrorBadFormat, match=f"^Bad numbers '{line}': No values$"):
+            Trivial.split_csv_line_int(line, allow_empty=False, what="numbers")
+        with pytest.raises(ErrorBadFormat, match=f"^Bad numbers '{line}': No values$"):
+            Trivial.parse_int_list(line, allow_empty=False, what="numbers")
+
+    with pytest.raises(ErrorBadFormat, match="^Bad value ',': No values$"):
+        Trivial.split_csv_line(",", allow_empty=False)
+    with pytest.raises(ErrorBadFormat, match="^Bad value ',': No values$"):
+        Trivial.split_csv_line_int(",", allow_empty=False)
+    with pytest.raises(ErrorBadFormat, match="^Bad numbers '': No values$"):
+        Trivial.parse_int_list([], allow_empty=False, what="numbers")
+
+    assert Trivial.split_csv_line("", keep_empty=True, allow_empty=False) == [""]
+    assert Trivial.split_csv_line(" a,,b ", allow_empty=False) == ["a", "b"]
+    assert Trivial.split_csv_line_int("1,,2", allow_empty=False) == [1, 2]
+    assert Trivial.parse_int_list(["1", 2], allow_empty=False) == [1, 2]
+
 def test_str_to_int_in_range():
     """Test the 'str_to_int_in_range()' function."""
 
