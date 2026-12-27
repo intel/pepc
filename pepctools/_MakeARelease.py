@@ -149,7 +149,8 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
 
     cmdl["skip"] = set()
     if args.skip:
-        skip = set(Trivial.split_csv_line(args.skip))
+        skip_list = Trivial.split_csv_line(args.skip, allow_blank=False, what="step names")
+        skip = set(skip_list)
         if typing.TYPE_CHECKING:
             cmdl["skip"] = cast(set[_SkippableStepsType], skip)
         else:
