@@ -335,13 +335,15 @@ def parse_mechanisms(mechanisms: str | None, pobj: PropsClassType) -> list[Mecha
         List of validated mechanism names. An empty list if 'mechanisms' is empty or None.
 
     Raises:
+        ErrorBadFormat: 'mechanisms' is not empty, but has no mechanism names, such as ','.
         ErrorNotSupported: A mechanism in 'mechanisms' is not supported by 'pobj'.
     """
 
     if not mechanisms:
         return []
 
-    mnames = Trivial.split_csv_line(mechanisms, dedup=True)
+    mnames = Trivial.split_csv_line(mechanisms, dedup=True, allow_empty=False,
+                                    what="mechanism names")
     for mname in mnames:
         if mname not in pobj.mechanisms:
             mnames_str = ", ".join(pobj.mechanisms)

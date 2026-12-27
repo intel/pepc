@@ -19,7 +19,7 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline, PStates
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotSupported
 from pepclibs.PStates import ErrorTryAnotherMechanism
 from tests import _TestCommon, _TestPropsCommonCmdl
 
@@ -113,6 +113,8 @@ def test_pstates_info(params: PropsCmdlTestParamsTypedDict):
 
     for cpu_opt in _TestPropsCommonCmdl.get_bad_optarget_opts(params):
         _TestPropsCommonCmdl.run_pepc(f"pstates info {cpu_opt}", pman, exp_exc=Error)
+
+    _TestPropsCommonCmdl.run_pepc("pstates info --mechanisms ,", pman, exp_exc=ErrorBadFormat)
 
     # Cover '--list-mechanisms'.
     _TestPropsCommonCmdl.run_pepc("pstates info --list-mechanisms", pman)
