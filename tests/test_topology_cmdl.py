@@ -16,7 +16,7 @@ import pytest
 
 from pepclibs import CPUInfo, CPUOnline
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 from pepctools import _PepcTopology
 from tests import _TestCommon, _TestPropsCommonCmdl
 
@@ -159,6 +159,11 @@ def test_invalid_columns(params: _TestParamsTypedDict):
     # Test that 'dtype' column cannot be used without the 'die' column.
     option = "--columns dtype,cpu"
     _TestPropsCommonCmdl.run_pepc(f"topology info {option}", params["pman"], exp_exc=Error)
+
+    # Test a column list without column names.
+    option = "--columns ,"
+    _TestPropsCommonCmdl.run_pepc(f"topology info {option}", params["pman"],
+                                  exp_exc=ErrorBadFormat)
 
 def _fetch_topology_from_output(caplog: pytest.LogCaptureFixture,
                                 drop_na: bool = True) -> list[dict[str, int | str]]:

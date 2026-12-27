@@ -337,7 +337,8 @@ def topology_info_command(args: argparse.Namespace, pman: ProcessManagerType):
             if noncomp_dies:
                 colnames.append("dtype")
         else:
-            for colname in Trivial.split_csv_line(cmdl["columns"]):
+            for colname in Trivial.split_csv_line(cmdl["columns"], allow_blank=False,
+                                                  what="column names"):
                 for sname in CPUInfo.SCOPE_NAMES:
                     if colname.lower() == sname.lower():
                         snames.append(sname)
