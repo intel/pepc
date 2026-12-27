@@ -339,10 +339,10 @@ def parse_mechanisms(mechanisms: str | None, pobj: PropsClassType) -> list[Mecha
         ErrorNotSupported: A mechanism in 'mechanisms' is not supported by 'pobj'.
     """
 
-    if not mechanisms:
+    if mechanisms is None:
         return []
 
-    mnames = Trivial.split_csv_line(mechanisms, dedup=True, allow_empty=False,
+    mnames = Trivial.split_csv_line(mechanisms, dedup=True, allow_blank=False,
                                     what="mechanism names")
     for mname in mnames:
         if mname not in pobj.mechanisms:
