@@ -56,10 +56,12 @@ def pmqos_info_command(args: argparse.Namespace, pman: ProcessManagerType):
         pprinter = _PepcPrinter.PMQoSPrinter(pobj, cpuinfo, fmt=fmt)
         stack.enter_context(pprinter)
 
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+
         optar = _PepcCommon.get_optar(pman, cpuinfo, cmdl)
         stack.enter_context(optar)
 
-        printed = pprinter.print_props_info(cmdl["oargs"], optar)
+        printed = pprinter.print_props_info(cmdl["oargs"], optar, mnames=mnames)
         if not cmdl["yaml"]:
             _PepcCommon.report_unprinted_props(printed, pprinter.denied_pnames, "PM QoS", pman)
 
@@ -93,6 +95,10 @@ def pmqos_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         pobj = PMQoS.PMQoS(pman=pman, sysfs_io=sysfs_io, cpuinfo=cpuinfo)
         stack.enter_context(pobj)
 
+        mnames = _PepcCommon.parse_mechanisms(cmdl["mechanisms"], pobj)
+        for pname_spinfo in spinfo.values():
+            pname_spinfo["mnames"] = mnames
+
         printer = _PepcPrinter.PMQoSPrinter(pobj, cpuinfo)
         stack.enter_context(printer)
 
@@ -100,7 +106,7 @@ def pmqos_config_command(args: argparse.Namespace, pman: ProcessManagerType):
         stack.enter_context(optar)
 
         if print_opts:
-            printer.print_props(print_opts, optar)
+            printer.print_props(print_opts, optar, mnames=mnames)
 
         if spinfo:
             setter = _PepcSetter.PMQoSSetter(pman, pobj, cpuinfo, printer, sysfs_io=sysfs_io)

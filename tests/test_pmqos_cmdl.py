@@ -10,12 +10,16 @@
 
 from __future__ import annotations
 
+import io
 import typing
+from pathlib import Path
 
 import pytest
 
 from pepclibs import CPUInfo, PMQoS
-from pepclibs.helperlibs.Exceptions import Error
+from pepclibs._PropsClassBase import ErrorTryAnotherMechanism
+from pepclibs.helperlibs import YAML
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat, ErrorNotSupported
 from tests import _TestCommon, _TestPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
@@ -83,6 +87,23 @@ def test_pmqos_info(params: _TestParamsTypedDict):
     _TestPropsCommonCmdl.run_pepc("pmqos info", pman)
     _TestPropsCommonCmdl.run_pepc("pmqos info --cpus 0", pman)
 
+    pobj = params["pobj"]
+    for mname in pobj.mechanisms:
+        _TestPropsCommonCmdl.run_pepc(f"pmqos info --mechanisms {mname}", pman)
+
+    # Check that 'pmqos info' reads the property via the mechanism given in '--mechanisms'.
+    if pobj.prop_is_supported_cpu("latency_limit", 0):
+        for mname in pobj.mechanisms:
+            cmd = f"pmqos info --cpus 0 --latency-limit --yaml --mechanisms {mname}"
+            stdout, _ = _TestPropsCommonCmdl.run_pepc(cmd, pman, capture_output=True)
+            info = YAML.load(Path("pepc-pmqos-info.yml"), fobj=io.StringIO(stdout))
+            used_mname = info["latency_limit"]["mechanism"]
+            assert used_mname == mname, \
+                   f"'pepc {cmd}' used mechanism '{used_mname}', expected '{mname}'"
+
+    _TestPropsCommonCmdl.run_pepc("pmqos info --mechanisms foo", pman, exp_exc=ErrorNotSupported)
+    _TestPropsCommonCmdl.run_pepc("pmqos info --mechanisms ,", pman, exp_exc=ErrorBadFormat)
+
 def _get_good_config_opts(params: _TestParamsTypedDict) -> Generator[str, None, None]:
     """
     Yield valid command-line options for testing 'pepc pmqos config'.
@@ -140,3 +161,21 @@ def test_pmqos_config_bad(params: _TestParamsTypedDict):
     for opt in _get_bad_config_opts():
         _TestPropsCommonCmdl.run_pepc(f"pmqos config {opt}", pman, exp_exc=Error)
         _TestPropsCommonCmdl.run_pepc(f"pmqos config --cpus 0 {opt}", pman, exp_exc=Error)
+
+    cmd = "pmqos config --cpus 0 --mechanisms foo --latency-limit 100us"
+    _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorNotSupported)
+
+    # Setting a property via a mechanism it does not support must fail.
+    pobj = params["pobj"]
+    if pobj.prop_is_supported_cpu("latency_limit", 0):
+        for mname in pobj.mechanisms:
+            if mname in pobj.props["latency_limit"]["mnames"]:
+                continue
+            cmd = f"pmqos config --cpus 0 --mechanisms {mname} --latency-limit 100us"
+            _TestPropsCommonCmdl.run_pepc(cmd, pman, exp_exc=ErrorTryAnotherMechanism)
+
+            cmd = f"pmqos config --cpus 0 --mechanisms {mname} --latency-limit"
+            stdout, _ = _TestPropsCommonCmdl.run_pepc(cmd, pman, capture_output=True)
+            assert "not supported" in stdout, \
+                   f"'pepc {cmd}' printed a value via mechanism '{mname}', which does not " \
+                   f"support it:\n{stdout}"
