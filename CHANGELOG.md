@@ -7,6 +7,16 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [2.0.15] - 2026-12-27
+
+### Fixed
+
 - Fix `pepc pstates info`, `pepc cstates info`, `pepc uncore info`, and
   `pepc pmqos info` silently hiding properties that cannot be read because of
   denied permissions, or saying "No properties supported" when all of them were
@@ -23,12 +33,6 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   misleading "This system does not support C-states" error.
 - Fix `pepc pmqos info` and `pepc pmqos config` ignoring the `--mechanisms`
   option.
-
-### Added
-
-### Removed
-
-### Changed
 
 ## [2.0.14] - 2026-12-18
 
