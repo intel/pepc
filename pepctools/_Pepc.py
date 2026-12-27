@@ -48,13 +48,13 @@ from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
     import types
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
     from typing import Any, Final, cast
 
     from pepclibs.helperlibs import EmulProcessManager
     from pepclibs.helperlibs.ArgParse import ArgKwargsTypedDict, ArgTypedDict, SubParsersType
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
-    from pepclibs.PropsTypes import PropertyTypedDict
+    from pepclibs.PropsTypes import MechanismNameType, PropertyTypedDict
 
 _VERSION: Final = "2.0.14"
 TOOLNAME: Final = "pepc"
@@ -140,6 +140,26 @@ _COMMON_TPMI_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (
 _SSH_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*ArgParse.SSH_OPTIONS, _DATASET_OPTION)
 _SSH_AND_MECHANISMS_OPTIONS: Final[tuple[ArgTypedDict, ...]] = (*_SSH_OPTIONS,
                                                                 *_MECHANISMS_OPTIONS)
+
+def _iter_mnames(props: Mapping[str, PropertyTypedDict]) -> \
+                                                        Generator[MechanismNameType, None, None]:
+    """
+    Yield the names of the mechanisms that the properties in 'props' use.
+
+    Args:
+        props: The properties description dictionary.
+
+    Yields:
+        Mechanism names, in the '_PropsClassBase.MECHANISMS' order.
+    """
+
+    mnames: set[MechanismNameType] = set()
+    for prop in props.values():
+        mnames.update(prop["mnames"])
+
+    for mname in _PropsClassBase.MECHANISMS:
+        if mname in mnames:
+            yield mname
 
 def _add_target_cpus_arguments(subpars: ArgParse.ArgsParser, fmt: str, exclude: set | None = None):
     """
@@ -1144,17 +1164,9 @@ def _list_mechanisms(args: argparse.Namespace):
     else:
         raise Error(f"BUG: Unknown function '{fname}' for '--list-mechanisms'")
 
-    # Form a set of mechanisms used by properties in 'props'.
-    mnames = set()
-    for pinfo in props.values():
-        for mname in pinfo["mnames"]:
-            mnames.add(mname)
-
     info = []
-    for mname, minfo in _PropsClassBase.MECHANISMS.items():
-        if mname in mnames:
-            info.append(f"{mname} - {minfo['long']}")
-            mnames.remove(mname)
+    for mname in _iter_mnames(props):
+        info.append(f"{mname} - {_PropsClassBase.MECHANISMS[mname]['long']}")
 
     _LOG.info("* %s", "\n* ".join(info))
 
