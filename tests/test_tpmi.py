@@ -22,7 +22,12 @@ import pytest
 
 from pepclibs import TPMI, CPUInfo
 from pepclibs.helperlibs import YAML, FSHelpers
-from pepclibs.helperlibs.Exceptions import Error, ErrorNotSupported, ErrorPermissionDenied
+from pepclibs.helperlibs.Exceptions import (
+    Error,
+    ErrorBadFormat,
+    ErrorNotSupported,
+    ErrorPermissionDenied,
+)
 from tests import _TestCommon, _TestPropsCommonCmdl
 
 if typing.TYPE_CHECKING:
@@ -149,6 +154,27 @@ def test_tpmi_ls_cmdl(params: _TestParamsTypedDict, capsys: pytest.CaptureFixtur
     assert sorted(info.get("unknown", [])) == unknown, \
            f"'pepc tpmi ls' lists unknown features {sorted(info.get('unknown', []))}, expected " \
            f"{unknown}"
+
+def test_tpmi_cmdl_no_values(params: _TestParamsTypedDict):
+    """
+    Test that the 'pepc tpmi' list options refuse a value without values, such as ','.
+
+    Args:
+        params: A dictionary with test parameters.
+    """
+
+    pman = params["pman"]
+    write_opts = "--feature ufs --register UFS_HEADER --value 0"
+
+    _TestPropsCommonCmdl.run_pepc("tpmi ls --features ,", pman, exp_exc=ErrorBadFormat)
+
+    for opt in ("--features", "--addresses", "--packages", "--instances", "--clusters",
+                "--registers", "--bitfields"):
+        _TestPropsCommonCmdl.run_pepc(f"tpmi read {opt} ,", pman, exp_exc=ErrorBadFormat)
+
+    for opt in ("--addresses", "--packages", "--instances", "--clusters"):
+        _TestPropsCommonCmdl.run_pepc(f"tpmi write {write_opts} {opt} ,", pman,
+                                      exp_exc=ErrorBadFormat)
 
 def test_get_fdict(params: _TestParamsTypedDict):
     """

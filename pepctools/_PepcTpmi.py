@@ -241,7 +241,8 @@ def _get_ls_cmdline_args(args: argparse.Namespace) -> _LsCmdlineArgsTypedDict:
     """
 
     if args.fnames:
-        fnames = Trivial.split_csv_line(args.fnames, dedup=True)
+        fnames = Trivial.split_csv_line(args.fnames, dedup=True, allow_blank=False,
+                                        what="TPMI feature names")
     else:
         fnames = []
 
@@ -270,39 +271,44 @@ def _get_read_cmdline_args(args: argparse.Namespace) -> _ReadCmdlineArgsTypedDic
     """
 
     if args.fnames:
-        fnames = Trivial.split_csv_line(args.fnames, dedup=True)
+        fnames = Trivial.split_csv_line(args.fnames, dedup=True, allow_blank=False,
+                                        what="TPMI feature names")
     else:
         fnames = []
 
     if args.addrs:
-        addrs = Trivial.split_csv_line(args.addrs, dedup=True)
+        addrs = Trivial.split_csv_line(args.addrs, dedup=True, allow_blank=False,
+                                       what="TPMI device PCI addresses")
     else:
         addrs = []
 
     if args.packages:
-        packages = Trivial.split_csv_line_int(args.packages, dedup=True, what="package numbers")
+        packages = Trivial.split_csv_line_int(args.packages, dedup=True, allow_blank=False,
+                                              what="package numbers")
     else:
         packages = []
 
     if args.instances:
-        instances = Trivial.split_csv_line_int(args.instances, dedup=True,
+        instances = Trivial.split_csv_line_int(args.instances, dedup=True, allow_blank=False,
                                                what="TPMI instance numbers")
     else:
         instances = []
 
     if args.clusters:
-        clusters = Trivial.split_csv_line_int(args.clusters, dedup=True,
+        clusters = Trivial.split_csv_line_int(args.clusters, dedup=True, allow_blank=False,
                                               what="TPMI cluster numbers")
     else:
         clusters = []
 
     if args.registers:
-        regnames = Trivial.split_csv_line(args.registers, dedup=True)
+        regnames = Trivial.split_csv_line(args.registers, dedup=True, allow_blank=False,
+                                          what="TPMI register names")
     else:
         regnames = []
 
     if args.bfnames:
-        bfnames = Trivial.split_csv_line(args.bfnames, dedup=True)
+        bfnames = Trivial.split_csv_line(args.bfnames, dedup=True, allow_blank=False,
+                                         what="TPMI bit field names")
     else:
         bfnames = []
 
@@ -337,23 +343,25 @@ def _get_write_cmdline_args(args: argparse.Namespace) -> _WriteCmdlineArgsTypedD
     """
 
     if args.addrs:
-        addrs = Trivial.split_csv_line(args.addrs, dedup=True)
+        addrs = Trivial.split_csv_line(args.addrs, dedup=True, allow_blank=False,
+                                       what="TPMI device PCI addresses")
     else:
         addrs = []
 
     if args.packages:
-        packages = Trivial.split_csv_line_int(args.packages, dedup=True, what="package numbers")
+        packages = Trivial.split_csv_line_int(args.packages, dedup=True, allow_blank=False,
+                                              what="package numbers")
     else:
         packages = []
 
     if args.instances:
-        instances = Trivial.split_csv_line_int(args.instances, dedup=True,
+        instances = Trivial.split_csv_line_int(args.instances, dedup=True, allow_blank=False,
                                                what="TPMI instance numbers")
     else:
         instances = []
 
     if args.clusters:
-        clusters = Trivial.split_csv_line_int(args.clusters, dedup=True,
+        clusters = Trivial.split_csv_line_int(args.clusters, dedup=True, allow_blank=False,
                                               what="TPMI cluster numbers")
     else:
         clusters = []
